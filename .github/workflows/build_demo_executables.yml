@@ -32,7 +32,7 @@ jobs:
         run: |
           mkdir -p demo/addons/ability_system
           ARTIFACTS=$(gh api repos/${{ github.repository }}/actions/runs/${{ github.run_id }}/artifacts)
-          PLUGIN_ARTIFACT=$(echo $ARTIFACTS | jq -r '.artifacts[] | select(.name | startswith("${{ env.PROJECT_ID }}+v")) | .id' | head -1)
+          PLUGIN_ARTIFACT=$(echo "$ARTIFACTS" | jq -r '.artifacts[] | select(.name | endswith(".gdextension.zip")) | .id' | head -1)
 
           if [ -z "$PLUGIN_ARTIFACT" ]; then
             echo "Error: Could not find plugin artifact"
@@ -43,10 +43,14 @@ jobs:
           unzip -q -o plugin.zip -d demo/addons/ability_system/
           rm plugin.zip
 
-          if [ ! -f "demo/addons/ability_system/plugin.cfg" ]; then
+          if [ ! -f "demo/addons/ability_system/ability_system/plugin.cfg" ]; then
             echo "Error: Plugin not properly extracted"
+            find demo/addons/ability_system -maxdepth 3 -type f | head -50
             exit 1
           fi
+
+          mv demo/addons/ability_system/ability_system/* demo/addons/ability_system/
+          rmdir demo/addons/ability_system/ability_system
 
       # Setup Godot
       - name: Download Godot Engine
