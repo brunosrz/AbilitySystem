@@ -116,3 +116,4 @@ CMakeUserPresets.json
 /godot
 /.claude
 /.mypy_cache
+**pycache**/
