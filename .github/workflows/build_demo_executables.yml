@@ -52,6 +52,12 @@ jobs:
           mv demo/addons/ability_system/ability_system/* demo/addons/ability_system/
           rmdir demo/addons/ability_system/ability_system
 
+          if [ ! -f "demo/addons/ability_system/bin/libability_system.linux.editor.x86_64.so" ]; then
+            echo "Error: Linux editor library is missing from the packaged plugin"
+            find demo/addons/ability_system/bin -maxdepth 1 -type f -printf '%f\n' | sort
+            exit 1
+          fi
+
       # Setup Godot
       - name: Download Godot Engine
         shell: bash
@@ -117,21 +123,36 @@ jobs:
           platform="Linux/X11"
           runnable=true
           export_filter="all_resources"
+          include_filter=""
+          exclude_filter=""
+          export_files=[]
           export_path="../../artifacts/demo_linux_client"
+          [preset.1.options]
+          application/run/main_scene="res://ui/user_registration.tscn"
 
           [preset.2]
           name="macOS"
           platform="macOS"
           runnable=true
           export_filter="all_resources"
+          include_filter=""
+          exclude_filter=""
+          export_files=[]
           export_path="../../artifacts/demo_macos_client"
+          [preset.2.options]
+          application/run/main_scene="res://ui/user_registration.tscn"
 
           [preset.3]
           name="Android"
           platform="Android"
           runnable=true
           export_filter="all_resources"
+          include_filter=""
+          exclude_filter=""
+          export_files=[]
           export_path="../../artifacts/demo_android_client.apk"
+          [preset.3.options]
+          application/run/main_scene="res://ui/user_registration.tscn"
           EOF
 
       - name: 📦 Create Artifacts Directory
@@ -147,7 +168,7 @@ jobs:
           ${{ env.GODOT_BIN }} --headless --path . --export-release "Windows Desktop" ../artifacts/demo_windows_client.exe
 
           echo "🔨 Building Linux Client..."
-          ${{ env.GODOT_BIN }} --headless --path . --export-release "Linux/X11" ../artifacts/demo_linux_client
+          ${{ env.GODOT_BIN }} --headless --path . --export-release "Linux" ../artifacts/demo_linux_client
 
           echo "🔨 Building macOS Client..."
           ${{ env.GODOT_BIN }} --headless --path . --export-release "macOS" ../artifacts/demo_macos_client
@@ -167,6 +188,10 @@ jobs:
           [preset.0]
           name="Windows Server"
           platform="Windows Desktop"
+          export_filter="all_resources"
+          include_filter=""
+          exclude_filter=""
+          export_files=[]
           export_path="../../artifacts/demo_windows_server.exe"
           [preset.0.options]
           application/run/main_scene="res://server/server.tscn"
@@ -174,6 +199,10 @@ jobs:
           [preset.1]
           name="Linux Server"
           platform="Linux/X11"
+          export_filter="all_resources"
+          include_filter=""
+          exclude_filter=""
+          export_files=[]
           export_path="../../artifacts/demo_linux_server"
           [preset.1.options]
           application/run/main_scene="res://server/server.tscn"
@@ -181,6 +210,10 @@ jobs:
           [preset.2]
           name="macOS Server"
           platform="macOS"
+          export_filter="all_resources"
+          include_filter=""
+          exclude_filter=""
+          export_files=[]
           export_path="../../artifacts/demo_macos_server"
           [preset.2.options]
           application/run/main_scene="res://server/server.tscn"
@@ -188,10 +221,16 @@ jobs:
           [preset.3]
           name="Android Server"
           platform="Android"
+          export_filter="all_resources"
+          include_filter=""
+          exclude_filter=""
+          export_files=[]
           export_path="../../artifacts/demo_android_server.apk"
           [preset.3.options]
           application/run/main_scene="res://server/server.tscn"
           EOF
+
+          mv export_presets_server.cfg export_presets.cfg
 
           echo "🔨 Building Windows Server..."
           ${{ env.GODOT_BIN }} --headless --path . --export-release "Windows Server" ../artifacts/demo_windows_server.exe
