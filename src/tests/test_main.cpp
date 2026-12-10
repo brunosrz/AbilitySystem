@@ -64,6 +64,7 @@
 #include "src/tests/bridge/test_as_bridge_state.h"
 #include "src/tests/bridge/test_as_bridge_tasks.h"
 #include "src/tests/bridge/test_as_limboai_full_integration.h"
+#include "src/tests/bridge/test_as_multiplayer_sync.h"
 #endif // AS_BRIDGE_TESTS_ENABLED
 
 int run_gdextension_tests() {
