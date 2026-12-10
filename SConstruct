@@ -125,10 +125,6 @@ sources += Glob(f"src/{bin_prefix}/bridge/*.cpp")
 if tests_arg != "no":
     sources += Glob(f"src/{bin_prefix}/tests/*.cpp")
 
-# Make extension compilation wait for generated godot-cpp headers during parallel builds.
-objects = env.Object(sources)
-env.Depends(objects, "godot-cpp/gen/include/godot_cpp/classes/object.hpp")
-
 # --- LimboAI Integration ---
 if os.path.isfile("src/limboai/SConstruct"):
     # Integrated sources into AS binary using the dynamic bin prefix
@@ -180,6 +176,10 @@ if env["target"] in ["editor"]:
         sources.append(doc_data)
     except AttributeError:
         pass
+
+# Make extension compilation wait for generated godot-cpp headers during parallel builds.
+objects = env.SharedObject(sources)
+env.Depends(objects, "godot-cpp/gen/include/godot_cpp/classes/object.hpp")
 
 # --- Target Definition ---
 suffix = env["suffix"].replace(".dev", "").replace(".universal", "")
