@@ -28,6 +28,8 @@
 /* SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.                 */
 /**************************************************************************/
 
+#pragma once
+
 // NOTE on LimboAI API:
 //  - ASComponent::resolve() is protected (internal). Use asc->has_tag() etc. directly.
 //  - BehaviorTree::instantiate() requires 4 args: (Node*, Ref<Blackboard>, Node*, Node*).

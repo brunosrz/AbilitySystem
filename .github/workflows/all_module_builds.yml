@@ -41,7 +41,7 @@ jobs:
         shell: bash
         run: |
           pip install pre-commit
-          FILES=$(find modules/${{ env.MODULE_NAME }} -type f)
+          FILES=$(find "modules/${{ env.MODULE_NAME }}" -type f ! -path "modules/${{ env.MODULE_NAME }}/limboai/*")
           pre-commit run --config .pre-commit-config.yaml --files $FILES
 
       - id: version

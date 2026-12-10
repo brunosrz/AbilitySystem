@@ -28,6 +28,8 @@
 /* SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.                 */
 /**************************************************************************/
 
+#pragma once
+
 // NOTE: ASBridgeState inherits LimboState (Node), not RefCounted — use memnew/memdelete.
 // set_blackboard() does not exist on ASBridgeState; the blackboard is managed by
 // LimboHSM/BTPlayer. These tests validate only the public configuration API.

@@ -28,8 +28,7 @@
 /* SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.                 */
 /**************************************************************************/
 
-#ifndef TEST_AS_STATE_SERIALIZATION_H
-#define TEST_AS_STATE_SERIALIZATION_H
+#pragma once
 
 #ifdef ABILITY_SYSTEM_GDEXTENSION
 #include "src/core/as_effect_spec.h"
@@ -219,5 +218,3 @@ TEST_CASE("[ASStateSnapshot] Capture and apply component state") {
 	CHECK(component->active_effects.is_empty());
 	memdelete(component);
 }
-
-#endif // TEST_AS_STATE_SERIALIZATION_H

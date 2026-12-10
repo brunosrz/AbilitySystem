@@ -28,8 +28,7 @@
 /* SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.                 */
 /**************************************************************************/
 
-#ifndef TEST_AS_COMPONENT_ROLLBACK_H
-#define TEST_AS_COMPONENT_ROLLBACK_H
+#pragma once
 
 // [RED STATE] — rollback_to_tick / capture_snapshot / current_tick are internal
 // multiplayer/prediction infrastructure (protected). Public rollback API does not
@@ -128,5 +127,3 @@ TEST_CASE("[ASComponent] Attribute Mutation (Public API — Rollback Preconditio
 
 	memdelete(asc);
 }
-
-#endif // TEST_AS_COMPONENT_ROLLBACK_H

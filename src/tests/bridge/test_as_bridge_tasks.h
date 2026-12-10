@@ -28,10 +28,12 @@
 /* SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.                 */
 /**************************************************************************/
 
+#pragma once
+
 // NOTE: BTActionAS_ActivateAbility and BTConditionAS_HasTag expose only _tick()
 // as a protected virtual (LimboAI convention). Direct invocation of enter()/tick()
 // from outside the BT runner is not part of the public contract.
-// These tests validate the observable behaviour via ASComponent's public API,
+// These tests validate the observable behavior via ASComponent's public API,
 // which is exactly what a GDScript/C# user would do.
 
 #ifndef TEST_AS_BRIDGE_TASKS_H
