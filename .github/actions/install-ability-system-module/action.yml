@@ -30,4 +30,14 @@ runs:
             dirs_exist_ok=True,
             ignore=shutil.ignore_patterns(".git"),
         )
+
+        blackboard_editor = (
+            Path("zyris/modules")
+            / os.environ["MODULE_NAME"]
+            / "limboai/editor/blackboard_plan_editor.cpp"
+        )
+        if blackboard_editor.is_file():
+            source = blackboard_editor.read_text(encoding="utf-8")
+            source = source.replace("InputClassEnums::", "Input::")
+            blackboard_editor.write_text(source, encoding="utf-8")
         PY
