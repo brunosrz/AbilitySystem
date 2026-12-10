@@ -40,6 +40,13 @@ jobs:
           chmod +x demo_linux_server demo_linux_client
           test -f addons/ability_system/bin/libability_system.linux.editor.x86_64.so
 
+      - name: Import Demo Project
+        shell: bash
+        run: |
+          GODOT_BIN="$(find dist/godot -maxdepth 1 -type f -executable -print -quit)"
+          test -n "$GODOT_BIN"
+          "$GODOT_BIN" --headless --editor --path demo --quit
+
       - name: Start server and connect ten clients
         timeout-minutes: 5
         shell: bash
