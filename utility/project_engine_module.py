@@ -18,6 +18,9 @@ def run_git(repo: Path, *args: str, check: bool = True) -> str:
         capture_output=True,
         text=True,
     )
+    if check and result.returncode != 0:
+        command = " ".join(["git", *args])
+        raise RuntimeError(f"{command} failed:\n{result.stderr.strip()}")
     return result.stdout.strip()
 
 
@@ -150,8 +153,14 @@ def main() -> int:
                     )
                     return 0
 
+                empty_hooks = temp_root / "empty-hooks"
+                empty_hooks.mkdir()
+                # The full hook suite just ran on master; this projection tree
+                # does not contain the repository-wide pre-commit config.
                 run_git(
                     projection_worktree,
+                    "-c",
+                    f"core.hooksPath={empty_hooks}",
                     "commit",
                     "-m",
                     f"build: project src from {args.source_branch}@{source_commit[:12]}",
