@@ -368,6 +368,7 @@ protected:
 	bool _is_local_authority() const;
 
 	void capture_snapshot();
+	void capture_snapshot_at_tick(uint32_t p_tick);
 	void apply_snapshot(uint32_t p_tick);
 	void rollback_to_tick(uint32_t p_tick);
 

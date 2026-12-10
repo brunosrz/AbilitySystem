@@ -12,14 +12,14 @@ LimboHSM
 
 **Inherits:** :ref:`LimboState<class_LimboState>`
 
-Event-based Hierarchical State machine (HSM).
+Event-based Hierarchical State Machine (HSM).
 
 .. rst-class:: classref-introduction-group
 
 Description
 -----------
 
-Event-based Hierarchical State machine (HSM) that manages :ref:`LimboState<class_LimboState>` instances and facilitates transitions between them. LimboHSM is a :ref:`LimboState<class_LimboState>` in itself and can also serve as a child of another LimboHSM node.
+Event-based Hierarchical State Machine (HSM) that manages :ref:`LimboState<class_LimboState>` instances and facilitates transitions between them. LimboHSM is a :ref:`LimboState<class_LimboState>` in itself and can also serve as a child of another LimboHSM node.
 
 .. rst-class:: classref-reftable-group
 

@@ -58,17 +58,17 @@ static ASComponent *_make_asc(float p_hp = 100.0f, float p_mana = 50.0f) {
 	Ref<ASAttribute> hp;
 	hp.instantiate();
 	hp->set_attribute_name("Health");
-	hp->set_base_value(p_hp);
 	hp->set_min_value(0.0f);
 	hp->set_max_value(p_hp);
+	hp->set_base_value(p_hp);
 	aset->add_attribute_definition(hp);
 
 	Ref<ASAttribute> mp;
 	mp.instantiate();
 	mp->set_attribute_name("Mana");
-	mp->set_base_value(p_mana);
 	mp->set_min_value(0.0f);
 	mp->set_max_value(p_mana);
+	mp->set_base_value(p_mana);
 	aset->add_attribute_definition(mp);
 
 	asc->add_attribute_set(aset);

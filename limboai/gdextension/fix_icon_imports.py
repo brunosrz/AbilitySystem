@@ -14,10 +14,10 @@ license that can be found in the LICENSE file or at
 https://opensource.org/licenses/MIT.
 """
 
-import getopt
-import glob
 import os
+import glob
 import sys
+import getopt
 
 
 def usage():
@@ -47,13 +47,9 @@ def fix_import_file(file_path):
     file.close()
 
     for line in old_lines:
+        line = line.replace("editor/scale_with_editor_scale=false", "editor/scale_with_editor_scale=true")
         line = line.replace(
-            "editor/scale_with_editor_scale=false",
-            "editor/scale_with_editor_scale=true",
-        )
-        line = line.replace(
-            "editor/convert_colors_with_editor_theme=false",
-            "editor/convert_colors_with_editor_theme=true",
+            "editor/convert_colors_with_editor_theme=false", "editor/convert_colors_with_editor_theme=true"
         )
         new_lines.append(line)
 

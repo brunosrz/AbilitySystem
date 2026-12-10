@@ -1,33 +1,3 @@
-/**************************************************************************/
-/*  task_palette.cpp                                                      */
-/**************************************************************************/
-/*                         This file is part of:                          */
-/*                             GODOT ENGINE                               */
-/*                        https://godotengine.org                         */
-/**************************************************************************/
-/* Copyright (c) 2014-present Godot Engine contributors (see AUTHORS.md). */
-/* Copyright (c) 2007-2014 Juan Linietsky, Ariel Manzur.                  */
-/*                                                                        */
-/* Permission is hereby granted, free of charge, to any person obtaining  */
-/* a copy of this software and associated documentation files (the        */
-/* "Software"), to deal in the Software without restriction, including    */
-/* without limitation the rights to use, copy, modify, merge, publish,    */
-/* distribute, sublicense, and/or sell copies of the Software, and to     */
-/* permit persons to whom the Software is furnished to do so, subject to  */
-/* the following conditions:                                              */
-/*                                                                        */
-/* The above copyright notice and this permission notice shall be         */
-/* included in all copies or substantial portions of the Software.        */
-/*                                                                        */
-/* THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,        */
-/* EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF     */
-/* MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. */
-/* IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY   */
-/* CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,   */
-/* TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE      */
-/* SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.                 */
-/**************************************************************************/
-
 /**
  * task_palette.cpp
  * =============================================================================
@@ -57,6 +27,7 @@
 
 #ifdef LIMBOAI_MODULE
 #include "core/io/config_file.h"
+#include "core/object/callable_mp.h"
 #include "editor/doc/editor_help.h"
 #include "editor/editor_node.h"
 #include "scene/gui/check_box.h"
@@ -172,7 +143,7 @@ void TaskPaletteSection::set_filter(const String &p_filter_text) {
 	} else {
 		for (int i = 0; i < tasks_container->get_child_count(); i++) {
 			Button *btn = Object::cast_to<Button>(tasks_container->get_child(i));
-			btn->set_visible(btn->get_text().find(p_filter_text) != -1);
+			btn->set_visible(btn->get_text().findn(p_filter_text) != -1);
 			num_hidden += !btn->is_visible();
 		}
 		set_visible(num_hidden < tasks_container->get_child_count());

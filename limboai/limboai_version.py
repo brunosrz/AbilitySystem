@@ -1,10 +1,10 @@
 # Edit the following variables to change version info
 
 major = 1
-minor = 7
-patch = 0
+minor = 8
+patch = 1
 status = ""
-doc_branch = "v1.7.0"
+doc_branch = "v1.8.1"
 
 
 def get_godot_cpp_ref():
@@ -32,7 +32,7 @@ def _git_hash(short: bool = False):
             cmd = ["git", "rev-parse", "HEAD"]
         proc = subprocess.Popen(cmd, stdout=subprocess.PIPE)
         ret = proc.communicate()[0].strip().decode("utf-8")
-    except Exception:
+    except:
         pass
     return ret
 
@@ -69,6 +69,8 @@ def generate_module_version_header():
 #define LIMBOAI_VERSION_DOC_URL "https://limboai.readthedocs.io/en/" LIMBOAI_VERSION_DOC_BRANCH "/"
 
 #endif // LIMBOAI_VERSION_GEN_H
-""".format(**version_info)
+""".format(
+            **version_info
+        )
     )
     f.close()

@@ -42,7 +42,7 @@ one big state machine into multiple smaller ones.
 .. toctree::
    :hidden:
    :maxdepth: 1
-   :caption: Hierarchical State Machines
+   :caption: Hierarchical State MachineS
 
    hierarchical-state-machines/create-hsm
 

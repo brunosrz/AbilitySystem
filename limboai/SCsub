@@ -1,5 +1,5 @@
-# ruff: noqa: F821
-# SCsub
+#!/usr/bin/env python
+
 Import("env")
 Import("env_modules")
 

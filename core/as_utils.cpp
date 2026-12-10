@@ -550,8 +550,12 @@ ASStateCache::~ASStateCache() {
 
 void ASStateCache::capture_state(ASComponent *p_component) {
 	ERR_FAIL_NULL(p_component);
+	capture_state_at_tick(p_component, current_tick + 1);
+}
 
-	current_tick++;
+void ASStateCache::capture_state_at_tick(ASComponent *p_component, uint32_t p_tick) {
+	ERR_FAIL_NULL(p_component);
+	current_tick = p_tick;
 
 	// Use circular buffer
 	current_index = current_tick % buffer_size;

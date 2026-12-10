@@ -1,33 +1,3 @@
-/**************************************************************************/
-/*  limbo_hsm.h                                                           */
-/**************************************************************************/
-/*                         This file is part of:                          */
-/*                             GODOT ENGINE                               */
-/*                        https://godotengine.org                         */
-/**************************************************************************/
-/* Copyright (c) 2014-present Godot Engine contributors (see AUTHORS.md). */
-/* Copyright (c) 2007-2014 Juan Linietsky, Ariel Manzur.                  */
-/*                                                                        */
-/* Permission is hereby granted, free of charge, to any person obtaining  */
-/* a copy of this software and associated documentation files (the        */
-/* "Software"), to deal in the Software without restriction, including    */
-/* without limitation the rights to use, copy, modify, merge, publish,    */
-/* distribute, sublicense, and/or sell copies of the Software, and to     */
-/* permit persons to whom the Software is furnished to do so, subject to  */
-/* the following conditions:                                              */
-/*                                                                        */
-/* The above copyright notice and this permission notice shall be         */
-/* included in all copies or substantial portions of the Software.        */
-/*                                                                        */
-/* THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,        */
-/* EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF     */
-/* MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. */
-/* IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY   */
-/* CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,   */
-/* TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE      */
-/* SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.                 */
-/**************************************************************************/
-
 /**
  * limbo_hsm.h
  * =============================================================================
@@ -92,8 +62,6 @@ private:
 	bool is_initiating_update = false;
 
 	HashMap<TransitionKey, Transition, TransitionKeyHasher> transitions;
-	HashMap<uint32_t, Dictionary> state_history;
-	uint32_t max_history = 128;
 
 	void _get_transition(LimboState *p_from_state, const StringName &p_event, Transition &r_transition) const;
 	void _exit_if_not_inside_tree();
@@ -135,15 +103,6 @@ public:
 	bool has_transition(LimboState *p_from_state, const StringName &p_event) const { return transitions.has(Transition::make_key(p_from_state, p_event)); }
 
 	LimboState *anystate() const { return nullptr; }
-
-	Dictionary capture_state() const;
-	void restore_state(const Dictionary &p_dict);
-
-	void set_max_history(uint32_t p_max) { max_history = p_max; }
-	uint32_t get_max_history() const { return max_history; }
-
-	void capture_tick(uint32_t p_tick);
-	void rollback_to_tick(uint32_t p_tick);
 
 	LimboHSM();
 };

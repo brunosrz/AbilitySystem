@@ -1,33 +1,3 @@
-/**************************************************************************/
-/*  limbo_hsm.cpp                                                         */
-/**************************************************************************/
-/*                         This file is part of:                          */
-/*                             GODOT ENGINE                               */
-/*                        https://godotengine.org                         */
-/**************************************************************************/
-/* Copyright (c) 2014-present Godot Engine contributors (see AUTHORS.md). */
-/* Copyright (c) 2007-2014 Juan Linietsky, Ariel Manzur.                  */
-/*                                                                        */
-/* Permission is hereby granted, free of charge, to any person obtaining  */
-/* a copy of this software and associated documentation files (the        */
-/* "Software"), to deal in the Software without restriction, including    */
-/* without limitation the rights to use, copy, modify, merge, publish,    */
-/* distribute, sublicense, and/or sell copies of the Software, and to     */
-/* permit persons to whom the Software is furnished to do so, subject to  */
-/* the following conditions:                                              */
-/*                                                                        */
-/* The above copyright notice and this permission notice shall be         */
-/* included in all copies or substantial portions of the Software.        */
-/*                                                                        */
-/* THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,        */
-/* EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF     */
-/* MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. */
-/* IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY   */
-/* CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,   */
-/* TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE      */
-/* SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.                 */
-/**************************************************************************/
-
 /**
  * limbo_hsm.cpp
  * =============================================================================
@@ -40,6 +10,15 @@
  */
 
 #include "limbo_hsm.h"
+
+#ifdef LIMBOAI_MODULE
+#include "core/object/callable_mp.h"
+#include "core/object/class_db.h"
+#endif // LIMBOAI_MODULE
+
+#ifdef LIMBOAI_GDEXTENSION
+#include <godot_cpp/core/class_db.hpp>
+#endif // LIMBOAI_GDEXTENSION
 
 VARIANT_ENUM_CAST(LimboHSM::UpdateMode);
 
@@ -359,9 +338,6 @@ void LimboHSM::_bind_methods() {
 	ClassDB::bind_method(D_METHOD("initialize", "agent", "parent_scope"), &LimboHSM::initialize, Variant());
 	ClassDB::bind_method(D_METHOD("change_active_state", "state"), &LimboHSM::change_active_state);
 
-	ClassDB::bind_method(D_METHOD("capture_state"), &LimboHSM::capture_state);
-	ClassDB::bind_method(D_METHOD("restore_state", "state"), &LimboHSM::restore_state);
-
 	BIND_ENUM_CONSTANT(IDLE);
 	BIND_ENUM_CONSTANT(PHYSICS);
 	BIND_ENUM_CONSTANT(MANUAL);
@@ -381,72 +357,4 @@ LimboHSM::LimboHSM() {
 	previous_active = nullptr;
 	next_active = nullptr;
 	initial_state = nullptr;
-}
-Dictionary LimboHSM::capture_state() const {
-	Dictionary state;
-	if (active_state) {
-		state["active_state"] = get_path_to(active_state);
-		if (active_state->is_class("LimboHSM")) {
-			LimboHSM *sub_hsm = Object::cast_to<LimboHSM>(active_state);
-			state["sub_hsm_state"] = sub_hsm->capture_state();
-		}
-	}
-
-	Ref<Blackboard> bb = get_blackboard();
-	if (bb.is_valid()) {
-		state["blackboard"] = bb->get_vars_as_dict();
-	}
-
-	return state;
-}
-
-void LimboHSM::restore_state(const Dictionary &p_dict) {
-	if (p_dict.has("blackboard") && get_blackboard().is_valid()) {
-		get_blackboard()->clear();
-		get_blackboard()->populate_from_dict(p_dict["blackboard"]);
-	}
-
-	if (p_dict.has("active_state")) {
-		NodePath path = p_dict["active_state"];
-#if defined(LIMBOAI_GDEXTENSION) || defined(ABILITY_SYSTEM_GDEXTENSION)
-		LimboState *target = Object::cast_to<LimboState>(get_node<Node>(path));
-#else
-		LimboState *target = Object::cast_to<LimboState>(get_node(path));
-#endif
-		if (target && target != active_state) {
-			change_active_state(target);
-		}
-
-		if (target && p_dict.has("sub_hsm_state") && target->is_class("LimboHSM")) {
-			LimboHSM *sub_hsm = Object::cast_to<LimboHSM>(target);
-			sub_hsm->restore_state(p_dict["sub_hsm_state"]);
-		}
-	}
-}
-void LimboHSM::capture_tick(uint32_t p_tick) {
-	state_history[p_tick] = capture_state();
-
-	if (state_history.size() > (int)max_history) {
-		uint32_t oldest = p_tick - max_history;
-		if (state_history.has(oldest)) {
-			state_history.erase(oldest);
-		}
-	}
-}
-
-void LimboHSM::rollback_to_tick(uint32_t p_tick) {
-	if (state_history.has(p_tick)) {
-		restore_state(state_history[p_tick]);
-	}
-
-	// Clean up future history
-	Vector<uint32_t> to_remove;
-	for (const auto &E : state_history) {
-		if (E.key > p_tick) {
-			to_remove.push_back(E.key);
-		}
-	}
-	for (int i = 0; i < to_remove.size(); i++) {
-		state_history.erase(to_remove[i]);
-	}
 }

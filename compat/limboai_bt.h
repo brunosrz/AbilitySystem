@@ -343,9 +343,6 @@ public:
 	Ref<BehaviorTree> get_behavior_tree() const { return behavior_tree; }
 	BT::Status get_last_status() const { return last_status; }
 
-	Dictionary capture_state() const { return Dictionary(); }
-	void restore_state(const Dictionary &p_dict) {}
-
 	BTInstance() = default;
 	~BTInstance() = default;
 };

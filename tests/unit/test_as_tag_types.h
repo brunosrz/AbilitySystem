@@ -136,8 +136,8 @@ TEST_CASE("[ASTagUtils] detect_tag_type from naming convention") {
 	}
 
 	SUBCASE("Generic tags → NAME - 3 Variations") {
-		// Var 1: State tag → NAME
-		CHECK(ASTagUtils::detect_tag_type(StringName("State.Grounded")) == ASTagType::NAME);
+		// Var 1: State.Grounded is a reserved CONDITIONAL tag.
+		CHECK(ASTagUtils::detect_tag_type(StringName("State.Grounded")) == ASTagType::CONDITIONAL);
 
 		// Var 2: Class tag → NAME
 		CHECK(ASTagUtils::detect_tag_type(StringName("Class.Warrior")) == ASTagType::NAME);

@@ -677,17 +677,6 @@ void ASComponent::_process_effects(float p_delta) {
 
 		Ref<ASEffect> effect = spec->get_effect();
 
-		// --- Duration countdown ---
-		if (effect->get_duration_policy() == ASEffect::POLICY_DURATION) {
-			float remaining = spec->get_duration_remaining() - p_delta;
-			spec->set_duration_remaining(remaining);
-			if (remaining <= 0) {
-				_remove_effect_at_index(current_idx);
-				removed_any = true;
-				continue;
-			}
-		}
-
 		// --- Periodic tick ---
 		if (effect->get_period() > 0.0f) {
 			float timer = spec->get_period_timer() - p_delta;
@@ -721,6 +710,20 @@ void ASComponent::_process_effects(float p_delta) {
 				recalculate_needed = true;
 			}
 			spec->set_period_timer(timer);
+		}
+
+		// Process a periodic tick at the duration boundary before expiring the effect.
+		if (effect->get_duration_policy() == ASEffect::POLICY_DURATION) {
+			float remaining = spec->get_duration_remaining() - p_delta;
+			spec->set_duration_remaining(remaining);
+			if (remaining <= 0) {
+				current_idx = active_effects.find(spec);
+				if (current_idx != -1) {
+					_remove_effect_at_index(current_idx);
+					removed_any = true;
+				}
+				continue;
+			}
 		}
 	}
 
@@ -2288,13 +2291,18 @@ void ASComponent::capture_snapshot() {
 	}
 
 	// 1. Capture to Light Cache (In-memory circular buffer)
-	state_cache->capture_state(this);
+	state_cache->capture_state_at_tick(this, current_tick);
 
 	// 2. Capture to Snapshot Resource (If assigned - typically for Players/Saving)
 	if (snapshot_state.is_valid()) {
 		snapshot_state->set_tick(current_tick);
 		snapshot_state->capture_from_component(this);
 	}
+}
+
+void ASComponent::capture_snapshot_at_tick(uint32_t p_tick) {
+	current_tick = p_tick;
+	capture_snapshot();
 }
 
 void ASComponent::apply_snapshot(uint32_t p_tick) {

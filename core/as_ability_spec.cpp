@@ -99,8 +99,9 @@ bool ASAbilitySpec::tick(float p_delta) {
 		duration_remaining -= p_delta;
 		if (duration_remaining <= 0.0f) {
 			duration_remaining = 0.0f;
-			return true;
+			return false;
 		}
+		return true;
 	}
 
 	return false;

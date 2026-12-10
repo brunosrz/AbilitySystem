@@ -1,33 +1,3 @@
-/**************************************************************************/
-/*  bt_player.cpp                                                         */
-/**************************************************************************/
-/*                         This file is part of:                          */
-/*                             GODOT ENGINE                               */
-/*                        https://godotengine.org                         */
-/**************************************************************************/
-/* Copyright (c) 2014-present Godot Engine contributors (see AUTHORS.md). */
-/* Copyright (c) 2007-2014 Juan Linietsky, Ariel Manzur.                  */
-/*                                                                        */
-/* Permission is hereby granted, free of charge, to any person obtaining  */
-/* a copy of this software and associated documentation files (the        */
-/* "Software"), to deal in the Software without restriction, including    */
-/* without limitation the rights to use, copy, modify, merge, publish,    */
-/* distribute, sublicense, and/or sell copies of the Software, and to     */
-/* permit persons to whom the Software is furnished to do so, subject to  */
-/* the following conditions:                                              */
-/*                                                                        */
-/* The above copyright notice and this permission notice shall be         */
-/* included in all copies or substantial portions of the Software.        */
-/*                                                                        */
-/* THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,        */
-/* EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF     */
-/* MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. */
-/* IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY   */
-/* CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,   */
-/* TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE      */
-/* SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.                 */
-/**************************************************************************/
-
 /**
  * bt_player.cpp
  * =============================================================================
@@ -48,6 +18,7 @@
 
 #ifdef LIMBOAI_MODULE
 #include "core/config/engine.h"
+#include "core/object/callable_mp.h"
 #endif // LIMBOAI_MODULE
 
 #ifdef LIMBOAI_GDEXTENSION
@@ -306,17 +277,7 @@ void BTPlayer::_bind_methods() {
 
 	ClassDB::bind_method(D_METHOD("set_scene_root_hint", "scene_root"), &BTPlayer::set_scene_root_hint);
 
-	ClassDB::bind_method(D_METHOD("capture_state"), &BTPlayer::capture_state);
-	ClassDB::bind_method(D_METHOD("restore_state", "state"), &BTPlayer::restore_state);
-
-	ClassDB::bind_method(D_METHOD("capture_tick", "tick"), &BTPlayer::capture_tick);
-	ClassDB::bind_method(D_METHOD("rollback_to_tick", "tick"), &BTPlayer::rollback_to_tick);
-	ClassDB::bind_method(D_METHOD("set_max_history", "max"), &BTPlayer::set_max_history);
-	ClassDB::bind_method(D_METHOD("get_max_history"), &BTPlayer::get_max_history);
-
 	ClassDB::bind_method(D_METHOD("_initialize_bt"), &BTPlayer::_initialize_bt);
-
-	ADD_PROPERTY(PropertyInfo(Variant::INT, "max_history"), "set_max_history", "get_max_history");
 
 	ADD_PROPERTY(PropertyInfo(Variant::OBJECT, "behavior_tree", PROPERTY_HINT_RESOURCE_TYPE, "BehaviorTree"), "set_behavior_tree", "get_behavior_tree");
 	ADD_PROPERTY(PropertyInfo(Variant::NODE_PATH, "agent_node"), "set_agent_node", "get_agent_node");
@@ -343,44 +304,4 @@ BTPlayer::BTPlayer() {
 }
 
 BTPlayer::~BTPlayer() {
-}
-
-Dictionary BTPlayer::capture_state() const {
-	if (bt_instance.is_valid()) {
-		return bt_instance->capture_state();
-	}
-	return Dictionary();
-}
-
-void BTPlayer::restore_state(const Dictionary &p_dict) {
-	if (bt_instance.is_valid()) {
-		bt_instance->restore_state(p_dict);
-	}
-}
-void BTPlayer::capture_tick(uint32_t p_tick) {
-	state_history[p_tick] = capture_state();
-
-	if (state_history.size() > (int)max_history) {
-		uint32_t oldest = p_tick - max_history;
-		if (state_history.has(oldest)) {
-			state_history.erase(oldest);
-		}
-	}
-}
-
-void BTPlayer::rollback_to_tick(uint32_t p_tick) {
-	if (state_history.has(p_tick)) {
-		restore_state(state_history[p_tick]);
-	}
-
-	// Clean up future history
-	Vector<uint32_t> to_remove;
-	for (const auto &E : state_history) {
-		if (E.key > p_tick) {
-			to_remove.push_back(E.key);
-		}
-	}
-	for (int i = 0; i < (int)to_remove.size(); i++) {
-		state_history.erase(to_remove[i]);
-	}
 }
