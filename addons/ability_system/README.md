@@ -43,6 +43,18 @@ This project is uniquely engineered to support **Dual Compilation**, serving bot
 
 A unified C++ codebase powers both versions, using a robust preprocessor system (`#ifdef ABILITY_SYSTEM_GDEXTENSION`) to manage integration differences while maintaining a single source of truth for the logic.
 
+### Build from source
+
+The C++ dependencies are pinned as Git submodules in this repository. Clone them with the project, or initialize them before building:
+
+```bash
+git clone --recurse-submodules https://github.com/brunosrz/AbilitySystem.git
+# For an existing checkout:
+git submodule update --init --recursive
+```
+
+`deps.env` continues to hold Godot, export, toolchain, and packaging settings; the checked-in submodule commits select the godot-cpp and LimboAI source revisions.
+
 ---
 
 ## 🏗️ Quick Start Guide

@@ -49,9 +49,36 @@ v0.2.0 introduces a comprehensive collection of nodes for Behavior Trees and HSM
 - **`ASUtils` & `ASTagTypes`**: Total reorganization of static logic and type safety into dedicated utility classes.
 - **Registry Unification**: Centralized types and validations, making the framework robust and optimized for the Zyris Engine.
 
-## 🎮 6. New Functional Demo
+## 🎮 6. New Functional Demo - Dual Mode Support
 
-A new, simple but functional demo project has been added:
+A new, simple but functional demo project has been added with support for **both Singleplayer and Multiplayer modes**:
 
-- **Reference Implementation**: Demonstrates character movement, ability activation, and LimboAI behavior trees operating in a unified atomic environment.
-- **Showcase**: See `ASDelivery` and `ASPackage` working together with the new bridge nodes (`AS Bridge`).
+### **Singleplayer Mode**:
+
+- **Solo Gameplay**: Full character progression and ability system gameplay
+- **Reference Implementation**: Demonstrates character movement, ability activation, and state management
+- **Complete AI System**: LimboAI behavior trees for enemies and dummies operating in unified environment
+- **Progression**: Skill trees, inventory management, and item upgrades
+
+### **Multiplayer Mode** (Client-Server Architecture):
+
+- **Network Communication**: Full player synchronization with server authority
+- **Dynamic Server**: Dedicated headless server for game sessions
+- **Player Registration**: User authentication and account management system
+- **Real-Time Chat**: In-game messaging between connected players
+- **Admin Commands**: Terminal-based admin panel with server commands
+  - `players` - List all connected players
+  - `kick` - Remove players from session
+  - `broadcast` - Send messages to all clients
+  - And more...
+- **RBAC System**: Role-based access control for admin privileges
+- **Cross-Platform**: Build for Windows, Linux, macOS, and Android
+
+### **Demo Features**:
+
+- **Main Menu**: Mode selection (Singleplayer/Multiplayer)
+- **Multiplayer Configuration**: IP/Port settings for server connection
+- **HUD System**: Health bars, ability cooldowns, and status indicators
+- **Pause Menu**: In-game pause with settings
+- **Custom Rendering**: Player names rendered via `_draw()` (never flips with character)
+- **Showcase**: See `ASDelivery` and `ASPackage` working together with the new bridge nodes (`AS Bridge`)
