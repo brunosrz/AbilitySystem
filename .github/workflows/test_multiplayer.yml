@@ -35,6 +35,7 @@ jobs:
         run: |
           mkdir -p addons logs
           cp -r dist/standard/addons/* addons/
+          cp -r addons demo/
           cp -r dist/demo_server/* .
           cp -r dist/demo_client/* .
           chmod +x demo_linux_server demo_linux_client

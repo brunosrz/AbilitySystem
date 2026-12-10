@@ -118,14 +118,23 @@ jobs:
             exit 1
           fi
 
+          cp addons/ability_system/ability_system.gdextension test_project/addons/ability_system/
+
           echo '
           extends SceneTree
           func _init():
               print("Firing AS+LimboAI Integrated Tests...")
-              if not ClassDB.class_exists("AbilitySystem"):
+              var status = GDExtensionManager.load_extension("res://addons/ability_system/ability_system.gdextension")
+              if status != GDExtensionManager.LOAD_STATUS_OK:
+                  print("ERROR: AbilitySystem GDExtension failed to load: ", status)
+                  quit(1)
+                  return
+              var ability_system = Engine.get_singleton("AbilitySystem")
+              if not ability_system:
                   print("ERROR: AbilitySystem class not found!")
                   quit(1)
-              var result = AbilitySystem.run_tests()
+                  return
+              var result = ability_system.run_tests()
               quit(result)
           ' > test_project/run_tests.gd
 
