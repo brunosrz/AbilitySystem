@@ -19,7 +19,7 @@ Resource that captures and restores the state of an ASComponent.
 Description
 -----------
 
-ASStateSnapshot is a high-level data container used for networking (replication, rollback) and gameplay persistence (save systems). It encapsulates all attribute base values, active tags, and the state of active effects (remaining time, stacks) of an :ref:`ASComponent<class_ASComponent>` at an exact point in time (tick).
+ASStateSnapshot stores a captured subset of an :ref:`ASComponent<class_ASComponent>` at a tick: attribute base values, owned tags, and active effect runtime values (remaining duration, periodic timer, stack count, and level). Applying a snapshot restores those fields; it does not restore the whole game, cooldowns, ability activation state, or event history. Active effects are reapplied only when their effect resource can be found by tag on the target component.
 
 .. rst-class:: classref-reftable-group
 
@@ -157,7 +157,7 @@ Restores the state stored in this snapshot to the provided :ref:`ASComponent<cla
 
 |void| **capture_from_component**\ (\ component\: :ref:`ASComponent<class_ASComponent>`\ ) :ref:`🔗<class_ASStateSnapshot_method_capture_from_component>`
 
-Captures the current state (attributes and tags) from the provided :ref:`ASComponent<class_ASComponent>` into this resource.
+Captures attribute base values, owned tags, and active effect runtime values from the provided :ref:`ASComponent<class_ASComponent>`. The caller sets the tick separately.
 
 .. |virtual| replace:: :abbr:`virtual (This method should typically be overridden by the user to have any effect.)`
 .. |required| replace:: :abbr:`required (This method is required to be overridden when extending its base class.)`

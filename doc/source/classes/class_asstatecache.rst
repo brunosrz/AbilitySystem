@@ -12,40 +12,36 @@ ASStateCache
 
 **Inherits:** ``RefCounted``
 
-Circular buffer for high-performance state caching and rollback.
+Fixed-size circular buffer for recent Ability System state entries.
 
 .. rst-class:: classref-introduction-group
 
 Description
 -----------
 
-ASStateCache provides optimized state management for multiplayer games
+ASStateCache stores recent state entries captured from an :ref:`ASComponent<class_ASComponent>`.
 
-requiring rollback and prediction capabilities. Uses a circular buffer
+Entries are placed by tick in a fixed-size circular buffer. Capturing a tick
 
-to store recent state snapshots with minimal memory overhead.
+that maps to an occupied slot replaces the older entry in that slot. Restoring
 
-
-
-Key features:
-
-- Circular buffer with configurable size (default: 128 entries)
-
-- Fast O(1) capture and restore operations
-
-- Automatic buffer management with overwrite protection
-
-- Serialization support for save/load operations
-
-- Debug utilities for state inspection
+an entry searches the buffer for the requested tick.
 
 
 
-Used internally by ASComponent for high-frequency state capture
+The default capacity is 128 entries. Serialization returns an Array of
 
-during multiplayer gameplay, with fallback to ASStateSnapshot for
+Dictionaries for the entries currently stored. The cache contains Ability
 
-long-term storage or save games.
+System state only; it does not synchronize a game or provide a networking
+
+transport.
+
+
+
+\ :ref:`ASComponent<class_ASComponent>` uses this cache for recent captures and can use an assigned
+
+\ :ref:`ASStateSnapshot<class_ASStateSnapshot>` resource as a fallback for one separately stored tick.
 
 .. rst-class:: classref-reftable-group
 
@@ -109,9 +105,9 @@ Property Descriptions
 - |void| **set_buffer_size**\ (\ value\: ``int``\ )
 - ``int`` **get_buffer_size**\ (\ )
 
-.. container:: contribute
+Capacity of the circular buffer. Setting this value to zero results in a
 
-	There is currently no description for this property. Please help us by `contributing one <https://contributing.godotengine.org/en/latest/documentation/class_reference.html>`__!
+capacity of one. Changing the capacity clears stored entries.
 
 .. rst-class:: classref-section-separator
 
@@ -130,7 +126,9 @@ Method Descriptions
 
 Captures the current state of the ASComponent into the cache buffer.
 
-Automatically increments tick and manages circular buffer indexing.
+Advances the cache's current tick by one and writes to the corresponding
+
+circular buffer slot, replacing any older entry in that slot.
 
 .. rst-class:: classref-item-separator
 
@@ -154,7 +152,9 @@ Clears all cached state entries and resets the cache.
 
 |void| **deserialize**\ (\ data\: ``Array``\ ) :ref:`🔗<class_ASStateCache_method_deserialize>`
 
-Loads cache data from a previously serialized Array.
+Loads valid entries from a previously serialized Array. Entries are
+
+placed according to their tick and the current buffer capacity.
 
 .. rst-class:: classref-item-separator
 
@@ -228,7 +228,9 @@ Returns true if the cache contains an entry for the specified tick.
 
 Restores the ASComponent state from the cached entry at the specified tick.
 
-Returns true if successful, false if tick not found in cache.
+Searches the cache for the tick and returns true if it is found; otherwise
+
+returns false.
 
 .. rst-class:: classref-item-separator
 
