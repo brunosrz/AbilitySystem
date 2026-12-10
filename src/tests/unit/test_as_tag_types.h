@@ -136,7 +136,7 @@ TEST_CASE("[ASTagUtils] detect_tag_type from naming convention") {
 	}
 
 	SUBCASE("Generic tags → NAME - 3 Variations") {
-		// Var 1: State tag → NAME
+		// Var 1: State tags default to NAME unless they use a reserved conditional prefix.
 		CHECK(ASTagUtils::detect_tag_type(StringName("State.Grounded")) == ASTagType::NAME);
 
 		// Var 2: Class tag → NAME

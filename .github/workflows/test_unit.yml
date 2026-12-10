@@ -119,12 +119,13 @@ jobs:
             exit 1
           fi
 
+          sed -i 's|res://addons/ability_system/bin/libability_system.linux.editor.x86_64.so|res://addons/ability_system/bin/test-unit/libability_system.linux.editor.x86_64.so|' addons/ability_system/ability_system.gdextension
           cp addons/ability_system/ability_system.gdextension test_project/addons/ability_system/
 
           # GDScript runner that hooks into the C++ `AbilitySystem::run_tests()`
           echo '
           extends SceneTree
-          func _init():
+          func _initialize():
               print("Firing AS Unit Tests...")
               var status = GDExtensionManager.load_extension("res://addons/ability_system/ability_system.gdextension")
               if status != GDExtensionManager.LOAD_STATUS_OK:
@@ -136,8 +137,9 @@ jobs:
                   print("ERROR: AbilitySystem class not found!")
                   quit(1)
                   return
-              var result = ability_system.run_tests()
-              quit(result)
+              call_deferred("_run_tests", ability_system)
+          func _run_tests(ability_system):
+              quit(ability_system.run_tests())
           ' > test_project/run_tests.gd
 
           # Run headless tests using the standalone engine loading the GDExtension DLL

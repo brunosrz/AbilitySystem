@@ -65,18 +65,18 @@ static ASComponent *_make_char(const char *p_name, float p_max_hp, float p_max_m
 	Ref<ASAttribute> hp;
 	hp.instantiate();
 	hp->set_attribute_name("Health");
-	hp->set_base_value(p_max_hp);
 	hp->set_min_value(0.0f);
 	hp->set_max_value(p_max_hp);
+	hp->set_base_value(p_max_hp);
 	aset->add_attribute_definition(hp);
 
 	if (p_max_mana > 0.0f) {
 		Ref<ASAttribute> mp;
 		mp.instantiate();
 		mp->set_attribute_name("Mana");
-		mp->set_base_value(p_max_mana);
 		mp->set_min_value(0.0f);
 		mp->set_max_value(p_max_mana);
+		mp->set_base_value(p_max_mana);
 		aset->add_attribute_definition(mp);
 	}
 

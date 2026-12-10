@@ -39,10 +39,12 @@
 #include "src/bridge/as_bridge_prediction.h"
 #include "src/scene/as_component.h"
 #include "src/tests/doctest.h"
+#include <godot_cpp/classes/scene_tree.hpp>
 #else
 #include "modules/ability_system/bridge/as_bridge_prediction.h"
 #include "modules/ability_system/scene/as_component.h"
 #include "modules/ability_system/tests/doctest.h"
+#include "scene/main/scene_tree.h"
 #endif
 
 #ifdef ABILITY_SYSTEM_GDEXTENSION
@@ -51,6 +53,7 @@ using namespace godot;
 
 TEST_CASE("[ASBridgePrediction] Tag State Rollback (Public API)") {
 	Node *root = memnew(Node);
+	SceneTree::get_singleton()->get_root()->add_child(root);
 	ASComponent *asc = memnew(ASComponent);
 	ASBridgePrediction *predictor = memnew(ASBridgePrediction);
 

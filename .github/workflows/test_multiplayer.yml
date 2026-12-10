@@ -46,20 +46,9 @@ jobs:
         run: |
           GODOT_BIN="$(find dist/godot -maxdepth 1 -type f -executable -print -quit)"
           test -n "$GODOT_BIN"
-          cat > demo/load_extension.gd <<'EOF'
-          extends SceneTree
-
-          func _initialize() -> void:
-              var status = GDExtensionManager.load_extension("res://addons/ability_system/ability_system.gdextension")
-              if status != GDExtensionManager.LOAD_STATUS_OK:
-                  push_error("Failed to load AbilitySystem GDExtension: %s" % status)
-                  quit(1)
-                  return
-              print("AbilitySystem GDExtension loaded")
-              quit()
-          EOF
-          "$GODOT_BIN" --headless --path demo --script res://load_extension.gd
-          rm demo/load_extension.gd
+          sed -i 's|res://addons/ability_system/bin/libability_system.linux.editor.x86_64.so|res://addons/ability_system/bin/libability_system.linux.template_release.x86_64.so|' demo/addons/ability_system/ability_system.gdextension
+          cp addons/ability_system/bin/libability_system.linux.template_release.x86_64.so demo/addons/ability_system/bin/
+          "$GODOT_BIN" --headless --editor --path demo --quit
 
       - name: Start server and connect ten clients
         timeout-minutes: 5
@@ -68,7 +57,8 @@ jobs:
           set -euo pipefail
           SERVER_PORT=7777
 
-          ./demo_linux_server --headless --port "$SERVER_PORT" --max-players 10 > logs/server.log 2>&1 &
+          GODOT_BIN="$(find dist/godot -maxdepth 1 -type f -executable -print -quit)"
+          "$GODOT_BIN" --headless --path demo -- --port "$SERVER_PORT" --max-players 10 > logs/server.log 2>&1 &
           SERVER_PID=$!
           CLIENT_PIDS=()
           cleanup() {
