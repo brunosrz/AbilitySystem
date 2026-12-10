@@ -32,16 +32,22 @@
 #define TEST_AS_STATE_SERIALIZATION_H
 
 #ifdef ABILITY_SYSTEM_GDEXTENSION
+#include "src/core/as_effect_spec.h"
 #include "src/core/as_utils.h"
 #include "src/resources/as_attribute.h"
 #include "src/resources/as_attribute_set.h"
+#include "src/resources/as_container.h"
+#include "src/resources/as_effect.h"
 #include "src/resources/as_state_snapshot.h"
 #include "src/scene/as_component.h"
 #include "src/tests/doctest.h"
 #else
+#include "modules/ability_system/core/as_effect_spec.h"
 #include "modules/ability_system/core/as_utils.h"
 #include "modules/ability_system/resources/as_attribute.h"
 #include "modules/ability_system/resources/as_attribute_set.h"
+#include "modules/ability_system/resources/as_container.h"
+#include "modules/ability_system/resources/as_effect.h"
 #include "modules/ability_system/resources/as_state_snapshot.h"
 #include "modules/ability_system/scene/as_component.h"
 #include "modules/ability_system/tests/doctest.h"
@@ -63,6 +69,13 @@ static ASComponent *_make_state_cache_component() {
 	health->set_base_value(100.0f);
 	attributes->add_attribute_definition(health);
 	component->add_attribute_set(attributes);
+	Ref<ASEffect> burn;
+	burn.instantiate();
+	burn->set_effect_tag(StringName("Effect.Burn"));
+	Ref<ASContainer> container;
+	container.instantiate();
+	container->add_effect(burn);
+	component->set_container(container);
 	return component;
 }
 
@@ -123,13 +136,21 @@ TEST_CASE("[ASStateSnapshot] Serialization and comparison") {
 
 TEST_CASE("[ASStateCache] Ring buffer capture, restore, and serialization") {
 	ASComponent *component = _make_state_cache_component();
+	Ref<ASEffect> burn = component->get_container()->get_effects()[0];
+	Ref<ASEffectSpec> burn_spec;
+	burn_spec.instantiate();
+	burn_spec->init(burn, 1.0f);
+	burn_spec->set_duration_remaining(5.0f);
+	component->active_effects.push_back(burn_spec);
 	Ref<ASStateCache> cache;
 	cache.instantiate();
 	cache->set_buffer_size(2);
 	cache->capture_state(component);
 	component->set_attribute_base_value_by_tag(StringName("Health"), 80.0f);
+	burn_spec->set_duration_remaining(3.0f);
 	cache->capture_state(component);
 	component->set_attribute_base_value_by_tag(StringName("Health"), 60.0f);
+	burn_spec->set_duration_remaining(1.0f);
 	cache->capture_state(component);
 
 	CHECK_FALSE(cache->has_tick(1));
@@ -138,6 +159,8 @@ TEST_CASE("[ASStateCache] Ring buffer capture, restore, and serialization") {
 	CHECK(cache->get_used_slots() == 2);
 	CHECK(cache->restore_state(component, 2));
 	CHECK(component->get_attribute_base_value_by_tag(StringName("Health")) == doctest::Approx(80.0f));
+	CHECK(component->active_effects.size() == 1);
+	CHECK(component->active_effects[0]->get_duration_remaining() == doctest::Approx(3.0f));
 	CHECK_FALSE(cache->restore_state(component, 1));
 
 	Array serialized = cache->serialize();
@@ -160,6 +183,14 @@ TEST_CASE("[ASStateCache] Ring buffer capture, restore, and serialization") {
 
 TEST_CASE("[ASStateSnapshot] Capture and apply component state") {
 	ASComponent *component = _make_state_cache_component();
+	Ref<ASEffect> burn = component->get_container()->get_effects()[0];
+	Ref<ASEffectSpec> burn_spec;
+	burn_spec.instantiate();
+	burn_spec->init(burn, 2.0f);
+	burn_spec->set_duration_remaining(4.5f);
+	burn_spec->set_period_timer(0.25f);
+	burn_spec->set_stack_count(3);
+	component->active_effects.push_back(burn_spec);
 	component->set_attribute_base_value_by_tag(StringName("Health"), 90.0f);
 	component->add_tag(StringName("State.Ready"));
 
@@ -169,12 +200,17 @@ TEST_CASE("[ASStateSnapshot] Capture and apply component state") {
 	snapshot->capture_from_component(component);
 	component->set_attribute_base_value_by_tag(StringName("Health"), 20.0f);
 	component->remove_tag(StringName("State.Ready"));
+	component->active_effects.clear();
 	CHECK(component->get_attribute_base_value_by_tag(StringName("Health")) == doctest::Approx(20.0f));
 	CHECK_FALSE(component->has_tag(StringName("State.Ready")));
 
 	snapshot->apply_to_component(component);
 	CHECK(component->get_attribute_base_value_by_tag(StringName("Health")) == doctest::Approx(90.0f));
 	CHECK(component->has_tag(StringName("State.Ready")));
+	CHECK(component->active_effects.size() == 1);
+	CHECK(component->active_effects[0]->get_duration_remaining() == doctest::Approx(4.5f));
+	CHECK(component->active_effects[0]->get_period_timer() == doctest::Approx(0.25f));
+	CHECK(component->active_effects[0]->get_stack_count() == 3);
 	memdelete(component);
 }
 
