@@ -106,3 +106,4 @@ CMakeUserPresets.json
 /godot
 /.claude
 /.mypy_cache
+/demo/vendor/nakama-godot
