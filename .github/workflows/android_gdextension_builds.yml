@@ -75,7 +75,7 @@ jobs:
           cp gdextension/* tmp-builds/out/addons/${{ env.MODULE_NAME }}/ 2>/dev/null || true
           cp README.md README.pt.md release_note.md release_note.pt.md tmp-builds/out/addons/${{ env.MODULE_NAME }}/ 2>/dev/null || true
           cp src/icons/*.svg tmp-builds/out/addons/${{ env.MODULE_NAME }}/icons/ 2>/dev/null || true
-          find addons/${{ env.MODULE_NAME }}/bin/ -maxdepth 1 -name "*.so" -exec cp {} tmp-builds/out/addons/${{ env.MODULE_NAME }}/bin/ \;
+          find addons/${{ env.MODULE_NAME }}/bin/ -name "*.so" -exec cp {} tmp-builds/out/addons/${{ env.MODULE_NAME }}/bin/ \;
 
       - name: Cache Build for Packaging
         uses: actions/cache/save@v6
