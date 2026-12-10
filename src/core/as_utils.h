@@ -355,6 +355,7 @@ public:
 
 	// Core cache operations
 	void capture_state(ASComponent *p_component);
+	void capture_state_at_tick(ASComponent *p_component, uint32_t p_tick);
 	bool restore_state(ASComponent *p_component, uint32_t p_tick);
 	void clear();
 

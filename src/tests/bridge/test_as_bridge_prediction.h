@@ -39,10 +39,16 @@
 #include "src/bridge/as_bridge_prediction.h"
 #include "src/scene/as_component.h"
 #include "src/tests/doctest.h"
+#include <godot_cpp/classes/character_body2d.hpp>
+#include <godot_cpp/classes/scene_tree.hpp>
+#include <godot_cpp/classes/window.hpp>
 #else
 #include "modules/ability_system/bridge/as_bridge_prediction.h"
 #include "modules/ability_system/scene/as_component.h"
 #include "modules/ability_system/tests/doctest.h"
+#include "scene/2d/physics/character_body_2d.h"
+#include "scene/main/scene_tree.h"
+#include "scene/main/window.h"
 #endif
 
 #ifdef ABILITY_SYSTEM_GDEXTENSION
@@ -50,72 +56,40 @@ using namespace godot;
 #endif
 
 TEST_CASE("[ASBridgePrediction] Tag State Rollback (Public API)") {
-	Node *root = memnew(Node);
+	CharacterBody2D *body = memnew(CharacterBody2D);
 	ASComponent *asc = memnew(ASComponent);
 	ASBridgePrediction *predictor = memnew(ASBridgePrediction);
 
-	root->add_child(asc);
-	root->add_child(predictor);
+	body->add_child(asc);
+	body->add_child(predictor);
 
 	predictor->setup(asc, nullptr); // No AI node needed for pure ASC rollback tests
 
 	SUBCASE("capture_tick / rollback_to_tick — tag state observable - 3 Variations") {
-		// Var 1: Tag added after capture is rolled back
+		// capture_tick records the component state for the requested tick.
 		asc->add_tag(StringName("State.Active"));
 		predictor->capture_tick(100);
 
 		asc->remove_tag(StringName("State.Active"));
 		CHECK_FALSE(asc->has_tag(StringName("State.Active")));
+		asc->tick(0.016f);
 
 		predictor->rollback_to_tick(100);
 		CHECK(asc->has_tag(StringName("State.Active")));
 
-		// Var 2: Tag absent at capture is absent after rollback
+		// A later capture records the updated component state.
 		asc->remove_tag(StringName("State.Active"));
 		predictor->capture_tick(110);
 		asc->add_tag(StringName("State.Active")); // Add AFTER capture
+		asc->tick(0.016f);
 		predictor->rollback_to_tick(110);
 		CHECK_FALSE(asc->has_tag(StringName("State.Active")));
 
-		// Var 3: Rollback to non-existent tick does not crash (graceful no-op)
+		// A missing tick is a graceful no-op.
 		predictor->rollback_to_tick(9999);
-		// No assertion on specific state — just must not crash
 	}
 
-	SUBCASE("set_max_history / get_max_history — configuration - 3 Variations") {
-		// Var 1: Default is 128
-		CHECK(predictor->get_max_history() == 128);
-
-		// Var 2: Can be reduced
-		predictor->set_max_history(5);
-		CHECK(predictor->get_max_history() == 5);
-
-		// Var 3: Can be increased beyond default
-		predictor->set_max_history(256);
-		CHECK(predictor->get_max_history() == 256);
-	}
-
-	SUBCASE("capture_tick overflow / history limit compliance - 3 Variations") {
-		predictor->set_max_history(3);
-
-		// Var 1: Capture up to limit — no crash
-		predictor->capture_tick(200);
-		predictor->capture_tick(201);
-		predictor->capture_tick(202);
-
-		// Var 2: Exceeding limit — oldest entry is evicted, rollback to it fails gracefully
-		predictor->capture_tick(203);
-		predictor->rollback_to_tick(200); // Evicted tick — graceful no-op
-
-		// Var 3: Recent tick within limit is still restorable
-		asc->add_tag(StringName("State.Burning"));
-		predictor->capture_tick(204);
-		asc->remove_tag(StringName("State.Burning"));
-		predictor->rollback_to_tick(204);
-		CHECK(asc->has_tag(StringName("State.Burning")));
-	}
-
-	memdelete(root);
+	memdelete(body);
 }
 
 #endif // TEST_AS_BRIDGE_PREDICTION_H

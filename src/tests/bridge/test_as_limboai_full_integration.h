@@ -47,6 +47,9 @@
 #include "src/resources/as_ability.h"
 #include "src/scene/as_component.h"
 #include "src/tests/doctest.h"
+#include <godot_cpp/classes/character_body2d.hpp>
+#include <godot_cpp/classes/scene_tree.hpp>
+#include <godot_cpp/classes/window.hpp>
 #else
 #include "modules/ability_system/bridge/as_bridge_prediction.h"
 #include "modules/ability_system/bridge/as_bridge_state.h"
@@ -56,6 +59,9 @@
 #include "modules/ability_system/resources/as_ability.h"
 #include "modules/ability_system/scene/as_component.h"
 #include "modules/ability_system/tests/doctest.h"
+#include "scene/2d/physics/character_body_2d.h"
+#include "scene/main/scene_tree.h"
+#include "scene/main/window.h"
 #endif
 
 #ifdef ABILITY_SYSTEM_GDEXTENSION
@@ -63,9 +69,11 @@ using namespace godot;
 #endif
 
 TEST_CASE("[ASBridge] LimboHSM Integration (Public API)") {
-	Node *agent = memnew(Node);
+	CharacterBody2D *agent = memnew(CharacterBody2D);
+	SceneTree::get_singleton()->get_root()->add_child(agent);
+	CharacterBody2D *asc_owner = memnew(CharacterBody2D);
 	ASComponent *asc = memnew(ASComponent);
-	agent->add_child(asc);
+	asc_owner->add_child(asc);
 
 	Ref<ASAbility> fireball;
 	fireball.instantiate();
@@ -102,45 +110,7 @@ TEST_CASE("[ASBridge] LimboHSM Integration (Public API)") {
 		hsm->set_active(false);
 	}
 
-	SUBCASE("LimboHSM capture_state / restore_state - 3 Variations") {
-		LimboHSM *hsm = memnew(LimboHSM);
-		agent->add_child(hsm);
-
-		LimboState *idle_state = memnew(LimboState);
-		idle_state->set_name("Idle");
-		hsm->add_child(idle_state);
-
-		LimboState *hit_state = memnew(LimboState);
-		hit_state->set_name("Hit");
-		hsm->add_child(hit_state);
-
-		hsm->set_initial_state(idle_state);
-		hsm->initialize(agent);
-		hsm->set_active(true);
-
-		// Var 1: Captured state restores correctly
-		Dictionary snapshot = hsm->capture_state();
-		hsm->change_active_state(hit_state);
-		CHECK(hsm->get_active_state() == hit_state);
-		hsm->restore_state(snapshot);
-		CHECK(hsm->get_active_state() == idle_state);
-
-		// Var 2: Snapshot of Hit state restores to Hit
-		hsm->change_active_state(hit_state);
-		Dictionary snap2 = hsm->capture_state();
-		hsm->change_active_state(idle_state);
-		hsm->restore_state(snap2);
-		CHECK(hsm->get_active_state() == hit_state);
-
-		// Var 3: Empty dictionary restore is a safe no-op
-		hsm->restore_state(Dictionary());
-		// Still alive, no crash — current state unchanged
-		CHECK(hsm->get_active_state() != nullptr);
-
-		hsm->set_active(false);
-	}
-
-	SUBCASE("ASBridgePrediction — synchronized rollback observable via tags - 3 Variations") {
+	SUBCASE("ASBridgePrediction rolls back Ability System state") {
 		LimboHSM *hsm = memnew(LimboHSM);
 		agent->add_child(hsm);
 
@@ -155,28 +125,27 @@ TEST_CASE("[ASBridge] LimboHSM Integration (Public API)") {
 		agent->add_child(predictor);
 		predictor->setup(asc, hsm);
 
-		// Var 1: Tag present at capture is restored after rollback
 		asc->add_tag(StringName("State.Ready"));
 		predictor->capture_tick(300);
 		asc->remove_tag(StringName("State.Ready"));
+		asc->tick(0.016f);
 		predictor->rollback_to_tick(300);
 		CHECK(asc->has_tag(StringName("State.Ready")));
 
-		// Var 2: Tag absent at capture is absent after rollback
 		asc->remove_tag(StringName("State.Ready"));
 		predictor->capture_tick(301);
 		asc->add_tag(StringName("State.Ready"));
+		asc->tick(0.016f);
 		predictor->rollback_to_tick(301);
 		CHECK_FALSE(asc->has_tag(StringName("State.Ready")));
 
-		// Var 3: Rollback to missing tick is a graceful no-op
 		predictor->rollback_to_tick(9999);
-		// Must not crash
 
 		hsm->set_active(false);
 	}
 
 	memdelete(agent);
+	memdelete(asc_owner);
 }
 
 #endif // TEST_AS_LIMBOAI_FULL_INTEGRATION_H

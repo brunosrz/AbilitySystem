@@ -1,0 +1,43 @@
+name: Install AbilitySystem module sources
+description: Copy the contents of src into the Zyris module root without Git metadata.
+inputs:
+  module:
+    description: Module directory name
+    required: false
+    default: ability_system
+runs:
+  using: composite
+  steps:
+    - name: Copy module source tree
+      shell: bash
+      env:
+        MODULE_NAME: ${{ inputs.module }}
+      run: |
+        python - <<'PY'
+        import os
+        import shutil
+        from pathlib import Path
+
+        shutil.copytree(
+            Path("src"),
+            Path("zyris/modules") / os.environ["MODULE_NAME"],
+            dirs_exist_ok=True,
+            ignore=shutil.ignore_patterns(".git"),
+        )
+        shutil.copytree(
+            Path("src/compat/godot"),
+            Path("zyris"),
+            dirs_exist_ok=True,
+            ignore=shutil.ignore_patterns(".git"),
+        )
+
+        blackboard_editor = (
+            Path("zyris/modules")
+            / os.environ["MODULE_NAME"]
+            / "limboai/editor/blackboard_plan_editor.cpp"
+        )
+        if blackboard_editor.is_file():
+            source = blackboard_editor.read_text(encoding="utf-8")
+            source = source.replace("InputClassEnums::", "Input::")
+            blackboard_editor.write_text(source, encoding="utf-8")
+        PY

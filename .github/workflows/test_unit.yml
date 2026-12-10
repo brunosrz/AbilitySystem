@@ -22,14 +22,6 @@ jobs:
         shell: bash
         run: grep -v '^#' deps.env | grep -v '^$' >> "$GITHUB_ENV"
 
-      - name: Checkout godot-cpp
-        uses: actions/checkout@v7.0.1
-        with:
-          repository: godotengine/godot-cpp
-          ref: ${{ env.GODOT_CPP_API_VERSION }}
-          path: godot-cpp
-          submodules: recursive
-
       - name: Setup godot-cpp
         uses: ./godot-cpp/.github/actions/setup-godot-cpp
         with:
@@ -39,7 +31,7 @@ jobs:
         shell: bash
         run: |
           echo "=== Building godot-cpp ==="
-          scons -C godot-cpp platform=linux arch=x86_64 target=editor -j$(nproc) 2>&1 | tail -50
+          scons -C godot-cpp platform=linux arch=x86_64 target=editor api_version=${GODOT_GDEXTENSION_API_VERSION} -j$(nproc) 2>&1 | tail -50
 
           # Verify gdvirtual.gen.inc was generated (it's in include subdirectory)
           if [ ! -f "godot-cpp/gen/include/godot_cpp/core/gdvirtual.gen.inc" ]; then
@@ -61,7 +53,7 @@ jobs:
         run: |
           # Create symlink for generated godot_cpp headers so includes work correctly
           if [ ! -d "godot_cpp" ]; then
-            ln -s godot-cpp/gen/godot_cpp godot_cpp
+            ln -s godot-cpp/gen/include/godot_cpp godot_cpp
           fi
 
       - name: Build GDExtension Unit Tests
@@ -127,16 +119,27 @@ jobs:
             exit 1
           fi
 
+          sed -i 's|res://addons/ability_system/bin/libability_system.linux.editor.x86_64.so|res://addons/ability_system/bin/test-unit/libability_system.linux.editor.x86_64.so|' addons/ability_system/ability_system.gdextension
+          cp addons/ability_system/ability_system.gdextension test_project/addons/ability_system/
+
           # GDScript runner that hooks into the C++ `AbilitySystem::run_tests()`
           echo '
           extends SceneTree
-          func _init():
+          func _initialize():
               print("Firing AS Unit Tests...")
-              if not ClassDB.class_exists("AbilitySystem"):
+              var status = GDExtensionManager.load_extension("res://addons/ability_system/ability_system.gdextension")
+              if status != GDExtensionManager.LOAD_STATUS_OK:
+                  print("ERROR: AbilitySystem GDExtension failed to load: ", status)
+                  quit(1)
+                  return
+              var ability_system = Engine.get_singleton("AbilitySystem")
+              if not ability_system:
                   print("ERROR: AbilitySystem class not found!")
                   quit(1)
-              var result = AbilitySystem.run_tests()
-              quit(result)
+                  return
+              call_deferred("_run_tests", ability_system)
+          func _run_tests(ability_system):
+              quit(ability_system.run_tests())
           ' > test_project/run_tests.gd
 
           # Run headless tests using the standalone engine loading the GDExtension DLL

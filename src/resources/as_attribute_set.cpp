@@ -284,21 +284,29 @@ void ASAttributeSet::_apply_drivers_for_source(const StringName &p_source, float
 
 void ASAttributeSet::add_modifier(const StringName &p_name, float p_value, ModifierType p_type) {
 	if (attributes.has(p_name)) {
+		Ref<ASAttribute> definition = _find_attribute_by_name(p_name);
+		if (definition.is_null()) {
+			return;
+		}
 		if (p_type == MODIFIER_ADD) {
-			attributes[p_name].current_value += p_value;
+			attributes[p_name].current_value = definition->clamp_value(attributes[p_name].current_value + p_value);
 		} else if (p_type == MODIFIER_MULTIPLY) {
-			attributes[p_name].current_value *= p_value;
+			attributes[p_name].current_value = definition->clamp_value(attributes[p_name].current_value * p_value);
 		}
 	}
 }
 
 void ASAttributeSet::remove_modifier(const StringName &p_name, float p_value, ModifierType p_type) {
 	if (attributes.has(p_name)) {
+		Ref<ASAttribute> definition = _find_attribute_by_name(p_name);
+		if (definition.is_null()) {
+			return;
+		}
 		if (p_type == MODIFIER_ADD) {
-			attributes[p_name].current_value -= p_value;
+			attributes[p_name].current_value = definition->clamp_value(attributes[p_name].current_value - p_value);
 		} else if (p_type == MODIFIER_MULTIPLY) {
 			if (p_value != 0) {
-				attributes[p_name].current_value /= p_value;
+				attributes[p_name].current_value = definition->clamp_value(attributes[p_name].current_value / p_value);
 			}
 		}
 	}

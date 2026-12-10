@@ -6,9 +6,6 @@ on:
       plugin-version:
         required: true
         type: string
-      godot-cpp-version:
-        required: true
-        type: string
   workflow_dispatch:
 
 jobs:
@@ -36,14 +33,6 @@ jobs:
       - name: Install multilib support
         if: ${{ matrix.arch == 'x86_32' }}
         run: sudo apt-get update && sudo apt-get install -y gcc-multilib g++-multilib
-
-      - name: Fetch godot-cpp
-        uses: actions/checkout@v7.0.1
-        with:
-          repository: godotengine/godot-cpp
-          ref: ${{ inputs.godot-cpp-version }}
-          path: godot-cpp
-          submodules: recursive
 
 
       - name: Setup godot-cpp
@@ -83,7 +72,7 @@ jobs:
           cp gdextension/* tmp-builds/out/addons/${{ env.MODULE_NAME }}/ 2>/dev/null || true
           cp README.md README.pt.md release_note.md release_note.pt.md tmp-builds/out/addons/${{ env.MODULE_NAME }}/ 2>/dev/null || true
           cp src/icons/*.svg tmp-builds/out/addons/${{ env.MODULE_NAME }}/icons/ 2>/dev/null || true
-          find addons/${{ env.MODULE_NAME }}/bin/ -maxdepth 1 -name "*.so" -exec cp {} tmp-builds/out/addons/${{ env.MODULE_NAME }}/bin/ \;
+          find addons/${{ env.MODULE_NAME }}/bin/ -name "*.so" -exec cp {} tmp-builds/out/addons/${{ env.MODULE_NAME }}/bin/ \;
 
       - name: Cache Build for Packaging
         uses: actions/cache/save@v6

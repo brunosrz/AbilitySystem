@@ -58,54 +58,41 @@ Help(opts.GenerateHelpText(localEnv))
 
 env = localEnv.Clone()
 
-if not (os.path.isdir("godot-cpp") and os.listdir("godot-cpp")):
-    print(
-        "godot-cpp is not available within this folder, as Git submodules haven't been initialized."
-    )
+if not os.path.isfile("godot-cpp/SConstruct"):
+    print("godot-cpp is missing. Run 'git submodule update --init --recursive'.")
     sys.exit(1)
 
-# --- godot-cpp Automatic Patching (CI Resilience) ---
-gcpp_tool_path = "godot-cpp/tools/godotcpp.py"
-if os.path.exists(gcpp_tool_path):
-    with open(gcpp_tool_path, "r") as f:
-        content = f.read()
-    new_content = content.replace("env.NoCache(library)", "# env.NoCache(library)")
-    new_content = new_content.replace(
-        "env.NoCache(bindings)", "# env.NoCache(bindings)"
-    )
-    if new_content != content:
-        with open(gcpp_tool_path, "w") as f:
-            f.write(new_content)
+if not os.path.isfile("src/limboai/SConstruct"):
+    print("LimboAI is missing. Run 'git submodule update --init --recursive'.")
+    sys.exit(1)
 
-gcpp_sconstruct_path = "godot-cpp/SConstruct"
-if os.path.exists(gcpp_sconstruct_path):
-    with open(gcpp_sconstruct_path, "r") as f:
-        content = f.read()
-    if 'Decider("MD5")' not in content:
-        lines = content.splitlines()
-        insert_idx = 0
-        for i, line in enumerate(lines):
-            if (
-                not line.startswith("#")
-                and not line.startswith("import")
-                and not line.startswith("sys.path")
-                and line.strip()
-            ):
-                insert_idx = i
-                break
-        lines.insert(
-            insert_idx,
-            'Decider("MD5")\nif "env" in globals() or "env" in locals():\n    env.Decider("MD5")\n',
-        )
-        with open(gcpp_sconstruct_path, "w") as f:
-            f.write("\n".join(lines))
+godot_extension_api_version = "4.6"
+with open("deps.env", "r", encoding="utf-8") as deps_file:
+    for line in deps_file:
+        if line.startswith("GODOT_GDEXTENSION_API_VERSION="):
+            godot_extension_api_version = line.split("=", 1)[1].strip()
+            break
 
-# --- Godot-CCP Build (Isolated from AS defines) ---
+# --- godot-cpp Build (Isolated from AS defines) ---
 gcpp_env = env.Clone()
-env = SConscript("godot-cpp/SConstruct", {"env": gcpp_env, "customs": customs})
+env = SConscript(
+    "godot-cpp/SConstruct",
+    {
+        "env": gcpp_env,
+        "customs": customs,
+        "api_version": godot_extension_api_version,
+    },
+)
+env.AppendUnique(CPPPATH=["godot-cpp/gen/include"])
 
 # Now add AS-specific defines to the returned environment
-env.Append(CPPPATH=[".", "src"])
+if env["platform"] in ["macos", "ios"]:
+    # The project root contains a plain-text `version` file. Keep it out of
+    # angle-bracket header lookup so libc++ can include its standard <version>.
+    env.Append(CPPFLAGS=["-iquote", "."])
+    env.Append(CPPPATH=["src"])
+else:
+    env.Append(CPPPATH=[".", "src"])
 env.Append(CPPDEFINES=["ABILITY_SYSTEM_GDEXTENSION"])
 
 # --- Object Directory and Define Selection ---
@@ -139,7 +126,7 @@ if tests_arg != "no":
     sources += Glob(f"src/{bin_prefix}/tests/*.cpp")
 
 # --- LimboAI Integration ---
-if os.path.isdir("src/limboai"):
+if os.path.isfile("src/limboai/SConstruct"):
     # Integrated sources into AS binary using the dynamic bin prefix
     env.VariantDir(f"src/{bin_prefix}/limboai", "src/limboai", duplicate=0)
     limbo_sources = Glob(f"src/{bin_prefix}/limboai/*.cpp")
@@ -161,42 +148,9 @@ if os.path.isdir("src/limboai"):
     limbo_sources += Glob(f"src/{bin_prefix}/limboai/util/*.cpp")
 
     sources += limbo_sources
-    env.Append(CPPDEFINES=["LIMBOAI_SUBMODULE_BUILD"])
     env.Append(CPPPATH=["src/limboai"])
     env.Append(CPPDEFINES=["LIMBOAI_GDEXTENSION"])
     env.Append(CPPDEFINES=[("limboai_init", "limboai_init_unused")])
-
-    # --- LimboAI Automatic Patching (CI Resilience) ---
-    limboai_variant_cpp = os.path.join("src", "limboai", "compat", "variant.cpp")
-    if os.path.exists(limboai_variant_cpp):
-        with open(limboai_variant_cpp, "r") as f:
-            variant_content = f.read()
-        if "ABILITY_SYSTEM_GDEXTENSION" not in variant_content:
-            patched = variant_content.replace(
-                '#include "variant.h"',
-                "#if defined(ABILITY_SYSTEM_GDEXTENSION)\n"
-                "#include <godot_cpp/classes/ref.hpp>\n"
-                "#include <godot_cpp/classes/ref_counted.hpp>\n"
-                "#endif // ABILITY_SYSTEM_GDEXTENSION\n"
-                '#include "variant.h"',
-            )
-            if patched != variant_content:
-                with open(limboai_variant_cpp, "w") as f:
-                    f.write(patched)
-
-    limboai_variant_h = os.path.join("src", "limboai", "compat", "variant.h")
-    if os.path.exists(limboai_variant_h):
-        with open(limboai_variant_h, "r") as f:
-            variant_h_content = f.read()
-        if "ABILITY_SYSTEM_GDEXTENSION" not in variant_h_content:
-            patched_h = variant_h_content.replace(
-                "#ifdef LIMBOAI_GDEXTENSION\n",
-                "#if defined(LIMBOAI_GDEXTENSION) || defined(ABILITY_SYSTEM_GDEXTENSION)\n",
-                1,
-            )
-            if patched_h != variant_h_content:
-                with open(limboai_variant_h, "w") as f:
-                    f.write(patched_h)
 
     # Generate LimboAI version header
     sys.path.append("src/limboai")
@@ -223,6 +177,10 @@ if env["target"] in ["editor"]:
     except AttributeError:
         pass
 
+# Make extension compilation wait for generated godot-cpp headers during parallel builds.
+objects = env.SharedObject(sources)
+env.Depends(objects, "godot-cpp/gen/include/godot_cpp/classes/object.hpp")
+
 # --- Target Definition ---
 suffix = env["suffix"].replace(".dev", "").replace(".universal", "")
 lib_filename = "{}{}{}{}".format(
@@ -230,8 +188,8 @@ lib_filename = "{}{}{}{}".format(
 )
 
 library = env.SharedLibrary(
-    "addons/ability_system/bin/{}".format(lib_filename),
-    source=sources,
+    "addons/ability_system/{}/{}".format(bin_prefix, lib_filename),
+    source=objects,
 )
 
 # --- Post-Build / Sync ---

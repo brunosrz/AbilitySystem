@@ -57,22 +57,12 @@ jobs:
         timeout-minutes: 2
         run: |
           echo "🎮 Starting Singleplayer Demo..."
-          ./dist/demo_client/demo_linux_client --headless 2>&1 | tee singleplayer_test.log &
-          CLIENT_PID=$!
-
-          # Give client time to start and verify it doesn't crash immediately
-          sleep 5
-
-          # Check if process is still running
-          if kill -0 $CLIENT_PID 2>/dev/null; then
-            echo "✅ Singleplayer demo started successfully"
-            kill $CLIENT_PID 2>/dev/null || true
-            wait $CLIENT_PID 2>/dev/null || true
-          else
-            echo "❌ Singleplayer demo crashed on startup"
-            cat singleplayer_test.log
+          ./dist/demo_client/demo_linux_client --headless --quit-after 300 2>&1 | tee singleplayer_test.log
+          if grep -Eq "SCRIPT ERROR|Parse Error|Failed to load script" singleplayer_test.log; then
+            echo "❌ Singleplayer demo reported script errors"
             exit 1
           fi
+          echo "✅ Singleplayer demo started and exited cleanly"
 
       - name: Upload Singleplayer Test Log
         if: always()

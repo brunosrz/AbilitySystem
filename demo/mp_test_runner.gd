@@ -11,7 +11,10 @@ var test_results = {}
 var simulated_latency_ms: int = 0
 var rpc_delay_queue: Array = []
 
-func _init():
+func _initialize():
+	call_deferred("_start_runner")
+
+func _start_runner() -> void:
 	print("[MP-RUNNER] Starting AbilitySystem Test Runner...")
 
 	# Get player configuration from environment
@@ -49,22 +52,16 @@ func _setup_network(player_id: int) -> void:
 # Server mode: Listen for clients and coordinate tests
 func _server_mode() -> void:
 	print("[MP-RUNNER] Starting in SERVER mode...")
-
-	var peer = ENetMultiplayerPeer.new()
-	var port_env = OS.get_environment("MP_SERVER_PORT")
-	var port = int(port_env) if port_env else 7777
-	var max_peers = 11  # 1 server + 10 clients
-
-	var error = peer.create_server(port, max_peers)
-	if error != OK:
-		print("[ERROR] Failed to create server: %d" % error)
+	var manager = get_root().get_node_or_null("MultiplayerGameManager")
+	if manager == null or manager.multiplayer.multiplayer_peer == null:
+		print("[ERROR] MultiplayerGameManager did not start the server")
 		quit(1)
+		return
 
-	get_root().multiplayer.multiplayer_peer = peer
-	get_root().multiplayer.peer_connected.connect(_on_peer_connected)
-	get_root().multiplayer.peer_disconnected.connect(_on_peer_disconnected)
-
-	print("[MP-RUNNER] Server listening on 127.0.0.1:%d" % port)
+	var multiplayer_api = manager.multiplayer
+	multiplayer_api.peer_connected.connect(_on_peer_connected)
+	multiplayer_api.peer_disconnected.connect(_on_peer_disconnected)
+	print("[MP-RUNNER] Server listening on 127.0.0.1:%d" % manager.server_port)
 	print("[MP-RUNNER] Waiting for all 10 clients to connect...")
 
 	# Await all clients to connect
@@ -78,36 +75,21 @@ func _server_mode() -> void:
 # Client mode: Connect to server and run tests
 func _client_mode(player_id: int) -> void:
 	print("[MP-RUNNER] Starting in CLIENT mode (Player %d)..." % player_id)
+	var manager = get_root().get_node_or_null("MultiplayerGameManager")
+	if manager == null:
+		print("[ERROR] MultiplayerGameManager autoload is missing")
+		quit(1)
+		return
 
-	var host = OS.get_environment("MP_SERVER_HOST") if OS.get_environment("MP_SERVER_HOST") else "127.0.0.1"
-	var port_env = OS.get_environment("MP_SERVER_PORT")
-	var port = int(port_env) if port_env else 7777
-	var max_retries = 5
+	var multiplayer_api = manager.multiplayer
+	multiplayer_api.connected_to_server.connect(_on_connected_to_server)
+	multiplayer_api.server_disconnected.connect(_on_server_disconnected)
+	if await _wait_for_connection(multiplayer_api):
+		print("[MP-RUNNER] Successfully connected to server!")
+		_run_multiplayer_tests()
+		return
 
-	for attempt in range(max_retries):
-		print("[MP-RUNNER] Connecting to %s:%d (attempt %d/%d)..." % [host, port, attempt + 1, max_retries])
-
-		var peer = ENetMultiplayerPeer.new()
-		var error = peer.create_client(host, port)
-
-		if error != OK:
-			print("[WARN] Connection attempt %d failed: %d" % [attempt + 1, error])
-			if attempt < max_retries - 1:
-				await create_timer(0.5).timeout
-			continue
-
-		get_root().multiplayer.multiplayer_peer = peer
-		get_root().multiplayer.connected_to_server.connect(_on_connected_to_server)
-		get_root().multiplayer.server_disconnected.connect(_on_server_disconnected)
-
-		# Wait for connection
-		if await _wait_for_connection():
-			print("[MP-RUNNER] Successfully connected to server!")
-			_run_multiplayer_tests()
-			return
-
-	# All retry attempts failed
-	print("[ERROR] Failed to connect after %d attempts" % max_retries)
+	print("[ERROR] Failed to connect to server")
 	quit(1)
 
 # Peer connection handlers
@@ -133,7 +115,7 @@ func _wait_for_all_clients() -> bool:
 	var elapsed = 0.0
 
 	while len(connected_peers) < expected_peers:
-		await root.process_frame
+		await process_frame
 		elapsed += 0.016  # Approximate delta time (60 FPS)
 
 		if int(elapsed) % 5 == 0 and elapsed > 0:
@@ -147,12 +129,11 @@ func _wait_for_all_clients() -> bool:
 	return true
 
 # Wait for server connection (client-side)
-func _wait_for_connection() -> bool:
+func _wait_for_connection(multiplayer_api: MultiplayerAPI) -> bool:
 	var timeout = 30.0
 	var elapsed = 0.0
-
-	while not get_root().multiplayer.is_connected_to_server():
-		await root.process_frame
+	while multiplayer_api.multiplayer_peer == null or multiplayer_api.multiplayer_peer.get_connection_status() != MultiplayerPeer.CONNECTION_CONNECTED:
+		await process_frame
 		elapsed += 0.016  # Approximate delta time (60 FPS)
 
 		if elapsed > timeout:
@@ -178,7 +159,7 @@ func _run_multiplayer_tests() -> void:
 	print("[MP-RUNNER] Tests completed with code %d" % result)
 
 	# Brief delay for log flush
-	await root.process_frame
+	await process_frame
 
 	quit(result)
 

@@ -32,7 +32,7 @@ jobs:
         run: |
           mkdir -p demo/addons/ability_system
           ARTIFACTS=$(gh api repos/${{ github.repository }}/actions/runs/${{ github.run_id }}/artifacts)
-          PLUGIN_ARTIFACT=$(echo $ARTIFACTS | jq -r '.artifacts[] | select(.name | startswith("${{ env.PROJECT_ID }}+v")) | .id' | head -1)
+          PLUGIN_ARTIFACT=$(echo "$ARTIFACTS" | jq -r '.artifacts[] | select(.name | endswith(".gdextension.zip")) | .id' | head -1)
 
           if [ -z "$PLUGIN_ARTIFACT" ]; then
             echo "Error: Could not find plugin artifact"
@@ -43,8 +43,18 @@ jobs:
           unzip -q -o plugin.zip -d demo/addons/ability_system/
           rm plugin.zip
 
-          if [ ! -f "demo/addons/ability_system/plugin.cfg" ]; then
+          if [ ! -f "demo/addons/ability_system/ability_system/plugin.cfg" ]; then
             echo "Error: Plugin not properly extracted"
+            find demo/addons/ability_system -maxdepth 3 -type f | head -50
+            exit 1
+          fi
+
+          mv demo/addons/ability_system/ability_system/* demo/addons/ability_system/
+          rmdir demo/addons/ability_system/ability_system
+
+          if [ ! -f "demo/addons/ability_system/bin/libability_system.linux.editor.x86_64.so" ]; then
+            echo "Error: Linux editor library is missing from the packaged plugin"
+            find demo/addons/ability_system/bin -maxdepth 1 -type f -printf '%f\n' | sort
             exit 1
           fi
 
@@ -52,34 +62,36 @@ jobs:
       - name: Download Godot Engine
         shell: bash
         run: |
+          GODOT_VERSION="${GODOT_VERSION_FOR_EXPORT}"
           mkdir -p godot-bin
           cd godot-bin
-          # Download Godot 4.6.1 Linux binary (headless)
-          wget -q --timeout=30 --tries=3 https://github.com/godotengine/godot-releases/releases/download/4.6.1-stable/Godot_v4.6.1-stable_linux.x86_64.zip
+          wget -q --timeout=30 --tries=3 "${GODOT_RELEASES_URL}/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_linux.x86_64.zip"
           if [ $? -ne 0 ]; then
             echo "Primary download failed, trying mirror..."
-            wget -q --timeout=30 --tries=3 https://downloads.tuxfamily.org/godotengine/4.6.1/Godot_v4.6.1-stable_linux.x86_64.zip
+            wget -q --timeout=30 --tries=3 "https://downloads.tuxfamily.org/godotengine/${GODOT_VERSION%-*}/Godot_v${GODOT_VERSION}_linux.x86_64.zip"
           fi
-          unzip -q Godot_v4.6.1-stable_linux.x86_64.zip
-          chmod +x Godot_v4.6.1-stable_linux.x86_64
+          unzip -q "Godot_v${GODOT_VERSION}_linux.x86_64.zip"
+          chmod +x "Godot_v${GODOT_VERSION}_linux.x86_64"
           cd ..
-          echo "GODOT_BIN=$(pwd)/godot-bin/Godot_v4.6.1-stable_linux.x86_64" >> "$GITHUB_ENV"
+          echo "GODOT_BIN=$(pwd)/godot-bin/Godot_v${GODOT_VERSION}_linux.x86_64" >> "$GITHUB_ENV"
 
       - name: Download Export Templates
         shell: bash
         run: |
-          TEMPLATES_DIR="$HOME/.local/share/godot/export_templates/4.6.1.stable"
+          GODOT_VERSION="${GODOT_VERSION_FOR_EXPORT}"
+          GODOT_VERSION_CLEAN="${GODOT_VERSION%-*}"
+          TEMPLATES_DIR="$HOME/.local/share/godot/export_templates/${GODOT_VERSION_CLEAN}.stable"
           mkdir -p "$TEMPLATES_DIR"
 
           cd /tmp
-          wget -q --timeout=30 --tries=3 https://github.com/godotengine/godot-releases/releases/download/4.6.1-stable/Godot_v4.6.1-stable_export-templates.tpz
+          wget -q --timeout=30 --tries=3 "${GODOT_RELEASES_URL}/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_export_templates.tpz"
           if [ $? -ne 0 ]; then
             echo "Primary download failed, trying mirror..."
-            wget -q --timeout=30 --tries=3 https://downloads.tuxfamily.org/godotengine/4.6.1/Godot_v4.6.1-stable_export-templates.tpz
+            wget -q --timeout=30 --tries=3 "https://downloads.tuxfamily.org/godotengine/${GODOT_VERSION_CLEAN}/Godot_v${GODOT_VERSION}_export_templates.tpz"
           fi
 
-          unzip -q -o Godot_v4.6.1-stable_export-templates.tpz -d "$TEMPLATES_DIR"
-          rm -f Godot_v4.6.1-stable_export-templates.tpz
+          unzip -q -o "Godot_v${GODOT_VERSION}_export_templates.tpz" -d "$TEMPLATES_DIR"
+          rm -f "Godot_v${GODOT_VERSION}_export_templates.tpz"
 
           if [ -d "$TEMPLATES_DIR/templates" ]; then
             mv "$TEMPLATES_DIR/templates/"* "$TEMPLATES_DIR/" 2>/dev/null || true
@@ -111,21 +123,36 @@ jobs:
           platform="Linux/X11"
           runnable=true
           export_filter="all_resources"
+          include_filter=""
+          exclude_filter=""
+          export_files=[]
           export_path="../../artifacts/demo_linux_client"
+          [preset.1.options]
+          application/run/main_scene="res://ui/user_registration.tscn"
 
           [preset.2]
           name="macOS"
           platform="macOS"
           runnable=true
           export_filter="all_resources"
+          include_filter=""
+          exclude_filter=""
+          export_files=[]
           export_path="../../artifacts/demo_macos_client"
+          [preset.2.options]
+          application/run/main_scene="res://ui/user_registration.tscn"
 
           [preset.3]
           name="Android"
           platform="Android"
           runnable=true
           export_filter="all_resources"
+          include_filter=""
+          exclude_filter=""
+          export_files=[]
           export_path="../../artifacts/demo_android_client.apk"
+          [preset.3.options]
+          application/run/main_scene="res://ui/user_registration.tscn"
           EOF
 
       - name: 📦 Create Artifacts Directory
@@ -141,7 +168,7 @@ jobs:
           ${{ env.GODOT_BIN }} --headless --path . --export-release "Windows Desktop" ../artifacts/demo_windows_client.exe
 
           echo "🔨 Building Linux Client..."
-          ${{ env.GODOT_BIN }} --headless --path . --export-release "Linux/X11" ../artifacts/demo_linux_client
+          ${{ env.GODOT_BIN }} --headless --path . --export-release "Linux" ../artifacts/demo_linux_client
 
           echo "🔨 Building macOS Client..."
           ${{ env.GODOT_BIN }} --headless --path . --export-release "macOS" ../artifacts/demo_macos_client
@@ -161,6 +188,10 @@ jobs:
           [preset.0]
           name="Windows Server"
           platform="Windows Desktop"
+          export_filter="all_resources"
+          include_filter=""
+          exclude_filter=""
+          export_files=[]
           export_path="../../artifacts/demo_windows_server.exe"
           [preset.0.options]
           application/run/main_scene="res://server/server.tscn"
@@ -168,6 +199,10 @@ jobs:
           [preset.1]
           name="Linux Server"
           platform="Linux/X11"
+          export_filter="all_resources"
+          include_filter=""
+          exclude_filter=""
+          export_files=[]
           export_path="../../artifacts/demo_linux_server"
           [preset.1.options]
           application/run/main_scene="res://server/server.tscn"
@@ -175,6 +210,10 @@ jobs:
           [preset.2]
           name="macOS Server"
           platform="macOS"
+          export_filter="all_resources"
+          include_filter=""
+          exclude_filter=""
+          export_files=[]
           export_path="../../artifacts/demo_macos_server"
           [preset.2.options]
           application/run/main_scene="res://server/server.tscn"
@@ -182,10 +221,16 @@ jobs:
           [preset.3]
           name="Android Server"
           platform="Android"
+          export_filter="all_resources"
+          include_filter=""
+          exclude_filter=""
+          export_files=[]
           export_path="../../artifacts/demo_android_server.apk"
           [preset.3.options]
           application/run/main_scene="res://server/server.tscn"
           EOF
+
+          mv export_presets_server.cfg export_presets.cfg
 
           echo "🔨 Building Windows Server..."
           ${{ env.GODOT_BIN }} --headless --path . --export-release "Windows Server" ../artifacts/demo_windows_server.exe
@@ -255,7 +300,7 @@ jobs:
           ```
 
           ## Build Info
-          - Godot Version: 4.6.1
+          - Godot Version: ${{ env.GODOT_VERSION_FOR_EXPORT }}
           - Built on: ${{ runner.os }}
           - Build Date: ${{ github.event.head_commit.timestamp }}
           EOF

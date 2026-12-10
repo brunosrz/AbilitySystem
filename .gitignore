@@ -102,7 +102,6 @@ CMakeUserPresets.json
 *.exe
 *.ilk
 
-/godot-cpp
 *.txt
 !requirements.txt
 
@@ -113,7 +112,6 @@ CMakeUserPresets.json
 /build
 /tests-godot
 /tmp-integration-dl
-/limboai
 *.tmp
 /godot
 /.claude
