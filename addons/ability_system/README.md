@@ -1,308 +1,484 @@
 <p align="center">
-  <img src="doc/images/logo.svg" width="600" alt="Ability System Logo">
+  <img src="https://raw.githubusercontent.com/brunosrz/AbilitySystem/master/doc/images/logo.svg" width="600" alt="Ability System Logo">
 </p>
-<br/>
 
-# Ability System - Data-Driven Abilities for Godot 4.x
+# Ability System
 
-[![Godot Engine](https://img.shields.io/badge/Godot-4.6-blue?logo=godot-engine&logoColor=white)](https://godotengine.org)
-[![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+Data-driven abilities, attributes, effects, tags, events, and delivery nodes for Godot projects.
 
-> [!TIP]
-> **Leia isto em outros idiomas / Read this in other languages:**
-> [**Português**](README.pt.md) | [**English**](README.md)
+The source repository is [github.com/brunosrz/AbilitySystem](https://github.com/brunosrz/AbilitySystem).
 
-**Ability System** (AS) is a powerful framework for creating modular combat, abilities, and attributes. Designed to scale from simple mechanics to complex RPG systems — all with high C++ performance and modular architecture.
+The public API is documented in the class XML files under [`src/doc_classes/`](https://github.com/brunosrz/AbilitySystem/tree/master/src/doc_classes).
 
----
+Rendered class pages are available in the [generated reference](https://github.com/brunosrz/AbilitySystem/tree/master/doc/source/classes).
 
-## 📦 Installation
+[Português](README.pt.md) · [Releases](https://github.com/brunosrz/AbilitySystem/releases) · [LLM usage guide](https://github.com/brunosrz/AbilitySystem/blob/master/LLM.md)
 
-1. Download the latest `ability-system-plugin.zip` from [Releases](https://github.com/brunosrz/AbilitySystem/releases/download/v0.1.0/ability-system+v0.1.0-dev.gdextension.zip).
-2. Extract and copy the `addons/ability_system` folder to your project's `addons/` directory.
-3. Restart Godot and go to **Project > Project Settings > Plugins** to enable the "Ability System" plugin. This activates the Tag Editor and custom Inspector features.
+## Choose a distribution
 
----
+The project provides two ways to consume Ability System.
 
-## 🧬 High Scalability Systems
+They share the gameplay concepts and source implementation.
 
-This framework introduces advanced concepts to decouple game logic:
+Do not assume every class or API is identical in every engine build.
 
-- **Ability Phases**: Divide your abilities into stages like `Windup`, `Execution`, and `Recovery`. Manage durations and specific effects for each phase natively.
-- **AS Events**: Transient triggers that carry data (`ASEventTag`). Perfect for communicating impacts, UI interactions, or animation triggers without polluting the character's state.
-- **Events Historical**: Short-term memory for events that occurred recently, allowing abilities and effects to query the immediate past (e.g., "If blocked an attack in the last 0.5s").
+### Godot GDExtension plugin
 
----
+Use the compiled plugin in `addons/ability_system` with a standard Godot build.
 
-## 🛠️ Dual Build Architecture
+Download a plugin package from [Releases](https://github.com/brunosrz/AbilitySystem/releases).
 
-This project is uniquely engineered to support **Dual Compilation**, serving both the core engine development and the plugin ecosystem:
+Copy its `addons/ability_system` directory into the same path in your Godot project.
 
-- **Zyris Engine (Native):** This framework is a core native component of the **Zyris Engine**. Development in this repository allows for centralized automation and rigorous validation. Once stabilized, the code is officially integrated into the Zyris Engine's `master` branch.
-- **GDExtension (Plugin):** A dynamic library version for standard Godot 4.x projects. It provides 100% logic parity without requiring engine recompilation, ideal for projects using the official Godot distribution.
+Open **Project > Project Settings > Plugins**.
 
-A unified C++ codebase powers both versions, using a robust preprocessor system (`#ifdef ABILITY_SYSTEM_GDEXTENSION`) to manage integration differences while maintaining a single source of truth for the logic.
+Enable **AbilitySystem**.
 
-### Build from source
+The plugin requires binaries compatible with the Godot API targeted by that package.
 
-The C++ dependencies are pinned as Git submodules in this repository. Clone them with the project, or initialize them before building:
+The source repository currently targets the Godot 4.6 GDExtension API.
+
+Each release asset is the source of truth for the binaries it actually contains.
+
+Check the release files before selecting an operating system, architecture, or export target.
+
+Do not infer availability from a workflow name or from another release's assets.
+
+### Zyris Engine native module
+
+Use a Zyris Engine build that includes the Ability System native module.
+
+Follow the module setup and build instructions for that Zyris Engine checkout.
+
+Do not install the GDExtension plugin into a project that already uses the native module.
+
+The engine checkout determines which Ability System revision and APIs are available.
+
+Use the XML files and source revision corresponding to that engine checkout.
+
+If the engine's module source differs from this repository, prefer the engine's checked-in source.
+
+### Selecting the correct path
+
+Choose the distribution before following installation or build instructions.
+
+For a normal Godot download, the GDExtension plugin is the relevant path.
+
+For a custom Zyris Engine build with the native module, use the engine module path.
+
+Do not load two copies of the Ability System into the same project.
+
+The plugin and module are alternative integrations of the system.
+
+## What the system provides
+
+Ability System organizes gameplay rules into resources and runtime components.
+
+It provides typed tags, attribute definitions, abilities, effects, events, cues, and delivery helpers.
+
+The API exposes class-specific operations for configuring and running those objects.
+
+The system does not choose your game's attributes, tag vocabulary, combat rules, or network protocol.
+
+Those remain decisions for the consuming game.
+
+### Main classes
+
+| Class             | Role                                                                                  |
+| ----------------- | ------------------------------------------------------------------------------------- |
+| `AbilitySystem`   | Project-level tag registry and utilities documented by its XML.                       |
+| `ASComponent`     | Actor-level component for Ability System gameplay state and operations.               |
+| `ASAttribute`     | Resource defining one attribute and its base value and limits.                        |
+| `ASAttributeSet`  | Collection of attribute definitions, drivers, and unlocked abilities.                 |
+| `ASContainer`     | Reusable actor archetype containing attributes, abilities, effects, cues, and events. |
+| `ASAbility`       | Resource defining an action, its configuration, requirements, costs, and lifecycle.   |
+| `ASAbilityPhase`  | Ability-derived resource used for phase configuration.                                |
+| `ASAbilitySpec`   | Runtime instance and state associated with an ability.                                |
+| `ASEffect`        | Resource defining attribute modifiers, tags, conditions, duration, and stacking.      |
+| `ASEffectSpec`    | Runtime instance and state associated with an effect.                                 |
+| `ASPackage`       | Reusable group of effects, cues, and delivery events.                                 |
+| `ASDelivery`      | Node that delivers a package to eligible targets.                                     |
+| `ASCue`           | Resource for gameplay feedback actions.                                               |
+| `ASStateSnapshot` | Resource that stores a captured Ability System state.                                 |
+| `ASStateCache`    | Circular cache used by `ASComponent` for recent state capture and restoration.        |
+| `ASTagSpec`       | Runtime collection of unique tags.                                                    |
+| `ASTagUtils`      | Tag type validation and tag history query utilities.                                  |
+
+The table is an orientation map, not a complete API reference.
+
+The XML files document all classes, properties, methods, signals, enums, and defaults.
+
+### Resource definitions and runtime specifications
+
+Resources define reusable configuration.
+
+Runtime `Spec` objects represent execution-specific state.
+
+An `ASAbility` resource is not the same object as an `ASAbilitySpec` runtime instance.
+
+An `ASEffect` resource is not the same object as an `ASEffectSpec` runtime instance.
+
+Read the class XML before storing or modifying either kind of object.
+
+Prefer documented `ASComponent` APIs for gameplay operations.
+
+Avoid changing runtime internals to bypass validation or lifecycle behavior.
+
+## Gameplay setup flow
+
+The following outline describes the resource setup path.
+
+Use the Inspector and the actual class XML to confirm each property name and default.
+
+### 1. Register gameplay tags
+
+Create a vocabulary that reflects the game's gameplay domain.
+
+Register tags through the Ability System editor and use the tag type required by each field.
+
+The system uses three tag types with distinct roles.
+
+| Tag type      | Consumer role                                                             |
+| ------------- | ------------------------------------------------------------------------- |
+| `NAME`        | Identifies Ability System resources such as abilities and effects.        |
+| `CONDITIONAL` | Represents persistent gameplay state and is used by logical requirements. |
+| `EVENT`       | Identifies an occurrence dispatched to reactive gameplay logic.           |
+
+Treat those roles as separate contracts.
+
+Do not use an event as persistent state.
+
+Do not use a resource identity as a logical condition.
+
+Use the registered tag spelling in resources and scripts.
+
+Dotted tag names express an organizational hierarchy.
+
+The hierarchy does not create classes or gameplay behavior by itself.
+
+Use the project's tag registration and the relevant API to determine matching semantics.
+
+### 2. Define attributes
+
+Create an `ASAttribute` resource for each numeric value managed by the system.
+
+Set its `attribute_name` and `base_value`.
+
+Configure `min_value` and `max_value` when limits apply.
+
+Group definitions in an `ASAttributeSet` resource.
+
+Keep attribute names consistent across definitions, modifiers, costs, and game code.
+
+Do not assume that sample names such as `Health` or `Mana` are built into the system.
+
+The game defines its own attribute schema.
+
+An `ASAttributeSet` can also declare unlocked abilities and attribute drivers.
+
+Check its class XML for the exact structure and behavior of those fields.
+
+### 3. Define abilities
+
+Create an `ASAbility` resource for each action that should use the Ability System lifecycle.
+
+Set a registered ability identity tag.
+
+Configure required and blocked conditional tags as needed.
+
+Add attribute costs when activation should consume a value.
+
+Add attribute requirements when activation depends on a value but should not consume it.
+
+Configure cooldown tags and duration using the properties documented by `ASAbility.xml`.
+
+Use the documented activation callbacks when custom ability behavior is required.
+
+Use `ASAbilityPhase` only when the action needs phase-based configuration.
+
+Use the phase properties and callbacks exactly as defined by the XML.
+
+Add the ability to the appropriate `ASContainer` or attribute set catalog.
+
+Make sure the component has access to the ability before querying or activating it.
+
+### 4. Configure effects
+
+Create an `ASEffect` resource for a reusable change to attributes or tags.
+
+Set a registered effect identity tag.
+
+Add modifiers for the attributes the effect changes.
+
+Choose a documented modifier operation and magnitude.
+
+Configure required and blocked conditions using conditional tags.
+
+Choose the correct duration policy for the effect.
+
+An effect may be instant, duration-based, or infinite as documented by its enum.
+
+Periodic effects use the documented period properties.
+
+Granted tags describe state while an effect is active.
+
+Removed tags and stacking policies have class-specific behavior; consult `ASEffect.xml`.
+
+Effect requirements and ability activation requirements are separate checks.
+
+Do not assume applying an effect directly runs every activation check.
+
+For method-specific behavior, consult the corresponding `ASComponent` method description.
+
+### 5. Group resources in a container
+
+Use `ASContainer` to bundle an attribute set, abilities, effects, cues, and event tags.
+
+Use it as a reusable setup for actors with the same initial catalog.
+
+The `apply_container()` method initializes a component from a container as documented by XML.
+
+Check its arguments and initialization behavior before calling it from game code.
+
+Avoid assigning game-specific resources that belong to a different actor archetype.
+
+### 6. Add and configure a component
+
+Add an `ASComponent` node to each actor that uses the system.
+
+Its class XML documents the supported parent relationship and public API.
+
+Connect to its signals when game presentation needs to react to state changes.
+
+Use the signal argument types and order exactly as documented.
+
+Initialize the component from the intended `ASContainer` or through documented setup calls.
+
+Do not rely on resource sharing behavior without checking the resource and component contracts.
+
+### 7. Activate an ability
+
+Use `can_activate_ability_by_tag()` to query whether an unlocked ability meets its activation checks.
+
+Use `try_activate_ability_by_tag()` to attempt activation by identity tag.
+
+Both methods are documented on `ASComponent`.
+
+The `try_` method returns a boolean indicating whether activation was attempted successfully.
+
+Use the resource-based methods when the game already holds an `ASAbility` reference.
+
+The `by_tag` and `by_resource` APIs select different lookup forms.
+
+Do not assume an overload exists unless it appears in the XML.
+
+```gdscript
+func activate_fire_ability(asc: ASComponent) -> bool:
+	if not asc.can_activate_ability_by_tag(&"ability.fire"):
+		return false
+	return asc.try_activate_ability_by_tag(&"ability.fire")
+```
+
+The example tag must be registered and the corresponding ability must be available to the component.
+
+Replace it with the tag and catalog used by your game.
+
+### 8. React to changes
+
+`ASComponent` exposes signals for documented changes such as ability activation, effect application, and tag changes.
+
+Use the exact signal names and arguments from `ASComponent.xml`.
+
+For example, the XML documents `tag_changed(tag_name, is_present)`.
+
+```gdscript
+func _ready() -> void:
+	$ASComponent.tag_changed.connect(_on_tag_changed)
+
+func _on_tag_changed(tag_name: StringName, is_present: bool) -> void:
+	print("Tag changed: ", tag_name, " present: ", is_present)
+```
+
+Signals report Ability System events to the consuming game.
+
+Use them to update presentation or other game-owned systems.
+
+Avoid using a signal as a replacement for a documented state query.
+
+### 9. Deliver a package
+
+Use `ASPackage` to group effects, cues, and events for a delivery.
+
+Add an `ASDelivery` node to a projectile, area, or other suitable scene node.
+
+Assign its package and configure its documented target groups and lifetime.
+
+`auto_connect` attempts to connect to `Area2D` or `Area3D` signals on the parent node.
+
+`activate()` enables delivery; a positive duration argument overrides the configured lifetime.
+
+`one_shot` controls automatic deactivation after a successful delivery.
+
+`source_component` identifies the originating Ability System component where needed.
+
+Read `ASDelivery.xml` for exact lifecycle and target validation behavior.
+
+Do not assume any collision shape, group, or source is created automatically.
+
+### 10. Use cues and events
+
+Use cues for the feedback described by the cue class and resource configuration.
+
+The project includes cue classes such as `ASCueAnimation` and `ASCueAudio`.
+
+Check their XML before depending on a particular playback method or field.
+
+Use registered `EVENT` tags for transient occurrences.
+
+Use the documented event dispatch APIs and payload types.
+
+Event history is useful for short-term reactive queries where supported.
+
+It is not a durable event log, save-game journal, or server protocol.
+
+## LimboAI integration
+
+This repository contains Ability System bridge classes for LimboAI.
+
+The bridge includes documented behavior-tree actions, conditions, and an HSM state class.
+
+Examples include activating an ability by tag, dispatching or waiting for an event, and checking activation or tag state.
+
+Read the corresponding XML in [`src/doc_classes/`](https://github.com/brunosrz/AbilitySystem/tree/master/src/doc_classes).
+
+LimboAI itself has a separate class reference in [`src/limboai/doc_classes/`](https://github.com/brunosrz/AbilitySystem/tree/master/src/limboai/doc_classes).
+
+Use a bridge node only when the selected build includes the required LimboAI classes.
+
+Configure the documented `asc_node_path`, tags, and time windows in the node Inspector.
+
+Do not infer task status or state transitions from a node's name.
+
+Read the LimboAI task/state XML and business rules for lifecycle contracts.
+
+Keep AI decisions and Ability System execution separate in game architecture.
+
+## State snapshots and networking boundaries
+
+`ASStateSnapshot` captures and restores documented Ability System data.
+
+`ASComponent.capture_snapshot()` captures a component state.
+
+`ASComponent.apply_snapshot(tick)` attempts to restore a previously captured tick.
+
+The internal `ASStateCache` is documented as a circular buffer with a default size of 128 entries.
+
+An assigned snapshot resource is used as a fallback for longer-term storage as described by XML.
+
+These APIs do not replicate the rest of a game world.
+
+They do not select a server authority model or define RPCs for a game.
+
+They do not guarantee deterministic simulation across different machines.
+
+They do not automatically synchronize nodes, physics, inventory, animation, or arbitrary game state.
+
+Treat prediction, reconciliation, authority, transport, and save-game policy as game-level work.
+
+Read the relevant XML and test the exact use case before building a network design around snapshots.
+
+## API reference and naming rules
+
+The public class XML is the source of truth for signatures and documented behavior.
+
+Check inheritance, method arguments, defaults, enums, signals, and return values there.
+
+Follow the spelling and case used by XML.
+
+Ability System class/resource names use the `AS` prefix and PascalCase.
+
+LimboAI class names use their own documented names such as `BTPlayer` or `LimboState`.
+
+Methods and properties generally use `snake_case`.
+
+Use `can_` methods for queries and `try_` methods for attempts where the XML defines them.
+
+Use `get_`, `has_`, and `is_` methods according to their documented return semantics.
+
+Treat `_by_tag` and `_by_resource` as distinct selection forms.
+
+Do not infer semantics from similar method names.
+
+`BUSINESS_RULES.md` defines gameplay and API conventions for Ability System.
+
+`LIMBOAI_BUSINESS_RULES.md` defines the project conventions for LimboAI integration.
+
+## Documentation map
+
+- [Ability System class XML](https://github.com/brunosrz/AbilitySystem/tree/master/src/doc_classes)
+- [LimboAI class XML](https://github.com/brunosrz/AbilitySystem/tree/master/src/limboai/doc_classes)
+- [Generated class reference](https://github.com/brunosrz/AbilitySystem/tree/master/doc/source/classes)
+- [Ability System business rules (English)](https://github.com/brunosrz/AbilitySystem/blob/master/BUSINESS_RULES.md)
+- [Ability System business rules (Português)](https://github.com/brunosrz/AbilitySystem/blob/master/BUSINESS_RULES.pt.md)
+- [LimboAI business rules (English)](https://github.com/brunosrz/AbilitySystem/blob/master/LIMBOAI_BUSINESS_RULES.md)
+- [LimboAI business rules (Português)](https://github.com/brunosrz/AbilitySystem/blob/master/LIMBOAI_BUSINESS_RULES.pt.md)
+- [Plugin installation guide](https://github.com/brunosrz/AbilitySystem/blob/master/addons/ability_system/README.md)
+- [LLM consumer guide](https://github.com/brunosrz/AbilitySystem/blob/master/LLM.md)
+- [English release notes](https://github.com/brunosrz/AbilitySystem/blob/master/release_note.md)
+- [Portuguese release notes](https://github.com/brunosrz/AbilitySystem/blob/master/release_note.pt.md)
+
+## Build from source
+
+The C++ dependencies are pinned as Git submodules in this repository.
+
+Clone with recursive submodule initialization:
 
 ```bash
 git clone --recurse-submodules https://github.com/brunosrz/AbilitySystem.git
-# For an existing checkout:
+```
+
+For an existing checkout, initialize the pinned dependencies with:
+
+```bash
 git submodule update --init --recursive
 ```
 
-`deps.env` continues to hold Godot, export, toolchain, and packaging settings; the checked-in submodule commits select the godot-cpp and LimboAI source revisions.
+Build configuration is stored in `deps.env`.
 
----
+The checked-in submodule commits select dependency source revisions.
 
-## 🏗️ Quick Start Guide
+Use the contributor documentation and CI workflows for build commands and toolchain details.
 
-Transform your game logic into data with these core steps. We will build a system where social interactions and combat coexist.
+This consumer guide does not guarantee that every local toolchain or platform target is supported.
 
-### 1. Access the Tag Manager
+## Platform availability
 
-The Tag Manager is the heart of your project's vocabulary. Its location depends on your version:
+The project CI defines build jobs for GDExtension and native-module targets.
 
-- **GDExtension (Plugin):** Look for the **Ability System Tags** tab in the **Bottom Panel** (next to Output/Debugger).
-- **Zyris Engine (Native):** Go to **Project > Project Settings** and look for the **Ability System Tags** tab after the Input Map.
+The presence of a workflow job does not itself prove that a binary was successfully produced.
 
-### 2. Define the Vocabulary (Tags)
+The assets attached to a specific release show which artifacts were actually published.
 
-Define hierarchical identifiers. Dots create branches that the logic can query:
+Use those release assets and checksums when selecting a target.
 
-- `ability.social.talk`: The base for all conversations.
-- `state.emotional.angry`: A state that might block social interactions.
-- `state.stun.frozen`: A combat state.
+Do not assume all releases contain the same platforms, architectures, or build types.
 
-> [!TIP]
-> **Broad Logic:** Checking for `state.emotional` will return true if the actor has `state.emotional.angry` or `state.emotional.happy`.
+No platform matrix is promised by this README.
 
-### 3. Create the Stat Schema (AttributeSet)
+## Support and contribution boundary
 
-Create an **AttributeSet** resource (e.g., `RPGAttributes.tres`).
+This README explains how a game project consumes Ability System.
 
-- Add combat stats: `Health`, `Mana`.
-- Add social stats: `Charisma`, `Patience`.
-- Set Min (0), Max (100), and Base (100) values.
-- The `ASComponent` (ASC) will **deep-duplicate** this set on spawn, ensuring unique health/patience pools for every NPC.
+It is not a contributor guide for changing this repository.
 
-### 4. Design Social Abilities (Dialogues)
+For repository changes, builds, tests, formatting, dependencies, or Git workflow, read [`AGENTS.md`](https://github.com/brunosrz/AbilitySystem/blob/master/AGENTS.md).
 
-Create an **Ability** (e.g., `TalkAbility.tres`):
+For use in a game, start with the relevant class XML and gameplay rules.
 
-- **Ability Tag:** `ability.social.talk`.
-- **Activation Blocked Tags:** Add `state.emotional.angry`. An angry character cannot start a polite conversation!
-- **Owned Tags:** Add `state.busy.talking`. This tag is granted _while_ the ability is active and can be used to block other actions like "Run".
+When documentation, examples, and API disagree, verify the exact source revision.
 
-### 5. Create Emotional Effects
+Use the class XML for the exposed API contract.
 
-Create an **Effect** (e.g., `EffectAngry.tres`):
+Use implementation source only for additional context where public documentation is incomplete.
 
-- **Duration Policy:** `Infinite` (Passive) or `Duration` (Temporary).
-- **Modifiers:** Add a modifier to `Charisma` (Multiply by 0.5) and `Attack` (Add 20).
-- **Granted Tags:** `state.emotional.angry`.
-
-### 6. Build the Archetype (ASContainer)
-
-Create an **ASContainer** (e.g., `VillagerArchetype.tres`). This is your "NPC Blueprint":
-
-- Assign the `AttributeSet`.
-- Add the `Talk` ability to the catalog.
-- Add default effects (e.g., a "Neutral" state).
-
-### 7. Initialize the Actor (ASC)
-
-Add the `ASComponent` node to your CharacterBody and assign the **ASContainer** in the Inspector.
-Register your feedback nodes (AnimationPlayer/Audio) in script so the system can trigger **Cues** automatically.
-
-### 8. Combat vs Social Interaction
-
-The system handles both seamlessly. Applying a "Frozen" effect will automatically block the "Talk" ability if you add `state.stun` to the ability's blocked tags list.
-
-```gdscript
-
-func interact_with_npc(npc: ASComponent):
- if npc.can_activate_ability_by_tag(&"ability.social.talk"):
-  npc.try_activate_ability_by_tag(&"ability.social.talk")
- else:
-  print("The NPC is too angry or stunned to talk!")
-```
-
-### 9. Handling State Changes (Signals)
-
-The ASC notifies your game logic when significant changes occur:
-
-```gdscript
-
-func _ready():
- asc.tag_changed.connect(_on_tag_changed)
-
-func _on_tag_changed(tag: StringName, is_present: bool):
- if tag == &"state.emotional.angry" and is_present:
-  $Sprite.modulate = Color.RED # Visual feedback for emotion change
-```
-
-### 10. The Payload: ASPackage
-
-The `ASDelivery` node is the bridge between your abilities and their impact. It needs a payload. Create an **ASPackage** resource (e.g., `ExplosionPayload.tres`).
-
-- Add **Effects**: Instant damage, burning over time, etc.
-- Add **Cues**: Sound of an explosion, particle effects.
-
-### 11. Combat Deliveries (3 Ways)
-
-#### A. Melee Attacks (Area2D)
-
-Typically an Area2D attached to the player that is only active during hit frames.
-
-1. Add an `Area2D` to your Player (e.g., `SwordArea`).
-2. Add an `ASDelivery` as a child.
-3. **Set**: `Package` = `MeleeDamage.tres`, `Auto Connect` = **On**.
-4. **Trigger**:
-
-   ```gdscript
-   func _on_attack_animation_hit_frame():
-       $SwordArea/ASDelivery.activate(0.1) # Active for 100ms
-   ```
-
-#### B. Projectiles (Bullets)
-
-A projectile carries intent across the screen.
-
-1. Create a Bullet scene (`Area2D` + `ASDelivery`).
-2. **Set**: `Auto Connect` = **On**, `One Shot` = **On**.
-3. **Spawn**:
-
-   ```gdscript
-   func fire():
-       var bullet = BulletScene.instantiate()
-       get_parent().add_child(bullet)
-       # Tell the delivery who sent it for attribute logic (Strength/Atk)
-       bullet.get_node("ASDelivery").set_source_component(self.asc)
-       bullet.get_node("ASDelivery").activate()
-   ```
-
-#### C. Traps and Hazards
-
-Passive deliveries waiting for a victim.
-
-1. Create a SpikeTrap scene (`Area2D` + `ASDelivery`).
-2. **Set**: `Auto Connect` = **On**, `Active` = **On**, `Life Span` = **0**.
-3. **Result**: No script needed! Any `ASComponent` entering the area receives the package.
-
----
-
-## 🌐 Multiplayer Guide (Prediction & Rollback)
-
-The Ability System is engineered for high-performance networking using a **State-Based Rollback** architecture. Follow these steps to implement lag-free abilities.
-
-### 1. Enable Snapshots
-
-For playable characters, assign an `ASStateSnapshot` resource to the `snapshot_state` property of the `ASComponent`. This acts as a persistent bridge for the internal high-speed `ASStateCache`.
-
-### 2. The Prediction Loop (Client)
-
-Clients should predict ability activation to eliminate perceived latency. Before executing a predictive action, capture the current state.
-
-```gdscript
-func _physics_process(delta):
-    if is_local_authority():
-        # 1. Capture current tick state before prediction
-        asc.capture_snapshot()
-
-        # 2. Predictively activate locally
-        if Input.is_action_just_pressed("fire"):
-            asc.try_activate_ability_by_tag(&"ability.fireball")
-
-            # 3. Inform the server of your intent
-            asc.request_activate_ability.rpc_id(1, &"ability.fireball")
-```
-
-### 3. Server Validation & Confirmation
-
-The server acts as the authority. It receives the request, validates costs/requirements, and notifies the client to confirm or correct the state.
-
-```gdscript
-@rpc("any_peer", "call_local")
-func request_activate_ability(tag: StringName):
-    if is_server():
-        if asc.can_activate_ability_by_tag(tag):
-            asc.try_activate_ability_by_tag(tag)
-            # Confirm to the client that the prediction was correct
-            asc.confirm_ability_activation.rpc(tag)
-        else:
-            # If invalid, the server's state naturally overrides the client
-            # during the next full state synchronization.
-            pass
-```
-
-### 4. Handling Rollback (Automatic)
-
-If a prediction error occurs (e.g., the server says you were stunned when you tried to fire), use `apply_snapshot(tick)` to revert the actor's attributes, tags, and effects to a previous valid state.
-
-- **ASEffectState:** Internally tracks the duration and stacks of every effect.
-- **ASStateCache:** Automatically keeps a circular buffer of the last 128 ticks for near-instant rollback without memory allocation overhead.
-
-### 5. Deterministic Effects
-
-To ensure the server and client calculate damage identically:
-
-- Use **Attributes** for all gameplay math.
-- Avoid using `randf()` directly in ability logic; use a seeded random system or let the server dictate random outcomes via `ASPackage` levels.
-
----
-
-## 📚 Reference
-
-### 🧠 Core Components
-
-| Component         | Purpose                  | Key Features                                                 |
-| :---------------- | :----------------------- | :----------------------------------------------------------- |
-| **AbilitySystem** | Global Coordinator.      | Central Tag Registry, Project Settings integration.          |
-| **ASComponent**   | Actor's Processor (ASC). | Grants/Activates abilities, manages effects, triggers Cues.  |
-| **ASDelivery**    | Physics Injector.        | Propagates payloads (ASPackage) via Area2D/Area3D naturally. |
-
-### ⚙️ Resources (Blueprints)
-
-| Resource            | Purpose               | Key Features                                                  |
-| :------------------ | :-------------------- | :------------------------------------------------------------ |
-| **ASAbility**       | Logic of an action.   | Costs, Cooldowns and Activation Tags. Supports **Phases**.    |
-| **ASAbilityPhase**  | Phase Definition.     | Defines duration and effects for specific ability stages.     |
-| **ASEffect**        | Modification package. | Instant damage, timed buffs, or infinite passives.            |
-| **ASAttributeSet**  | Stat container.       | Manages collections of attributes. Deep-duplicated per actor. |
-| **ASAttribute**     | Stat definition.      | Individual HP, Mana, XP schema with clamping.                 |
-| **ASContainer**     | Archetype Blueprint.  | Catalog of allowed abilities, effects, and starting stats.    |
-| **ASPackage**       | Data Payload.         | Grouped collection of effects and cues for delivery.          |
-| **ASCue**           | Feedback Base.        | Event activation logic for audiovisual effects.               |
-| **ASCueAnimation**  | Animation Feedback.   | Specialized for playing montages on actors.                   |
-| **ASCueAudio**      | Audio Feedback.       | Specialized for playing spatial or global sound.              |
-| **ASStateSnapshot** | State Persistence.    | Captures Attributes/Tags for Multiplayer Rollback or Saving.  |
-| **ASEventTag**      | Event Definition.     | Defines custom events for ability system interactions.        |
-
-### 🚀 Runtime Objects (Specs)
-
-| Spec              | Purpose           | Key Data                                                  |
-| :---------------- | :---------------- | :-------------------------------------------------------- |
-| **ASAbilitySpec** | Ability instance. | Level, active state, runtime query methods.               |
-| **ASEffectSpec**  | Effect instance.  | Remaining duration, stack count, hit position (Variant).  |
-| **ASCueSpec**     | Feedback context. | Triggering magnitude, source/target references, hit data. |
-| **ASTagSpec**     | Tag Management.   | High-performance container for actor state tags.          |
-
-### 🛠️ API Patterns and Safe Access
-
-The Ability System interface prioritizes safety and predictability through strict naming conventions:
-
-- **Dual Instantiation (`by_tag` vs `by_resource`)**: Every method features two signatures. Use `by_tag` for dynamic actions or `by_resource` for hard references.
-- **Safe Execution (`try_activate`)**: Mandatory use of `try_...` ensures that Blueprint costs and requirements are respected before execution.
-- **Authorization (`can_`)**: Evaluates whether an action is theoretically permitted without starting it.
-- **Status Query (`is_` / `has_`)**: Clean checks to validate Tag possession or operational states.
-- **Interruption (`cancel_`)**: Actively terminates ongoing flows of abilities or effects.
-- **Network Intent (`request_`)**: Formal methodology to request executions via RPC (Server Authority).
-- **Safe Extraction (`get_`)**: Retrieves values and instances cleanly without exposing mutability.
-- **Inventory Management (`unlock_` / `lock_`)**: Defines the active catalog of equipable abilities.
-
----
-
-Developed with ❤️ by **brunosrz**
+Do not promise behavior that the selected build and its tests do not demonstrate.

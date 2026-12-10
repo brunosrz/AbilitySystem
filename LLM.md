@@ -20,12 +20,12 @@ The XML directories contain the class-level references, not just a handful of ex
 
 ## Which distribution the game uses
 
-Ability System has the same gameplay model in two distributions:
+Ability System is consumed through two distribution paths. They share the project's gameplay concepts, but do not assume that every class or API is identical in every engine build:
 
 1. **Godot GDExtension plugin:** Install the built plugin under `addons/ability_system` and enable it in Project Settings. Follow the plugin README for setup.
-2. **Zyris Engine native module:** Use the Ability System classes registered by Zyris Engine and follow that engine's module setup. Do not install the GDExtension in a native-module game.
+2. **Zyris Engine native module:** Use the Ability System classes compiled into the particular Zyris Engine build and follow that engine's module setup. Do not install the GDExtension in a native-module game.
 
-Ask which distribution is in use only when it affects the solution and the user has not specified it. Game code should use the exposed Godot API; GDExtension macros and C++ integration details are implementation concerns.
+Ask which distribution is in use only when it affects the solution and the user has not specified it. Game code should use the API exposed by its actual engine build; GDExtension macros and C++ integration details are implementation concerns. Verify API availability against the XML for the relevant Ability System revision and, for native Zyris usage, the engine checkout that consumes it.
 
 ## Ability System gameplay model
 
@@ -69,9 +69,9 @@ Follow the spelling and case in XML exactly. The project's general conventions a
 - `get_`, `has_`, and `is_` names query state. `add_`, `remove_`, `set_`, and `apply_` mutate or apply according to that particular class's contract; similar names do not imply identical lifecycle behavior.
 - `*_by_tag` and `*_by_resource` select different forms of lookup. Choose based on whether the game has a registered tag or a resource instance, and use an overload only if XML documents it.
 - `unlock_`/`lock_` manage an actor's available abilities; they are distinct from activating or ending an ability.
-- Signals use past-tense names, for example `ability_activated` or `effect_expired`, and signal arguments must be verified in XML.
+- Use signal names and argument lists exactly as declared in XML; do not infer signal naming or payload from a method name.
 
-These are naming and intent conventions, not substitutes for method signatures. For any API in code, check its exact class XML. `BUSINESS_RULES.md` §14 contains the fuller Ability System naming contract; `LIMBOAI_BUSINESS_RULES.md` §13 covers LimboAI naming.
+These are naming and intent conventions, not substitutes for method signatures. For any API in code, check its exact class XML. `BUSINESS_RULES.md` §14 contains the fuller Ability System naming contract; `LIMBOAI_BUSINESS_RULES.md` §13 covers LimboAI naming. The rules describe this repository's code conventions; consumers should rely on the public XML contract rather than internal C++ implementation details.
 
 ## Practical response checklist
 
@@ -84,67 +84,218 @@ These are naming and intent conventions, not substitutes for method signatures. 
 
 This guide is a concise usage summary, not a replacement for the XML API reference, the gameplay guides, or the business rules. For repository changes, builds, tests, formatting, dependencies, or Git operations, use `AGENTS.md` and the applicable contributor documentation instead.
 
-## Working without an included sample project
+## Consumer rules distilled from the business rules
 
-The repository no longer ships a demo project. Build a minimal scene in the consuming game and rely on the installed plugin's class registrations and the XML reference. Do not copy paths, scripts, scenes, or configuration from historical screenshots or archived releases as though they were part of the current package.
+Apply the following rules when answering questions about a game that consumes this project.
 
-A minimal consumer integration should be assembled from public resources and the actor-facing component. First configure attribute definitions, then attach the component to the actor, grant the required abilities, and connect game input to documented activation methods. Keep the game scene and gameplay policy outside the plugin.
+They summarize the contracts in `BUSINESS_RULES.md` and `LIMBOAI_BUSINESS_RULES.md`.
 
-The framework classes remain available even though the sample game and its server harness have been removed. In particular, the removal of demo assets does not remove `ASStateCache`, `ASStateUtils`, `ASStateSnapshot`, or the prediction bridge classes. Inspect their XML before depending on any of their behavior.
+The source documents are longer and authoritative for project-specific rules.
 
-### Framework boundary checks
+### Tags represent different kinds of facts
 
-- The plugin package contains the built extension and plugin files, not a runnable sample game.
-- The native module is compiled as part of the engine source build.
-- LimboAI bridge behavior is defined by the bridge classes and the bundled LimboAI revision.
-- The game project owns its scenes, input actions, UI, persistence orchestration, and networking.
-- Test workflows validate the framework; they do not start a sample multiplayer server.
-- A save snapshot is a framework resource with the exact fields described by its XML.
-- A prediction or rollback API must be verified in the class XML and implementation for the selected revision.
-- Do not claim an API exists solely because an old example called it.
-- Do not claim a package contains an executable demo unless the artifact manifest proves it.
-- Keep scripts that call the framework in the consumer's project unless a specific integration is part of the plugin.
+`NAME` tags identify resources.
 
-### When adapting older examples
+`CONDITIONAL` tags represent persistent or temporary gameplay conditions.
 
-Older versions of this repository contained a Godot game project with player, enemy, inventory, user interface, and server scripts. Those files are not part of the current checkout. If an older snippet refers to a scene path or helper class, first determine whether that type belongs to the public framework or only to the removed sample. Port only the application logic that your game requires.
+`EVENT` tags represent dispatched occurrences.
 
-Historical multiplayer examples may also use a distinct transport setup, test runner, or CI artifact convention. Treat those details as application-specific. The framework's retained state and prediction classes do not prescribe how a game authenticates peers, selects an authority, transports data, or handles disconnects.
+Use the tag type required by the field in XML and the Inspector.
 
-### Consumer verification checklist
+Do not put event tags into persistent condition state.
 
-1. Confirm the plugin or native module is built from the intended repository revision.
-2. Confirm that required public classes are registered in the target editor or engine.
-3. Read the XML for every class used by game code.
-4. Check the implementation when XML leaves lifecycle or side effects unclear.
-5. Keep example-only nodes and resources in the game repository.
-6. Test persistence and networking policy in the consuming game, not through an assumed bundled demo.
-7. State uncertainty when documentation and implementation do not agree.
-8. Keep copied examples synchronized with the exact API signatures in the XML.
+Do not use a condition tag to identify an ability or effect resource.
 
-### Useful API reference paths
+Register tags with the global registry before relying on them in editor-authored data.
 
-- `src/doc_classes/ASComponent.xml` describes the actor-facing runtime component.
-- `src/doc_classes/ASStateCache.xml` describes the retained state cache API.
-- `src/doc_classes/ASStateUtils.xml` describes retained state helper utilities.
-- `src/doc_classes/ASStateSnapshot.xml` describes the snapshot resource.
-- `src/doc_classes/ASBridgePrediction.xml`, when present, describes prediction bridge behavior.
-- `doc/source/classes/` contains generated rendered references.
-- `BUSINESS_RULES.md` and `BUSINESS_RULES.pt.md` explain system semantics and naming conventions.
+Keep spelling and case consistent across resources, scripts, and tests.
 
-Use the XML to resolve exact method names, argument ordering, return types, defaults, and signals. This guide summarizes the project boundary and does not replace class-level reference material.
+Dots group tag names by convention.
 
-### Reporting API uncertainty
+Dots do not create code types or automatically register child tags.
 
-If the XML and C++ implementation disagree, describe the mismatch with the exact class and method names. Include the repository revision so the consumer can compare the same source. Avoid presenting an inferred behavior as a supported guarantee. When an example is needed, keep it short, use only documented calls, and identify any game-owned helper code explicitly.
+Check the documented matching operation before assuming that a parent tag query matches descendants.
 
-### Package contents
+### Ability operations have distinct intent
 
-The plugin directory contains integration files and compiled extension artifacts when built. It is not a project template. A game should enable the plugin through its own project configuration and create its own scenes. The native module distribution likewise provides engine classes rather than a playable project. Preserve this distinction when preparing consumer instructions or migration notes.
+Use a `can_` method to query a documented precondition.
 
-Do not rely on the old `demo/` directory, its Godot project settings, exported clients, or server scripts: they are not included in this repository revision. Keep consumer examples self-contained and verify that every referenced asset is available to the game project.
+Use a `try_` method to request an operation through its normal validation path.
 
-- Keep consumer examples under the game project that owns the scenes.
-- Check feature registration in the target build before use.
-- Consult XML when the API name or its lifecycle is uncertain.
-- Do not infer package contents from historical releases.
+Check the return value when XML declares one.
+
+Do not treat a query result as a reservation of the state it observed.
+
+Do not replace the activation request with a low-level mutation.
+
+Costs, requirements, cooldowns, required tags, and blocked tags have different meanings.
+
+Read the ability resource XML for the exact fields and checks.
+
+Use `unlock_` and `lock_` APIs for catalog availability as their XML describes.
+
+Unlocking an ability does not mean that it is currently activatable.
+
+Ending or cancelling an ability is distinct from unlocking or locking it.
+
+### Effects have explicit application paths
+
+An effect resource is configuration; its spec represents a runtime application.
+
+Activation checks and direct application methods have different contracts.
+
+Read the `ASComponent` method description before choosing between `can_`, `try_`, and `apply_` operations.
+
+Do not assume `apply_` checks the same conditions as a `try_` method.
+
+Duration, period, stacking, granted tags, and removed tags are separate effect settings.
+
+An instantaneous effect and a periodic effect have different lifecycles.
+
+Do not assume that removing a granted tag manually is equivalent to removing its effect.
+
+Prefer the effect lifecycle API when the intended operation is to remove an active effect.
+
+### Keep definitions and runtime state separate
+
+Resources are commonly shared configuration objects.
+
+Do not mutate shared resources to represent one actor's temporary state.
+
+Use documented runtime objects for per-execution state.
+
+Use component APIs to query and modify actor state.
+
+Check resource duplication and ownership behavior in class XML before explaining it.
+
+Do not assume that an `ASAttributeSet` or `ASContainer` has been applied just because it is assigned in a scene.
+
+Use the documented initialization path and confirm it has run before querying the catalog.
+
+### Event and cue responsibilities
+
+Use an event tag for a transient occurrence that another system should react to.
+
+Use a condition tag for state that remains true until removed.
+
+Use an ability or effect for the corresponding gameplay lifecycle.
+
+Use a cue for the feedback described by the cue resource and API.
+
+Use `ASPackage` to group supported effects, cues, and delivery events.
+
+Use `ASDelivery` when the scene needs the documented target-delivery behavior.
+
+Do not describe cues as a general-purpose networking event bus.
+
+Do not describe event history as durable persistence.
+
+### Use documented LimboAI bridges
+
+Before proposing a bridge node, confirm that its XML exists in the selected revision.
+
+Read the bridge class XML and the base LimboAI task/state XML.
+
+Use its documented node path, tag, payload, and time-window properties.
+
+Respect LimboAI task statuses and callback lifecycle.
+
+Do not assume a task waits, retries, or succeeds based only on its display name.
+
+Use the blackboard contract for shared AI task data.
+
+Avoid hidden coupling through global singleton state or unvalidated scene paths.
+
+Keep AI selection policy separate from the Ability System's activation checks.
+
+### Treat snapshots as a narrow state facility
+
+Read `ASStateSnapshot.xml`, `ASStateCache.xml`, and the relevant `ASComponent` methods together.
+
+Identify exactly which attributes, tags, and active effect data are included by the selected method.
+
+Do not infer that arbitrary game state is captured.
+
+Do not infer that network transport or authority validation is implemented by a snapshot.
+
+Do not infer that rollback restores unrelated nodes or physics state.
+
+Specify the tick source and the owner of capture/restore calls in any proposed design.
+
+State clearly which additional reconciliation logic belongs to the consuming game.
+
+### Naming contract for game code
+
+Copy public class names and property spelling from XML.
+
+Preserve PascalCase for public class/resource names.
+
+Preserve `snake_case` for documented methods and properties.
+
+Preserve enum names and enum values exactly.
+
+Use a tag lookup when the game identifies a resource by registered identity.
+
+Use a resource lookup when the game has the concrete resource reference.
+
+Do not invent a missing overload to make example code shorter.
+
+Treat similar prefixes as intent clues only; XML defines actual semantics.
+
+Use signal argument order exactly as documented.
+
+Check whether a method returns `void`, `bool`, an object, or a collection before writing control flow.
+
+### Evidence and version selection
+
+Identify the consuming distribution and its Ability System revision.
+
+For GDExtension, inspect the plugin package and its descriptor.
+
+For a native Zyris project, inspect the engine's checked-in Ability System module source.
+
+Do not rely on a `master` link when the project uses an older or pinned checkout.
+
+Prefer a checkout-local XML file when available.
+
+When a page is only available remotely, include the repository path and branch or commit in your reasoning.
+
+If an XML file and generated RST disagree, use XML as the API source of truth.
+
+If XML and implementation disagree, identify the conflict rather than silently choosing a behavior.
+
+Do not label an API as supported in both distributions without checking both relevant builds.
+
+Do not claim an export platform is supported solely because a workflow has a job for it.
+
+The release asset list is the evidence for binaries published in that release.
+
+### Preferred response structure
+
+State which distribution your code targets.
+
+Name the exact classes and methods used.
+
+Link to or cite the XML classes consulted.
+
+Explain any required resources, registered tags, or scene setup.
+
+Keep code examples limited to the public API.
+
+State assumptions explicitly when the consuming game details are missing.
+
+Explain any extra networking, saving, authority, or presentation work the game must supply.
+
+Keep the user's language and coding conventions where the project makes them clear.
+
+Avoid broad claims such as “full parity,” “automatic multiplayer,” or “works on every platform” without specific evidence.
+
+These consumer rules do not replace `AGENTS.md`.
+
+`AGENTS.md` tells repository contributors how to work on the project.
+
+`LLM.md` tells game developers and coding agents how to use the compiled plugin or native module.
+
+## Demo project status
+
+The repository no longer includes the former sample game, dedicated server, or multiplayer test runner. Do not direct game consumers to paths under `demo/` or assume release artifacts include a playable sample. The Ability System framework classes and their public XML references remain available; removal of the sample application does not remove framework APIs.
