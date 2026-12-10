@@ -4,9 +4,8 @@ default_language_version:
 exclude: |
   (?x)^(
     .*godot-cpp/.*|
-    .*icons/.*|
-    .*addons/ability_system/icons/.*|
-    .*demo/.*|
+    .*src/limboai/.*|
+    .*demo/vendor/nakama-godot/.*|
     .*src/tests/doctest.h|
     .*doc/source/classes/.*
   )$
@@ -41,6 +40,13 @@ repos:
         entry: python utility/file_format.py
         types_or: [text]
         exclude: (?x)^(.*\.md*)$
+
+      - id: svgo
+        name: svgo
+        language: node
+        entry: svgo --multipass --quiet --final-newline --config=utility/svgo.config.mjs
+        additional_dependencies: [svgo@4.1.0]
+        files: \.svg$
 
   - repo: https://github.com/pre-commit/mirrors-prettier
     rev: v4.0.0-alpha.8
