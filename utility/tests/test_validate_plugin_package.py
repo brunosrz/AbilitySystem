@@ -158,6 +158,23 @@ icon="icons/test.svg"
         with self.assertRaisesRegex(ValueError, "incomplete"):
             validate_manifest(self.package_dir, libraries)
 
+    def test_manifest_rejects_a_corrupted_package_file(self) -> None:
+        libraries = validate_package(self.package_dir)
+        write_manifest(self.package_dir, Path(__file__).resolve().parents[2], libraries)
+        icon_path = self.package_dir / "icons" / "test.svg"
+        icon_path.write_text("<svg><broken/></svg>\n", encoding="utf-8")
+
+        with self.assertRaisesRegex(ValueError, "checksums do not match"):
+            validate_manifest(self.package_dir, libraries)
+
+    def test_manifest_rejects_a_missing_package_file(self) -> None:
+        libraries = validate_package(self.package_dir)
+        write_manifest(self.package_dir, Path(__file__).resolve().parents[2], libraries)
+        (self.package_dir / "LICENSE").unlink()
+
+        with self.assertRaisesRegex(ValueError, "checksums do not match"):
+            validate_manifest(self.package_dir, libraries)
+
 
 if __name__ == "__main__":
     unittest.main()
