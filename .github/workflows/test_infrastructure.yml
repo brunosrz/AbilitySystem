@@ -29,16 +29,6 @@ jobs:
         shell: bash
         run: |
           grep -v '^#' deps.env | grep -v '^$' >> "$GITHUB_ENV"
-          GC_VER=$(grep "GODOT_CPP_API_VERSION=" deps.env | cut -d "=" -f 2 | tr -d " ")
-          echo "GODOT_CPP_VERSION=$GC_VER" >> "$GITHUB_ENV"
-
-      - name: Fetch godot-cpp
-        uses: actions/checkout@v7.0.1
-        with:
-          repository: godotengine/godot-cpp
-          ref: ${{ env.GODOT_CPP_VERSION }}
-          path: godot-cpp
-          submodules: recursive
 
       - name: Setup godot-cpp
         uses: ./godot-cpp/.github/actions/setup-godot-cpp

@@ -22,14 +22,6 @@ jobs:
         shell: bash
         run: grep -v '^#' deps.env | grep -v '^$' >> "$GITHUB_ENV"
 
-      - name: Checkout godot-cpp
-        uses: actions/checkout@v7.0.1
-        with:
-          repository: godotengine/godot-cpp
-          ref: ${{ env.GODOT_CPP_API_VERSION }}
-          path: godot-cpp
-          submodules: recursive
-
       - name: Setup godot-cpp
         uses: ./godot-cpp/.github/actions/setup-godot-cpp
         with:
@@ -39,7 +31,7 @@ jobs:
         shell: bash
         run: |
           echo "=== Building godot-cpp ==="
-          scons -C godot-cpp platform=linux arch=x86_64 target=editor -j$(nproc) 2>&1 | tail -50
+          scons -C godot-cpp platform=linux arch=x86_64 target=editor api_version=${GODOT_GDEXTENSION_API_VERSION} -j$(nproc) 2>&1 | tail -50
 
           # Verify gdvirtual.gen.inc was generated (it's in include subdirectory)
           if [ ! -f "godot-cpp/gen/include/godot_cpp/core/gdvirtual.gen.inc" ]; then
@@ -61,7 +53,7 @@ jobs:
         run: |
           # Create symlink for generated godot_cpp headers so includes work correctly
           if [ ! -d "godot_cpp" ]; then
-            ln -s godot-cpp/gen/godot_cpp godot_cpp
+            ln -s godot-cpp/gen/include/godot_cpp godot_cpp
           fi
 
       - name: Build GDExtension Bridge Tests

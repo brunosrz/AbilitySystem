@@ -38,7 +38,7 @@ runs:
       id: prefix
       shell: bash
       run: |
-        PREFIX="${PROJECT_ID}+${PLUGIN_VERSION}.gdextension-${GODOT_CPP_API_VERSION}"
+        PREFIX="${PROJECT_ID}+${PLUGIN_VERSION}.gdextension-${GODOT_GDEXTENSION_API_VERSION}"
         echo "NAME_PREFIX=$PREFIX" >> "$GITHUB_ENV"
         echo "prefix=$PREFIX" >> "$GITHUB_OUTPUT"
 

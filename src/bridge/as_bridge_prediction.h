@@ -31,26 +31,20 @@
 #ifndef AS_BRIDGE_PREDICTION_H
 #define AS_BRIDGE_PREDICTION_H
 
-#include "../compat/limboai_bt.h"
-#include "../compat/limboai_hsm.h"
 #include "../scene/as_component.h"
 
 #ifdef ABILITY_SYSTEM_GDEXTENSION
 #include <godot_cpp/classes/node.hpp>
-#include <godot_cpp/templates/hash_map.hpp>
-#include <godot_cpp/variant/dictionary.hpp>
 using namespace godot;
 #else
-#include "core/templates/hash_map.h"
-#include "core/variant/dictionary.h"
 #include "scene/main/node.h"
 #endif
 
 /**
  * ASBridgePrediction - Synchronized Rollback for AS and LimboAI
  *
- * This node manages a combined history of Ability System Component and AI (BT/HSM) state.
- * It allows the entire character behavior logic to rollback to a specific tick.
+ * This node coordinates rollback of Ability System Component state.
+ * LimboAI manages its behavior state independently.
  */
 class ASBridgePrediction : public Node {
 	GDCLASS(ASBridgePrediction, Node);
@@ -59,9 +53,6 @@ private:
 	Node *component_node = nullptr;
 	Node *ai_node = nullptr;
 
-	HashMap<uint32_t, Dictionary> ai_history;
-	uint32_t max_history = 128;
-
 protected:
 	static void _bind_methods();
 
@@ -69,9 +60,6 @@ public:
 	void setup(Node *p_component, Node *p_ai_node);
 	void capture_tick(uint32_t p_tick);
 	void rollback_to_tick(uint32_t p_tick);
-
-	void set_max_history(uint32_t p_max) { max_history = p_max; }
-	uint32_t get_max_history() const { return max_history; }
 
 	ASBridgePrediction() = default;
 	virtual ~ASBridgePrediction() = default;

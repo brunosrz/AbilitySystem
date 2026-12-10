@@ -42,7 +42,7 @@ jobs:
       - name: Checkout Ability System
         uses: actions/checkout@v7.0.1
         with:
-          submodules: true
+          submodules: recursive
 
       - name: Import dependency versions
         shell: bash

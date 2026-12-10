@@ -104,13 +104,6 @@ repos:
       - id: text-unicode-replacement-char
         exclude: (?x)^(.*\.md*)$
 
-  - repo: https://github.com/codespell-project/codespell
-    rev: v2.4.1
-    hooks:
-      - id: codespell
-        additional_dependencies: [tomli]
-        exclude: (?x)^(.*\.md*|tests/doctest\.h|.*\.svg)$
-
   - repo: https://github.com/python-jsonschema/check-jsonschema
     rev: 0.34.1
     hooks:

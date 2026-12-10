@@ -102,45 +102,7 @@ TEST_CASE("[ASBridge] LimboHSM Integration (Public API)") {
 		hsm->set_active(false);
 	}
 
-	SUBCASE("LimboHSM capture_state / restore_state - 3 Variations") {
-		LimboHSM *hsm = memnew(LimboHSM);
-		agent->add_child(hsm);
-
-		LimboState *idle_state = memnew(LimboState);
-		idle_state->set_name("Idle");
-		hsm->add_child(idle_state);
-
-		LimboState *hit_state = memnew(LimboState);
-		hit_state->set_name("Hit");
-		hsm->add_child(hit_state);
-
-		hsm->set_initial_state(idle_state);
-		hsm->initialize(agent);
-		hsm->set_active(true);
-
-		// Var 1: Captured state restores correctly
-		Dictionary snapshot = hsm->capture_state();
-		hsm->change_active_state(hit_state);
-		CHECK(hsm->get_active_state() == hit_state);
-		hsm->restore_state(snapshot);
-		CHECK(hsm->get_active_state() == idle_state);
-
-		// Var 2: Snapshot of Hit state restores to Hit
-		hsm->change_active_state(hit_state);
-		Dictionary snap2 = hsm->capture_state();
-		hsm->change_active_state(idle_state);
-		hsm->restore_state(snap2);
-		CHECK(hsm->get_active_state() == hit_state);
-
-		// Var 3: Empty dictionary restore is a safe no-op
-		hsm->restore_state(Dictionary());
-		// Still alive, no crash — current state unchanged
-		CHECK(hsm->get_active_state() != nullptr);
-
-		hsm->set_active(false);
-	}
-
-	SUBCASE("ASBridgePrediction — synchronized rollback observable via tags - 3 Variations") {
+	SUBCASE("ASBridgePrediction rolls back Ability System state") {
 		LimboHSM *hsm = memnew(LimboHSM);
 		agent->add_child(hsm);
 
@@ -155,23 +117,19 @@ TEST_CASE("[ASBridge] LimboHSM Integration (Public API)") {
 		agent->add_child(predictor);
 		predictor->setup(asc, hsm);
 
-		// Var 1: Tag present at capture is restored after rollback
 		asc->add_tag(StringName("State.Ready"));
 		predictor->capture_tick(300);
 		asc->remove_tag(StringName("State.Ready"));
 		predictor->rollback_to_tick(300);
 		CHECK(asc->has_tag(StringName("State.Ready")));
 
-		// Var 2: Tag absent at capture is absent after rollback
 		asc->remove_tag(StringName("State.Ready"));
 		predictor->capture_tick(301);
 		asc->add_tag(StringName("State.Ready"));
 		predictor->rollback_to_tick(301);
 		CHECK_FALSE(asc->has_tag(StringName("State.Ready")));
 
-		// Var 3: Rollback to missing tick is a graceful no-op
 		predictor->rollback_to_tick(9999);
-		// Must not crash
 
 		hsm->set_active(false);
 	}

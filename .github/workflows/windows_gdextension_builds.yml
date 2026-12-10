@@ -6,9 +6,6 @@ on:
       plugin-version:
         required: true
         type: string
-      godot-cpp-version:
-        required: true
-        type: string
   workflow_dispatch:
 
 jobs:
@@ -32,14 +29,6 @@ jobs:
         shell: bash
         run: |
           grep -v '^#' deps.env | grep -v '^$' >> "$GITHUB_ENV"
-
-      - name: Fetch godot-cpp
-        uses: actions/checkout@v7.0.1
-        with:
-          repository: godotengine/godot-cpp
-          ref: ${{ inputs.godot-cpp-version }}
-          path: godot-cpp
-          submodules: recursive
 
 
       - name: Setup godot-cpp

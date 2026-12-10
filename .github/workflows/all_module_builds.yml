@@ -18,7 +18,7 @@ jobs:
         uses: actions/checkout@v7.0.1
         with:
           path: plugin
-          submodules: true
+          submodules: recursive
 
       - name: Import dependency versions
         shell: bash
