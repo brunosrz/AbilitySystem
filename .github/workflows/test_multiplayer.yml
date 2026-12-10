@@ -45,8 +45,20 @@ jobs:
         run: |
           GODOT_BIN="$(find dist/godot -maxdepth 1 -type f -executable -print -quit)"
           test -n "$GODOT_BIN"
-          printf '\n[editor]\nembedded_subresources=PackedStringArray("res://addons/ability_system/ability_system.gdextension")\n' >> demo/project.godot
-          "$GODOT_BIN" --headless --editor --path demo --quit
+          cat > demo/load_extension.gd <<'EOF'
+          extends SceneTree
+
+          func _initialize() -> void:
+              var status = GDExtensionManager.load_extension("res://addons/ability_system/ability_system.gdextension")
+              if status != GDExtensionManager.LOAD_STATUS_OK:
+                  push_error("Failed to load AbilitySystem GDExtension: %s" % status)
+                  quit(1)
+                  return
+              print("AbilitySystem GDExtension loaded")
+              quit()
+          EOF
+          "$GODOT_BIN" --headless --path demo --script res://load_extension.gd
+          rm demo/load_extension.gd
 
       - name: Start server and connect ten clients
         timeout-minutes: 5
@@ -55,9 +67,7 @@ jobs:
           set -euo pipefail
           SERVER_PORT=7777
 
-          GODOT_BIN="$(find dist/godot -maxdepth 1 -type f -executable -print -quit)"
-          test -n "$GODOT_BIN"
-          "$GODOT_BIN" --headless --path demo -- --port "$SERVER_PORT" --max-players 10 > logs/server.log 2>&1 &
+          ./demo_linux_server --headless --port "$SERVER_PORT" --max-players 10 > logs/server.log 2>&1 &
           SERVER_PID=$!
           CLIENT_PIDS=()
           cleanup() {
