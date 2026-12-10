@@ -103,7 +103,6 @@ Para mitigar os riscos de alucinação e comandos destrutivos, a execução segu
 - `src/scene/`: Nodes e Componentes de cena.
 - `src/editor/`: Plugins de inspetor e utilitários de UI do editor.
 - `addons/`: Contém o plugin instalado e estruturado para o Godot (exportação).
-- `demo/`: Projeto Godot de exemplo para testes manuais e demonstração.
 - `gdextension/`: Configurações do arquivo `.gdextension` e scripts de post-build.
 - `godot-cpp/`: Submódulo da GDExtension.
 - `tests/`: Casos de teste implementados apenas como headers C++ usando **doctest**.
@@ -447,7 +446,7 @@ Cada funcionalidade deve ser provada por pelo menos **3 variações** no mesmo t
 
 - **Core (Unit):** Atômicos, sem efeitos colaterais.
 - **Advanced (Integration):** DoT/HoT periódico, fluxos de RPG complexos.
-- **Multiplayer (Simulation):** Executado via `utility/multiplayer/runner.py` com latência injetada.
+- **Testes automatizados:** Verificados pelos workflows de unidade e integração do framework.
 
 ---
 

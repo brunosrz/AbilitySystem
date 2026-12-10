@@ -469,7 +469,7 @@ Cada funcionalidade deve ser provada por pelo menos **3 variações** no mesmo t
 
 - **Core (Unit):** Atômicos, sem efeitos colaterais.
 - **Advanced (Integration):** DoT/HoT periódico, fluxos de RPG complexos.
-- **Multiplayer (Simulation):** Executado via `utility/multiplayer/runner.py` com latência injetada.
+- **Automated tests:** Run the framework unit and bridge suites in CI.
 
 ---
 

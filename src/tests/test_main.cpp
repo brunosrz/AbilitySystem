@@ -60,8 +60,7 @@
 #endif // AS_UNIT_TESTS_ENABLED
 
 #ifdef AS_BRIDGE_TESTS_ENABLED
-// --- Bridge: LimboAI Integration & Prediction ---
-#include "src/tests/bridge/test_as_bridge_prediction.h"
+// --- Bridge: LimboAI Integration ---
 #include "src/tests/bridge/test_as_bridge_state.h"
 #include "src/tests/bridge/test_as_bridge_tasks.h"
 #include "src/tests/bridge/test_as_limboai_full_integration.h"

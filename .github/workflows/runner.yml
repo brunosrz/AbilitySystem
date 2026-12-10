@@ -91,18 +91,6 @@ jobs:
       plugin_version: ${{ needs.init-version.outputs.plugin-version }}
       is_release: ${{ startsWith(github.ref, 'refs/tags/v') }}
 
-  build-demo:
-    name: 🎮 Build Demo Executables
-    needs: [init-version, tests, package-plugin]
-    if: |
-      always() &&
-      needs.init-version.result == 'success' &&
-      needs.tests.result == 'success' &&
-      needs.package-plugin.result == 'success'
-    uses: ./.github/workflows/build_demo_executables.yml
-    with:
-      plugin_version: ${{ needs.init-version.outputs.plugin-version }}
-
   post-release:
     name: 🚀 Final Delivery (GitHub Release)
     runs-on: ubuntu-latest
@@ -114,7 +102,7 @@ jobs:
       needs.init-version.result == 'success' &&
       needs.package-plugin.result == 'success' &&
       needs.module-builds.result == 'success'
-    needs: [init-version, module-builds, package-plugin, build-demo]
+    needs: [init-version, module-builds, package-plugin]
     steps:
       - name: Checkout
         uses: actions/checkout@v7.0.1
@@ -139,16 +127,7 @@ jobs:
             NAME=$(echo $i | jq -r '.name')
             ID=$(echo $i | jq -r '.id')
 
-            # Download demo executables
-            if [[ "$NAME" == "demo-executables-"* ]] || [[ "$NAME" == "demo-manifest-"* ]]; then
-              FILENAME="$NAME"
-              if [[ "$FILENAME" != *.zip ]]; then
-                FILENAME="$FILENAME.zip"
-              fi
-              echo "Downloading demo artifact: $NAME as $FILENAME"
-              gh api repos/${{ github.repository }}/actions/artifacts/$ID/zip > "out/$FILENAME"
-            # Filter by project prefix for plugin artifacts
-            elif [[ "$NAME" == "${{ env.PROJECT_ID }}+v"* ]]; then
+            if [[ "$NAME" == "${{ env.PROJECT_ID }}+v"* ]]; then
               # Group templates
               if [[ "$NAME" == *"template_debug"* ]] || [[ "$NAME" == *"template_release"* ]]; then
                 GROUP_NAME="${NAME/template_debug/templates}"

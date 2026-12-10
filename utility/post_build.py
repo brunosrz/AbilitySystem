@@ -9,10 +9,7 @@ def sync_addons():
     project_root = os.path.dirname(src_dir)
 
     addons_dir = os.path.join(project_root, "addons", "ability_system")
-    demo_addons_dir = os.path.join(project_root, "demo", "addons", "ability_system")
-
     os.makedirs(addons_dir, exist_ok=True)
-    os.makedirs(demo_addons_dir, exist_ok=True)
 
     # 1. Copy from root's gdextension folder to addons/ability_system/
     config_src_dir = os.path.join(project_root, "gdextension")
@@ -50,21 +47,6 @@ def sync_addons():
         for svg_file in glob.glob(os.path.join(limbo_icons_dir, "*.svg")):
             shutil.copy2(svg_file, addons_icons_dir)
         print("[POST-BUILD] Synced LimboAI icons to addons/ability_system/icons/")
-
-    # 4. Copy entire addons folder into the main demo project if it exists
-    proj_path = os.path.join(project_root, "demo")
-    if os.path.exists(proj_path):
-        dst = os.path.join(proj_path, "addons")
-        os.makedirs(dst, exist_ok=True)
-        addons_src = os.path.join(project_root, "addons")
-        if os.path.exists(addons_src):
-            for item in os.listdir(addons_src):
-                s = os.path.join(addons_src, item)
-                d = os.path.join(dst, item)
-                if os.path.isdir(s):
-                    shutil.copytree(s, d, dirs_exist_ok=True)
-                else:
-                    shutil.copy2(s, d)
 
 
 if __name__ == "__main__":

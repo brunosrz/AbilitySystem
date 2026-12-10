@@ -6,7 +6,6 @@ from methods import print_error
 
 
 libname = "ability_system"
-projectdir = "demo"
 
 # --- Godot-style Environment Setup ---
 # Inherit system environment to find site-packages and other user-installed libs

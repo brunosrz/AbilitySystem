@@ -239,17 +239,3 @@ jobs:
         with:
           name: ${{ env.PROJECT_ID }}+v${{ inputs.plugin_version }}.gdextension.zip
           path: out/addons/
-
-      - name: Prepare Demo for Upload
-        run: |
-          # Create a clean demo directory including the plugin
-          mkdir -p tmp-demo/demo
-          cp -r demo/* tmp-demo/demo/
-          mkdir -p tmp-demo/demo/addons
-          cp -r out/addons/${{ env.MODULE_NAME }} tmp-demo/demo/addons/
-
-      - name: Upload Final Demo Artifact
-        uses: actions/upload-artifact@v7
-        with:
-          name: ${{ env.PROJECT_ID }}+v${{ inputs.plugin_version }}.demo.zip
-          path: tmp-demo/demo/
