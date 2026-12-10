@@ -2291,7 +2291,7 @@ void ASComponent::capture_snapshot() {
 	}
 
 	// 1. Capture to Light Cache (In-memory circular buffer)
-	state_cache->capture_state(this);
+	state_cache->capture_state_at_tick(this, current_tick);
 
 	// 2. Capture to Snapshot Resource (If assigned - typically for Players/Saving)
 	if (snapshot_state.is_valid()) {
