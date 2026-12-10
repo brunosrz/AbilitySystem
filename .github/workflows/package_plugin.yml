@@ -69,6 +69,8 @@ jobs:
           enabled=PackedStringArray("res://addons/ability_system/plugin.cfg")
           EOF
           ./godot.x86_64 --headless --editor --path out/ --quit
+          cp utility/smoke_test_plugin.gd out/smoke_test_plugin.gd
+          ./godot.x86_64 --headless --path out/ --script res://smoke_test_plugin.gd
           find "$package_dir/icons" -maxdepth 1 -name '*.svg.import' -exec sed -i \
             -e 's|editor/scale_with_editor_scale=false|editor/scale_with_editor_scale=true|' \
             -e 's|editor/convert_colors_with_editor_theme=false|editor/convert_colors_with_editor_theme=true|' \

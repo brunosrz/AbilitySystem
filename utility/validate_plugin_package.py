@@ -118,7 +118,7 @@ def validate_package(package_dir: Path) -> list[dict[str, str]]:
     plugin_config = parse_godot_config(package_dir / "plugin.cfg")
     if not plugin_config.has_section("plugin"):
         raise ValueError("plugin.cfg is missing the [plugin] section")
-    for field in ("name", "version", "godot", "icon"):
+    for field in ("name", "version", "godot", "icon", "script"):
         if not plugin_config.get("plugin", field, fallback="").strip():
             raise ValueError(f"plugin.cfg is missing plugin.{field}")
     expected_engine = parse_deps_env(ROOT / "deps.env").get("GODOT_VERSION", "")

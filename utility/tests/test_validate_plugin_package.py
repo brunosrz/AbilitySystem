@@ -30,6 +30,7 @@ name="AbilitySystem"
 version="0.1.0"
 godot="4.6"
 icon="icons/test.svg"
+script=""
 """,
         )
         library_lines = []
@@ -116,6 +117,14 @@ icon="icons/test.svg"
         plugin_config.write_text(content, encoding="utf-8")
 
         with self.assertRaisesRegex(ValueError, "targets Godot 4.7"):
+            validate_package(self.package_dir)
+
+    def test_rejects_plugin_metadata_without_a_script_field(self) -> None:
+        plugin_config = self.package_dir / "plugin.cfg"
+        content = plugin_config.read_text(encoding="utf-8").replace('script=""\n', "")
+        plugin_config.write_text(content, encoding="utf-8")
+
+        with self.assertRaisesRegex(ValueError, "plugin.cfg is missing plugin.script"):
             validate_package(self.package_dir)
 
     def test_rejects_an_unreferenced_binary(self) -> None:
