@@ -24,4 +24,10 @@ runs:
             dirs_exist_ok=True,
             ignore=shutil.ignore_patterns(".git"),
         )
+        shutil.copytree(
+            Path("src/compat/godot"),
+            Path("zyris"),
+            dirs_exist_ok=True,
+            ignore=shutil.ignore_patterns(".git"),
+        )
         PY
