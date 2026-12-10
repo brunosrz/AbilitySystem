@@ -37,7 +37,9 @@
 #include "src/resources/as_effect.h"
 #include "src/scene/as_component.h"
 #include <godot_cpp/core/class_db.hpp>
+#include <godot_cpp/variant/utility_functions.hpp>
 #else
+#include "core/variant/variant_utility.h"
 #include "modules/ability_system/core/as_tag_spec.h"
 #include "modules/ability_system/resources/as_attribute.h"
 #include "modules/ability_system/resources/as_attribute_set.h"
@@ -169,12 +171,38 @@ Ref<ASStateSnapshot> ASStateSnapshot::compute_diff(const Ref<ASStateSnapshot> &p
 }
 
 PackedByteArray ASStateSnapshot::serialize_binary() const {
-	// Future implementation for binary efficient replication
-	return PackedByteArray();
+	Dictionary data;
+	data["format_version"] = 1;
+	data["tick"] = tick;
+	data["attributes"] = attributes;
+	data["tags"] = tags;
+	data["active_effects"] = active_effects;
+#ifdef ABILITY_SYSTEM_GDEXTENSION
+	return UtilityFunctions::var_to_bytes(data);
+#else
+	return VariantUtilityFunctions::var_to_bytes(data);
+#endif
 }
 
 void ASStateSnapshot::deserialize_binary(const PackedByteArray &p_data) {
-	// Future implementation
+	ERR_FAIL_COND(p_data.is_empty());
+#ifdef ABILITY_SYSTEM_GDEXTENSION
+	Variant decoded = UtilityFunctions::bytes_to_var(p_data);
+#else
+	Variant decoded = VariantUtilityFunctions::bytes_to_var(p_data);
+#endif
+	ERR_FAIL_COND(decoded.get_type() != Variant::DICTIONARY);
+	Dictionary data = decoded;
+	ERR_FAIL_COND(!data.has("format_version") || (int)data["format_version"] != 1);
+	ERR_FAIL_COND(!data.has("tick") || !data.has("attributes") || !data.has("tags") || !data.has("active_effects"));
+	ERR_FAIL_COND(Variant(data["attributes"]).get_type() != Variant::DICTIONARY);
+	ERR_FAIL_COND(Variant(data["tags"]).get_type() != Variant::PACKED_STRING_ARRAY);
+	ERR_FAIL_COND(Variant(data["active_effects"]).get_type() != Variant::ARRAY);
+
+	tick = (uint32_t)(int64_t)data["tick"];
+	attributes = data["attributes"];
+	tags = data["tags"];
+	active_effects = data["active_effects"];
 }
 
 ASStateSnapshot::ASStateSnapshot() {}

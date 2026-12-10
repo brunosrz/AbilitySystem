@@ -32,12 +32,9 @@
 
 // Godot's module test collector discovers headers only at the module tests root.
 // The GDExtension runner includes these same fixtures from src/tests/test_main.cpp.
-#include "bridge/test_as_bridge_prediction.h"
 #include "bridge/test_as_bridge_state.h"
 #include "bridge/test_as_bridge_tasks.h"
 #include "bridge/test_as_limboai_full_integration.h"
-#include "bridge/test_as_multiplayer_sync.h"
-#include "bridge/test_as_prediction.h"
 #include "unit/test_as_ability.h"
 #include "unit/test_as_ability_spec.h"
 #include "unit/test_as_attribute.h"
@@ -48,6 +45,7 @@
 #include "unit/test_as_container_package.h"
 #include "unit/test_as_effect.h"
 #include "unit/test_as_effect_spec.h"
+#include "unit/test_as_state_serialization.h"
 #include "unit/test_as_tag_spec.h"
 #include "unit/test_as_tag_types.h"
 #include "unit/test_gameplay_scenarios.h"

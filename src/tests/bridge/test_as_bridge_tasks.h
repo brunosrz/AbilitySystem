@@ -45,6 +45,7 @@
 #include "src/tests/doctest.h"
 #include <godot_cpp/classes/character_body2d.hpp>
 #include <godot_cpp/classes/scene_tree.hpp>
+#include <godot_cpp/classes/window.hpp>
 #else
 #include "modules/ability_system/bridge/as_bridge_action_activate.h"
 #include "modules/ability_system/bridge/as_bridge_condition_has_tag.h"
@@ -53,6 +54,7 @@
 #include "modules/ability_system/tests/doctest.h"
 #include "scene/2d/physics/character_body_2d.h"
 #include "scene/main/scene_tree.h"
+#include "scene/main/window.h"
 #endif
 
 #ifdef ABILITY_SYSTEM_GDEXTENSION

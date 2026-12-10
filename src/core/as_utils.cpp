@@ -663,6 +663,7 @@ void ASStateCache::clear() {
 }
 
 void ASStateCache::set_buffer_size(uint32_t p_size) {
+	p_size = MAX(1U, p_size);
 	if (p_size == buffer_size) {
 		return;
 	}
@@ -717,9 +718,19 @@ Array ASStateCache::serialize() const {
 void ASStateCache::deserialize(const Array &p_data) {
 	clear();
 	ASStateCacheEntry *ptr = cache_buffer.ptrw();
-	for (int i = 0; i < p_data.size() && (uint32_t)i < buffer_size; i++) {
-		ptr[i].from_dict(p_data[i]);
+	for (int i = 0; i < p_data.size(); i++) {
+		ASStateCacheEntry entry;
+		entry.from_dict(p_data[i]);
+		if (!entry.is_valid()) {
+			continue;
+		}
+		uint32_t index = entry.tick % buffer_size;
+		if (ptr[index].tick < entry.tick) {
+			ptr[index] = entry;
+		}
+		current_tick = MAX(current_tick, entry.tick);
 	}
+	current_index = current_tick % buffer_size;
 }
 
 void ASStateCache::dump_cache() const {
@@ -1040,44 +1051,149 @@ bool ASStateUtils::compare_states(const Ref<ASStateSnapshot> &p_a, const Ref<ASS
 	if (p_a.is_null() || p_b.is_null()) {
 		return p_a == p_b;
 	}
-	return p_a->get_tick() == p_b->get_tick() && p_a->get_attributes() == p_b->get_attributes() && p_a->get_tags() == p_b->get_tags();
+	return p_a->get_tick() == p_b->get_tick() && p_a->get_attributes() == p_b->get_attributes() && p_a->get_tags() == p_b->get_tags() && p_a->get_active_effects() == p_b->get_active_effects();
 }
 
 float ASStateUtils::compute_state_difference(const Ref<ASStateSnapshot> &p_a, const Ref<ASStateSnapshot> &p_b) {
-	// Compute numerical difference between states
-	return 0.0f;
+	if (p_a.is_null() || p_b.is_null()) {
+		return p_a == p_b ? 0.0f : 1.0f;
+	}
+
+	float difference = p_a->get_tick() == p_b->get_tick() ? 0.0f : 1.0f;
+	Dictionary a_attributes = p_a->get_attributes();
+	Dictionary b_attributes = p_b->get_attributes();
+	Array attribute_keys = a_attributes.keys();
+	for (int i = 0; i < attribute_keys.size(); i++) {
+		Variant key = attribute_keys[i];
+		if (!b_attributes.has(key)) {
+			difference += 1.0f;
+		} else {
+			difference += Math::abs((float)a_attributes[key] - (float)b_attributes[key]);
+		}
+	}
+	attribute_keys = b_attributes.keys();
+	for (int i = 0; i < attribute_keys.size(); i++) {
+		if (!a_attributes.has(attribute_keys[i])) {
+			difference += 1.0f;
+		}
+	}
+
+	PackedStringArray a_tags = p_a->get_tags();
+	PackedStringArray b_tags = p_b->get_tags();
+	for (int i = 0; i < a_tags.size(); i++) {
+		if (!b_tags.has(a_tags[i])) {
+			difference += 1.0f;
+		}
+	}
+	for (int i = 0; i < b_tags.size(); i++) {
+		if (!a_tags.has(b_tags[i])) {
+			difference += 1.0f;
+		}
+	}
+
+	Array a_effects = p_a->get_active_effects();
+	Array b_effects = p_b->get_active_effects();
+	if (a_effects != b_effects) {
+		difference += (float)MAX(1, MAX(a_effects.size(), b_effects.size()));
+	}
+	return difference;
 }
 
 PackedByteArray ASStateUtils::serialize_state(const Ref<ASStateSnapshot> &p_state) {
-	if (p_state.is_null()) {
+	if (p_state.is_null() || !validate_state(p_state)) {
 		return PackedByteArray();
 	}
 	return p_state->serialize_binary();
 }
 
 Ref<ASStateSnapshot> ASStateUtils::deserialize_state(const PackedByteArray &p_data) {
+	if (p_data.is_empty()) {
+		return Ref<ASStateSnapshot>();
+	}
 	Ref<ASStateSnapshot> snapshot;
 	snapshot.instantiate();
 	snapshot->deserialize_binary(p_data);
+	if (!validate_state(snapshot)) {
+		return Ref<ASStateSnapshot>();
+	}
 	return snapshot;
 }
 
 PackedByteArray ASStateUtils::compress_state(const Ref<ASStateSnapshot> &p_state) {
-	// Compress state data
-	return serialize_state(p_state);
+	PackedByteArray serialized = serialize_state(p_state);
+	if (serialized.is_empty()) {
+		return PackedByteArray();
+	}
+	PackedByteArray compressed = serialized.compress();
+	if (compressed.is_empty()) {
+		return PackedByteArray();
+	}
+	PackedByteArray result;
+	result.resize(4);
+	result.encode_u32(0, (uint32_t)serialized.size());
+	result.append_array(compressed);
+	return result;
 }
 
 Ref<ASStateSnapshot> ASStateUtils::decompress_state(const PackedByteArray &p_data) {
-	// Decompress state data
-	return deserialize_state(p_data);
+	constexpr uint32_t MAX_DECOMPRESSED_STATE_SIZE = 64 * 1024 * 1024;
+	if (p_data.size() <= 4) {
+		return Ref<ASStateSnapshot>();
+	}
+	uint32_t size = p_data.decode_u32(0);
+	if (size == 0 || size > MAX_DECOMPRESSED_STATE_SIZE) {
+		return Ref<ASStateSnapshot>();
+	}
+	PackedByteArray compressed = p_data.slice(4);
+	PackedByteArray serialized = compressed.decompress(size);
+	if (serialized.size() != size) {
+		return Ref<ASStateSnapshot>();
+	}
+	return deserialize_state(serialized);
 }
 
 bool ASStateUtils::validate_state(const Ref<ASStateSnapshot> &p_state) {
-	return p_state.is_valid();
+	return get_validation_errors(p_state).is_empty();
 }
 
 Array ASStateUtils::get_validation_errors(const Ref<ASStateSnapshot> &p_state) {
-	return Array();
+	Array errors;
+	if (p_state.is_null()) {
+		errors.push_back("Snapshot is null.");
+		return errors;
+	}
+	if (p_state->get_tick() == 0) {
+		errors.push_back("Snapshot tick must be greater than zero.");
+	}
+	Dictionary attributes = p_state->get_attributes();
+	Array keys = attributes.keys();
+	for (int i = 0; i < keys.size(); i++) {
+		Variant value = attributes[keys[i]];
+		if ((value.get_type() != Variant::INT && value.get_type() != Variant::FLOAT) || !Math::is_finite((double)value)) {
+			errors.push_back("Attribute values must be numeric.");
+			break;
+		}
+	}
+	PackedStringArray tags = p_state->get_tags();
+	for (int i = 0; i < tags.size(); i++) {
+		if (tags[i].is_empty()) {
+			errors.push_back("Tags must not be empty.");
+			break;
+		}
+	}
+	Array effects = p_state->get_active_effects();
+	for (int i = 0; i < effects.size(); i++) {
+		if (Variant(effects[i]).get_type() != Variant::DICTIONARY || !Dictionary(effects[i]).has("tag")) {
+			errors.push_back("Each active effect must be a Dictionary with a tag.");
+			break;
+		}
+		Variant effect_tag = Dictionary(effects[i])["tag"];
+		if ((effect_tag.get_type() != Variant::STRING && effect_tag.get_type() != Variant::STRING_NAME) || String(effect_tag).is_empty()) {
+			errors.push_back("Active effect tags must be non-empty strings.");
+			break;
+		}
+	}
+	return errors;
 }
 
 void ASStateUtils::dump_state(const Ref<ASStateSnapshot> &p_state) {

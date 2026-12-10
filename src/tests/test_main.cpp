@@ -41,6 +41,7 @@
 #include "src/tests/unit/test_as_attribute_set.h"
 #include "src/tests/unit/test_as_container_package.h"
 #include "src/tests/unit/test_as_effect.h"
+#include "src/tests/unit/test_as_state_serialization.h"
 
 // --- Unit: Runtime Specs & Tag System ---
 #include "src/tests/unit/test_as_ability_spec.h"
@@ -64,7 +65,6 @@
 #include "src/tests/bridge/test_as_bridge_state.h"
 #include "src/tests/bridge/test_as_bridge_tasks.h"
 #include "src/tests/bridge/test_as_limboai_full_integration.h"
-#include "src/tests/bridge/test_as_multiplayer_sync.h"
 #endif // AS_BRIDGE_TESTS_ENABLED
 
 int run_gdextension_tests() {

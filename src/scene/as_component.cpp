@@ -1159,7 +1159,7 @@ bool ASComponent::try_activate_ability_by_tag(const StringName &p_tag, Object *p
 		return false;
 	}
 
-	bool authority = is_multiplayer_authority();
+	bool authority = !is_inside_tree() || is_multiplayer_authority();
 	if (!authority) {
 		_is_predicting = true;
 	}
@@ -1247,7 +1247,7 @@ bool ASComponent::can_activate_ability_by_resource(const Ref<ASAbility> &p_abili
 bool ASComponent::try_activate_ability_by_resource(const Ref<ASAbility> &p_ability, Object *p_target_node, int p_parent_id) {
 	ERR_FAIL_COND_V(p_ability.is_null(), false);
 
-	bool authority = is_multiplayer_authority();
+	bool authority = !is_inside_tree() || is_multiplayer_authority();
 	if (!authority) {
 		_is_predicting = true;
 	}
@@ -2270,7 +2270,7 @@ bool ASComponent::_is_server() const {
 }
 
 bool ASComponent::_is_local_authority() const {
-	return is_multiplayer_authority();
+	return !is_inside_tree() || is_multiplayer_authority();
 }
 
 void ASComponent::capture_snapshot() {
