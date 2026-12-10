@@ -83,6 +83,7 @@ env = SConscript(
         "api_version": godot_extension_api_version,
     },
 )
+env.AppendUnique(CPPPATH=["godot-cpp/gen/include"])
 
 # Now add AS-specific defines to the returned environment
 if env["platform"] in ["macos", "ios"]:

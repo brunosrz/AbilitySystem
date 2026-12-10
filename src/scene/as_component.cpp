@@ -677,17 +677,6 @@ void ASComponent::_process_effects(float p_delta) {
 
 		Ref<ASEffect> effect = spec->get_effect();
 
-		// --- Duration countdown ---
-		if (effect->get_duration_policy() == ASEffect::POLICY_DURATION) {
-			float remaining = spec->get_duration_remaining() - p_delta;
-			spec->set_duration_remaining(remaining);
-			if (remaining <= 0) {
-				_remove_effect_at_index(current_idx);
-				removed_any = true;
-				continue;
-			}
-		}
-
 		// --- Periodic tick ---
 		if (effect->get_period() > 0.0f) {
 			float timer = spec->get_period_timer() - p_delta;
@@ -721,6 +710,20 @@ void ASComponent::_process_effects(float p_delta) {
 				recalculate_needed = true;
 			}
 			spec->set_period_timer(timer);
+		}
+
+		// Process a periodic tick at the duration boundary before expiring the effect.
+		if (effect->get_duration_policy() == ASEffect::POLICY_DURATION) {
+			float remaining = spec->get_duration_remaining() - p_delta;
+			spec->set_duration_remaining(remaining);
+			if (remaining <= 0) {
+				current_idx = active_effects.find(spec);
+				if (current_idx != -1) {
+					_remove_effect_at_index(current_idx);
+					removed_any = true;
+				}
+				continue;
+			}
 		}
 	}
 

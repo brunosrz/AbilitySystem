@@ -58,7 +58,8 @@ jobs:
           SERVER_PORT=7777
 
           GODOT_BIN="$(find dist/godot -maxdepth 1 -type f -executable -print -quit)"
-          "$GODOT_BIN" --headless --path demo -- --port "$SERVER_PORT" --max-players 10 > logs/server.log 2>&1 &
+          MP_GHA_PLAYER_ID=0 MP_SERVER_PORT="$SERVER_PORT" \
+            "$GODOT_BIN" --headless --path demo --script res://mp_test_runner.gd > logs/server.log 2>&1 &
           SERVER_PID=$!
           CLIENT_PIDS=()
           cleanup() {
@@ -71,7 +72,7 @@ jobs:
           trap cleanup EXIT
 
           for _ in {1..30}; do
-            if grep -q "\[Server\] Ready on" logs/server.log; then
+            if grep -q "\[MP-RUNNER\] Server listening on" logs/server.log; then
               break
             fi
             if ! kill -0 "$SERVER_PID" 2>/dev/null; then
@@ -81,7 +82,7 @@ jobs:
             fi
             sleep 1
           done
-          grep -q "\[Server\] Ready on" logs/server.log || {
+          grep -q "\[MP-RUNNER\] Server listening on" logs/server.log || {
             cat logs/server.log
             echo "Server did not become ready"
             exit 1
@@ -91,7 +92,7 @@ jobs:
             MP_GHA_PLAYER_ID="$player_id" \
             MP_SERVER_HOST=127.0.0.1 \
             MP_SERVER_PORT="$SERVER_PORT" \
-              ./demo_linux_client --headless --quit-after 600 > "logs/client_${player_id}.log" 2>&1 &
+              "$GODOT_BIN" --headless --path demo --script res://mp_test_runner.gd > "logs/client_${player_id}.log" 2>&1 &
             CLIENT_PIDS+=("$!")
           done
 

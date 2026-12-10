@@ -36,6 +36,7 @@
 #include "src/resources/as_ability.h"
 #include "src/resources/as_attribute.h"
 #include "src/resources/as_attribute_set.h"
+#include "src/resources/as_container.h"
 #include "src/resources/as_effect.h"
 #include "src/scene/as_component.h"
 #include "src/tests/doctest.h"
@@ -45,6 +46,7 @@
 #include "modules/ability_system/resources/as_ability.h"
 #include "modules/ability_system/resources/as_attribute.h"
 #include "modules/ability_system/resources/as_attribute_set.h"
+#include "modules/ability_system/resources/as_container.h"
 #include "modules/ability_system/resources/as_effect.h"
 #include "modules/ability_system/scene/as_component.h"
 #include "modules/ability_system/tests/doctest.h"
@@ -301,6 +303,12 @@ TEST_CASE("[Gameplay] Boss Arena: Immunity negates fire aura") {
 
 TEST_CASE("[Gameplay] Combat: Event Dispatch + Reactive Window (Parry)") {
 	ASComponent *warrior = _make_char("Warrior", 150.0f, 20.0f);
+	Ref<ASContainer> container;
+	container.instantiate();
+	TypedArray<StringName> events;
+	events.push_back(StringName("Event.Damage.Block"));
+	container->set_events(events);
+	warrior->set_container(container);
 
 	SUBCASE("dispatch_event creates reactive window for parry counter-attack - 3 Variations") {
 		// Var 1: No event in history — parry window closed
