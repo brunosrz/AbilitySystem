@@ -32,154 +32,12 @@ jobs:
         run: |
           grep -v '^#' deps.env | grep -v '^$' >> "$GITHUB_ENV"
 
-      # Note: We define explicit restoration for each matrix combination.
-      # This is the "Rigorosa" way to ensure full plugin packaging.
-
-      - name: Restore Windows x86_64 Editor
-        uses: actions/cache/restore@v6
+      - name: Download GDExtension build outputs
+        uses: actions/download-artifact@v7
         with:
-          path: tmp-builds/out/
-          key: tmp-bin-${{ github.run_id }}-windows-x86_64-single-editor
-      - name: Restore Windows x86_64 Release
-        uses: actions/cache/restore@v6
-        with:
-          path: tmp-builds/out/
-          key: tmp-bin-${{ github.run_id }}-windows-x86_64-single-template_release
-      - name: Restore Windows x86_32 Editor
-        uses: actions/cache/restore@v6
-        with:
-          path: tmp-builds/out/
-          key: tmp-bin-${{ github.run_id }}-windows-x86_32-single-editor
-      - name: Restore Windows x86_32 Release
-        uses: actions/cache/restore@v6
-        with:
-          path: tmp-builds/out/
-          key: tmp-bin-${{ github.run_id }}-windows-x86_32-single-template_release
-
-      - name: Restore Linux x86_64 Editor
-        uses: actions/cache/restore@v6
-        with:
-          path: tmp-builds/out/
-          key: tmp-bin-${{ github.run_id }}-linux-x86_64-single-editor
-      - name: Restore Linux x86_64 Release
-        uses: actions/cache/restore@v6
-        with:
-          path: tmp-builds/out/
-          key: tmp-bin-${{ github.run_id }}-linux-x86_64-single-template_release
-      - name: Restore Linux x86_32 Editor
-        uses: actions/cache/restore@v6
-        with:
-          path: tmp-builds/out/
-          key: tmp-bin-${{ github.run_id }}-linux-x86_32-single-editor
-      - name: Restore Linux x86_32 Release
-        uses: actions/cache/restore@v6
-        with:
-          path: tmp-builds/out/
-          key: tmp-bin-${{ github.run_id }}-linux-x86_32-single-template_release
-      - name: Restore Linux arm64 Editor
-        uses: actions/cache/restore@v6
-        with:
-          path: tmp-builds/out/
-          key: tmp-bin-${{ github.run_id }}-linux-arm64-single-editor
-      - name: Restore Linux arm64 Release
-        uses: actions/cache/restore@v6
-        with:
-          path: tmp-builds/out/
-          key: tmp-bin-${{ github.run_id }}-linux-arm64-single-template_release
-      - name: Restore Linux arm32 Editor
-        uses: actions/cache/restore@v6
-        with:
-          path: tmp-builds/out/
-          key: tmp-bin-${{ github.run_id }}-linux-arm32-single-editor
-      - name: Restore Linux arm32 Release
-        uses: actions/cache/restore@v6
-        with:
-          path: tmp-builds/out/
-          key: tmp-bin-${{ github.run_id }}-linux-arm32-single-template_release
-
-      - name: Restore macOS Universal Editor
-        uses: actions/cache/restore@v6
-        with:
-          path: tmp-builds/out/
-          key: tmp-bin-${{ github.run_id }}-macos-universal-single-editor
-      - name: Restore macOS Universal Release
-        uses: actions/cache/restore@v6
-        with:
-          path: tmp-builds/out/
-          key: tmp-bin-${{ github.run_id }}-macos-universal-single-template_release
-
-      - name: Restore Android arm64 Editor
-        uses: actions/cache/restore@v6
-        with:
-          path: tmp-builds/out/
-          key: tmp-bin-${{ github.run_id }}-android-arm64-single-editor
-      - name: Restore Android arm64 Release
-        uses: actions/cache/restore@v6
-        with:
-          path: tmp-builds/out/
-          key: tmp-bin-${{ github.run_id }}-android-arm64-single-template_release
-      - name: Restore Android arm32 Editor
-        uses: actions/cache/restore@v6
-        with:
-          path: tmp-builds/out/
-          key: tmp-bin-${{ github.run_id }}-android-arm32-single-editor
-      - name: Restore Android arm32 Release
-        uses: actions/cache/restore@v6
-        with:
-          path: tmp-builds/out/
-          key: tmp-bin-${{ github.run_id }}-android-arm32-single-template_release
-      - name: Restore Android x86_64 Editor
-        uses: actions/cache/restore@v6
-        with:
-          path: tmp-builds/out/
-          key: tmp-bin-${{ github.run_id }}-android-x86_64-single-editor
-      - name: Restore Android x86_64 Release
-        uses: actions/cache/restore@v6
-        with:
-          path: tmp-builds/out/
-          key: tmp-bin-${{ github.run_id }}-android-x86_64-single-template_release
-      - name: Restore Android x86_32 Editor
-        uses: actions/cache/restore@v6
-        with:
-          path: tmp-builds/out/
-          key: tmp-bin-${{ github.run_id }}-android-x86_32-single-editor
-      - name: Restore Android x86_32 Release
-        uses: actions/cache/restore@v6
-        with:
-          path: tmp-builds/out/
-          key: tmp-bin-${{ github.run_id }}-android-x86_32-single-template_release
-
-      - name: Restore iOS arm64 Editor
-        uses: actions/cache/restore@v6
-        with:
-          path: tmp-builds/out/
-          key: tmp-bin-${{ github.run_id }}-ios-arm64-single-editor
-      - name: Restore iOS arm64 Release
-        uses: actions/cache/restore@v6
-        with:
-          path: tmp-builds/out/
-          key: tmp-bin-${{ github.run_id }}-ios-arm64-single-template_release
-      - name: Restore iOS Universal Editor
-        uses: actions/cache/restore@v6
-        with:
-          path: tmp-builds/out/
-          key: tmp-bin-${{ github.run_id }}-ios-universal-single-editor
-      - name: Restore iOS Universal Release
-        uses: actions/cache/restore@v6
-        with:
-          path: tmp-builds/out/
-          key: tmp-bin-${{ github.run_id }}-ios-universal-single-template_release
-
-      - name: Restore Web wasm32 Editor
-        uses: actions/cache/restore@v6
-        with:
-          path: tmp-builds/out/
-          key: tmp-bin-${{ github.run_id }}-web-wasm32-single-editor
-      - name: Restore Web wasm32 Release
-        uses: actions/cache/restore@v6
-        with:
-          path: tmp-builds/out/
-          key: tmp-bin-${{ github.run_id }}-web-wasm32-single-template_release
+          pattern: gdextension-binary-*
+          path: tmp-builds/out/addons/${{ env.MODULE_NAME }}/bin
+          merge-multiple: true
 
       - name: Setup Godot for Icon Generation
         run: |
@@ -190,38 +48,40 @@ jobs:
           mv Godot_v${GODOT_VERSION}_linux.x86_64 godot.x86_64
           chmod +x godot.x86_64
 
-      - name: Prepare Final Structure
+      - name: Assemble and validate plugin package
         shell: bash
         run: |
-          mkdir -p out/addons/${{ env.MODULE_NAME }}/bin # Ensure bin dir exists in out/
-          mkdir -p out/addons/${{ env.MODULE_NAME }}/icons
-          cp gdextension/* out/addons/${{ env.MODULE_NAME }}/ 2>/dev/null || true
-          cp README.md README.pt.md release_note.md release_note.pt.md out/addons/${{ env.MODULE_NAME }}/ 2>/dev/null || true
-          cp src/icons/*.svg out/addons/${{ env.MODULE_NAME }}/icons/ 2>/dev/null || true
+          set -euo pipefail
+          package_dir="out/addons/${MODULE_NAME}"
+          mkdir -p "$package_dir/bin" "$package_dir/icons"
 
-          # Copy structure from repo (e.g., plugin.cfg if not in gdextension)
-          cp -r addons/${{ env.MODULE_NAME }}/* out/addons/${{ env.MODULE_NAME }}/ 2>/dev/null || true
+          cp gdextension/ability_system.gdextension "$package_dir/"
+          cp addons/${MODULE_NAME}/plugin.cfg "$package_dir/"
+          cp README.md README.pt.md release_note.md release_note.pt.md LICENSE "$package_dir/"
+          cp src/icons/*.svg "$package_dir/icons/"
+          cp src/limboai/icons/*.svg "$package_dir/icons/"
+          cp tmp-builds/out/addons/${MODULE_NAME}/bin/* "$package_dir/bin/"
 
-          # Copy all compiled binaries from the SCons build output
-          # The SCons SConstruct places binaries in addons/<module_name>/bin/
-          cp -r tmp-builds/out/addons/${{ env.MODULE_NAME }}/bin/* out/addons/${{ env.MODULE_NAME }}/bin/ 2>/dev/null || true
-          echo "Copied all compiled libraries to out/addons/${{ env.MODULE_NAME }}/bin/"
+          cat > out/project.godot <<'EOF'
+          config_version=5
 
-          touch out/project.godot
-          ./godot.x86_64 --headless --editor --path out/ --quit || true
+          [editor_plugins]
+          enabled=PackedStringArray("res://addons/ability_system/plugin.cfg")
+          EOF
+          ./godot.x86_64 --headless --editor --path out/ --quit
+          find "$package_dir/icons" -maxdepth 1 -name '*.svg.import' -exec sed -i \
+            -e 's|editor/scale_with_editor_scale=false|editor/scale_with_editor_scale=true|' \
+            -e 's|editor/convert_colors_with_editor_theme=false|editor/convert_colors_with_editor_theme=true|' \
+            {} +
           rm out/project.godot
+          python utility/validate_plugin_package.py --package-dir "$package_dir"
           rm -rf out/.godot/
-          # Fix icon imports for editor
-          if [ -d out/addons/${{ env.MODULE_NAME }}/icons/ ]; then
-            find out/addons/${{ env.MODULE_NAME }}/icons/ -maxdepth 1 -name "*.import" -exec sed -i 's|editor/scale_with_editor_scale=false|editor/scale_with_editor_scale=true|' {} +
-            find out/addons/${{ env.MODULE_NAME }}/icons/ -maxdepth 1 -name "*.import" -exec sed -i 's|editor/convert_colors_with_editor_theme=false|editor/convert_colors_with_editor_theme=true|' {} +
-          fi
 
       - name: Sync Addons for Commit
+        if: github.event_name != 'pull_request' && !startsWith(github.ref, 'refs/tags/')
         run: |
-          # Copy the fully prepared addons back into the repo structure
-          cp -r out/addons/* addons/
-          # Ensure binaries are force-added to bypass .gitignore if they are new or modified
+          mkdir -p addons/${{ env.MODULE_NAME }}/bin
+          cp -r out/addons/${{ env.MODULE_NAME }}/bin/. addons/${{ env.MODULE_NAME }}/bin/
           git add -f addons/${{ env.MODULE_NAME }}/bin/*
 
 

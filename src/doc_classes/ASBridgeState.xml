@@ -4,8 +4,9 @@
 		LimboState with integrated Ability System support.
 	</brief_description>
 	<description>
-		A [LimboState] that integrates with Ability System. Provides automatic event dispatching on state transitions and event listening for automatic transitions.
-		Can require specific tags to be present before entering, and dispatches AS events on [code]_enter[/code], [code]_exit[/code], and [code]_update[/code].
+		A [LimboState] that integrates with Ability System. It dispatches configured events when entered and exited, can emit update events on each active state update, and can transition the root [LimboHSM] when a configured event is received.
+		The component is resolved from [member asc_node_path] relative to the HSM agent, then from the agent and its parent according to [method AbilitySystem.resolve_component].
+		Required tags are checked by [method can_enter_state]; configure that method as a LimboAI transition guard when the HSM should reject entry.
 	</description>
 	<tutorials>
 	</tutorials>
@@ -20,21 +21,29 @@
 	</methods>
 	<members>
 		<member name="asc_node_path" type="NodePath" setter="set_asc_node_path" getter="get_asc_node_path" default="NodePath(&quot;&quot;)">
+			Path from the HSM agent to the [ASComponent] used by this state. An empty path uses Ability System component resolution on the agent and its parent.
 		</member>
 		<member name="blackboard" type="Blackboard" setter="" getter="get_blackboard" overrides="LimboState" />
 		<member name="check_tags_on_enter" type="bool" setter="set_check_tags_on_enter" getter="get_check_tags_on_enter" default="true">
+			When [code]true[/code], [method can_enter_state] checks that every [member required_tags] entry is owned by the resolved component. This method does not automatically add a LimboAI transition guard.
 		</member>
 		<member name="enter_events" type="StringName[]" setter="set_enter_events" getter="get_enter_events" default="[]">
+			Ability System events dispatched once when this state is entered. Each entry must use the [code]Event.[/code] tag namespace.
 		</member>
 		<member name="exit_events" type="StringName[]" setter="set_exit_events" getter="get_exit_events" default="[]">
+			Ability System events dispatched once when this state is exited. Each entry must use the [code]Event.[/code] tag namespace.
 		</member>
 		<member name="listen_events" type="StringName[]" setter="set_listen_events" getter="get_listen_events" default="[]">
+			Events that finish this state while it is active. The state dispatches LimboAI's [code]event_finished[/code] event to its root HSM when one of these events is received.
 		</member>
 		<member name="required_tags" type="StringName[]" setter="set_required_tags" getter="get_required_tags" default="[]">
+			Tags that must all be owned by the resolved Ability System component when [method can_enter_state] is called and [member check_tags_on_enter] is enabled.
 		</member>
 		<member name="transition_event" type="StringName" setter="set_transition_event" getter="get_transition_event" default="&amp;&quot;&quot;">
+			Optional single event that finishes this state while it is active. It follows the same behavior as an entry in [member listen_events].
 		</member>
 		<member name="update_events" type="StringName[]" setter="set_update_events" getter="get_update_events" default="[]">
+			Ability System events dispatched during each active LimboAI state update. These are transient events; avoid using them for per-frame data streams.
 		</member>
 	</members>
 </class>

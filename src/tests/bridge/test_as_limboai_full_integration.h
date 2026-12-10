@@ -72,6 +72,7 @@ TEST_CASE("[ASBridge] LimboHSM Integration (Public API)") {
 	CharacterBody2D *agent = memnew(CharacterBody2D);
 	SceneTree::get_singleton()->get_root()->add_child(agent);
 	CharacterBody2D *asc_owner = memnew(CharacterBody2D);
+	SceneTree::get_singleton()->get_root()->add_child(asc_owner);
 	ASComponent *asc = memnew(ASComponent);
 	asc_owner->add_child(asc);
 
@@ -144,6 +145,8 @@ TEST_CASE("[ASBridge] LimboHSM Integration (Public API)") {
 		hsm->set_active(false);
 	}
 
+	SceneTree::get_singleton()->get_root()->remove_child(agent);
+	SceneTree::get_singleton()->get_root()->remove_child(asc_owner);
 	memdelete(agent);
 	memdelete(asc_owner);
 }

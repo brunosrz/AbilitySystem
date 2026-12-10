@@ -63,8 +63,6 @@ jobs:
             echo "::warning::macOS: Vulkan SDK installation failed, building without Vulkan support."
             echo "VULKAN_ENABLED=no" >> "$GITHUB_OUTPUT"
           fi
-        continue-on-error: true
-
       - name: Build Zyris with Module (x86_64)
         working-directory: zyris
         shell: bash

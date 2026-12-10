@@ -67,8 +67,6 @@ jobs:
             echo "::warning::iOS: Vulkan SDK installation failed, building without Vulkan support."
             echo "VULKAN_ENABLED=no" >> "$GITHUB_OUTPUT"
           fi
-        continue-on-error: true
-
       - name: Build Zyris (iOS Target)
         working-directory: zyris
         shell: bash

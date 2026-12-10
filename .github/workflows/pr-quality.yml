@@ -48,6 +48,8 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7.0.1
+        with:
+          submodules: recursive
       - name: Validate required plugin metadata
         run: |
           test -f addons/ability_system/plugin.cfg
@@ -55,3 +57,7 @@ jobs:
           test -f addons/ability_system/README.md
           test -f LICENSE
           python utility/check_release_config.py
+      - name: Validate GDExtension source contract
+        run: python utility/validate_plugin_package.py --source-contract
+      - name: Run package validator unit tests
+        run: python -m unittest discover -s utility/tests -p 'test_*.py'

@@ -41,7 +41,7 @@ jobs:
         uses: ./.github/actions/zyris-cache-restore
         with:
           scons-cache: ${{ github.workspace }}/.scons_cache
-          cache-name: gdext_windows_${{ matrix.arch }}_${{ matrix.target }}_engine-${{ env.GODOT_VERSION }}
+          cache-name: gdext_windows_${{ matrix.arch }}_${{ matrix.target }}_${{ matrix.float-precision }}_engine-${{ env.GODOT_VERSION }}
 
       - name: Build GDExtension (Windows Target)
         shell: bash
@@ -59,21 +59,18 @@ jobs:
         uses: ./.github/actions/zyris-cache-save
         with:
           scons-cache: ${{ github.workspace }}/.scons_cache
-          cache-name: gdext_windows_${{ matrix.arch }}_${{ matrix.target }}_engine-${{ env.GODOT_VERSION }}
+          cache-name: gdext_windows_${{ matrix.arch }}_${{ matrix.target }}_${{ matrix.float-precision }}_engine-${{ env.GODOT_VERSION }}
 
-      - name: Prepare Plugin Structure
-        shell: bash
-        run: |
-          mkdir -p tmp-builds/out/addons/${{ env.MODULE_NAME }}/bin
-          mkdir -p tmp-builds/out/addons/${{ env.MODULE_NAME }}/icons
-          cp gdextension/* tmp-builds/out/addons/${{ env.MODULE_NAME }}/ 2>/dev/null || true
-          cp README.md README.pt.md release_note.md release_note.pt.md tmp-builds/out/addons/${{ env.MODULE_NAME }}/ 2>/dev/null || true
-          cp src/icons/*.svg tmp-builds/out/addons/${{ env.MODULE_NAME }}/icons/ 2>/dev/null || true
-          find addons/${{ env.MODULE_NAME }}/bin/ \( -name "*.dll" -o -name "*.pdb" \) -exec cp {} tmp-builds/out/addons/${{ env.MODULE_NAME }}/bin/ \;
-          find tmp-builds/out/addons/${{ env.MODULE_NAME }}/bin/ -maxdepth 1 \( -name "*.exp" -o -name "*.lib" \) -delete
-
-      - name: Cache Build for Packaging
-        uses: actions/cache/save@v6
+      - name: Stage compiled binary
+        uses: ./.github/actions/stage-gdextension-binary
         with:
-          path: tmp-builds/out/
-          key: tmp-bin-${{ github.run_id }}-windows-${{ matrix.arch }}-${{ matrix.float-precision }}-${{ matrix.target }}
+          platform: windows
+          architecture: ${{ matrix.arch }}
+          target: ${{ matrix.target }}
+
+      - name: Upload compiled binary
+        uses: actions/upload-artifact@v7
+        with:
+          name: gdextension-binary-windows-${{ matrix.arch }}-single-${{ matrix.target }}
+          path: tmp-builds/out/addons/${{ env.MODULE_NAME }}/bin/
+          if-no-files-found: error

@@ -88,7 +88,6 @@ jobs:
         id: doctool
         if: inputs.target == 'editor' && inputs.module == 'standard'
         uses: ./.github/actions/update-doc-classes
-        continue-on-error: true
 
       - name: Sync Modified Documentation
         if: inputs.target == 'editor' && inputs.module == 'standard' && steps.doctool.outputs.docs_modified == 'true'
@@ -134,7 +133,7 @@ jobs:
           BINARY_PATH=$(find zyris/bin/ -maxdepth 1 -name "*linuxbsd*" -not -path '*/.*' | head -n 1)
           if [ -n "$BINARY_PATH" ]; then
             cp "$BINARY_PATH" out/artifact/
-            strip out/artifact/*linuxbsd* || true
+            strip out/artifact/*linuxbsd*
             chmod +x out/artifact/*linuxbsd*
             echo "artifact_name=${PROJECT_ID}+v${PLUGIN_VER}.zyris-${ZYRIS_VER}.${MODULE_PART}${{ inputs.target }}.linux.${{ inputs.arch }}" >> $GITHUB_ENV
           else

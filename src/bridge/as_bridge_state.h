@@ -103,7 +103,7 @@ public:
 	/**
 	 * Event listeners
 	 */
-	void _on_as_event_received(const StringName &p_event, const Dictionary &p_payload);
+	void _on_as_event_received(const StringName &p_event, Node *p_instigator, float p_magnitude, const Dictionary &p_payload);
 
 	/**
 	 * Utilities

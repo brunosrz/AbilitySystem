@@ -59,6 +59,7 @@ void ASBridgeState::_bind_methods() {
 	ClassDB::bind_method(D_METHOD("get_transition_event"), &ASBridgeState::get_transition_event);
 
 	ClassDB::bind_method(D_METHOD("can_enter_state", "agent"), &ASBridgeState::can_enter_state);
+	ClassDB::bind_method(D_METHOD("_on_as_event_received", "event", "instigator", "magnitude", "payload"), &ASBridgeState::_on_as_event_received);
 
 	ADD_PROPERTY(PropertyInfo(Variant::NODE_PATH, "asc_node_path"), "set_asc_node_path", "get_asc_node_path");
 	ADD_PROPERTY(PropertyInfo(Variant::ARRAY, "required_tags", PROPERTY_HINT_ARRAY_TYPE, "StringName"), "set_required_tags", "get_required_tags");
@@ -71,10 +72,11 @@ void ASBridgeState::_bind_methods() {
 }
 
 void ASBridgeState::_setup() {
-	// Called once when state is initialized
+	LimboState::_setup();
 }
 
 void ASBridgeState::_enter() {
+	LimboState::_enter();
 	if (!get_agent()) {
 		return;
 	}
@@ -83,7 +85,6 @@ void ASBridgeState::_enter() {
 	if (!asc) {
 		return;
 	}
-
 	// Dispatch enter events
 	for (int i = 0; i < enter_events.size(); i++) {
 		StringName event = enter_events[i];
@@ -91,28 +92,33 @@ void ASBridgeState::_enter() {
 			asc->dispatch_event(event, get_agent(), 1.0f, Dictionary());
 		}
 	}
+	const Callable event_callback = callable_mp(this, &ASBridgeState::_on_as_event_received);
+	if (!asc->is_connected("event_received", event_callback)) {
+		asc->connect("event_received", event_callback);
+	}
 }
 
 void ASBridgeState::_exit() {
-	if (!get_agent()) {
-		return;
-	}
-
-	ASComponent *asc = AbilitySystem::get_singleton()->resolve_component(get_agent(), asc_node_path);
-	if (!asc) {
-		return;
-	}
-
-	// Dispatch exit events
-	for (int i = 0; i < exit_events.size(); i++) {
-		StringName event = exit_events[i];
-		if (!event.is_empty()) {
-			asc->dispatch_event(event, get_agent(), 1.0f, Dictionary());
+	LimboState::_exit();
+	if (get_agent()) {
+		ASComponent *asc = AbilitySystem::get_singleton()->resolve_component(get_agent(), asc_node_path);
+		if (asc) {
+			const Callable event_callback = callable_mp(this, &ASBridgeState::_on_as_event_received);
+			if (asc->is_connected("event_received", event_callback)) {
+				asc->disconnect("event_received", event_callback);
+			}
+			for (int i = 0; i < exit_events.size(); i++) {
+				StringName event = exit_events[i];
+				if (!event.is_empty()) {
+					asc->dispatch_event(event, get_agent(), 1.0f, Dictionary());
+				}
+			}
 		}
 	}
 }
 
 void ASBridgeState::_update(double p_delta) {
+	LimboState::_update(p_delta);
 	if (!get_agent()) {
 		return;
 	}
@@ -122,26 +128,21 @@ void ASBridgeState::_update(double p_delta) {
 		return;
 	}
 
-	// Check if we should transition based on listened events
-	if (!transition_event.is_empty()) {
-		// Check if transition event occurred in the last frame window
-		if (asc->has_event_occurred(transition_event, (float)p_delta * 2.0f)) {
-			event_finished();
-			return;
+	for (int i = 0; i < update_events.size(); i++) {
+		StringName event = update_events[i];
+		if (!event.is_empty()) {
+			asc->dispatch_event(event, get_agent(), (float)p_delta, Dictionary());
 		}
 	}
-
-	// Note: update_events are intentionally NOT dispatched every frame.
-	// Per BUSINESS_RULES.md §2.6 — Events are transient occurrences, not
-	// continuous streams. Flooding the historical buffer defeats its purpose.
-	// If continuous event dispatch is needed, use a dedicated ticker mechanism.
 }
 
-void ASBridgeState::_on_as_event_received(const StringName &p_event, const Dictionary &p_payload) {
-	// Handle listened events and trigger transitions if needed
-	if (p_event == transition_event) {
-		// Trigger state transition via LimboState lifecycle
-		event_finished();
+void ASBridgeState::_on_as_event_received(const StringName &p_event, Node *p_instigator, float p_magnitude, const Dictionary &p_payload) {
+	(void)p_instigator;
+	(void)p_magnitude;
+	const bool should_finish = p_event == transition_event || listen_events.has(p_event);
+	LimboState *root = get_root();
+	if (should_finish && is_active() && root) {
+		root->dispatch(event_finished(), p_payload);
 	}
 }
 

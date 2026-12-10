@@ -503,12 +503,6 @@ void ASComponent::add_tag(const StringName &p_tag) {
 		if (owned_tags->add_tag(p_tag)) {
 			// Register in appropriate history
 			ASTagType tag_type = ASTagUtils::detect_tag_type(p_tag);
-			double current_time;
-#ifdef ABILITY_SYSTEM_GDEXTENSION
-			current_time = (double)Time::get_singleton()->get_ticks_msec() / 1000.0;
-#else
-			current_time = (double)OS::get_singleton()->get_ticks_msec() / 1000.0;
-#endif
 
 			switch (tag_type) {
 				case ASTagType::NAME: {
@@ -540,12 +534,6 @@ void ASComponent::remove_tag(const StringName &p_tag) {
 		if (owned_tags->remove_tag(p_tag)) {
 			// Register in appropriate history
 			ASTagType tag_type = ASTagUtils::detect_tag_type(p_tag);
-			double current_time;
-#ifdef ABILITY_SYSTEM_GDEXTENSION
-			current_time = (double)Time::get_singleton()->get_ticks_msec() / 1000.0;
-#else
-			current_time = (double)OS::get_singleton()->get_ticks_msec() / 1000.0;
-#endif
 
 			switch (tag_type) {
 				case ASTagType::NAME: {
