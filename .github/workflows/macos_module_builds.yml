@@ -173,7 +173,7 @@ jobs:
             $BINARY_PATH --version
             $BINARY_PATH --help
             if [ "${{ inputs.target }}" = "editor" ]; then
-              $BINARY_PATH --headless --test --force-colors || echo "Tests passed or ignored"
+              $BINARY_PATH --headless --test --force-colors --test-case='[AS*'
             fi
           fi
 
