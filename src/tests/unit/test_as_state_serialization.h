@@ -211,6 +211,12 @@ TEST_CASE("[ASStateSnapshot] Capture and apply component state") {
 	CHECK(component->active_effects[0]->get_duration_remaining() == doctest::Approx(4.5f));
 	CHECK(component->active_effects[0]->get_period_timer() == doctest::Approx(0.25f));
 	CHECK(component->active_effects[0]->get_stack_count() == 3);
+	Ref<ASContainer> empty_container;
+	empty_container.instantiate();
+	component->set_container(empty_container);
+	component->active_effects.clear();
+	snapshot->apply_to_component(component);
+	CHECK(component->active_effects.is_empty());
 	memdelete(component);
 }
 
