@@ -1,0 +1,33 @@
+lockfileVersion: '9.0'
+
+settings:
+  autoInstallPeers: true
+  excludeLinksFromLockfile: false
+
+importers:
+
+  .:
+    devDependencies:
+      nakama-runtime:
+        specifier: git+https://github.com/heroiclabs/nakama-common.git#v1.49.0
+        version: https://codeload.github.com/heroiclabs/nakama-common/tar.gz/e6bf1ab75aa90ec2f0e3f4e4be7c83b45710da0e
+      typescript:
+        specifier: 5.9.3
+        version: 5.9.3
+
+packages:
+
+  nakama-runtime@https://codeload.github.com/heroiclabs/nakama-common/tar.gz/e6bf1ab75aa90ec2f0e3f4e4be7c83b45710da0e:
+    resolution: {gitHosted: true, integrity: sha512-FAufgIhwcw1mWtXk1W++a+Q+bz5eibmHxtXpBliItzWufKZpULrlOQAU+3Oy0nFyWbNqC0JDGFzAxIZwkLxehA==, tarball: https://codeload.github.com/heroiclabs/nakama-common/tar.gz/e6bf1ab75aa90ec2f0e3f4e4be7c83b45710da0e}
+    version: 1.49.0
+
+  typescript@5.9.3:
+    resolution: {integrity: sha512-jl1vZzPDinLr9eUt3J/t7V6FgNEw9QjvBPdysz9KfQDD41fQrC2Y4vKQdiaUpFT4bXlb1RHhLpp8wtm6M5TgSw==}
+    engines: {node: '>=14.17'}
+    hasBin: true
+
+snapshots:
+
+  nakama-runtime@https://codeload.github.com/heroiclabs/nakama-common/tar.gz/e6bf1ab75aa90ec2f0e3f4e4be7c83b45710da0e: {}
+
+  typescript@5.9.3: {}

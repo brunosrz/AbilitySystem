@@ -1,0 +1,49 @@
+services:
+  postgres:
+    image: postgres:16.16-alpine3.25
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: nakama
+      POSTGRES_USER: nakama
+      POSTGRES_PASSWORD: ${NAKAMA_DB_PASSWORD:?Parameter Store secret missing}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U nakama -d nakama"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  nakama:
+    image: ${NAKAMA_IMAGE:?NAKAMA_IMAGE is required}
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    entrypoint: ["/bin/sh", "-ec"]
+    command:
+      - >-
+        /nakama/nakama migrate up --database.address nakama:${NAKAMA_DB_PASSWORD}@postgres:5432/nakama?sslmode=disable
+        && exec /nakama/nakama --name ability-demo --database.address nakama:${NAKAMA_DB_PASSWORD}@postgres:5432/nakama?sslmode=disable
+        --logger.level INFO --runtime.path /nakama/data/modules
+        --socket.server_key defaultkey
+
+  caddy:
+    image: caddy:2.11.9-alpine
+    restart: unless-stopped
+    depends_on:
+      - nakama
+    environment:
+      NAKAMA_DOMAIN: ${NAKAMA_DOMAIN:?Set /ability-system/nakama/NAKAMA_DOMAIN in SSM}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+
+volumes:
+  postgres_data:
+  caddy_data:
+  caddy_config:

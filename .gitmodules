@@ -4,3 +4,6 @@
 [submodule "limboai"]
 	path = src/limboai
 	url = https://github.com/brunosrz/limboai.git
+[submodule "demo/vendor/nakama-godot"]
+	path = demo/vendor/nakama-godot
+	url = https://github.com/heroiclabs/nakama-godot.git

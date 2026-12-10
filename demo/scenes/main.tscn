@@ -1,0 +1,24 @@
+[gd_scene load_steps=1 format=3]
+
+[node name="Demo" type="Node2D"]
+
+[node name="Player" type="CharacterBody2D" parent="."]
+position = Vector2(480, 320)
+
+[node name="AbilitySystem" type="ASComponent" parent="Player"]
+
+[node name="Title" type="Label" parent="."]
+offset_left = 32.0
+offset_top = 28.0
+offset_right = 820.0
+offset_bottom = 64.0
+theme_override_font_sizes/font_size = 24
+text = "AbilitySystem + Nakama plugins installed"
+
+[node name="Stage" type="ColorRect" parent="."]
+offset_left = 32.0
+offset_top = 92.0
+offset_right = 928.0
+offset_bottom = 568.0
+mouse_filter = 2
+color = Color(0.11, 0.14, 0.18, 1)
