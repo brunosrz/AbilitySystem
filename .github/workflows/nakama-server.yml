@@ -69,13 +69,16 @@ jobs:
       - name: Import dependency versions
         run: grep -v '^#' deps.env | grep -v '^$' >> "$GITHUB_ENV"
 
-      - name: Setup godot-cpp
-        uses: ./godot-cpp/.github/actions/setup-godot-cpp
+      - name: Setup Python for SCons
+        uses: actions/setup-python@v7
         with:
-          platform: linux
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      - name: Install pinned SCons
+        run: python -m pip install "scons==${SCONS_VERSION}"
 
       - name: Build Linux editor GDExtension
-        run: scons target=editor platform=linux arch=x86_64 precision=single -j$(nproc)
+        run: scons target=editor platform=linux arch=x86_64 precision=single -j"$(nproc)"
 
       - name: Stage demo extension binary
         run: |
@@ -188,7 +191,7 @@ jobs:
             --instance-ids "$EC2_INSTANCE_ID" \
             --document-name AWS-RunShellScript \
             --comment "AbilitySystem Nakama ${GITHUB_SHA}" \
-            --parameters "commands=[\"AWS_REGION='$AWS_REGION' /opt/ability-system/deploy-instance.sh '$IMAGE_URI' '$GITHUB_SHA'\"]" \
+            --parameters "commands=[\"AWS_REGION='$AWS_REGION' /opt/ability-system-nakama/deploy-instance.sh '$IMAGE_URI' '$GITHUB_SHA'\"]" \
             --query 'Command.CommandId' --output text)"
           for attempt in $(seq 1 60); do
             status="$(aws ssm list-command-invocations --command-id "$command_id" --details --query 'CommandInvocations[0].Status' --output text)"
@@ -199,7 +202,7 @@ jobs:
                 exit 1
                 ;;
             esac
-            sleep 5
+            if (( attempt < 60 )); then sleep 5; fi
           done
           echo "Timed out waiting for SSM deployment command $command_id"
           exit 1

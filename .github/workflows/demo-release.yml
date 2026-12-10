@@ -1,0 +1,128 @@
+name: 🎮 Build and publish demo release assets
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: Existing GitHub Release tag to build and attach assets to
+        required: true
+        type: string
+
+concurrency:
+  group: demo-release-${{ github.event.release.tag_name || inputs.release_tag }}
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  linux-extension:
+    name: 🐧 Build Linux GDExtension
+    uses: ./.github/workflows/linux_gdextension_builds.yml
+    with:
+      plugin-version: ${{ github.event.release.tag_name || inputs.release_tag }}
+
+  windows-extension:
+    name: 🪟 Build Windows GDExtension
+    uses: ./.github/workflows/windows_gdextension_builds.yml
+    with:
+      plugin-version: ${{ github.event.release.tag_name || inputs.release_tag }}
+
+  macos-extension:
+    name: 🍎 Build macOS GDExtension
+    uses: ./.github/workflows/macos_gdextension_builds.yml
+    with:
+      plugin-version: ${{ github.event.release.tag_name || inputs.release_tag }}
+
+  package-release:
+    name: 📦 Export demo and server package
+    needs: [linux-extension, windows-extension, macos-extension]
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Resolve release tag
+        id: release
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          EVENT_TAG: ${{ github.event.release.tag_name }}
+          INPUT_TAG: ${{ inputs.release_tag }}
+        run: |
+          set -euo pipefail
+          if [[ "$EVENT_NAME" == "release" ]]; then
+            tag="$EVENT_TAG"
+          else
+            tag="$INPUT_TAG"
+          fi
+          [[ -n "$tag" ]] || { echo "Release tag is required" >&2; exit 1; }
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "tag=$tag" >> "$GITHUB_ENV"
+
+      - name: Checkout release source and submodules
+        uses: actions/checkout@v7.0.1
+        with:
+          ref: ${{ steps.release.outputs.tag }}
+          submodules: recursive
+
+      - name: Import pinned tool versions
+        run: grep -v '^#' deps.env | grep -v '^$' >> "$GITHUB_ENV"
+
+      - name: Download desktop GDExtension binaries
+        uses: actions/download-artifact@v7
+        with:
+          pattern: gdextension-binary-*
+          path: demo/addons/ability_system/bin
+          merge-multiple: true
+
+      - name: Install Godot editor and export templates
+        shell: bash
+        run: |
+          set -euo pipefail
+          godot_archive="Godot_v${GODOT_VERSION_FOR_EXPORT}_linux.x86_64.zip"
+          templates_archive="Godot_v${GODOT_VERSION_FOR_EXPORT}_export_templates.tpz"
+          release_url="${GODOT_RELEASES_URL}/${GODOT_VERSION}-${GODOT_STATUS}"
+          curl --fail --silent --show-error --location "${release_url}/${godot_archive}" --output godot.zip
+          curl --fail --silent --show-error --location "${release_url}/${templates_archive}" --output export_templates.tpz
+          unzip -q godot.zip
+          mv "Godot_v${GODOT_VERSION_FOR_EXPORT}_linux.x86_64" godot.x86_64
+          chmod +x godot.x86_64
+          template_dir="$HOME/.local/share/godot/export_templates/${GODOT_VERSION}.${GODOT_STATUS}"
+          mkdir -p "$template_dir" "$RUNNER_TEMP/godot-export-templates"
+          unzip -q export_templates.tpz -d "$RUNNER_TEMP/godot-export-templates"
+          find "$RUNNER_TEMP/godot-export-templates" -type f -exec cp {} "$template_dir/" \;
+
+      - name: Import demo project
+        run: ./godot.x86_64 --headless --editor --path demo --quit
+
+      - name: Export Linux, Windows, and macOS clients
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$GITHUB_WORKSPACE/dist"
+          ./godot.x86_64 --headless --path demo --export-release "Linux" "$GITHUB_WORKSPACE/dist/AbilitySystem-demo-${RELEASE_TAG}-linux-x86_64"
+          ./godot.x86_64 --headless --path demo --export-release "Windows Desktop" "$GITHUB_WORKSPACE/dist/AbilitySystem-demo-${RELEASE_TAG}-windows-x86_64.exe"
+          ./godot.x86_64 --headless --path demo --export-release "macOS" "$GITHUB_WORKSPACE/dist/AbilitySystem-demo-${RELEASE_TAG}-macos-universal.zip"
+        env:
+          RELEASE_TAG: ${{ steps.release.outputs.tag }}
+
+      - name: Create self-hosted Nakama server source archive
+        shell: bash
+        run: |
+          set -euo pipefail
+          package="dist/ability-system-nakama-server-${RELEASE_TAG}"
+          mkdir -p "$package"
+          cp -R server/src server/test server/deploy "$package/"
+          cp server/Dockerfile server/docker-compose.yml server/package.json server/package-lock.json server/pnpm-lock.yaml server/tsconfig.json server/.env.example server/README.md "$package/"
+          cp LICENSE CREDITS.md "$package/"
+          cp CREDITS.md dist/AbilitySystem-CREDITS.md
+          (cd dist && zip -rq "ability-system-nakama-server-${RELEASE_TAG}.zip" "ability-system-nakama-server-${RELEASE_TAG}")
+        env:
+          RELEASE_TAG: ${{ steps.release.outputs.tag }}
+
+      - name: Attach release assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ steps.release.outputs.tag }}
+        run: |
+          gh release upload "$RELEASE_TAG" dist/AbilitySystem-demo-"$RELEASE_TAG"-* dist/ability-system-nakama-server-"$RELEASE_TAG".zip --clobber

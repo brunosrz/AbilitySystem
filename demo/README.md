@@ -1,365 +1,353 @@
-# AbilitySystem Nakama multiplayer demo
+# AbilitySystem and Nakama setup demo
 
-This project is the Godot client for the AbilitySystem multiplayer example.
-Its backend is a separate TypeScript runtime in [`../server`](../server/README.md).
-Nakama Server owns match state and validates every gameplay input that can affect another player.
-The client is an input device and renderer; it does not authoritatively decide position, damage, health, roles, bans, or match access.
-The demo is intentionally small so its trust boundary can be inspected and tested.
+This Godot project is a basic integration setup for AbilitySystem and the Nakama Godot client.
+It is not a playable game and contains no multiplayer gameplay.
+The scene displays a title, a background panel, and a `CharacterBody2D` with an `ASComponent`.
+The Nakama SDK is installed and configured as an autoload.
+The scene does not authenticate, open a socket, join a match, or call the server RPC.
+The server runtime currently exposes only an authenticated status RPC.
 
-## What is included
+This distinction is intentional for this stage of the project.
+A later change can add the client flow and gameplay after the integration foundation is reviewed.
+Do not infer network behavior from the presence of the SDK or server container.
+The checks in CI validate that packages compile and the projects import.
+They do not prove that a multiplayer game is implemented.
 
-- Godot 4.6 client project and a single small multiplayer arena.
-- Official Nakama Godot 4 client, pinned at tag `v3.4.0` in the repository submodule.
-- AbilitySystem native extension package metadata and class icons.
-- A local `ASComponent` attached to a `CharacterBody2D` ability actor.
-- A small `ASAbility` resource that gates the local attack input.
-- Device authentication using a local persistent device ID.
-- A realtime Nakama socket for joining a server authoritative match.
-- Server input opcode `1` and authoritative snapshot opcode `2`.
-- A visible server snapshot for player positions, health, and connection status.
-- A small server-side melee action with range, damage, and cooldown checks.
-- Unit and REST integration tests in the sibling TypeScript server project.
-- A CI workflow that compiles the Linux editor extension for the Godot project smoke check.
+## Contents
 
-The demo does not include a production account UI, a ranked matchmaking system, or an operator dashboard.
-It does not expose the bootstrap token or the database password to the Godot project.
-Its default Nakama server key identifies the application but grants no moderation role.
+- `project.godot` is the Godot project configuration.
+- `scenes/main.tscn` is the current placeholder scene.
+- `addons/ability_system` contains the GDExtension descriptor and editor icons.
+- `addons/com.heroiclabs.nakama` points to the official Nakama Godot SDK addon.
+- `vendor/nakama-godot` is the pinned upstream SDK Git submodule.
+- `export_presets.cfg` defines Linux, Windows, and macOS desktop exports.
+- `../server` contains a separate TypeScript runtime and deployment examples.
+- `../.github/workflows/nakama-server.yml` validates and deploys the server.
+- `../.github/workflows/demo-release.yml` exports clients for GitHub Releases.
+- `../CREDITS.md` attributes the upstream projects used by this setup.
 
-## Versions and source layout
+## Included versions
 
-| Dependency                     | Fixed version                   | Location                                  |
-| ------------------------------ | ------------------------------- | ----------------------------------------- |
-| Godot                          | `4.6.2` stable                  | `deps.env` in the repository root.        |
-| Nakama Godot client            | `v3.4.0`                        | `demo/vendor/nakama-godot` submodule.     |
-| Nakama Server                  | `3.42.0`                        | `server/deploy/docker-compose.aws.yml`.   |
-| Nakama TypeScript common types | `1.49.0`                        | `server/package.json`.                    |
-| PostgreSQL                     | `16.16-alpine3.25`              | Server Compose files.                     |
-| AbilitySystem API              | Current commit in this PR stack | Root `src/doc_classes` and `src` sources. |
+| Dependency                       | Version or source                                     |
+| -------------------------------- | ----------------------------------------------------- |
+| Godot Engine                     | `4.6.2-stable`, pinned in root `deps.env`.            |
+| AbilitySystem                    | This repository's current source revision.            |
+| Nakama Godot SDK                 | Official `v3.4.0` upstream tag, pinned by Git commit. |
+| Nakama Server                    | `3.42.0`, pinned in the server Dockerfiles.           |
+| Nakama Common TypeScript runtime | `1.49.0`, pinned in `server/package.json`.            |
+| PostgreSQL                       | `16.16-alpine3.25`, pinned in Compose files.          |
+| TypeScript                       | `5.9.3`, pinned in `server/package.json`.             |
 
-The Nakama client repository includes a separate `project.godot` for its own test project.
-The submodule is kept under `demo/vendor/nakama-godot` so Godot does not treat it as another project root.
-The demo addon path is a symlink to the SDK's actual addon directory.
-The parent Git repository records the exact submodule commit and the symlink.
-Clone the repository with recursive submodules or initialize them after cloning.
+The Nakama SDK source is maintained by Heroic Labs and contributors.
+The parent repository stores a Git submodule pointer to its upstream commit.
+The submodule commit is exactly the public `v3.4.0` tag.
+No fork or new copy of the SDK is published by this repository.
+The repository's `.gitmodules` file names the canonical upstream URL.
+The parent Git commit publishes the pin when this branch is pushed.
+
+## How the SDK is installed
+
+The submodule lives under `demo/vendor/nakama-godot`.
+It has its own `project.godot` for the SDK's upstream test project.
+The demo links the SDK addon directory into `demo/addons`.
+That symlink keeps the official SDK files in the submodule checkout.
+It avoids copying third-party source into the AbilitySystem repository.
+The project config registers the SDK's `Nakama.gd` singleton as an autoload.
+This makes the client object available as a global named `Nakama` in Godot scripts.
+The current demo scene does not call the singleton.
+
+Clone the repository with recursive submodules:
 
 ```sh
 git clone --recurse-submodules https://github.com/brunosrz/AbilitySystem.git
 cd AbilitySystem
+```
+
+For a checkout that already exists, initialize the pins with:
+
+```sh
 git submodule update --init --recursive
 ```
 
-If the project was cloned without submodules, the update command fetches the pinned client source.
-Do not check out the Nakama client's default branch to build the demo.
-The reviewed revision remains the commit selected by the parent repository.
-The AbilitySystem plugin package under `demo/addons/ability_system` includes its `.gdextension` descriptor and icons.
-Platform binaries are produced by the repository's GDExtension build workflow.
-The editor smoke job supplies the Linux editor binary before opening this project.
+The recursive update checks out the exact Nakama client revision recorded by the parent.
+Do not select the submodule's default branch when reproducing a release build.
+Do not commit generated editor metadata from inside the Nakama SDK submodule.
+The editor can create `.gd.uid` files when importing the SDK under newer Godot versions.
+Those files are local import metadata unless deliberately contributed upstream.
+They do not change the selected submodule revision.
+
+## AbilitySystem addon package
+
+The demo keeps a project-local package at `addons/ability_system`.
+The package includes `ability_system.gdextension`, `plugin.cfg`, and icon SVGs.
+The extension descriptor points to compiled binaries in `addons/ability_system/bin`.
+Build artifacts are created by SCons or downloaded from CI.
+They are not compiled from the Godot editor itself.
+The GitHub Actions smoke job builds the Linux editor extension before importing the project.
+The release workflow builds Linux, Windows, and macOS extension binaries before exporting.
+
+The descriptor has entries for supported build targets and architectures.
+Only the binaries produced by the selected build workflows are available to an export.
+A descriptor path without a binary will prevent that platform from loading the extension.
+The release pipeline checks for build artifacts before attempting desktop exports.
+The sample currently includes no player script, ability resource, or combat logic.
+The `ASComponent` is present to demonstrate class registration in the scene tree.
 
 ## Requirements
 
-- Godot Engine `4.6.2` stable for local interactive testing.
-- Git with submodule support.
-- Node.js 22 or newer for the sibling TypeScript runtime tests.
-- Docker Engine and the Docker Compose plugin for a local Nakama server.
-- The compiled AbilitySystem editor extension for the current operating system.
-- A reachable Nakama endpoint on TCP port `7350` for the local development setup.
-- A hostname and HTTPS endpoint for the public AWS deployment.
+Use Godot Engine `4.6.2-stable` for local project import and export.
+Use Git with support for submodules and symlinks.
+Build the native extension with the repository's pinned godot-cpp and LimboAI submodules.
+The Nakama client addon is GDScript and is checked out from its upstream submodule.
+Node.js 22 is needed only for the separate Nakama TypeScript server.
+Docker is needed only when running the local Nakama server.
+Export templates are required to create a standalone Godot desktop build.
 
-Godot is a desktop client in this demo.
-The current project does not include export presets for Android, iOS, web, or consoles.
-No cross-platform multiplayer or platform identity provider has been proven by this project.
-The current sample uses Nakama device authentication.
-Device authentication is convenient for a prototype and is not an account recovery system.
+The project has desktop export presets for Linux, Windows, and macOS.
+It does not currently define Android, iOS, web, or console export presets.
+The macOS archive is not signed or notarized by the current workflow.
+The CI output is a development release artifact, not a store-certified distribution.
 
-## Prepare the local project
+## Build AbilitySystem for local editor use
 
-Build or obtain the AbilitySystem GDExtension editor binary for your current platform.
-The `.gdextension` descriptor expects files in `demo/addons/ability_system/bin`.
-The extension exposes `ASComponent`, `ASAbility`, and other native class names used by the demo script.
-Do not add local compiled binaries to the source commit unless a release packaging workflow explicitly requires them.
-The binary is ignored by Git and should be generated by SCons or fetched from the appropriate build artifact.
+Open a shell in the repository root and initialize submodules:
 
-Run the Godot editor once to scan addons and import resources.
-The first editor scan may need a second launch before global class names appear in the script cache.
-After importing, verify that the project has no GDScript parse errors.
-Open `demo/project.godot` from the editor or pass `--path demo` to the Godot executable.
+```sh
+git submodule update --init --recursive
+```
 
-## Start the local Nakama stack
+Install the C++ build requirements documented in the root README and developer instructions.
+Import the pinned values from `deps.env` when configuring your local environment.
+Build the editor library for your operating system with SCons.
+For example, on Linux x86_64:
 
-Create a local environment file from the example and replace its values.
-The example file contains placeholders only.
-Use independent random hexadecimal values for the database password and bootstrap token.
-Keep `NAKAMA_SERVER_KEY=defaultkey` unless you also change the Godot project setting.
+```sh
+scons target=editor platform=linux arch=x86_64 precision=single
+```
+
+The Linux editor binary is written under `addons/ability_system/bin`.
+Copy or stage that binary into `demo/addons/ability_system/bin`.
+The project descriptor expects the platform-specific library name to match the build output.
+Do not copy a template release library into the editor library path.
+Use the editor target when running the project inside the Godot editor.
+
+The project can also use compiled artifacts from the matching CI run.
+Check that the artifact was built from the same AbilitySystem revision.
+A stale binary can expose different methods from the checked-out XML and C++ source.
+Do not add local generated binaries to a source commit unless intentionally publishing them.
+The release workflow attaches exported clients rather than committing native binaries.
+
+## Open the project
+
+Start the Godot editor using the `demo` directory as the project path:
+
+```sh
+godot --editor --path demo
+```
+
+On first import, Godot scans the addon and registers native classes.
+If `ASComponent` is not recognized, verify that the editor library exists and loads.
+Check the editor output for a GDExtension load error before opening the scene.
+The `main.tscn` scene has a `CharacterBody2D` parent with one `ASComponent` child.
+The stage and title are ordinary Godot nodes.
+There are no input actions or gameplay controls configured.
+
+The Nakama SDK autoload is present in `project.godot`.
+Autoloading only makes the SDK API available to future scripts.
+It does not create an account or connect to a server by itself.
+The current scene has no script that calls `Nakama.create_client`.
+The scene has no server hostname, account form, socket, or match join logic.
+The default Nakama address settings are for local development only.
+
+## Run the local Nakama server
+
+The server code and Docker Compose files live in the sibling `server` directory.
+Follow [`../server/README.md`](../server/README.md) for the full local setup.
+From the repository root, run:
 
 ```sh
 cd server
+npm ci
 cp .env.example .env
-openssl rand -hex 32
 ```
 
-Build and start PostgreSQL and Nakama from the `server` directory.
-The container build compiles the runtime into `build/index.js` and copies it into the Nakama image.
-The local Compose file maps game traffic to `127.0.0.1:7350`.
-It maps the console to `127.0.0.1:7351`.
-It does not publish the PostgreSQL port.
+Set a local random `NAKAMA_DB_PASSWORD` in the environment file.
+Keep the sample local server key as `defaultkey` unless server configuration is changed.
+Start the stack with:
 
 ```sh
-npm ci
 npm test
 docker compose up --build -d
+```
+
+Check Nakama's local health endpoint:
+
+```sh
 curl --fail http://127.0.0.1:7350/healthcheck
 ```
 
-Check the logs if the health endpoint does not return successfully.
+This endpoint verifies that the Nakama process answers HTTP requests.
+The current demo does not connect to the local server.
+The server's authenticated status RPC can be called with Nakama REST after a device login.
+Integration coverage for that RPC runs in CI.
+
+Stop the local server while keeping the database volume with:
 
 ```sh
-docker compose ps
-docker compose logs --tail=100 nakama
-docker compose logs --tail=100 postgres
+docker compose down
 ```
 
-Keep this terminal session or leave the containers running while the Godot clients connect.
-Run `docker compose down` to stop the stack without deleting its database volume.
-Run `docker compose down -v` only when you intend to erase local accounts and test data.
-The integration workflow deliberately creates a disposable database and removes its volume at the end.
-
-## Run a single local client
-
-Open the project and press Play from the Godot editor.
-The local default endpoint is `http://127.0.0.1:7350`.
-The client authenticates a device, opens a Nakama socket, requests a match, and joins it.
-The status line shows a shortened match ID after it joins.
-The upper-left text shows the current player count when a server snapshot arrives.
-The arena draws each player using the authoritative coordinates received in that snapshot.
-
-Default controls are as follows:
-
-| Input              | Effect                                                                |
-| ------------------ | --------------------------------------------------------------------- |
-| `W`, `A`, `S`, `D` | Send a movement vector to the server.                                 |
-| Arrow keys         | Send a movement vector to the server.                                 |
-| `Space`            | Ask the local AbilitySystem component to activate the attack ability. |
-| `F5`               | Reload the scene and reconnect with the same local device identity.   |
-
-The local player input is sent every 100 milliseconds.
-The server runs a 20 Hz match loop.
-Each input message includes an increasing sequence number.
-The client does not include an authoritative position or health field.
-The server sends snapshots every two ticks.
-The displayed local actor positions are not predicted between server snapshots.
-
-## Run two clients on one machine
-
-Two local processes must use separate Nakama device IDs.
-If they use the same device identity, Nakama sees an existing active session and rejects the second match join.
-Set `NAKAMA_DEVICE_ID` to a different value in each process.
-These values are test identities and should not be reused as real account credentials.
+To reset local test accounts and data, remove the volume deliberately:
 
 ```sh
-NAKAMA_HOST=127.0.0.1 NAKAMA_SCHEME=http NAKAMA_PORT=7350 NAKAMA_DEVICE_ID=demo-client-a godot --path demo
+docker compose down -v
 ```
 
-Start the second process in a separate terminal with another identity.
+Do not use `down -v` if local data should be preserved.
+The Compose stack does not publish PostgreSQL on a host port.
+The Nakama console is bound to loopback by default.
 
-```sh
-NAKAMA_HOST=127.0.0.1 NAKAMA_SCHEME=http NAKAMA_PORT=7350 NAKAMA_DEVICE_ID=demo-client-b godot --path demo
-```
+## Current server API
 
-Both clients should receive the same match snapshots.
-Move either client and confirm the other window sees the server position change.
-Move into melee range and press Space to request an attack.
-The server selects the nearest connected opponent within range.
-The server subtracts health and includes the new health value in later snapshots.
-Repeated inputs with the same sequence number do not repeat movement.
-The server rejects inputs that contain extra health or position fields.
+The runtime registers one function named `demo_server_status`.
+A caller must authenticate with Nakama before invoking it.
+The RPC rejects calls without an authenticated user ID.
+It returns the service identifier and a runtime API version.
+It does not return account information or private configuration.
+It does not create matches or store player data.
 
-If you prefer explicit executable paths, set an absolute path to the Godot binary in both commands.
-If the Linux Godot binary is not on `PATH`, invoke its full filename.
-Use separate operating-system users or `user://` directories only if you need independent persistent data beyond the environment override.
-When `NAKAMA_DEVICE_ID` is set, it takes precedence over the local saved ID file.
+The RPC is a server runtime smoke check rather than a game feature.
+It confirms that Nakama loaded `build/index.js` and registered its initializer.
+The integration test checks authentication and the returned JSON object.
+No client code in this demo calls the RPC yet.
+The presence of Nakama and the SDK is not evidence that multiplayer works.
 
-## Configure a remote AWS endpoint
+## AWS endpoint configuration
 
-The AWS production hostname is `gameserver.brunosrz.com`.
-The EC2 stack creates a stable Elastic IP and the Caddy proxy obtains a public TLS certificate.
-The game endpoint uses HTTPS for REST and WSS for real-time traffic.
-The server implementation detail is configured in [`../server/README.md`](../server/README.md).
+The infrastructure example uses region `us-east-2`.
+The public hostname configured for the example is `gameserver.brunosrz.com`.
+The EC2 CloudFormation stack allocates an Elastic IP.
+After stack creation, create an A record for the hostname pointing to that IP.
+The Caddy container obtains a certificate after DNS and HTTP port 80 are reachable.
+The public endpoint uses HTTPS for HTTP and WSS for WebSocket traffic.
 
-Set these environment values before starting a production client:
+The exported demo currently does not connect to this endpoint.
+The hostname is an infrastructure value for future client integration.
+Do not embed the AWS role ARN, database password, or CLI credentials in the Godot project.
+The Nakama server key is a public identifier and must not be treated as a secret.
+The actual operator secrets remain in AWS Systems Manager Parameter Store.
 
-```sh
-NAKAMA_HOST=gameserver.brunosrz.com
-NAKAMA_SCHEME=https
-NAKAMA_PORT=443
-```
+## Export the desktop project manually
 
-The Godot project also has `nakama/host`, `nakama/scheme`, `nakama/port`, and `nakama/server_key` settings.
-For a local client, leave those values at their checked-in defaults.
-For a packaged client build, set the public hostname and HTTPS scheme in a deployment-specific configuration.
-The server key is a public client identifier and must match Nakama's configured socket server key.
-The default value is `defaultkey`.
-It is not the bootstrap token, database password, AWS role ARN, or an administrator credential.
+Install the export templates that match the installed Godot version.
+Build the editor and release extension binaries for the target platform.
+Open `demo/export_presets.cfg` and select the desktop preset in the export dialog.
+Export paths in the checked-in file point to a parent `dist` directory.
+Godot may request an executable template the first time a platform is exported.
+Use official Godot export templates that match `4.6.2-stable`.
 
-Do not point a production client to the EC2 public IP over plain HTTP.
-Do not configure an AWS secret as an exported Godot project setting.
-Do not commit a private bootstrap token into a client build.
-Never send an administrator password or AWS credential through the realtime socket.
-The only client identity in this demo is a Nakama device session.
+The Linux preset emits an x86_64 executable with embedded project data.
+The Windows preset emits an x86_64 executable with embedded project data.
+The macOS preset emits a universal `.zip` archive.
+The workflow does not sign the Windows executable.
+The workflow does not sign or notarize the macOS application.
+The output is intended for project review and test distribution.
 
-## How the client uses AbilitySystem
+## GitHub Release automation
 
-The client creates a `CharacterBody2D` ability actor for the local player.
-It adds an `ASComponent` child to that actor.
-It loads a small `ASAbility` script with the tag `Demo.Attack`.
-The local component unlocks that resource during scene setup.
-When Space is pressed, the client asks `ASComponent.try_activate_ability_by_resource` to activate it.
-The activation creates local feedback metadata on the ability actor.
-Only a successful activation queues the attack intent for the next network input.
-This local activation is not proof that the attack should damage another player.
-The Nakama match handler independently validates membership, sequence, cooldown, target range, and health.
-Only the server changes authoritative health.
-The clients render the server's next snapshot.
+The workflow `../.github/workflows/demo-release.yml` starts when a GitHub Release is published.
+It calls the repository's existing Linux, Windows, and macOS extension build workflows.
+It checks out the release tag with recursive submodules.
+It downloads the matching extension artifacts.
+It downloads the official Godot editor and matching export templates.
+It imports the project headlessly before exporting clients.
 
-The example deliberately separates local AbilitySystem behavior from server authority.
-It does not claim that a local native plugin call is trusted by the server.
-It does not deserialize an `ASAbility` object over the wire.
-It does not ask Nakama to execute arbitrary client-provided scripts or resources.
-The server owns a small TypeScript combat rule because it is the authority for the match result.
-The client ability is an input path and local effect hook for this example.
+The release attaches Linux, Windows, and macOS demo builds.
+It also attaches a ZIP archive of the server runtime and deployment examples.
+The server ZIP contains TypeScript source, tests, Docker files, and AWS templates.
+It is not a prebuilt server image and does not provision an AWS account.
+A self-hosting operator needs to provide Docker, secrets, and a host.
 
-## Network message shape
+To rebuild assets for an existing release, dispatch the workflow with its existing tag.
+The workflow expects the selected tag to have a GitHub Release already.
+It uses the source commit and dependency pins recorded at that tag.
+If required build artifacts are missing, the release job fails before upload.
+The release workflow does not publish or modify the Nakama Godot submodule repository.
+It clones the already-published upstream tag selected by this repository.
 
-The client sends opcode `1` with a compact JSON object.
-The shape contains exactly the following fields:
+## CI checks and their scope
 
-```json
-{
-	"sequence": 7,
-	"moveX": 0.0,
-	"moveY": -1.0,
-	"attack": false
-}
-```
+The server workflow runs on pull requests that affect the demo or server files.
+It compiles the TypeScript runtime and runs unit tests.
+It builds the Nakama container image.
+It starts a temporary Nakama and PostgreSQL stack for the integration check.
+It imports the Godot project after building the Linux editor extension.
+It checks that the pinned Nakama SDK submodule is available.
 
-The server checks that `sequence` is an integer greater than the last accepted sequence.
-Sequence gaps are limited to 120 to allow small network drops without accepting a replay.
-The movement axes must each be between negative one and one.
-The attack value must be a boolean.
-The JSON payload may not exceed the runtime size limit.
-Any unexpected field causes the packet to be rejected.
+The deployment job is limited to pushes on `main` or `master` and manual dispatch.
+It runs only after the runtime and container build jobs succeed.
+It uses OIDC to assume the AWS role in the `production` environment.
+Pull request jobs cannot assume the deployment role.
+The release workflow does not deploy the server to AWS.
+The release workflow only attaches downloadable artifacts to GitHub Releases.
 
-The server returns opcode `2` with a snapshot object.
-The snapshot contains a server tick and a dictionary of player states.
-Each player state has a display name, position, health, and connection status.
-The client parses only those values for rendering.
-It does not write snapshots back to the server as input.
+## How the Nakama submodule is published
 
-## Authentication and moderation boundary
+The SDK repository is already public at `heroiclabs/nakama-godot`.
+This repository does not need to fork or push the SDK upstream.
+The parent repository stores a gitlink to one commit in that public repository.
+Pushing the AbilitySystem branch publishes that selected gitlink in the AbilitySystem repository.
+GitHub can then clone the SDK from its canonical public URL.
 
-The client authenticates using a device ID saved locally under `user://nakama_device_id.txt`.
-For testing, the environment variable `NAKAMA_DEVICE_ID` can supply a temporary override.
-The Nakama session token is handled by the official client SDK.
-The server receives the authenticated `userId` and session ID in match callbacks.
-The server verifies that each input sender belongs to the current match state.
-It also verifies that the active sender session matches the session recorded for that player.
+A `?` indicator in GitHub Desktop means the local submodule worktree differs from its pin.
+Godot can generate `.gd.uid` files inside the SDK directory during project import.
+Those generated local files are not a new SDK revision.
+Do not stage them in the Nakama repository just to clear the desktop indicator.
+Do not change the parent gitlink unless intentionally updating the SDK version.
+Run `git submodule status` from the parent repository to inspect the pinned commit.
 
-Moderation data is stored in server-only Nakama storage collections.
-A regular client cannot write to those collections directly.
-The moderator RPC reads the caller role from server storage before performing an action.
-Ban expiry is checked on the server.
-Whitelist mode is checked both during match search and when a player tries to join.
-Role changes are permitted only to owner or admin roles.
-The bootstrap token is read only by the server runtime.
-No bootstrap UI or admin UI is included in this project.
+## Troubleshooting
 
-For first-time setup, run a trusted operator client against the secure endpoint.
-Invoke the bootstrap RPC once with the server token from AWS Parameter Store.
-Do not put that token into this gameplay client's project settings.
-After the owner account is created, rotate or remove the bootstrap token.
-Use a separate trusted tool for later moderation operations.
-Do not test privileged RPCs by adding the token to a commit or GitHub artifact.
+If the `Nakama` identifier is missing, confirm the SDK symlink and submodule exist.
+If the symlink is broken, initialize submodules from the repository root.
+If the plugin fails to load, inspect the Godot output for a missing native library.
+If `ASComponent` is unknown, build or stage the editor target for the current OS.
+If the extension fails to load, check that the `.gdextension` path matches the binary filename.
+If the editor import hangs, remove only the generated `demo/.godot` cache and reopen the project.
+If a scene import error appears, verify the project uses Godot 4.6.2.
 
-## Tests and checks
+If the server container exits, inspect `docker compose logs nakama` and PostgreSQL logs.
+If local Nakama is unreachable, check that port 7350 is bound to loopback.
+If device authentication fails, check that the server key matches the local configuration.
+If the status RPC is missing, rebuild the runtime and container image.
+If a CI job cannot clone a submodule, inspect the `.gitmodules` URL and checkout settings.
+If a release export cannot find templates, check the exact Godot version and template path.
+If a release export cannot find an extension binary, inspect the platform build artifacts.
+If a release asset upload fails, verify the release tag exists and the workflow has write permission.
 
-Run the runtime unit tests from the server directory:
+## Safety and project boundaries
 
-```sh
-cd server
-npm ci
-npm test
-```
+Do not put AWS credentials in `project.godot` or a Godot export preset.
+Do not commit `.env` files containing local secrets.
+Do not expose PostgreSQL or the Nakama console to the public internet.
+Do not assume a successful import means multiplayer gameplay is complete.
+Do not ship unreviewed GDExtension binaries from a different source revision.
+Do not change the Nakama submodule to its moving default branch for a reproducible release.
 
-The TypeScript tests validate packet decoding, movement normalization, bounded sequence progression, one-time bootstrap, role authorization, and server-only health changes.
-The integration test requires the local Nakama and PostgreSQL containers.
-Start them with `docker compose up --build -d` before running `npm run test:integration`.
-The CI integration job exercises authenticated RPCs, denies an ordinary player's moderation call, bans a player, restarts Nakama, and verifies that persistent role and ban data remain.
+The AWS stack is an example single-host deployment with limited capacity.
+It does not provide automatic failover or managed backups.
+The release artifacts are not code-signed.
+The current scene is deliberately minimal and contains no game mechanics.
+The current runtime exposes only an authenticated status endpoint.
+Future gameplay and multiplayer behavior need separate implementation and validation.
 
-The Godot editor smoke validation compiles the Linux editor GDExtension and scans this project with the pinned Godot version.
-For an interactive check, open two clients and follow the manual steps in the local test section.
-The smoke check does not perform a real two-machine network test.
-The integration test does not measure latency or production connection load.
-Manual checks are needed after the AWS endpoint and certificate are provisioned.
+## References
 
-## Common errors
-
-If Godot reports `ASComponent` as unknown, confirm the extension binary exists under `addons/ability_system/bin`.
-Check that the library filename matches the current OS and architecture in the `.gdextension` descriptor.
-Run the editor once to import native extension classes.
-Restart the editor if a stale global class cache remains.
-If the editor complains about missing icons, confirm the ability system addon scaffold includes the icon directory.
-
-If Nakama cannot connect locally, check that the Compose stack is running and port `7350` is bound on localhost.
-If the device authentication call fails, inspect the Nakama container logs and check the client server key.
-If the client reports a duplicate session, launch it with a unique `NAKAMA_DEVICE_ID`.
-If no match ID is returned, inspect the `demo_find_match` RPC error in the server logs.
-If one client cannot join, check ban status, whitelist mode, match capacity, and current device session.
-If the match is full, start a new demo instance or wait for a player to leave.
-If the second player does not appear, verify both sockets joined the same match ID.
-If the player does not move, check the keyboard focus, input sequence, connection status, and server snapshot stream.
-If attack does not activate, confirm the AbilitySystem binary is loaded and that the local resource tag is unlocked.
-If attack activates but health does not change, move within the authoritative 1.5 unit range and wait for cooldown.
-If an attack fails remotely, inspect opcode `1` validation and the active session check in the server runtime.
-If snapshots are delayed, inspect Nakama tick loop logs and the network proxy's WebSocket timeout.
-
-If HTTPS fails, verify the DNS A record points to the current Elastic IP.
-Check that TCP ports 80 and 443 are open to the instance.
-Confirm Caddy has initialized its persistent certificate volume.
-Wait for DNS propagation before restarting Caddy repeatedly.
-If a DNS proxy is enabled, verify it allows WebSocket traffic and HTTP challenge routing.
-If a Godot client cannot use HTTPS, set `NAKAMA_SCHEME=https` and use port `443`.
-If the client tries port 7350 in production, remove stale environment overrides.
-If the certificate is valid but login fails, confirm the hostname reaches the Nakama Caddy route.
-
-## Supported behavior and explicit limits
-
-The repository CI tests the TypeScript runtime and its REST RPC security boundary.
-It starts real Nakama and PostgreSQL containers in the integration job.
-It verifies that selected persistent moderation state survives a Nakama restart.
-It compiles and loads the project using a Linux editor extension build.
-The manual client path uses the official Nakama Godot SDK pinned as a submodule.
-
-No external production deployment has been run as part of this code change.
-The AWS stack must be created in the user's account before the endpoint is reachable.
-The DNS record and runtime secrets must be configured before a first AWS deploy succeeds.
-The instance is a single host with no automatic failover.
-Active matches are in memory and restored from periodic snapshots after a restart.
-The demo does not guarantee lossless recovery after a sudden power failure.
-The sample has no account recovery flow for device-authenticated identities.
-The sample does not include TLS certificate monitoring beyond Caddy's automatic renewal.
-The sample does not include game analytics or moderation UI.
-The sample does not include a load test or security penetration assessment.
-The supported desktop editor smoke check does not prove export behavior on mobile or web.
-
-## Reference files
-
-- [`project.godot`](project.godot) defines the client scene, Nakama endpoint defaults, and SDK autoload.
-- [`scenes/main.tscn`](scenes/main.tscn) is the project start scene.
-- [`scripts/main.gd`](scripts/main.gd) authenticates, joins a match, sends inputs, and renders snapshots.
-- [`scripts/demo_attack_ability.gd`](scripts/demo_attack_ability.gd) implements the small local AbilitySystem hook.
-- [`vendor/nakama-godot`](vendor/nakama-godot) is the pinned official Nakama client submodule.
-- [`../server/src/main.ts`](../server/src/main.ts) implements server RPCs, moderation, match checks, and snapshots.
-- [`../server/README.md`](../server/README.md) documents local server operations and AWS deployment.
-- [Nakama Godot client repository](https://github.com/heroiclabs/nakama-godot) documents the upstream SDK.
-- [Nakama authoritative multiplayer](https://heroiclabs.com/docs/nakama/concepts/multiplayer/authoritative/) describes the match model.
-- [Nakama TypeScript runtime](https://heroiclabs.com/docs/nakama/server-framework/typescript-runtime/) documents runtime module registration.
-- [Issue #15](https://github.com/brunosrz/AbilitySystem/issues/15) tracks the overall multiplayer demo and backend work.
+- [AbilitySystem repository](https://github.com/brunosrz/AbilitySystem)
+- [Nakama Godot client](https://github.com/heroiclabs/nakama-godot)
+- [Nakama Server](https://github.com/heroiclabs/nakama)
+- [Nakama Godot client guide](https://heroiclabs.com/docs/nakama/client-libraries/godot/)
+- [Nakama Server documentation](https://heroiclabs.com/docs/nakama/)
+- [Godot Engine documentation](https://docs.godotengine.org/)
+- [AWS deployment details](../server/README.md)
+- [Third-party credits](../CREDITS.md)
