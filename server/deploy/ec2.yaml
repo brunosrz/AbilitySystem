@@ -18,8 +18,8 @@ Parameters:
     AllowedValues: [t3.micro, t3.small, t3.medium]
   GitHubBranch:
     Type: String
-    Default: nakama-demo
-    Description: Public repository branch used to fetch the deployment helper on first boot.
+    Default: master
+    Description: Repository branch used to fetch the deployment helper on first boot.
   EcrRepositoryName:
     Type: String
     Default: ability-system-nakama
