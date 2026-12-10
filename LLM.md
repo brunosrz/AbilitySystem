@@ -80,6 +80,71 @@ These are naming and intent conventions, not substitutes for method signatures. 
 3. Follow the consuming game's existing resources, registered tags, node paths, and conventions. Treat sample names such as `ability.fireball` or `Health` as examples only.
 4. Keep game-specific rules in the game project. Use Ability System resources and component APIs for their documented responsibilities.
 5. Provide code in the user's language (usually GDScript), matching XML signatures. Mark pseudocode and state assumptions that the docs do not resolve.
-6. If XML, examples, or requested behavior conflict, inspect the relevant implementation/demo for context and explain the uncertainty instead of guessing.
+6. If XML, examples, or requested behavior conflict, inspect the relevant implementation for context and explain the uncertainty instead of guessing.
 
 This guide is a concise usage summary, not a replacement for the XML API reference, the gameplay guides, or the business rules. For repository changes, builds, tests, formatting, dependencies, or Git operations, use `AGENTS.md` and the applicable contributor documentation instead.
+
+## Working without an included sample project
+
+The repository no longer ships a demo project. Build a minimal scene in the consuming game and rely on the installed plugin's class registrations and the XML reference. Do not copy paths, scripts, scenes, or configuration from historical screenshots or archived releases as though they were part of the current package.
+
+A minimal consumer integration should be assembled from public resources and the actor-facing component. First configure attribute definitions, then attach the component to the actor, grant the required abilities, and connect game input to documented activation methods. Keep the game scene and gameplay policy outside the plugin.
+
+The framework classes remain available even though the sample game and its server harness have been removed. In particular, the removal of demo assets does not remove `ASStateCache`, `ASStateUtils`, `ASStateSnapshot`, or the prediction bridge classes. Inspect their XML before depending on any of their behavior.
+
+### Framework boundary checks
+
+- The plugin package contains the built extension and plugin files, not a runnable sample game.
+- The native module is compiled as part of the engine source build.
+- LimboAI bridge behavior is defined by the bridge classes and the bundled LimboAI revision.
+- The game project owns its scenes, input actions, UI, persistence orchestration, and networking.
+- Test workflows validate the framework; they do not start a sample multiplayer server.
+- A save snapshot is a framework resource with the exact fields described by its XML.
+- A prediction or rollback API must be verified in the class XML and implementation for the selected revision.
+- Do not claim an API exists solely because an old example called it.
+- Do not claim a package contains an executable demo unless the artifact manifest proves it.
+- Keep scripts that call the framework in the consumer's project unless a specific integration is part of the plugin.
+
+### When adapting older examples
+
+Older versions of this repository contained a Godot game project with player, enemy, inventory, user interface, and server scripts. Those files are not part of the current checkout. If an older snippet refers to a scene path or helper class, first determine whether that type belongs to the public framework or only to the removed sample. Port only the application logic that your game requires.
+
+Historical multiplayer examples may also use a distinct transport setup, test runner, or CI artifact convention. Treat those details as application-specific. The framework's retained state and prediction classes do not prescribe how a game authenticates peers, selects an authority, transports data, or handles disconnects.
+
+### Consumer verification checklist
+
+1. Confirm the plugin or native module is built from the intended repository revision.
+2. Confirm that required public classes are registered in the target editor or engine.
+3. Read the XML for every class used by game code.
+4. Check the implementation when XML leaves lifecycle or side effects unclear.
+5. Keep example-only nodes and resources in the game repository.
+6. Test persistence and networking policy in the consuming game, not through an assumed bundled demo.
+7. State uncertainty when documentation and implementation do not agree.
+8. Keep copied examples synchronized with the exact API signatures in the XML.
+
+### Useful API reference paths
+
+- `src/doc_classes/ASComponent.xml` describes the actor-facing runtime component.
+- `src/doc_classes/ASStateCache.xml` describes the retained state cache API.
+- `src/doc_classes/ASStateUtils.xml` describes retained state helper utilities.
+- `src/doc_classes/ASStateSnapshot.xml` describes the snapshot resource.
+- `src/doc_classes/ASBridgePrediction.xml`, when present, describes prediction bridge behavior.
+- `doc/source/classes/` contains generated rendered references.
+- `BUSINESS_RULES.md` and `BUSINESS_RULES.pt.md` explain system semantics and naming conventions.
+
+Use the XML to resolve exact method names, argument ordering, return types, defaults, and signals. This guide summarizes the project boundary and does not replace class-level reference material.
+
+### Reporting API uncertainty
+
+If the XML and C++ implementation disagree, describe the mismatch with the exact class and method names. Include the repository revision so the consumer can compare the same source. Avoid presenting an inferred behavior as a supported guarantee. When an example is needed, keep it short, use only documented calls, and identify any game-owned helper code explicitly.
+
+### Package contents
+
+The plugin directory contains integration files and compiled extension artifacts when built. It is not a project template. A game should enable the plugin through its own project configuration and create its own scenes. The native module distribution likewise provides engine classes rather than a playable project. Preserve this distinction when preparing consumer instructions or migration notes.
+
+Do not rely on the old `demo/` directory, its Godot project settings, exported clients, or server scripts: they are not included in this repository revision. Keep consumer examples self-contained and verify that every referenced asset is available to the game project.
+
+- Keep consumer examples under the game project that owns the scenes.
+- Check feature registration in the target build before use.
+- Consult XML when the API name or its lifecycle is uncertain.
+- Do not infer package contents from historical releases.
