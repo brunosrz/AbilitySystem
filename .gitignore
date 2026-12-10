@@ -97,7 +97,6 @@ CMakeUserPresets.json
 
 #demo
 
-/demo/addons
 /.cache
 /build
 /tests-godot
@@ -109,3 +108,5 @@ CMakeUserPresets.json
 /demo/vendor/nakama-godot
 node_modules/
 *.so
+/server/build/
+.env
