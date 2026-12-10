@@ -56,34 +56,36 @@ jobs:
       - name: Download Godot Engine
         shell: bash
         run: |
+          GODOT_VERSION="${GODOT_VERSION_FOR_EXPORT}"
           mkdir -p godot-bin
           cd godot-bin
-          # Download Godot 4.6.1 Linux binary (headless)
-          wget -q --timeout=30 --tries=3 https://github.com/godotengine/godot-releases/releases/download/4.6.1-stable/Godot_v4.6.1-stable_linux.x86_64.zip
+          wget -q --timeout=30 --tries=3 "${GODOT_RELEASES_URL}/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_linux.x86_64.zip"
           if [ $? -ne 0 ]; then
             echo "Primary download failed, trying mirror..."
-            wget -q --timeout=30 --tries=3 https://downloads.tuxfamily.org/godotengine/4.6.1/Godot_v4.6.1-stable_linux.x86_64.zip
+            wget -q --timeout=30 --tries=3 "https://downloads.tuxfamily.org/godotengine/${GODOT_VERSION%-*}/Godot_v${GODOT_VERSION}_linux.x86_64.zip"
           fi
-          unzip -q Godot_v4.6.1-stable_linux.x86_64.zip
-          chmod +x Godot_v4.6.1-stable_linux.x86_64
+          unzip -q "Godot_v${GODOT_VERSION}_linux.x86_64.zip"
+          chmod +x "Godot_v${GODOT_VERSION}_linux.x86_64"
           cd ..
-          echo "GODOT_BIN=$(pwd)/godot-bin/Godot_v4.6.1-stable_linux.x86_64" >> "$GITHUB_ENV"
+          echo "GODOT_BIN=$(pwd)/godot-bin/Godot_v${GODOT_VERSION}_linux.x86_64" >> "$GITHUB_ENV"
 
       - name: Download Export Templates
         shell: bash
         run: |
-          TEMPLATES_DIR="$HOME/.local/share/godot/export_templates/4.6.1.stable"
+          GODOT_VERSION="${GODOT_VERSION_FOR_EXPORT}"
+          GODOT_VERSION_CLEAN="${GODOT_VERSION%-*}"
+          TEMPLATES_DIR="$HOME/.local/share/godot/export_templates/${GODOT_VERSION_CLEAN}.stable"
           mkdir -p "$TEMPLATES_DIR"
 
           cd /tmp
-          wget -q --timeout=30 --tries=3 https://github.com/godotengine/godot-releases/releases/download/4.6.1-stable/Godot_v4.6.1-stable_export-templates.tpz
+          wget -q --timeout=30 --tries=3 "${GODOT_RELEASES_URL}/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_export-templates.tpz"
           if [ $? -ne 0 ]; then
             echo "Primary download failed, trying mirror..."
-            wget -q --timeout=30 --tries=3 https://downloads.tuxfamily.org/godotengine/4.6.1/Godot_v4.6.1-stable_export-templates.tpz
+            wget -q --timeout=30 --tries=3 "https://downloads.tuxfamily.org/godotengine/${GODOT_VERSION_CLEAN}/Godot_v${GODOT_VERSION}_export-templates.tpz"
           fi
 
-          unzip -q -o Godot_v4.6.1-stable_export-templates.tpz -d "$TEMPLATES_DIR"
-          rm -f Godot_v4.6.1-stable_export-templates.tpz
+          unzip -q -o "Godot_v${GODOT_VERSION}_export-templates.tpz" -d "$TEMPLATES_DIR"
+          rm -f "Godot_v${GODOT_VERSION}_export-templates.tpz"
 
           if [ -d "$TEMPLATES_DIR/templates" ]; then
             mv "$TEMPLATES_DIR/templates/"* "$TEMPLATES_DIR/" 2>/dev/null || true
@@ -259,7 +261,7 @@ jobs:
           ```
 
           ## Build Info
-          - Godot Version: 4.6.1
+          - Godot Version: ${{ env.GODOT_VERSION_FOR_EXPORT }}
           - Built on: ${{ runner.os }}
           - Build Date: ${{ github.event.head_commit.timestamp }}
           EOF
