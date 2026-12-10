@@ -47,6 +47,7 @@
 #include "src/resources/as_ability.h"
 #include "src/scene/as_component.h"
 #include "src/tests/doctest.h"
+#include <godot_cpp/classes/character_body2d.hpp>
 #include <godot_cpp/classes/scene_tree.hpp>
 #include <godot_cpp/classes/window.hpp>
 #else
@@ -58,6 +59,7 @@
 #include "modules/ability_system/resources/as_ability.h"
 #include "modules/ability_system/scene/as_component.h"
 #include "modules/ability_system/tests/doctest.h"
+#include "scene/2d/physics/character_body_2d.h"
 #include "scene/main/scene_tree.h"
 #include "scene/main/window.h"
 #endif
@@ -67,7 +69,7 @@ using namespace godot;
 #endif
 
 TEST_CASE("[ASBridge] LimboHSM Integration (Public API)") {
-	Node *agent = memnew(Node);
+	CharacterBody2D *agent = memnew(CharacterBody2D);
 	SceneTree::get_singleton()->get_root()->add_child(agent);
 	ASComponent *asc = memnew(ASComponent);
 	agent->add_child(asc);

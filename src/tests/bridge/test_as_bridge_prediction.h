@@ -39,12 +39,14 @@
 #include "src/bridge/as_bridge_prediction.h"
 #include "src/scene/as_component.h"
 #include "src/tests/doctest.h"
+#include <godot_cpp/classes/character_body2d.hpp>
 #include <godot_cpp/classes/scene_tree.hpp>
 #include <godot_cpp/classes/window.hpp>
 #else
 #include "modules/ability_system/bridge/as_bridge_prediction.h"
 #include "modules/ability_system/scene/as_component.h"
 #include "modules/ability_system/tests/doctest.h"
+#include "scene/2d/physics/character_body_2d.h"
 #include "scene/main/scene_tree.h"
 #include "scene/main/window.h"
 #endif
@@ -54,13 +56,13 @@ using namespace godot;
 #endif
 
 TEST_CASE("[ASBridgePrediction] Tag State Rollback (Public API)") {
-	Node *root = memnew(Node);
-	SceneTree::get_singleton()->get_root()->add_child(root);
+	CharacterBody2D *body = memnew(CharacterBody2D);
+	SceneTree::get_singleton()->get_root()->add_child(body);
 	ASComponent *asc = memnew(ASComponent);
 	ASBridgePrediction *predictor = memnew(ASBridgePrediction);
 
-	root->add_child(asc);
-	root->add_child(predictor);
+	body->add_child(asc);
+	body->add_child(predictor);
 
 	predictor->setup(asc, nullptr); // No AI node needed for pure ASC rollback tests
 
@@ -86,7 +88,7 @@ TEST_CASE("[ASBridgePrediction] Tag State Rollback (Public API)") {
 		predictor->rollback_to_tick(9999);
 	}
 
-	memdelete(root);
+	memdelete(body);
 }
 
 #endif // TEST_AS_BRIDGE_PREDICTION_H
