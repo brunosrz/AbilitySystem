@@ -41,9 +41,10 @@ jobs:
           ref: ${{ env.ZYRIS_BRANCH }}
           path: zyris
 
-      - name: Move Ability System to modules
-        shell: bash
-        run: mv src zyris/modules/${{ env.MODULE_NAME }}
+      - name: Install AbilitySystem module sources
+        uses: ./.github/actions/install-ability-system-module
+        with:
+          module: ${{ env.MODULE_NAME }}
 
       - name: Set up toolchains
         run: |

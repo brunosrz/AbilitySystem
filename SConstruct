@@ -85,7 +85,13 @@ env = SConscript(
 )
 
 # Now add AS-specific defines to the returned environment
-env.Append(CPPPATH=[".", "src"])
+if env["platform"] in ["macos", "ios"]:
+    # The project root contains a plain-text `version` file. Keep it out of
+    # angle-bracket header lookup so libc++ can include its standard <version>.
+    env.Append(CPPFLAGS=["-iquote", "."])
+    env.Append(CPPPATH=["src"])
+else:
+    env.Append(CPPPATH=[".", "src"])
 env.Append(CPPDEFINES=["ABILITY_SYSTEM_GDEXTENSION"])
 
 # --- Object Directory and Define Selection ---
@@ -177,7 +183,7 @@ lib_filename = "{}{}{}{}".format(
 )
 
 library = env.SharedLibrary(
-    "addons/ability_system/bin/{}".format(lib_filename),
+    "addons/ability_system/{}/{}".format(bin_prefix, lib_filename),
     source=sources,
 )
 

@@ -42,9 +42,10 @@ jobs:
           ref: ${{ env.ZYRIS_BRANCH }}
           path: zyris
 
-      - name: Move Ability System to modules
-        shell: bash
-        run: mv src zyris/modules/${{ env.MODULE_NAME }}
+      - name: Install AbilitySystem module sources
+        uses: ./.github/actions/install-ability-system-module
+        with:
+          module: ${{ env.MODULE_NAME }}
 
       - name: Set up Linux toolchain
         run: |
@@ -93,7 +94,7 @@ jobs:
         if: inputs.target == 'editor' && inputs.module == 'standard' && steps.doctool.outputs.docs_modified == 'true'
         shell: bash
         run: |
-          mv zyris/modules/${{ env.MODULE_NAME }} src
+          cp -a zyris/modules/${{ env.MODULE_NAME }}/doc_classes/. src/doc_classes/
 
       - name: Pull Latest Branch Status
         if: inputs.target == 'editor' && inputs.module == 'standard' && github.event_name != 'pull_request' && !startsWith(github.ref, 'refs/tags/') && steps.doctool.outputs.docs_modified == 'true'

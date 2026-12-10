@@ -22,6 +22,7 @@ sources += Glob("compat/*.cpp")
 # --- Integrated LimboAI Sources (Atomic Module Build) ---
 SConscript("limboai/SCsub", exports=["env", "env_modules"])
 module_env.Append(CPPPATH=[
+    "#modules/ability_system/compat/godot",
     "#modules/ability_system/limboai",
     "#modules/ability_system",
     "#", # To allow including core/...

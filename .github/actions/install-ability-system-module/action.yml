@@ -1,0 +1,27 @@
+name: Install AbilitySystem module sources
+description: Copy the contents of src into the Zyris module root without Git metadata.
+inputs:
+  module:
+    description: Module directory name
+    required: false
+    default: ability_system
+runs:
+  using: composite
+  steps:
+    - name: Copy module source tree
+      shell: bash
+      env:
+        MODULE_NAME: ${{ inputs.module }}
+      run: |
+        python - <<'PY'
+        import os
+        import shutil
+        from pathlib import Path
+
+        shutil.copytree(
+            Path("src"),
+            Path("zyris/modules") / os.environ["MODULE_NAME"],
+            dirs_exist_ok=True,
+            ignore=shutil.ignore_patterns(".git"),
+        )
+        PY
