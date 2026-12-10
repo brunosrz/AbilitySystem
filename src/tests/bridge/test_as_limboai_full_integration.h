@@ -71,8 +71,9 @@ using namespace godot;
 TEST_CASE("[ASBridge] LimboHSM Integration (Public API)") {
 	CharacterBody2D *agent = memnew(CharacterBody2D);
 	SceneTree::get_singleton()->get_root()->add_child(agent);
+	CharacterBody2D *asc_owner = memnew(CharacterBody2D);
 	ASComponent *asc = memnew(ASComponent);
-	agent->add_child(asc);
+	asc_owner->add_child(asc);
 
 	Ref<ASAbility> fireball;
 	fireball.instantiate();
@@ -127,12 +128,14 @@ TEST_CASE("[ASBridge] LimboHSM Integration (Public API)") {
 		asc->add_tag(StringName("State.Ready"));
 		predictor->capture_tick(300);
 		asc->remove_tag(StringName("State.Ready"));
+		asc->tick(0.016f);
 		predictor->rollback_to_tick(300);
 		CHECK(asc->has_tag(StringName("State.Ready")));
 
 		asc->remove_tag(StringName("State.Ready"));
 		predictor->capture_tick(301);
 		asc->add_tag(StringName("State.Ready"));
+		asc->tick(0.016f);
 		predictor->rollback_to_tick(301);
 		CHECK_FALSE(asc->has_tag(StringName("State.Ready")));
 
@@ -142,6 +145,7 @@ TEST_CASE("[ASBridge] LimboHSM Integration (Public API)") {
 	}
 
 	memdelete(agent);
+	memdelete(asc_owner);
 }
 
 #endif // TEST_AS_LIMBOAI_FULL_INTEGRATION_H

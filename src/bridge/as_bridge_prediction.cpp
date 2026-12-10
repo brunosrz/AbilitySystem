@@ -42,6 +42,10 @@ void ASBridgePrediction::setup(Node *p_component, Node *p_ai_node) {
 }
 
 void ASBridgePrediction::capture_tick(uint32_t p_tick) {
+	ASComponent *asc = Object::cast_to<ASComponent>(component_node);
+	if (asc) {
+		asc->capture_snapshot_at_tick(p_tick);
+	}
 	if (ai_node && ai_node->has_method("capture_tick")) {
 		ai_node->call("capture_tick", p_tick);
 	}

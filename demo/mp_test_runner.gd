@@ -115,7 +115,7 @@ func _wait_for_all_clients() -> bool:
 	var elapsed = 0.0
 
 	while len(connected_peers) < expected_peers:
-		await root.process_frame
+		await process_frame
 		elapsed += 0.016  # Approximate delta time (60 FPS)
 
 		if int(elapsed) % 5 == 0 and elapsed > 0:
@@ -133,7 +133,7 @@ func _wait_for_connection(multiplayer_api: MultiplayerAPI) -> bool:
 	var timeout = 30.0
 	var elapsed = 0.0
 	while multiplayer_api.multiplayer_peer == null or multiplayer_api.multiplayer_peer.get_connection_status() != MultiplayerPeer.CONNECTION_CONNECTED:
-		await root.process_frame
+		await process_frame
 		elapsed += 0.016  # Approximate delta time (60 FPS)
 
 		if elapsed > timeout:
@@ -159,7 +159,7 @@ func _run_multiplayer_tests() -> void:
 	print("[MP-RUNNER] Tests completed with code %d" % result)
 
 	# Brief delay for log flush
-	await root.process_frame
+	await process_frame
 
 	quit(result)
 

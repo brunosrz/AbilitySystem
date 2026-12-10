@@ -57,7 +57,6 @@ using namespace godot;
 
 TEST_CASE("[ASBridgePrediction] Tag State Rollback (Public API)") {
 	CharacterBody2D *body = memnew(CharacterBody2D);
-	SceneTree::get_singleton()->get_root()->add_child(body);
 	ASComponent *asc = memnew(ASComponent);
 	ASBridgePrediction *predictor = memnew(ASBridgePrediction);
 
@@ -73,6 +72,7 @@ TEST_CASE("[ASBridgePrediction] Tag State Rollback (Public API)") {
 
 		asc->remove_tag(StringName("State.Active"));
 		CHECK_FALSE(asc->has_tag(StringName("State.Active")));
+		asc->tick(0.016f);
 
 		predictor->rollback_to_tick(100);
 		CHECK(asc->has_tag(StringName("State.Active")));
@@ -81,6 +81,7 @@ TEST_CASE("[ASBridgePrediction] Tag State Rollback (Public API)") {
 		asc->remove_tag(StringName("State.Active"));
 		predictor->capture_tick(110);
 		asc->add_tag(StringName("State.Active")); // Add AFTER capture
+		asc->tick(0.016f);
 		predictor->rollback_to_tick(110);
 		CHECK_FALSE(asc->has_tag(StringName("State.Active")));
 

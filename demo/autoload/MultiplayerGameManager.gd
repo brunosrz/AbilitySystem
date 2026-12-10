@@ -125,11 +125,11 @@ func _setup_client(player_id: int) -> void:
 		# Wait for connection
 		var timeout = 30.0
 		var elapsed = 0.0
-		while not multiplayer.is_connected_to_server() and elapsed < timeout:
+		while multiplayer.multiplayer_peer.get_connection_status() != MultiplayerPeer.CONNECTION_CONNECTED and elapsed < timeout:
 			await get_tree().process_frame
 			elapsed += get_process_delta_time()
 
-		if multiplayer.is_connected_to_server():
+		if multiplayer.multiplayer_peer.get_connection_status() == MultiplayerPeer.CONNECTION_CONNECTED:
 			print("[MP-MANAGER] Successfully connected to server!")
 			return
 

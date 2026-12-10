@@ -2300,6 +2300,11 @@ void ASComponent::capture_snapshot() {
 	}
 }
 
+void ASComponent::capture_snapshot_at_tick(uint32_t p_tick) {
+	current_tick = p_tick;
+	capture_snapshot();
+}
+
 void ASComponent::apply_snapshot(uint32_t p_tick) {
 	_is_rolling_back = true;
 

@@ -35,10 +35,6 @@ jobs:
         with:
           platform: macos
 
-      - name: Generate godot-cpp bindings before parallel plugin build
-        shell: bash
-        run: scons -C godot-cpp platform=macos arch=universal target=editor api_version=${GODOT_GDEXTENSION_API_VERSION} -j$(sysctl -n hw.ncpu)
-
       - name: Restore .scons_cache
         uses: ./.github/actions/zyris-cache-restore
         with:
