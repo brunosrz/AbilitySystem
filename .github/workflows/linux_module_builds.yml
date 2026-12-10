@@ -84,6 +84,12 @@ jobs:
             scons platform=linuxbsd target=${{ inputs.target }} precision=single -j2 arch=${{ inputs.arch }} linker=mold $MONO_ARG
           fi
 
+      - name: Run AbilitySystem native tests
+        if: inputs.target == 'editor' && inputs.module == 'standard'
+        working-directory: zyris
+        shell: bash
+        run: ./bin/godot.linuxbsd.editor.x86_64 --test --test-case='[AS*'
+
       - name: Update Doc Classes
         id: doctool
         if: inputs.target == 'editor' && inputs.module == 'standard'
