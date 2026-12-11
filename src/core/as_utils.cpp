@@ -39,6 +39,7 @@
 #include <godot_cpp/templates/vector.hpp>
 #include <godot_cpp/variant/utility_functions.hpp>
 #else
+#include "core/io/compression.h"
 #include "core/os/os.h"
 #include "core/string/print_string.h"
 #include "modules/ability_system/core/ability_system.h"
@@ -1124,6 +1125,7 @@ PackedByteArray ASStateUtils::compress_state(const Ref<ASStateSnapshot> &p_state
 	if (serialized.is_empty()) {
 		return PackedByteArray();
 	}
+#ifdef ABILITY_SYSTEM_GDEXTENSION
 	PackedByteArray compressed = serialized.compress();
 	if (compressed.is_empty()) {
 		return PackedByteArray();
@@ -1133,6 +1135,30 @@ PackedByteArray ASStateUtils::compress_state(const Ref<ASStateSnapshot> &p_state
 	result.encode_u32(0, (uint32_t)serialized.size());
 	result.append_array(compressed);
 	return result;
+#else
+	if (serialized.size() > UINT32_MAX) {
+		return PackedByteArray();
+	}
+	int64_t max_compressed_size = Compression::get_max_compressed_buffer_size(serialized.size(), Compression::MODE_FASTLZ);
+	if (max_compressed_size <= 0) {
+		return PackedByteArray();
+	}
+	PackedByteArray compressed;
+	compressed.resize(max_compressed_size);
+	int64_t compressed_size = Compression::compress(compressed.ptrw(), serialized.ptr(), serialized.size(), Compression::MODE_FASTLZ);
+	if (compressed_size <= 0) {
+		return PackedByteArray();
+	}
+	compressed.resize(compressed_size);
+	PackedByteArray result;
+	result.resize(4);
+	uint32_t serialized_size = (uint32_t)serialized.size();
+	for (uint32_t i = 0; i < 4; i++) {
+		result.ptrw()[i] = (uint8_t)(serialized_size >> (i * 8));
+	}
+	result.append_array(compressed);
+	return result;
+#endif
 }
 
 Ref<ASStateSnapshot> ASStateUtils::decompress_state(const PackedByteArray &p_data) {
@@ -1140,16 +1166,31 @@ Ref<ASStateSnapshot> ASStateUtils::decompress_state(const PackedByteArray &p_dat
 	if (p_data.size() <= 4) {
 		return Ref<ASStateSnapshot>();
 	}
-	uint32_t size = p_data.decode_u32(0);
+	uint32_t size;
+#ifdef ABILITY_SYSTEM_GDEXTENSION
+	size = p_data.decode_u32(0);
+#else
+	size = (uint32_t)p_data[0] | ((uint32_t)p_data[1] << 8) | ((uint32_t)p_data[2] << 16) | ((uint32_t)p_data[3] << 24);
+#endif
 	if (size == 0 || size > MAX_DECOMPRESSED_STATE_SIZE) {
 		return Ref<ASStateSnapshot>();
 	}
+#ifdef ABILITY_SYSTEM_GDEXTENSION
 	PackedByteArray compressed = p_data.slice(4);
 	PackedByteArray serialized = compressed.decompress(size);
 	if (serialized.size() != size) {
 		return Ref<ASStateSnapshot>();
 	}
 	return deserialize_state(serialized);
+#else
+	PackedByteArray serialized;
+	serialized.resize(size);
+	int64_t decompressed_size = Compression::decompress(serialized.ptrw(), size, p_data.ptr() + 4, p_data.size() - 4, Compression::MODE_FASTLZ);
+	if (decompressed_size != size) {
+		return Ref<ASStateSnapshot>();
+	}
+	return deserialize_state(serialized);
+#endif
 }
 
 bool ASStateUtils::validate_state(const Ref<ASStateSnapshot> &p_state) {
