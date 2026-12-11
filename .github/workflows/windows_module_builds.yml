@@ -47,7 +47,31 @@ jobs:
           module: ${{ env.MODULE_NAME }}
 
       - name: Set up Windows toolchain
-        uses: ilammy/msvc-dev-cmd@v1
+        shell: pwsh
+        run: |
+          $vswhere = Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio/Installer/vswhere.exe'
+          $vsInstall = & $vswhere -latest -products '*' -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
+          if (-not $vsInstall) {
+            throw 'Visual Studio C++ build tools were not found.'
+          }
+
+          $vsDevCmd = Join-Path $vsInstall 'Common7/Tools/VsDevCmd.bat'
+          $environment = & cmd.exe /d /s /c "`"`"$vsDevCmd`" -no_logo -arch=x64 -host_arch=x64 && set`""
+          if ($LASTEXITCODE -ne 0) {
+            throw 'VsDevCmd.bat failed to configure the Visual Studio environment.'
+          }
+
+          $allowedNames = '^(PATH|INCLUDE|LIB|LIBPATH|VCINSTALLDIR|VCToolsInstallDir|VCToolsVersion|VisualStudioVersion|VSINSTALLDIR|VSCMD_.*|Windows(SdkDir|SDKVersion|SDKLibVersion|SDKBinPath|SDKVer)|UniversalCRTSdkDir|UCRTVersion)$'
+          $delimiter = "GHA_ENV_$([guid]::NewGuid().ToString('N'))"
+          foreach ($line in $environment) {
+            if ($line -match '^([^=]+)=(.*)$' -and $Matches[1] -match $allowedNames) {
+              $name = $Matches[1]
+              $value = $Matches[2]
+              Add-Content -Path $env:GITHUB_ENV -Value "$name<<$delimiter"
+              Add-Content -Path $env:GITHUB_ENV -Value $value
+              Add-Content -Path $env:GITHUB_ENV -Value $delimiter
+            }
+          }
 
       - name: Setup Python and SCons
         uses: ./.github/actions/zyris-deps

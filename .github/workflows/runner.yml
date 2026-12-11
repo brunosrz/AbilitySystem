@@ -33,10 +33,14 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v7.0.1
-      - name: Code style checks
-        uses: pre-commit/action@v3.0.1
+      - name: Set up Python for pre-commit
+        uses: actions/setup-python@v7.1.0
         with:
-          extra_args: --all-files
+          python-version: "3.13"
+      - name: Install pre-commit
+        run: python -m pip install pre-commit
+      - name: Code style checks
+        run: python -m pre_commit run --all-files
 
   init-version:
     name: 🏁 Init Version
