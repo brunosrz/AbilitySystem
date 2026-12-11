@@ -38,7 +38,12 @@
 #include <godot_cpp/variant/typed_array.hpp>
 #else
 #include "core/io/resource.h"
+#include "core/version.h"
+#if GODOT_VERSION_MINOR >= 7
+#include "core/object/gdvirtual.gen.h"
+#else
 #include "core/object/gdvirtual.gen.inc"
+#endif
 #include "core/object/object.h"
 #include "core/variant/typed_array.h"
 #include "modules/ability_system/core/as_cue_spec.h"
