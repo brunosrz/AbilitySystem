@@ -76,9 +76,9 @@ jobs:
           fi
 
           if [ "${{ inputs.target }}" = "editor" ]; then
-            scons platform=macos target=editor dev_build=yes tests=yes -j2 arch=x86_64 $VULKAN_ARG $MONO_ARG
+            scons platform=macos target=editor dev_build=yes tests=yes module_mbedtls_enabled=yes -j2 arch=x86_64 $VULKAN_ARG $MONO_ARG
           else
-            scons platform=macos target=${{ inputs.target }} precision=single -j2 arch=x86_64 $VULKAN_ARG $MONO_ARG
+            scons platform=macos target=${{ inputs.target }} precision=single module_mbedtls_enabled=yes -j2 arch=x86_64 $VULKAN_ARG $MONO_ARG
           fi
 
       - name: Build Zyris with Module (arm64)
@@ -94,9 +94,9 @@ jobs:
           fi
 
           if [ "${{ inputs.target }}" = "editor" ]; then
-            scons platform=macos target=editor dev_build=yes tests=yes -j2 arch=arm64 $VULKAN_ARG $MONO_ARG
+            scons platform=macos target=editor dev_build=yes tests=yes module_mbedtls_enabled=yes -j2 arch=arm64 $VULKAN_ARG $MONO_ARG
           else
-            scons platform=macos target=${{ inputs.target }} precision=single -j2 arch=arm64 $VULKAN_ARG $MONO_ARG
+            scons platform=macos target=${{ inputs.target }} precision=single module_mbedtls_enabled=yes -j2 arch=arm64 $VULKAN_ARG $MONO_ARG
           fi
 
       - name: Create Universal Binary (lipo)

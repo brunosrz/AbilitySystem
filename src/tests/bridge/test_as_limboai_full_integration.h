@@ -50,8 +50,6 @@
 #include "src/scene/as_component.h"
 #include "src/tests/doctest.h"
 #include <godot_cpp/classes/node.hpp>
-#include <godot_cpp/classes/scene_tree.hpp>
-#include <godot_cpp/classes/window.hpp>
 #else
 #include "modules/ability_system/bridge/as_bridge_prediction.h"
 #include "modules/ability_system/bridge/as_bridge_state.h"
@@ -62,8 +60,6 @@
 #include "modules/ability_system/scene/as_component.h"
 #include "modules/ability_system/tests/doctest.h"
 #include "scene/main/node.h"
-#include "scene/main/scene_tree.h"
-#include "scene/main/window.h"
 #endif
 
 #ifdef ABILITY_SYSTEM_GDEXTENSION
@@ -72,9 +68,7 @@ using namespace godot;
 
 TEST_CASE("[ASBridge] LimboHSM Integration (Public API)") {
 	Node *agent = memnew(Node);
-	SceneTree::get_singleton()->get_root()->add_child(agent);
 	Node *asc_owner = memnew(Node);
-	SceneTree::get_singleton()->get_root()->add_child(asc_owner);
 	ASComponent *asc = memnew(ASComponent);
 	asc_owner->add_child(asc);
 
@@ -147,8 +141,6 @@ TEST_CASE("[ASBridge] LimboHSM Integration (Public API)") {
 		hsm->set_active(false);
 	}
 
-	SceneTree::get_singleton()->get_root()->remove_child(agent);
-	SceneTree::get_singleton()->get_root()->remove_child(asc_owner);
 	memdelete(agent);
 	memdelete(asc_owner);
 }

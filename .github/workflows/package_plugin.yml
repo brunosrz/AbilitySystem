@@ -55,20 +55,18 @@ jobs:
           package_dir="out/addons/${MODULE_NAME}"
           mkdir -p "$package_dir/bin" "$package_dir/icons"
 
-          cp gdextension/ability_system.gdextension "$package_dir/"
-          cp addons/${MODULE_NAME}/plugin.cfg "$package_dir/"
           cp README.md README.pt.md release_note.md release_note.pt.md LICENSE "$package_dir/"
           cp src/icons/*.svg "$package_dir/icons/"
           cp src/limboai/icons/*.svg "$package_dir/icons/"
-          cp tmp-builds/out/addons/${MODULE_NAME}/bin/* "$package_dir/bin/"
 
           cat > out/project.godot <<'EOF'
           config_version=5
-
-          [editor_plugins]
-          enabled=PackedStringArray("res://addons/ability_system/plugin.cfg")
           EOF
           ./godot.x86_64 --headless --editor --path out/ --quit
+
+          cp gdextension/ability_system.gdextension "$package_dir/"
+          cp addons/${MODULE_NAME}/plugin.cfg "$package_dir/"
+          cp tmp-builds/out/addons/${MODULE_NAME}/bin/* "$package_dir/bin/"
           cp utility/smoke_test_plugin.gd out/smoke_test_plugin.gd
           ./godot.x86_64 --headless --path out/ --script res://smoke_test_plugin.gd
           find "$package_dir/icons" -maxdepth 1 -name '*.svg.import' -exec sed -i \

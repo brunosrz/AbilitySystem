@@ -88,7 +88,7 @@ jobs:
         env:
           SCONS_CACHE: ${{ github.workspace }}/.scons_cache
         run: |
-          scons platform=web target=${{ inputs.target }} arch=${{ inputs.arch }} precision=single -j2
+          scons platform=web target=${{ inputs.target }} arch=${{ inputs.arch }} precision=single module_mbedtls_enabled=yes -j2
 
       - name: Save .scons_cache
         uses: ./.github/actions/zyris-cache-save

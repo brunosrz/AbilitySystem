@@ -107,9 +107,9 @@ jobs:
           fi
 
           if [ "${{ inputs.target }}" = "editor" ]; then
-            scons platform=windows target=editor dev_build=yes tests=yes -j2 arch=${{ inputs.arch }} d3d12=yes $MONO_ARG
+            scons platform=windows target=editor dev_build=yes tests=yes module_mbedtls_enabled=yes -j2 arch=${{ inputs.arch }} d3d12=yes $MONO_ARG
           else
-            scons platform=windows target=${{ inputs.target }} precision=single -j2 arch=${{ inputs.arch }} d3d12=yes $MONO_ARG
+            scons platform=windows target=${{ inputs.target }} precision=single module_mbedtls_enabled=yes -j2 arch=${{ inputs.arch }} d3d12=yes $MONO_ARG
           fi
 
       - name: Save .scons_cache

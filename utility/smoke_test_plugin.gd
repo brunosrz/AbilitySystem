@@ -4,14 +4,19 @@
 extends SceneTree
 
 const PLUGIN_CONFIG := "res://addons/ability_system/plugin.cfg"
+const EXTENSION_CONFIG := "res://addons/ability_system/ability_system.gdextension"
 const REQUIRED_CLASSES := ["ASComponent", "ASAbility", "ASEffect", "ASStateSnapshot", "ASStateCache", "ASStateUtils", "BTPlayer", "LimboHSM"]
 
 
 func _initialize() -> void:
-	var enabled_plugins: PackedStringArray = ProjectSettings.get_setting("editor_plugins/enabled", PackedStringArray())
-	if not enabled_plugins.has(PLUGIN_CONFIG):
-		_fail("The Ability System plugin is not enabled in project.godot.")
+	if not FileAccess.file_exists(PLUGIN_CONFIG):
+		_fail("The packaged plugin.cfg file is missing.")
 		return
+	if not GDExtensionManager.is_extension_loaded(EXTENSION_CONFIG):
+		var load_status := GDExtensionManager.load_extension(EXTENSION_CONFIG)
+		if load_status != GDExtensionManager.LOAD_STATUS_OK:
+			_fail("Could not load the packaged Ability System GDExtension (status %d)." % load_status)
+			return
 
 	for class_id in REQUIRED_CLASSES:
 		if not ClassDB.class_exists(class_id):

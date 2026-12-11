@@ -79,9 +79,9 @@ jobs:
           fi
 
           if [ "${{ inputs.target }}" = "editor" ]; then
-            scons platform=linuxbsd target=editor dev_build=yes tests=yes -j2 arch=${{ inputs.arch }} linker=mold $MONO_ARG
+            scons platform=linuxbsd target=editor dev_build=yes tests=yes module_mbedtls_enabled=yes -j2 arch=${{ inputs.arch }} linker=mold $MONO_ARG
           else
-            scons platform=linuxbsd target=${{ inputs.target }} precision=single -j2 arch=${{ inputs.arch }} linker=mold $MONO_ARG
+            scons platform=linuxbsd target=${{ inputs.target }} precision=single module_mbedtls_enabled=yes -j2 arch=${{ inputs.arch }} linker=mold $MONO_ARG
           fi
 
       - name: Run AbilitySystem native tests
