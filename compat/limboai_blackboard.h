@@ -50,9 +50,9 @@
 #include "src/limboai/blackboard/blackboard.h"
 #include "src/limboai/blackboard/blackboard_plan.h"
 #else
-#include "modules/ability_system/limboai/blackboard/bb_variable.h"
-#include "modules/ability_system/limboai/blackboard/blackboard.h"
-#include "modules/ability_system/limboai/blackboard/blackboard_plan.h"
+#include "modules/limboai/blackboard/bb_variable.h"
+#include "modules/limboai/blackboard/blackboard.h"
+#include "modules/limboai/blackboard/blackboard_plan.h"
 #endif
 #else
 // Stub implementations follow

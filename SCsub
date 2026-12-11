@@ -9,7 +9,7 @@ module_env = env.Clone()
 if "ABILITY_SYSTEM_GDEXTENSION" not in env["CPPDEFINES"]:
     module_env.Append(CPPDEFINES=["ABILITY_SYSTEM_MODULE", "LIMBOAI_MODULE"])
 
-# Collect core source files (now relative to src/)
+# Collect AbilitySystem source files from the projected module root.
 sources = []
 sources += Glob("*.cpp")
 sources += Glob("core/*.cpp")
@@ -19,11 +19,9 @@ sources += Glob("editor/*.cpp")
 sources += Glob("bridge/*.cpp")
 sources += Glob("compat/*.cpp")
 
-# --- Integrated LimboAI Sources (Atomic Module Build) ---
-SConscript("limboai/SCsub", exports=["env", "env_modules"])
 module_env.Append(CPPPATH=[
     "#modules/ability_system/compat/godot",
-    "#modules/ability_system/limboai",
+    "#modules/limboai",
     "#modules/ability_system",
     "#", # To allow including core/...
 ])

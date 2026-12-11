@@ -12,10 +12,10 @@ ROOT = Path(__file__).resolve().parents[1]
 REQUIRED_PROJECTED_PATHS = (
     "SCsub",
     "register_types.cpp",
+    "bridge",
     "core",
     "resources",
     "scene",
-    "limboai",
 )
 PRESERVED_ROOT_PATHS = (
     ".git",
@@ -52,38 +52,58 @@ def check_projection() -> None:
     if missing_preserved:
         raise RuntimeError("Projection removed protected root paths: " + ", ".join(missing_preserved))
 
+    if (ROOT / "limboai").exists():
+        raise RuntimeError("The projected AbilitySystem tree must use LimboAI from the sibling engine module.")
+
+    gitmodules = ROOT / ".gitmodules"
+    if gitmodules.is_file():
+        entries = run_git("config", "-f", ".gitmodules", "--name-only", "--list")
+        if "submodule.limboai.path" in entries.splitlines():
+            raise RuntimeError("The projected AbilitySystem tree must not register a LimboAI submodule.")
+
+
+def remove_limboai_submodule(path: str) -> None:
+    entry = run_git("ls-files", "--stage", "--", path, check=False)
+    if entry.startswith("160000 "):
+        run_git("rm", "-f", "--", path)
+
+    gitmodules = ROOT / ".gitmodules"
+    if gitmodules.is_file():
+        removed = subprocess.run(
+            ["git", "config", "-f", ".gitmodules", "--remove-section", "submodule.limboai"],
+            cwd=ROOT,
+            check=False,
+            capture_output=True,
+            text=True,
+        )
+        if removed.returncode == 0:
+            run_git("add", ".gitmodules")
+
 
 def apply_projection() -> None:
     source = ROOT / "src"
-    if not source.is_dir():
-        check_projection()
-        return
-
-    source_limboai = run_git("ls-files", "--stage", "--", "src/limboai", check=False)
-    if source_limboai.startswith("160000 "):
-        run_git("submodule", "update", "--init", "--recursive", "--", "src/limboai")
+    remove_limboai_submodule("src/limboai")
+    remove_limboai_submodule("limboai")
 
     stale_limboai = ROOT / "limboai"
     if stale_limboai.exists():
-        root_limboai = run_git("ls-files", "--stage", "--", "limboai", check=False)
-        if root_limboai.startswith("160000 "):
-            root_limboai = "submodule"
-        if root_limboai != "submodule":
-            files = [path for path in stale_limboai.rglob("*") if path.is_file()]
-            all_ignored = bool(files) and all(
-                subprocess.run(
-                    ["git", "check-ignore", "--quiet", "--", path.relative_to(ROOT).as_posix()],
-                    cwd=ROOT,
-                    check=False,
-                ).returncode
-                == 0
-                for path in files
-            )
-            if root_limboai:
-                raise RuntimeError("Refusing to remove root limboai/ because it contains tracked files.")
-            if not all_ignored:
-                raise RuntimeError("Refusing to remove root limboai/ because it contains tracked or nonignored files.")
-            run_git("clean", "-fdx", "--", "limboai")
+        files = [path for path in stale_limboai.rglob("*") if path.is_file()]
+        all_ignored = bool(files) and all(
+            subprocess.run(
+                ["git", "check-ignore", "--quiet", "--", path.relative_to(ROOT).as_posix()],
+                cwd=ROOT,
+                check=False,
+            ).returncode
+            == 0
+            for path in files
+        )
+        if not all_ignored:
+            raise RuntimeError("Refusing to remove root limboai/ because it contains nonignored files.")
+        run_git("clean", "-fdx", "--", "limboai")
+
+    if not source.is_dir():
+        check_projection()
+        return
 
     entries = sorted(source.iterdir(), key=lambda path: path.name)
     protected = {".gitignore", ".pre-commit-config.yaml", "LICENSE"}
@@ -96,18 +116,15 @@ def apply_projection() -> None:
         raise RuntimeError("Refusing to overwrite existing root paths while projecting src/: " + ", ".join(collisions))
 
     for entry in entries:
+        if entry.name == "limboai":
+            continue
         run_git("mv", "--force", "--", f"src/{entry.name}", entry.name)
 
     source.rmdir()
 
     gitmodules = ROOT / ".gitmodules"
     if gitmodules.is_file():
-        sections = run_git("config", "-f", ".gitmodules", "--name-only", "--list")
-        if "submodule.limboai.path" in sections.splitlines():
-            run_git("config", "-f", ".gitmodules", "submodule.limboai.path", "limboai")
-            run_git("add", ".gitmodules")
-
-    run_git("submodule", "absorbgitdirs", "limboai")
+        run_git("add", ".gitmodules")
 
     check_projection()
 

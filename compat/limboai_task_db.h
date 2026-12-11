@@ -48,7 +48,7 @@
 #ifdef LIMBOAI_GDEXTENSION
 #include "util/limbo_task_db.h"
 #else
-#include "modules/ability_system/limboai/util/limbo_task_db.h"
+#include "modules/limboai/util/limbo_task_db.h"
 #endif
 #else
 // Stub implementations follow

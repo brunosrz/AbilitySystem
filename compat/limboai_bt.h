@@ -51,10 +51,10 @@
 #include "src/limboai/bt/tasks/bt_condition.h"
 #include "src/limboai/bt/tasks/bt_task.h"
 #else
-#include "modules/ability_system/limboai/bt/behavior_tree.h"
-#include "modules/ability_system/limboai/bt/tasks/bt_action.h"
-#include "modules/ability_system/limboai/bt/tasks/bt_condition.h"
-#include "modules/ability_system/limboai/bt/tasks/bt_task.h"
+#include "modules/limboai/bt/behavior_tree.h"
+#include "modules/limboai/bt/tasks/bt_action.h"
+#include "modules/limboai/bt/tasks/bt_condition.h"
+#include "modules/limboai/bt/tasks/bt_task.h"
 #endif
 #else
 // Stub implementations follow

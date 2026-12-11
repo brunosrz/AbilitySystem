@@ -1,6 +1,3 @@
 [submodule "godot-cpp"]
 	path = godot-cpp
 	url = https://github.com/godotengine/godot-cpp.git
-[submodule "limboai"]
-	path = limboai
-	url = https://github.com/brunosrz/limboai.git

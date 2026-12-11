@@ -45,9 +45,9 @@
 #include <godot_cpp/classes/node.hpp>
 #else
 #include "modules/ability_system/bridge/as_bridge_state.h"
-#include "modules/ability_system/limboai/hsm/limbo_hsm.h"
 #include "modules/ability_system/scene/as_component.h"
 #include "modules/ability_system/tests/doctest.h"
+#include "modules/limboai/hsm/limbo_hsm.h"
 #include "scene/main/node.h"
 #endif
 

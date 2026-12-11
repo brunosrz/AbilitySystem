@@ -116,7 +116,6 @@
 #include "modules/ability_system/compat/limboai_string_names.h"
 #include "modules/ability_system/compat/limboai_task_db.h"
 #include "modules/ability_system/compat/limboai_utility.h"
-#include "modules/ability_system/limboai/register_types.h"
 
 #ifdef TOOLS_ENABLED
 #include "modules/ability_system/editor/as_editor_plugin.h"
@@ -136,7 +135,7 @@ static AbilitySystem *as_singleton = nullptr;
 
 void initialize_ability_system_module(ModuleInitializationLevel p_level) {
 #endif
-#if defined(LIMBOAI_MODULE) || defined(LIMBOAI_GDEXTENSION)
+#if defined(ABILITY_SYSTEM_GDEXTENSION) && defined(LIMBOAI_GDEXTENSION)
 	// Initialize LimboAI module for every level (it handles internally)
 	initialize_limboai_module(p_level);
 #endif
@@ -236,7 +235,7 @@ void uninitialize_ability_system_module(ModuleInitializationLevel p_level) {
 		}
 	}
 
-#if defined(LIMBOAI_MODULE) || defined(LIMBOAI_GDEXTENSION)
+#if defined(ABILITY_SYSTEM_GDEXTENSION) && defined(LIMBOAI_GDEXTENSION)
 	// Uninitialize LimboAI module (it handles internally)
 	uninitialize_limboai_module(p_level);
 #endif
