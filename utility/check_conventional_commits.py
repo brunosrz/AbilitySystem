@@ -7,7 +7,6 @@ import re
 import subprocess
 import sys
 
-
 CONVENTIONAL_SUBJECT = re.compile(r"^[a-z][a-z0-9-]*(?:\([^)]+\))?!?:\s+\S.*$")
 
 
@@ -24,9 +23,7 @@ def main() -> int:
         return 2
 
     try:
-        output = subprocess.check_output(
-            ["git", "log", "--format=%s", f"{base_sha}..{head_sha}"], text=True
-        )
+        output = subprocess.check_output(["git", "log", "--format=%s", f"{base_sha}..{head_sha}"], text=True)
     except subprocess.CalledProcessError as error:
         print(f"Could not read pull request commit subjects: {error}", file=sys.stderr)
         return 2
@@ -35,9 +32,7 @@ def main() -> int:
     if not is_conventional_subject(title):
         print(f"Pull request title is not Conventional Commits: {title!r}")
 
-    invalid_subjects = [
-        subject for subject in subjects if not is_conventional_subject(subject)
-    ]
+    invalid_subjects = [subject for subject in subjects if not is_conventional_subject(subject)]
     for subject in invalid_subjects:
         print(f"Commit subject is not Conventional Commits: {subject!r}")
 
@@ -47,9 +42,7 @@ def main() -> int:
     if invalid_subjects or not is_conventional_subject(title):
         return 1
 
-    print(
-        f"Conventional Commit check passed for PR title and {len(subjects)} commit(s)"
-    )
+    print(f"Conventional Commit check passed for PR title and {len(subjects)} commit(s)")
     return 0
 
 

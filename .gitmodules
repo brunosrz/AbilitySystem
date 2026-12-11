@@ -2,5 +2,5 @@
 	path = godot-cpp
 	url = https://github.com/godotengine/godot-cpp.git
 [submodule "limboai"]
-	path = src/limboai
+	path = limboai
 	url = https://github.com/brunosrz/limboai.git

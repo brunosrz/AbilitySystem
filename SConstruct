@@ -14,9 +14,7 @@ localEnv = Environment(ENV=os.environ.copy(), tools=["default"])
 # Avoid issues when building with different versions of python
 import pickle
 
-localEnv.SConsignFile(
-    File("#.sconsign{0}.dblite".format(pickle.HIGHEST_PROTOCOL)).abspath
-)
+localEnv.SConsignFile(File("#.sconsign{0}.dblite".format(pickle.HIGHEST_PROTOCOL)).abspath)
 
 # Use MD5 decider for absolute reliability in incremental builds.
 localEnv.Decider("MD5")
@@ -182,9 +180,7 @@ env.Depends(objects, "godot-cpp/gen/include/godot_cpp/classes/object.hpp")
 
 # --- Target Definition ---
 suffix = env["suffix"].replace(".dev", "").replace(".universal", "")
-lib_filename = "{}{}{}{}".format(
-    env.subst("$SHLIBPREFIX"), libname, suffix, env.subst("$SHLIBSUFFIX")
-)
+lib_filename = "{}{}{}{}".format(env.subst("$SHLIBPREFIX"), libname, suffix, env.subst("$SHLIBSUFFIX"))
 
 library = env.SharedLibrary(
     "addons/ability_system/{}/{}".format(bin_prefix, lib_filename),
@@ -194,9 +190,7 @@ library = env.SharedLibrary(
 # --- Post-Build / Sync ---
 post_build_script = os.path.join("utility", "post_build.py")
 if os.path.exists(post_build_script):
-    post_build_action = env.Command(
-        "post_build_dummy", library, f"{sys.executable} {post_build_script}"
-    )
+    post_build_action = env.Command("post_build_dummy", library, f"{sys.executable} {post_build_script}")
     env.AlwaysBuild(post_build_action)
     env.Depends(post_build_action, library)
     Default(library, post_build_action)

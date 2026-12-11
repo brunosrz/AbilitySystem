@@ -15,6 +15,13 @@ repos:
   - repo: local
     hooks:
 
+      - id: engine-module-projection
+        name: engine-module-projection
+        entry: python utils/projection.py --check
+        language: system
+        pass_filenames: false
+        always_run: true
+
       - id: validate-xml
         name: validate-xml
         language: python

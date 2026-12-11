@@ -6,7 +6,6 @@ import json
 import re
 from pathlib import Path
 
-
 ROOT = Path(__file__).resolve().parents[1]
 SEMVER = re.compile(r"^\d+\.\d+\.\d+$")
 
@@ -47,9 +46,7 @@ def main() -> int:
     if branches["development"] == branches["maintenance"]:
         raise SystemExit("development and maintenance branches must differ")
     version_file = ROOT / "VERSION"
-    if not version_file.is_file() or not SEMVER.fullmatch(
-        version_file.read_text().strip()
-    ):
+    if not version_file.is_file() or not SEMVER.fullmatch(version_file.read_text().strip()):
         raise SystemExit("VERSION must contain a stable semantic version")
     print(f"release configuration OK ({', '.join(sorted(versions))})")
     return 0

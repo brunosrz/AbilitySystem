@@ -46,9 +46,7 @@ def generate_gdextension_interface_header(target, source, header_lines=[]):
     buffer = _get_buffer(source)
     data = json.loads(buffer, object_pairs_hook=OrderedDict)
     check_formatting(buffer.decode("utf-8"), data, source)
-    check_allowed_keys(
-        data, ["_copyright", "$schema", "format_version", "types", "interface"]
-    )
+    check_allowed_keys(data, ["_copyright", "$schema", "format_version", "types", "interface"])
 
     valid_data_types = {}
     for type in BASE_TYPES:
@@ -80,13 +78,9 @@ extern "C" {
             valid_data_types[type["name"]] = type
 
             if "deprecated" in type:
-                check_allowed_keys(
-                    type["deprecated"], ["since"], ["message", "replace_with"]
-                )
+                check_allowed_keys(type["deprecated"], ["since"], ["message", "replace_with"])
                 if "replace_with" in type["deprecated"]:
-                    type_replacements.append(
-                        (type["name"], type["deprecated"]["replace_with"])
-                    )
+                    type_replacements.append((type["name"], type["deprecated"]["replace_with"]))
 
             if "description" in type:
                 write_doc(file, type["description"])
@@ -106,15 +100,11 @@ extern "C" {
                 if "parent" in type and type["parent"] not in handles:
                     raise UnknownTypeError(type["parent"], type["name"])
                 # @todo In the future, let's write these as `struct *` so the compiler can help us with type checking.
-                type["type"] = (
-                    "void*" if not type.get("is_const", False) else "const void*"
-                )
+                type["type"] = "void*" if not type.get("is_const", False) else "const void*"
                 write_simple_type(file, type)
                 handles.append(type["name"])
             elif kind == "alias":
-                check_allowed_keys(
-                    type, ["name", "kind", "type"], ["description", "deprecated"]
-                )
+                check_allowed_keys(type, ["name", "kind", "type"], ["description", "deprecated"])
                 write_simple_type(file, type)
             elif kind == "enum":
                 check_allowed_keys(
@@ -131,18 +121,14 @@ extern "C" {
                 )
                 write_function_type(file, type)
             elif kind == "struct":
-                check_allowed_keys(
-                    type, ["name", "kind", "members"], ["description", "deprecated"]
-                )
+                check_allowed_keys(type, ["name", "kind", "members"], ["description", "deprecated"])
                 write_struct_type(file, type)
             else:
                 raise Exception(f"Unknown kind of type: {kind}")
 
         for type_name, replace_with in type_replacements:
             if replace_with not in valid_data_types:
-                raise Exception(
-                    f"Unknown type '{replace_with}' used as replacement for '{type_name}'"
-                )
+                raise Exception(f"Unknown type '{replace_with}' used as replacement for '{type_name}'")
             replacement = valid_data_types[replace_with]
             if isinstance(replacement, dict) and "deprecated" in replacement:
                 raise Exception(
@@ -160,13 +146,9 @@ extern "C" {
             )
             valid_interfaces[interface["name"]] = interface
             if "deprecated" in interface:
-                check_allowed_keys(
-                    interface["deprecated"], ["since"], ["message", "replace_with"]
-                )
+                check_allowed_keys(interface["deprecated"], ["since"], ["message", "replace_with"])
                 if "replace_with" in interface["deprecated"]:
-                    interface_replacements.append(
-                        (interface["name"], interface["deprecated"]["replace_with"])
-                    )
+                    interface_replacements.append((interface["name"], interface["deprecated"]["replace_with"]))
             write_interface(file, interface)
 
         for function_name, replace_with in interface_replacements:
@@ -311,9 +293,7 @@ def make_deprecated_comment_for_type(type):
 
 
 def write_simple_type(file, type):
-    file.write(
-        f"typedef {format_type_and_name(type['type'], type['name'])};{make_deprecated_comment_for_type(type)}\n"
-    )
+    file.write(f"typedef {format_type_and_name(type['type'], type['name'])};{make_deprecated_comment_for_type(type)}\n")
 
 
 def write_enum_type(file, enum):
@@ -338,9 +318,7 @@ def write_function_type(file, fn):
     args_text = make_args_text(fn["arguments"]) if ("arguments" in fn) else ""
     name_and_args = f"(*{fn['name']})({args_text})"
     return_type = fn["return_value"]["type"] if "return_value" in fn else "void"
-    file.write(
-        f"typedef {format_type_and_name(return_type, name_and_args)};{make_deprecated_comment_for_type(fn)}\n"
-    )
+    file.write(f"typedef {format_type_and_name(return_type, name_and_args)};{make_deprecated_comment_for_type(fn)}\n")
 
 
 def write_struct_type(file, struct):
@@ -375,17 +353,13 @@ def write_interface(file, interface):
         doc.append("")
         for arg in interface["arguments"]:
             if "description" not in arg:
-                raise Exception(
-                    f"Interface function {interface['name']} is missing docs for {arg['name']} argument"
-                )
+                raise Exception(f"Interface function {interface['name']} is missing docs for {arg['name']} argument")
             arg_doc = " ".join(arg["description"])
             doc.append(f"@param {arg['name']} {arg_doc}")
 
     if "return_value" in interface:
         if "description" not in interface["return_value"]:
-            raise Exception(
-                f"Interface function {interface['name']} is missing docs for return value"
-            )
+            raise Exception(f"Interface function {interface['name']} is missing docs for return value")
         ret_doc = " ".join(interface["return_value"]["description"])
         doc.append("")
         doc.append(f"@return {ret_doc}")
@@ -406,9 +380,7 @@ def write_interface(file, interface):
     fn = interface.copy()
     if "deprecated" in fn:
         del fn["deprecated"]
-    fn["name"] = "GDExtensionInterface" + "".join(
-        word.capitalize() for word in interface["name"].split("_")
-    )
+    fn["name"] = "GDExtensionInterface" + "".join(word.capitalize() for word in interface["name"].split("_"))
     write_function_type(file, fn)
 
     file.write("\n")

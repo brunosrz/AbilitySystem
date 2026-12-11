@@ -12,7 +12,6 @@ import sys
 from pathlib import Path, PurePosixPath
 from typing import Any
 
-
 ROOT = Path(__file__).resolve().parents[1]
 PLUGIN_DIR = "addons/ability_system"
 DESCRIPTOR = "ability_system.gdextension"
@@ -91,9 +90,7 @@ def sha256_file(path: Path) -> str:
 
 
 def parse_version(value: str, description: str) -> tuple[int, int, int]:
-    match = re.fullmatch(
-        r"(\d+)\.(\d+)(?:\.(\d+))?(?:[-+][0-9A-Za-z.-]+)?", value.strip()
-    )
+    match = re.fullmatch(r"(\d+)\.(\d+)(?:\.(\d+))?(?:[-+][0-9A-Za-z.-]+)?", value.strip())
     if not match:
         raise ValueError(f"invalid {description}: {value}")
     major, minor, patch = match.groups()
@@ -107,13 +104,9 @@ def validate_package(package_dir: Path) -> list[dict[str, str]]:
         check_file(package_dir / relative, relative)
 
     for relative, minimum in DOC_LINE_MINIMUMS.items():
-        line_count = len(
-            (package_dir / relative).read_text(encoding="utf-8").splitlines()
-        )
+        line_count = len((package_dir / relative).read_text(encoding="utf-8").splitlines())
         if line_count < minimum:
-            raise ValueError(
-                f"{relative} has {line_count} lines; at least {minimum} are required"
-            )
+            raise ValueError(f"{relative} has {line_count} lines; at least {minimum} are required")
 
     plugin_config = parse_godot_config(package_dir / "plugin.cfg")
     if not plugin_config.has_section("plugin"):
@@ -129,9 +122,7 @@ def validate_package(package_dir: Path) -> list[dict[str, str]]:
         parse_version(plugin_engine, "plugin.cfg Godot version")[:2]
         != parse_version(expected_engine, "configured Godot version")[:2]
     ):
-        raise ValueError(
-            f"plugin.cfg targets Godot {plugin_engine}, but this package is built for {expected_engine}"
-        )
+        raise ValueError(f"plugin.cfg targets Godot {plugin_engine}, but this package is built for {expected_engine}")
     plugin_icon = plugin_config.get("plugin", "icon").strip().strip('"')
     if plugin_icon.startswith("res://"):
         check_file(resolve_package_resource(package_dir, plugin_icon), "plugin icon")
@@ -144,16 +135,12 @@ def validate_package(package_dir: Path) -> list[dict[str, str]]:
             raise ValueError(f"{DESCRIPTOR} is missing the [{section}] section")
     if not descriptor.get("configuration", "entry_symbol", fallback="").strip():
         raise ValueError(f"{DESCRIPTOR} is missing configuration.entry_symbol")
-    compatibility_minimum = (
-        descriptor.get("configuration", "compatibility_minimum", fallback="")
-        .strip()
-        .strip('"')
-    )
+    compatibility_minimum = descriptor.get("configuration", "compatibility_minimum", fallback="").strip().strip('"')
     if not compatibility_minimum:
         raise ValueError(f"{DESCRIPTOR} is missing configuration.compatibility_minimum")
-    if parse_version(
-        compatibility_minimum, "GDExtension compatibility_minimum"
-    ) > parse_version(expected_engine, "configured Godot version"):
+    if parse_version(compatibility_minimum, "GDExtension compatibility_minimum") > parse_version(
+        expected_engine, "configured Godot version"
+    ):
         raise ValueError(
             f"GDExtension requires Godot {compatibility_minimum}, newer than package target {expected_engine}"
         )
@@ -172,16 +159,14 @@ def validate_package(package_dir: Path) -> list[dict[str, str]]:
             key_parts[1] if len(key_parts) > 1 else "", "unknown"
         )
         architecture = key_parts[2] if len(key_parts) > 2 else "universal"
-        library_rows.append(
-            {
-                "platform": key_parts[0],
-                "target": target,
-                "architecture": architecture,
-                "descriptor_key": key,
-                "path": relative_path,
-                "sha256": sha256_file(library_path),
-            }
-        )
+        library_rows.append({
+            "platform": key_parts[0],
+            "target": target,
+            "architecture": architecture,
+            "descriptor_key": key,
+            "path": relative_path,
+            "sha256": sha256_file(library_path),
+        })
     if not library_rows:
         raise ValueError(f"{DESCRIPTOR} contains no library entries")
     library_keys = {row["descriptor_key"] for row in library_rows}
@@ -197,17 +182,11 @@ def validate_package(package_dir: Path) -> list[dict[str, str]]:
 
     declared_files = {row["path"] for row in library_rows}
     binary_dir = package_dir / "bin"
-    actual_files = {
-        path.relative_to(package_dir).as_posix()
-        for path in binary_dir.iterdir()
-        if path.is_file()
-    }
+    actual_files = {path.relative_to(package_dir).as_posix() for path in binary_dir.iterdir() if path.is_file()}
     if actual_files != declared_files:
         missing = sorted(declared_files - actual_files)
         extra = sorted(actual_files - declared_files)
-        raise ValueError(
-            f"binary directory mismatch; missing={missing}, unreferenced={extra}"
-        )
+        raise ValueError(f"binary directory mismatch; missing={missing}, unreferenced={extra}")
 
     for path in package_dir.rglob("*"):
         if path.is_symlink():
@@ -242,18 +221,14 @@ def collect_submodule_pins(root: Path) -> dict[str, str]:
             raise ValueError(f"unrecognized submodule status: {line}")
         state, revision, path = match.groups()
         if state != " ":
-            raise ValueError(
-                f"submodule is not checked out at its recorded pin: {path}"
-            )
+            raise ValueError(f"submodule is not checked out at its recorded pin: {path}")
         pins[path] = revision
     if not pins:
         raise ValueError("no initialized submodules found for the package manifest")
     return dict(sorted(pins.items()))
 
 
-def write_manifest(
-    package_dir: Path, root: Path, libraries: list[dict[str, str]]
-) -> Path:
+def write_manifest(package_dir: Path, root: Path, libraries: list[dict[str, str]]) -> Path:
     version = (root / "VERSION").read_text(encoding="utf-8").strip()
     deps = parse_deps_env(root / "deps.env")
     source_revision = subprocess.run(
@@ -293,9 +268,7 @@ def write_manifest(
     return manifest_path
 
 
-def validate_manifest(
-    package_dir: Path, libraries: list[dict[str, str]], root: Path = ROOT
-) -> None:
+def validate_manifest(package_dir: Path, libraries: list[dict[str, str]], root: Path = ROOT) -> None:
     """Reject incomplete or stale manifests and verify every recorded checksum."""
     manifest_path = package_dir / MANIFEST_NAME
     check_file(manifest_path, MANIFEST_NAME)
@@ -318,15 +291,9 @@ def validate_manifest(
         raise ValueError("artifact manifest has an invalid source revision")
     if not re.fullmatch(r"\d+\.\d+", str(manifest["godot_api_version"])):
         raise ValueError("artifact manifest has an invalid Godot API version")
-    if (
-        not isinstance(manifest["dependency_versions"], dict)
-        or not manifest["dependency_versions"]
-    ):
+    if not isinstance(manifest["dependency_versions"], dict) or not manifest["dependency_versions"]:
         raise ValueError("artifact manifest has no dependency versions")
-    if (
-        not isinstance(manifest["submodule_commits"], dict)
-        or not manifest["submodule_commits"]
-    ):
+    if not isinstance(manifest["submodule_commits"], dict) or not manifest["submodule_commits"]:
         raise ValueError("artifact manifest has no submodule commits")
     if manifest["libraries"] != libraries:
         raise ValueError("artifact manifest library matrix does not match the package")
@@ -342,9 +309,7 @@ def validate_manifest(
         if not isinstance(path, str) or not isinstance(checksum, str):
             raise ValueError("artifact manifest contains a non-string file entry")
         if path in recorded or not re.fullmatch(r"[0-9a-f]{64}", checksum):
-            raise ValueError(
-                f"artifact manifest contains an invalid checksum entry: {path}"
-            )
+            raise ValueError(f"artifact manifest contains an invalid checksum entry: {path}")
         recorded[path] = checksum
     actual = {
         path.relative_to(package_dir).as_posix(): sha256_file(path)
@@ -352,9 +317,7 @@ def validate_manifest(
         if path.is_file() and path != manifest_path
     }
     if recorded != actual:
-        raise ValueError(
-            "artifact manifest is incomplete or its package checksums do not match"
-        )
+        raise ValueError("artifact manifest is incomplete or its package checksums do not match")
 
 
 def validate_source_contract(root: Path) -> None:
@@ -370,9 +333,7 @@ def validate_source_contract(root: Path) -> None:
         check_file(root / relative, relative)
         line_count = len((root / relative).read_text(encoding="utf-8").splitlines())
         if line_count < minimum:
-            raise ValueError(
-                f"{relative} has {line_count} lines; expected at least {minimum}"
-            )
+            raise ValueError(f"{relative} has {line_count} lines; expected at least {minimum}")
     for source_name, addon_name in (
         ("README.md", f"{PLUGIN_DIR}/README.md"),
         ("README.pt.md", f"{PLUGIN_DIR}/README.pt.md"),
@@ -452,10 +413,7 @@ def main() -> int:
         print(f"plugin package validation failed: {error}", file=sys.stderr)
         return 1
 
-    print(
-        f"validated {len(libraries)} GDExtension libraries and wrote "
-        f"{manifest_path.relative_to(package_dir)}"
-    )
+    print(f"validated {len(libraries)} GDExtension libraries and wrote {manifest_path.relative_to(package_dir)}")
     return 0
 
 

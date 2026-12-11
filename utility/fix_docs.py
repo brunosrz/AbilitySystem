@@ -1,5 +1,5 @@
-import os
 import glob
+import os
 
 doc_dir = "src/doc_classes"
 xml_files = glob.glob(os.path.join(doc_dir, "*.xml"))
@@ -24,9 +24,7 @@ for xml_path in xml_files:
         content = content.replace("[method _exit]", "[code]_exit[/code]")
         content = content.replace("[method _update]", "[code]_update[/code]")
         # event_finished might be a method, but if it's missing, use code
-        content = content.replace(
-            "[method event_finished]", "[code]event_finished[/code]"
-        )
+        content = content.replace("[method event_finished]", "[code]event_finished[/code]")
 
     with open(xml_path, "w", encoding="utf-8") as f:
         f.write(content)

@@ -1,7 +1,7 @@
 #!/usr/bin/env python
+import glob
 import os
 import shutil
-import glob
 
 
 def sync_addons():

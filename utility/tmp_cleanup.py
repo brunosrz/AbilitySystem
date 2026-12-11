@@ -24,10 +24,7 @@ def clean_file(filepath):
         strip_l = line.strip()
 
         # Se encontrarmos o início de QUALQUER bloco do sistema, entramos em modo de extração
-        if (
-            strip_l == "#ifdef ABILITY_SYSTEM_MODULE"
-            or strip_l == "#ifdef ABILITY_SYSTEM_GDEXTENSION"
-        ):
+        if strip_l == "#ifdef ABILITY_SYSTEM_MODULE" or strip_l == "#ifdef ABILITY_SYSTEM_GDEXTENSION":
             j = i + 1
             depth = 1
             elif_idx = -1

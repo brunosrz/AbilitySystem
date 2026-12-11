@@ -17,9 +17,7 @@ except ImportError:
 
 
 def main():
-    parser = argparse.ArgumentParser(
-        description="Validate XML documents against `utility/class.xsd`"
-    )
+    parser = argparse.ArgumentParser(description="Validate XML documents against `utility/class.xsd`")
     parser.add_argument("files", nargs="+", help="A list of XML files to parse")
     args = parser.parse_args()
 

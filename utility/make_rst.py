@@ -392,34 +392,18 @@ class State:
             type_def = ClassDef(basic_type)
             type_def.filepath = "built-in"
             if basic_type == "Object":
-                type_def.enums["ASTagType"] = EnumDef(
-                    "ASTagType", TypeName("int"), False
-                )
+                type_def.enums["ASTagType"] = EnumDef("ASTagType", TypeName("int"), False)
             elif basic_type == "Control":
-                type_def.enums["FocusMode"] = EnumDef(
-                    "FocusMode", TypeName("int"), False
-                )
-                type_def.enums["SizeFlags"] = EnumDef(
-                    "SizeFlags", TypeName("int"), True
-                )
+                type_def.enums["FocusMode"] = EnumDef("FocusMode", TypeName("int"), False)
+                type_def.enums["SizeFlags"] = EnumDef("SizeFlags", TypeName("int"), True)
             elif basic_type == "Node":
                 # Add _process to satisfy [method Node._process]
-                type_def.methods["_process"] = [
-                    MethodDef("_process", TypeName("void"), [], None, None)
-                ]
+                type_def.methods["_process"] = [MethodDef("_process", TypeName("void"), [], None, None)]
             elif basic_type == "LimboState":
-                type_def.methods["_enter"] = [
-                    MethodDef("_enter", TypeName("void"), [], None, None)
-                ]
-                type_def.methods["_exit"] = [
-                    MethodDef("_exit", TypeName("void"), [], None, None)
-                ]
-                type_def.methods["_update"] = [
-                    MethodDef("_update", TypeName("void"), [], None, None)
-                ]
-                type_def.methods["event_finished"] = [
-                    MethodDef("event_finished", TypeName("void"), [], None, None)
-                ]
+                type_def.methods["_enter"] = [MethodDef("_enter", TypeName("void"), [], None, None)]
+                type_def.methods["_exit"] = [MethodDef("_exit", TypeName("void"), [], None, None)]
+                type_def.methods["_update"] = [MethodDef("_update", TypeName("void"), [], None, None)]
+                type_def.methods["event_finished"] = [MethodDef("event_finished", TypeName("void"), [], None, None)]
             elif basic_type == "BT":
                 type_def.constants["SUCCESS"] = ConstantDef("SUCCESS", "1", None, False)
                 type_def.constants["FAILURE"] = ConstantDef("FAILURE", "2", None, False)
@@ -427,9 +411,7 @@ class State:
             self.classes[basic_type] = type_def
 
         # Additional content and structure checks and validators.
-        self.script_language_parity_check: ScriptLanguageParityCheck = (
-            ScriptLanguageParityCheck()
-        )
+        self.script_language_parity_check: ScriptLanguageParityCheck = ScriptLanguageParityCheck()
 
     def parse_class(self, class_root: ET.Element, filepath: str) -> None:
         class_name = class_root.attrib["name"]
@@ -465,15 +447,11 @@ class State:
 
                 property_name = property.attrib["name"]
                 if property_name in class_def.properties:
-                    print_error(
-                        f'{class_name}.xml: Duplicate property "{property_name}".', self
-                    )
+                    print_error(f'{class_name}.xml: Duplicate property "{property_name}".', self)
                     continue
 
                 type_name = TypeName.from_element(property)
-                setter = (
-                    property.get("setter") or None
-                )  # Use or None so '' gets turned into None.
+                setter = property.get("setter") or None  # Use or None so '' gets turned into None.
                 getter = property.get("getter") or None
                 default_value = property.get("default") or None
                 if default_value is not None:
@@ -514,9 +492,7 @@ class State:
                 if desc_element is not None:
                     method_desc = desc_element.text
 
-                method_def = MethodDef(
-                    method_name, return_type, params, method_desc, qualifiers
-                )
+                method_def = MethodDef(method_name, return_type, params, method_desc, qualifiers)
                 method_def.definition_name = "constructor"
                 method_def.deprecated = constructor.get("deprecated")
                 method_def.experimental = constructor.get("experimental")
@@ -547,9 +523,7 @@ class State:
                 if desc_element is not None:
                     method_desc = desc_element.text
 
-                method_def = MethodDef(
-                    method_name, return_type, params, method_desc, qualifiers
-                )
+                method_def = MethodDef(method_name, return_type, params, method_desc, qualifiers)
                 method_def.deprecated = method.get("deprecated")
                 method_def.experimental = method.get("experimental")
                 if method_name not in class_def.methods:
@@ -579,9 +553,7 @@ class State:
                 if desc_element is not None:
                     method_desc = desc_element.text
 
-                method_def = MethodDef(
-                    method_name, return_type, params, method_desc, qualifiers
-                )
+                method_def = MethodDef(method_name, return_type, params, method_desc, qualifiers)
                 method_def.definition_name = "operator"
                 method_def.deprecated = operator.get("deprecated")
                 method_def.experimental = operator.get("experimental")
@@ -599,9 +571,7 @@ class State:
                 value = constant.attrib["value"]
                 enum = constant.get("enum")
                 is_bitfield = constant.get("is_bitfield") == "true"
-                constant_def = ConstantDef(
-                    constant_name, value, constant.text, is_bitfield
-                )
+                constant_def = ConstantDef(constant_name, value, constant.text, is_bitfield)
                 constant_def.deprecated = constant.get("deprecated")
                 constant_def.experimental = constant.get("experimental")
                 if enum is None:
@@ -639,9 +609,7 @@ class State:
                 if desc_element is not None:
                     annotation_desc = desc_element.text
 
-                annotation_def = AnnotationDef(
-                    annotation_name, params, annotation_desc, qualifiers
-                )
+                annotation_def = AnnotationDef(annotation_name, params, annotation_desc, qualifiers)
                 if annotation_name not in class_def.annotations:
                     class_def.annotations[annotation_name] = []
 
@@ -655,9 +623,7 @@ class State:
                 signal_name = signal.attrib["name"]
 
                 if signal_name in class_def.signals:
-                    print_error(
-                        f'{class_name}.xml: Duplicate signal "{signal_name}".', self
-                    )
+                    print_error(f'{class_name}.xml: Duplicate signal "{signal_name}".', self)
                     continue
 
                 params = self.parse_params(signal, "signal")
@@ -706,9 +672,7 @@ class State:
                 assert link.tag == "link"
 
                 if link.text is not None:
-                    class_def.tutorials.append(
-                        (link.text.strip(), link.get("title", ""))
-                    )
+                    class_def.tutorials.append((link.text.strip(), link.get("title", "")))
 
         self.current_class = ""
 
@@ -735,9 +699,7 @@ class State:
         return cast
 
     def sort_classes(self) -> None:
-        self.classes = OrderedDict(
-            sorted(self.classes.items(), key=lambda t: t[0].lower())
-        )
+        self.classes = OrderedDict(sorted(self.classes.items(), key=lambda t: t[0].lower()))
 
 
 class TagState:
@@ -750,9 +712,7 @@ class TagState:
 
 
 class TypeName:
-    def __init__(
-        self, type_name: str, enum: str | None = None, is_bitfield: bool = False
-    ) -> None:
+    def __init__(self, type_name: str, enum: str | None = None, is_bitfield: bool = False) -> None:
         self.type_name = type_name
         self.enum = enum
         self.is_bitfield = is_bitfield
@@ -808,9 +768,7 @@ class PropertyDef(DefinitionBase):
 
 
 class ParameterDef(DefinitionBase):
-    def __init__(
-        self, name: str, type_name: TypeName, default_value: str | None
-    ) -> None:
+    def __init__(self, name: str, type_name: TypeName, default_value: str | None) -> None:
         super().__init__("parameter", name)
 
         self.type_name = type_name
@@ -818,9 +776,7 @@ class ParameterDef(DefinitionBase):
 
 
 class SignalDef(DefinitionBase):
-    def __init__(
-        self, name: str, parameters: list[ParameterDef], description: str | None
-    ) -> None:
+    def __init__(self, name: str, parameters: list[ParameterDef], description: str | None) -> None:
         super().__init__("signal", name)
 
         self.parameters = parameters
@@ -963,9 +919,7 @@ class ScriptLanguageParityCheck:
         self.hit_map: OrderedDict[str, list[tuple[DefinitionBase, str]]] = OrderedDict()
         self.hit_count = 0
 
-    def add_hit(
-        self, class_name: str, context: DefinitionBase, error: str, state: State
-    ) -> None:
+    def add_hit(self, class_name: str, context: DefinitionBase, error: str, state: State) -> None:
         if class_name in ["@GDScript", "@GlobalScope"]:
             return  # We don't expect these contexts to have parity.
 
@@ -989,12 +943,8 @@ def main() -> None:
         nargs="+",
         help="A path to an XML file or a directory containing XML files to parse.",
     )
-    parser.add_argument(
-        "--filter", default="", help="The filepath pattern for XML files to filter."
-    )
-    parser.add_argument(
-        "--lang", "-l", default="en", help="Language to use for section headings."
-    )
+    parser.add_argument("--filter", default="", help="The filepath pattern for XML files to filter.")
+    parser.add_argument("--lang", "-l", default="en", help="Language to use for section headings.")
     parser.add_argument(
         "--color",
         action="store_true",
@@ -1060,15 +1010,11 @@ def main() -> None:
             for subdir, dirs, _ in os.walk(path):
                 if "doc_classes" in dirs:
                     doc_dir = os.path.join(subdir, "doc_classes")
-                    class_file_names = (
-                        f for f in os.listdir(doc_dir) if f.endswith(".xml")
-                    )
+                    class_file_names = (f for f in os.listdir(doc_dir) if f.endswith(".xml"))
                     file_list += (os.path.join(doc_dir, f) for f in class_file_names)
 
         elif os.path.isdir(path):
-            file_list += (
-                os.path.join(path, f) for f in os.listdir(path) if f.endswith(".xml")
-            )
+            file_list += (os.path.join(path, f) for f in os.listdir(path) if f.endswith(".xml"))
 
         elif os.path.isfile(path):
             if not path.endswith(".xml"):
@@ -1150,9 +1096,7 @@ def main() -> None:
 
             for class_name in state.script_language_parity_check.hit_map.keys():
                 class_hits = state.script_language_parity_check.hit_map[class_name]
-                print(
-                    f'{Ansi.YELLOW}- {len(class_hits)} hits in class "{class_name}"{Ansi.RESET}'
-                )
+                print(f'{Ansi.YELLOW}- {len(class_hits)} hits in class "{class_name}"{Ansi.RESET}')
 
                 for context, error in class_hits:
                     print(f"  - {error} in {format_context_name(context)}")
@@ -1174,14 +1118,10 @@ def main() -> None:
             f"{Ansi.RED}{state.num_errors} errors were found in the class reference XML. Please check the messages above.{Ansi.RESET}"
         )
     elif state.num_errors == 1:
-        print(
-            f"{Ansi.RED}1 error was found in the class reference XML. Please check the messages above.{Ansi.RESET}"
-        )
+        print(f"{Ansi.RED}1 error was found in the class reference XML. Please check the messages above.{Ansi.RESET}")
 
     if state.num_errors == 0:
-        print(
-            f"{Ansi.GREEN}Class reference RST generation completed successfully.{Ansi.RESET}"
-        )
+        print(f"{Ansi.GREEN}Class reference RST generation completed successfully.{Ansi.RESET}")
         if not args.dry_run:
             print(f"Wrote reStructuredText files for each class to: {args.output}")
     else:
@@ -1217,16 +1157,10 @@ def get_git_branch() -> str:
 # Generator methods.
 
 
-def make_rst_class(
-    class_def: ClassDef, state: State, dry_run: bool, output_dir: str
-) -> None:
+def make_rst_class(class_def: ClassDef, state: State, dry_run: bool, output_dir: str) -> None:
     class_name = class_def.name
     with open(
-        os.devnull
-        if dry_run
-        else os.path.join(
-            output_dir, f"class_{sanitize_class_name(class_name, True)}.rst"
-        ),
+        os.devnull if dry_run else os.path.join(output_dir, f"class_{sanitize_class_name(class_name, True)}.rst"),
         "w",
         encoding="utf-8",
         newline="\n",
@@ -1244,9 +1178,7 @@ def make_rst_class(
             git_branch = get_git_branch()
             if class_def.filepath == "built-in":
                 return
-            source_xml_path = os.path.relpath(
-                class_def.filepath, root_directory
-            ).replace("\\", "/")
+            source_xml_path = os.path.relpath(class_def.filepath, root_directory).replace("\\", "/")
 
             # Normalize path to point to src/doc_classes/ even if run from within the engine module.
             if "zyris/modules/" in source_xml_path:
@@ -1313,15 +1245,10 @@ def make_rst_class(
         has_description = False
 
         # Brief description
-        if (
-            class_def.brief_description is not None
-            and class_def.brief_description.strip() != ""
-        ):
+        if class_def.brief_description is not None and class_def.brief_description.strip() != "":
             has_description = True
 
-            f.write(
-                f"{format_text_block(class_def.brief_description.strip(), class_def, state)}\n\n"
-            )
+            f.write(f"{format_text_block(class_def.brief_description.strip(), class_def, state)}\n\n")
 
         # Class description
         if class_def.description is not None and class_def.description.strip() != "":
@@ -1330,9 +1257,7 @@ def make_rst_class(
             f.write(".. rst-class:: classref-introduction-group\n\n")
             f.write(make_heading("Description", "-"))
 
-            f.write(
-                f"{format_text_block(class_def.description.strip(), class_def, state)}\n\n"
-            )
+            f.write(f"{format_text_block(class_def.description.strip(), class_def, state)}\n\n")
 
         if not has_description:
             f.write(".. container:: contribute\n\n\t")
@@ -1377,9 +1302,7 @@ def make_rst_class(
                 if default is not None and property_def.overrides:
                     ref = f":ref:`{property_def.overrides}<class_{sanitize_class_name(property_def.overrides)}_property_{property_def.name}>`"
                     # Not using translate() for now as it breaks table formatting.
-                    ml.append(
-                        (type_rst, property_def.name, f"{default} (overrides {ref})")
-                    )
+                    ml.append((type_rst, property_def.name, f"{default} (overrides {ref})"))
                 else:
                     ref = f":ref:`{property_def.name}<class_{sanitize_class_name(class_name)}_property_{property_def.name}>`"
                     ml.append((type_rst, ref, default))
@@ -1428,13 +1351,11 @@ def make_rst_class(
             ml = []
             for theme_item_def in class_def.theme_items.values():
                 ref = f":ref:`{theme_item_def.name}<class_{sanitize_class_name(class_name)}_theme_{theme_item_def.data_name}_{theme_item_def.name}>`"
-                ml.append(
-                    (
-                        theme_item_def.type_name.to_rst(state),
-                        ref,
-                        theme_item_def.default_value,
-                    )
-                )
+                ml.append((
+                    theme_item_def.type_name.to_rst(state),
+                    ref,
+                    theme_item_def.default_value,
+                ))
 
             format_table(f, ml, True)
 
@@ -1454,9 +1375,7 @@ def make_rst_class(
 
                 # Create signal signature and anchor point.
 
-                signal_anchor = (
-                    f"class_{sanitize_class_name(class_name)}_signal_{signal.name}"
-                )
+                signal_anchor = f"class_{sanitize_class_name(class_name)}_signal_{signal.name}"
                 f.write(f".. _{signal_anchor}:\n\n")
                 self_link = f":ref:`🔗<{signal_anchor}>`"
                 f.write(".. rst-class:: classref-signal\n\n")
@@ -1469,9 +1388,7 @@ def make_rst_class(
                 f.write(make_deprecated_experimental(signal, state))
 
                 if signal.description is not None and signal.description.strip() != "":
-                    f.write(
-                        f"{format_text_block(signal.description.strip(), signal, state)}\n\n"
-                    )
+                    f.write(f"{format_text_block(signal.description.strip(), signal, state)}\n\n")
                 elif signal.deprecated is None and signal.experimental is None:
                     f.write(".. container:: contribute\n\n\t")
                     f.write(
@@ -1510,23 +1427,17 @@ def make_rst_class(
                 for value in e.values.values():
                     # Also create signature and anchor point for each enum constant.
 
-                    f.write(
-                        f".. _class_{sanitize_class_name(class_name)}_constant_{value.name}:\n\n"
-                    )
+                    f.write(f".. _class_{sanitize_class_name(class_name)}_constant_{value.name}:\n\n")
                     f.write(".. rst-class:: classref-enumeration-constant\n\n")
 
-                    f.write(
-                        f"{e.type_name.to_rst(state)} **{value.name}** = ``{value.value}``\n\n"
-                    )
+                    f.write(f"{e.type_name.to_rst(state)} **{value.name}** = ``{value.value}``\n\n")
 
                     # Add enum constant description.
 
                     f.write(make_deprecated_experimental(value, state))
 
                     if value.text is not None and value.text.strip() != "":
-                        f.write(
-                            f"{format_text_block(value.text.strip(), value, state)}"
-                        )
+                        f.write(f"{format_text_block(value.text.strip(), value, state)}")
                     elif value.deprecated is None and value.experimental is None:
                         f.write(".. container:: contribute\n\n\t")
                         f.write(
@@ -1549,9 +1460,7 @@ def make_rst_class(
             for constant in class_def.constants.values():
                 # Create constant signature and anchor point.
 
-                constant_anchor = (
-                    f"class_{sanitize_class_name(class_name)}_constant_{constant.name}"
-                )
+                constant_anchor = f"class_{sanitize_class_name(class_name)}_constant_{constant.name}"
                 f.write(f".. _{constant_anchor}:\n\n")
                 self_link = f":ref:`🔗<{constant_anchor}>`"
                 f.write(".. rst-class:: classref-constant\n\n")
@@ -1563,9 +1472,7 @@ def make_rst_class(
                 f.write(make_deprecated_experimental(constant, state))
 
                 if constant.text is not None and constant.text.strip() != "":
-                    f.write(
-                        f"{format_text_block(constant.text.strip(), constant, state)}"
-                    )
+                    f.write(f"{format_text_block(constant.text.strip(), constant, state)}")
                 elif constant.deprecated is None and constant.experimental is None:
                     f.write(".. container:: contribute\n\n\t")
                     f.write(
@@ -1606,9 +1513,7 @@ def make_rst_class(
                     # Add annotation description, or a call to action if it's missing.
 
                     if m.description is not None and m.description.strip() != "":
-                        f.write(
-                            f"{format_text_block(m.description.strip(), m, state)}\n\n"
-                        )
+                        f.write(f"{format_text_block(m.description.strip(), m, state)}\n\n")
                     else:
                         f.write(".. container:: contribute\n\n\t")
                         f.write(
@@ -1653,22 +1558,12 @@ def make_rst_class(
 
                 property_setget = ""
 
-                if (
-                    property_def.setter is not None
-                    and not property_def.setter.startswith("_")
-                ):
-                    property_setter = make_setter_signature(
-                        class_def, property_def, state
-                    )
+                if property_def.setter is not None and not property_def.setter.startswith("_"):
+                    property_setter = make_setter_signature(class_def, property_def, state)
                     property_setget += f"- {property_setter}\n"
 
-                if (
-                    property_def.getter is not None
-                    and not property_def.getter.startswith("_")
-                ):
-                    property_getter = make_getter_signature(
-                        class_def, property_def, state
-                    )
+                if property_def.getter is not None and not property_def.getter.startswith("_"):
+                    property_getter = make_getter_signature(class_def, property_def, state)
                     property_setget += f"- {property_getter}\n"
 
                 if property_setget != "":
@@ -1681,13 +1576,8 @@ def make_rst_class(
                 f.write(make_deprecated_experimental(property_def, state))
 
                 if property_def.text is not None and property_def.text.strip() != "":
-                    f.write(
-                        f"{format_text_block(property_def.text.strip(), property_def, state)}\n\n"
-                    )
-                elif (
-                    property_def.deprecated is None
-                    and property_def.experimental is None
-                ):
+                    f.write(f"{format_text_block(property_def.text.strip(), property_def, state)}\n\n")
+                elif property_def.deprecated is None and property_def.experimental is None:
                     f.write(".. container:: contribute\n\n\t")
                     f.write(
                         translate(
@@ -1735,9 +1625,7 @@ def make_rst_class(
                     f.write(make_deprecated_experimental(m, state))
 
                     if m.description is not None and m.description.strip() != "":
-                        f.write(
-                            f"{format_text_block(m.description.strip(), m, state)}\n\n"
-                        )
+                        f.write(f"{format_text_block(m.description.strip(), m, state)}\n\n")
                     elif m.deprecated is None and m.experimental is None:
                         f.write(".. container:: contribute\n\n\t")
                         f.write(
@@ -1784,9 +1672,7 @@ def make_rst_class(
                     f.write(make_deprecated_experimental(m, state))
 
                     if m.description is not None and m.description.strip() != "":
-                        f.write(
-                            f"{format_text_block(m.description.strip(), m, state)}\n\n"
-                        )
+                        f.write(f"{format_text_block(m.description.strip(), m, state)}\n\n")
                     elif m.deprecated is None and m.experimental is None:
                         f.write(".. container:: contribute\n\n\t")
                         f.write(
@@ -1812,7 +1698,9 @@ def make_rst_class(
 
                     # Create operator signature and anchor point.
 
-                    operator_anchor = f"class_{sanitize_class_name(class_name)}_operator_{sanitize_operator_name(m.name, state)}"
+                    operator_anchor = (
+                        f"class_{sanitize_class_name(class_name)}_operator_{sanitize_operator_name(m.name, state)}"
+                    )
                     for parameter in m.parameters:
                         operator_anchor += f"_{parameter.type_name.type_name}"
                     f.write(f".. _{operator_anchor}:\n\n")
@@ -1828,9 +1716,7 @@ def make_rst_class(
                     f.write(make_deprecated_experimental(m, state))
 
                     if m.description is not None and m.description.strip() != "":
-                        f.write(
-                            f"{format_text_block(m.description.strip(), m, state)}\n\n"
-                        )
+                        f.write(f"{format_text_block(m.description.strip(), m, state)}\n\n")
                     elif m.deprecated is None and m.experimental is None:
                         f.write(".. container:: contribute\n\n\t")
                         f.write(
@@ -1856,7 +1742,9 @@ def make_rst_class(
 
                 # Create theme property signature and anchor point.
 
-                theme_item_anchor = f"class_{sanitize_class_name(class_name)}_theme_{theme_item_def.data_name}_{theme_item_def.name}"
+                theme_item_anchor = (
+                    f"class_{sanitize_class_name(class_name)}_theme_{theme_item_def.data_name}_{theme_item_def.name}"
+                )
                 f.write(f".. _{theme_item_anchor}:\n\n")
                 self_link = f":ref:`🔗<{theme_item_anchor}>`"
                 f.write(".. rst-class:: classref-themeproperty\n\n")
@@ -1872,17 +1760,9 @@ def make_rst_class(
 
                 f.write(make_deprecated_experimental(theme_item_def, state))
 
-                if (
-                    theme_item_def.text is not None
-                    and theme_item_def.text.strip() != ""
-                ):
-                    f.write(
-                        f"{format_text_block(theme_item_def.text.strip(), theme_item_def, state)}\n\n"
-                    )
-                elif (
-                    theme_item_def.deprecated is None
-                    and theme_item_def.experimental is None
-                ):
+                if theme_item_def.text is not None and theme_item_def.text.strip() != "":
+                    f.write(f"{format_text_block(theme_item_def.text.strip(), theme_item_def, state)}\n\n")
+                elif theme_item_def.deprecated is None and theme_item_def.experimental is None:
                     f.write(".. container:: contribute\n\n\t")
                     f.write(
                         translate(
@@ -1910,17 +1790,13 @@ def make_type(klass: str, state: State) -> str:
             if link_type == "ASEventTag" and "ASEventTagTag" in state.classes:
                 return ":ref:`ASEventTag<class_ASEventTagTag>`"
 
-            print_error(
-                f'{state.current_class}.xml: Unresolved type "{link_type}".', state
-            )
+            print_error(f'{state.current_class}.xml: Unresolved type "{link_type}".', state)
             return f"``{link_type}``"
 
     if klass.endswith("[]"):  # Typed array, strip [] to link to contained type.
         return f":ref:`Array<class_Array>`\\[{resolve_type(klass[: -len('[]')])}\\]"
 
-    if klass.startswith(
-        "Dictionary["
-    ):  # Typed dictionary, split elements to link contained types.
+    if klass.startswith("Dictionary["):  # Typed dictionary, split elements to link contained types.
         parts = klass[len("Dictionary[") : -len("]")].partition(", ")
         key = parts[0]
         value = parts[2]
@@ -1947,9 +1823,7 @@ def make_enum(t: str, is_bitfield: bool, state: State) -> str:
     if c in state.classes and e in state.classes[c].enums:
         if is_bitfield:
             if not state.classes[c].enums[e].is_bitfield:
-                print_error(
-                    f'{state.current_class}.xml: Enum "{t}" is not bitfield.', state
-                )
+                print_error(f'{state.current_class}.xml: Enum "{t}" is not bitfield.', state)
             return f"|bitfield|\\[:ref:`{e}<enum_{sanitize_class_name(c)}_{e}>`\\]"
         else:
             return f":ref:`{e}<enum_{sanitize_class_name(c)}_{e}>`"
@@ -1980,9 +1854,7 @@ def make_method_signature(
     out = ""
     if isinstance(definition, MethodDef) and ref_type != "":
         if ref_type == "operator":
-            op_name = definition.name.replace(
-                "<", "\\<"
-            )  # So operator "<" gets correctly displayed.
+            op_name = definition.name.replace("<", "\\<")  # So operator "<" gets correctly displayed.
             out += f":ref:`{op_name}<class_{sanitize_class_name(class_def.name)}_{ref_type}_{sanitize_operator_name(definition.name, state)}"
             for parameter in definition.parameters:
                 out += f"_{parameter.type_name.type_name}"
@@ -2026,9 +1898,7 @@ def make_method_signature(
     return ret_type, out
 
 
-def make_setter_signature(
-    class_def: ClassDef, property_def: PropertyDef, state: State
-) -> str:
+def make_setter_signature(class_def: ClassDef, property_def: PropertyDef, state: State) -> str:
     if property_def.setter is None:
         return ""
 
@@ -2039,17 +1909,13 @@ def make_setter_signature(
     else:
         setter_params: list[ParameterDef] = []
         setter_params.append(ParameterDef("value", property_def.type_name, None))
-        setter = MethodDef(
-            property_def.setter, TypeName("void"), setter_params, None, None
-        )
+        setter = MethodDef(property_def.setter, TypeName("void"), setter_params, None, None)
 
     ret_type, signature = make_method_signature(class_def, setter, "", state)
     return f"{ret_type} {signature}"
 
 
-def make_getter_signature(
-    class_def: ClassDef, property_def: PropertyDef, state: State
-) -> str:
+def make_getter_signature(class_def: ClassDef, property_def: PropertyDef, state: State) -> str:
     if property_def.getter is None:
         return ""
 
@@ -2059,9 +1925,7 @@ def make_getter_signature(
     # Otherwise we fake it with the information we have available.
     else:
         getter_params: list[ParameterDef] = []
-        getter = MethodDef(
-            property_def.getter, property_def.type_name, getter_params, None, None
-        )
+        getter = MethodDef(property_def.getter, property_def.type_name, getter_params, None, None)
 
     ret_type, signature = make_method_signature(class_def, getter, "", state)
     return f"{ret_type} {signature}"
@@ -2073,9 +1937,7 @@ def make_deprecated_experimental(item: DefinitionBase, state: State) -> str:
     if item.deprecated is not None:
         deprecated_prefix = translate("Deprecated:")
         if item.deprecated.strip() == "":
-            default_message = translate(
-                f"This {item.definition_name} may be changed or removed in future versions."
-            )
+            default_message = translate(f"This {item.definition_name} may be changed or removed in future versions.")
             result += f"**{deprecated_prefix}** {default_message}\n\n"
         else:
             result += f"**{deprecated_prefix}** {format_text_block(item.deprecated.strip(), item, state)}\n\n"
@@ -2083,9 +1945,7 @@ def make_deprecated_experimental(item: DefinitionBase, state: State) -> str:
     if item.experimental is not None:
         experimental_prefix = translate("Experimental:")
         if item.experimental.strip() == "":
-            default_message = translate(
-                f"This {item.definition_name} may be changed or removed in future versions."
-            )
+            default_message = translate(f"This {item.definition_name} may be changed or removed in future versions.")
             result += f"**{experimental_prefix}** {default_message}\n\n"
         else:
             result += f"**{experimental_prefix}** {format_text_block(item.experimental.strip(), item, state)}\n\n"
@@ -2105,28 +1965,16 @@ def make_heading(title: str, underline: str, l10n: bool = True) -> str:
 def make_footer() -> str:
     # Generate reusable abbreviation substitutions.
     # This way, we avoid bloating the generated rST with duplicate abbreviations.
-    virtual_msg = translate(
-        "This method should typically be overridden by the user to have any effect."
-    )
-    required_msg = translate(
-        "This method is required to be overridden when extending its base class."
-    )
-    const_msg = translate(
-        "This method has no side effects. It doesn't modify any of the instance's member variables."
-    )
-    vararg_msg = translate(
-        "This method accepts any number of arguments after the ones described here."
-    )
+    virtual_msg = translate("This method should typically be overridden by the user to have any effect.")
+    required_msg = translate("This method is required to be overridden when extending its base class.")
+    const_msg = translate("This method has no side effects. It doesn't modify any of the instance's member variables.")
+    vararg_msg = translate("This method accepts any number of arguments after the ones described here.")
     constructor_msg = translate("This method is used to construct a type.")
     static_msg = translate(
         "This method doesn't need an instance to be called, so it can be called directly using the class name."
     )
-    operator_msg = translate(
-        "This method describes a valid operator to use with this type as left-hand operand."
-    )
-    bitfield_msg = translate(
-        "This value is an integer composed as a bitmask of the following flags."
-    )
+    operator_msg = translate("This method describes a valid operator to use with this type as left-hand operand.")
+    bitfield_msg = translate("This value is an integer composed as a bitmask of the following flags.")
     void_msg = translate("No return value.")
 
     return (
@@ -2175,9 +2023,7 @@ def make_link(url: str, title: str) -> str:
     return f"`{url} <{url}>`__"
 
 
-def make_rst_index(
-    grouped_classes: dict[str, list[str]], dry_run: bool, output_dir: str
-) -> None:
+def make_rst_index(grouped_classes: dict[str, list[str]], dry_run: bool, output_dir: str) -> None:
     with open(
         os.devnull if dry_run else os.path.join(output_dir, "index.rst"),
         "w",
@@ -2212,9 +2058,7 @@ def make_rst_index(
                 f.write("\n")
 
                 if group_name in CLASS_GROUPS_BASE:
-                    f.write(
-                        f"    class_{sanitize_class_name(CLASS_GROUPS_BASE[group_name], True)}\n"
-                    )
+                    f.write(f"    class_{sanitize_class_name(CLASS_GROUPS_BASE[group_name], True)}\n")
 
                 for class_name in grouped_classes[group_name]:
                     if group_name in CLASS_GROUPS_BASE and sanitize_class_name(
@@ -2331,9 +2175,7 @@ def format_text_block(
     inside_code_tag = ""
     inside_code_tabs = False
     ignore_code_warnings = False
-    code_warning_if_intended_string = (
-        "If this is intended, use [code skip-lint]...[/code]."
-    )
+    code_warning_if_intended_string = "If this is intended, use [code skip-lint]...[/code]."
 
     has_codeblocks_gdscript = False
     has_codeblocks_csharp = False
@@ -2491,9 +2333,7 @@ def format_text_block(
                             state,
                         )
 
-                    target_class_name, target_name, *rest = parse_link_target(
-                        inside_code_text, state, context_name
-                    )
+                    target_class_name, target_name, *rest = parse_link_target(inside_code_text, state, context_name)
                     if len(rest) == 0 and target_class_name in state.classes:
                         class_def = state.classes[target_class_name]
 
@@ -2554,9 +2394,7 @@ def format_text_block(
                                     )
                                     break
 
-                    valid_param_context = isinstance(
-                        context, (MethodDef, SignalDef, AnnotationDef)
-                    )
+                    valid_param_context = isinstance(context, (MethodDef, SignalDef, AnnotationDef))
                     if valid_param_context:
                         context_params: list[ParameterDef] = context.parameters  # type: ignore
                         for param_def in context_params:
@@ -2588,9 +2426,7 @@ def format_text_block(
                         or tag_state.name == "theme_item"
                         or tag_state.name == "constant"
                     ):
-                        target_class_name, target_name, *rest = parse_link_target(
-                            link_target, state, context_name
-                        )
+                        target_class_name, target_name, *rest = parse_link_target(link_target, state, context_name)
                         if len(rest) > 0:
                             print_error(
                                 f'{state.current_class}.xml: Bad reference "{link_target}" in {context_name}.',
@@ -2604,39 +2440,22 @@ def format_text_block(
                         if target_class_name in state.classes:
                             class_def = state.classes[target_class_name]
 
-                            def find_item(
-                                c_def: ClassDef, name: str, tag_name: str
-                            ) -> ClassDef | None:
+                            def find_item(c_def: ClassDef, name: str, tag_name: str) -> ClassDef | None:
                                 current = c_def
                                 while current:
                                     if tag_name == "method" and name in current.methods:
                                         return current
-                                    if (
-                                        tag_name == "constructor"
-                                        and name in current.constructors
-                                    ):
+                                    if tag_name == "constructor" and name in current.constructors:
                                         return current
-                                    if (
-                                        tag_name == "operator"
-                                        and name in current.operators
-                                    ):
+                                    if tag_name == "operator" and name in current.operators:
                                         return current
-                                    if (
-                                        tag_name == "member"
-                                        and name in current.properties
-                                    ):
+                                    if tag_name == "member" and name in current.properties:
                                         return current
                                     if tag_name == "signal" and name in current.signals:
                                         return current
-                                    if (
-                                        tag_name == "annotation"
-                                        and name in current.annotations
-                                    ):
+                                    if tag_name == "annotation" and name in current.annotations:
                                         return current
-                                    if (
-                                        tag_name == "theme_item"
-                                        and name in current.theme_items
-                                    ):
+                                    if tag_name == "theme_item" and name in current.theme_items:
                                         return current
                                     if tag_name == "constant":
                                         if name in current.constants:
@@ -2645,13 +2464,8 @@ def format_text_block(
                                             if name in e.values:
                                                 return current
 
-                                    if (
-                                        current.inherits
-                                        and current.inherits.strip() in state.classes
-                                    ):
-                                        current = state.classes[
-                                            current.inherits.strip()
-                                        ]
+                                    if current.inherits and current.inherits.strip() in state.classes:
+                                        current = state.classes[current.inherits.strip()]
                                     else:
                                         break
                                 return None
@@ -2670,9 +2484,7 @@ def format_text_block(
                                     )
 
                             elif tag_state.name == "constructor":
-                                res_class = find_item(
-                                    class_def, target_name, "constructor"
-                                )
+                                res_class = find_item(class_def, target_name, "constructor")
                                 if res_class:
                                     target_class_name = res_class.name
                                 else:
@@ -2682,9 +2494,7 @@ def format_text_block(
                                     )
 
                             elif tag_state.name == "operator":
-                                res_class = find_item(
-                                    class_def, target_name, "operator"
-                                )
+                                res_class = find_item(class_def, target_name, "operator")
                                 if res_class:
                                     target_class_name = res_class.name
                                 else:
@@ -2699,10 +2509,7 @@ def format_text_block(
                                 res_class = find_item(class_def, target_name, "member")
                                 if res_class:
                                     target_class_name = res_class.name
-                                    if (
-                                        res_class.properties[target_name].overrides
-                                        is not None
-                                    ):
+                                    if res_class.properties[target_name].overrides is not None:
                                         # If it's an override, we still want to point to the original, but find_item returned the override class.
                                         # Actually, Godot's script says it must point to the original.
                                         # We'll skip this check for now to be more flexible.
@@ -2724,9 +2531,7 @@ def format_text_block(
                                     )
 
                             elif tag_state.name == "annotation":
-                                res_class = find_item(
-                                    class_def, target_name, "annotation"
-                                )
+                                res_class = find_item(class_def, target_name, "annotation")
                                 if res_class:
                                     target_class_name = res_class.name
                                 else:
@@ -2736,9 +2541,7 @@ def format_text_block(
                                     )
 
                             elif tag_state.name == "theme_item":
-                                res_class = find_item(
-                                    class_def, target_name, "theme_item"
-                                )
+                                res_class = find_item(class_def, target_name, "theme_item")
                                 if res_class:
                                     target_class_name = res_class.name
                                     name = res_class.theme_items[target_name].data_name
@@ -2750,9 +2553,7 @@ def format_text_block(
                                     )
 
                             elif tag_state.name == "constant":
-                                res_class = find_item(
-                                    class_def, target_name, "constant"
-                                )
+                                res_class = find_item(class_def, target_name, "constant")
                                 if not res_class and link_target.find(".") == -1:
                                     # Try @GlobalScope as fallback
                                     res_class = find_item(
@@ -2790,9 +2591,7 @@ def format_text_block(
                         escape_post = True
 
                     elif tag_state.name == "param":
-                        valid_param_context = isinstance(
-                            context, (MethodDef, SignalDef, AnnotationDef)
-                        )
+                        valid_param_context = isinstance(context, (MethodDef, SignalDef, AnnotationDef))
                         if not valid_param_context:
                             print_error(
                                 f'{state.current_class}.xml: Argument reference "{link_target}" used outside of method, signal, or annotation context in {context_name}.',
@@ -2947,9 +2746,7 @@ def format_text_block(
             iter_pos = post_text.find("_", iter_pos, next_brac_pos)
             if iter_pos == -1:
                 break
-            if not post_text[
-                iter_pos + 1
-            ].isalnum():  # don't escape within a snake_case word
+            if not post_text[iter_pos + 1].isalnum():  # don't escape within a snake_case word
                 post_text = f"{post_text[:iter_pos]}\\_{post_text[iter_pos + 1 :]}"
                 iter_pos += 2
             else:
@@ -3059,9 +2856,7 @@ def escape_rst(text: str, until_pos: int = -1) -> str:
     return text
 
 
-def format_table(
-    f: TextIO, data: list[tuple[str | None, ...]], remove_empty_columns: bool = False
-) -> None:
+def format_table(f: TextIO, data: list[tuple[str | None, ...]], remove_empty_columns: bool = False) -> None:
     if len(data) == 0:
         return
 
@@ -3085,9 +2880,7 @@ def format_table(
     for size in column_sizes:
         if size == 0 and remove_empty_columns:
             continue
-        sep += "+" + "-" * (
-            size + 2
-        )  # Content of each cell is padded by 1 on each side.
+        sep += "+" + "-" * (size + 2)  # Content of each cell is padded by 1 on each side.
     sep += "+\n"
 
     # Draw the first separator.

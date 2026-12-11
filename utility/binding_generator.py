@@ -103,9 +103,7 @@ def generate_virtual_version(argcount, const=False, returns=False, required=Fals
     if returns:
         sproto += "R"
         s = s.replace("$RET", "m_ret,")
-        s = s.replace(
-            "$RVOID", "(void)r_ret;"
-        )  # If required, may lead to uninitialized errors
+        s = s.replace("$RVOID", "(void)r_ret;")  # If required, may lead to uninitialized errors
         method_info += "method_info.return_val = ::godot::GetTypeInfo<m_ret>::get_class_info();\\\n"
         method_info += "\t\tmethod_info.return_val_metadata = ::godot::GetTypeInfo<m_ret>::METADATA;"
     else:
@@ -225,9 +223,7 @@ def _get_file_list(api, output_dir, headers=False, sources=False):
 
     files.append(str((gdextension_gen_folder / "gdextension_interface.h").as_posix()))
     files.append(str((core_gen_folder / "gdextension_interface_loader.hpp").as_posix()))
-    files.append(
-        str((source_gen_folder / "gdextension_interface_loader.cpp").as_posix())
-    )
+    files.append(str((source_gen_folder / "gdextension_interface_loader.cpp").as_posix()))
     files.append(str((core_gen_folder / "ext_wrappers.gen.inc").as_posix()))
     files.append(str((core_gen_folder / "gdvirtual.gen.inc").as_posix()))
 
@@ -238,16 +234,8 @@ def _get_file_list(api, output_dir, headers=False, sources=False):
         if is_included_type(builtin_class["name"]):
             continue
 
-        header_filename = (
-            include_gen_folder
-            / "variant"
-            / (camel_to_snake(builtin_class["name"]) + ".hpp")
-        )
-        source_filename = (
-            source_gen_folder
-            / "variant"
-            / (camel_to_snake(builtin_class["name"]) + ".cpp")
-        )
+        header_filename = include_gen_folder / "variant" / (camel_to_snake(builtin_class["name"]) + ".hpp")
+        source_filename = source_gen_folder / "variant" / (camel_to_snake(builtin_class["name"]) + ".cpp")
         if headers:
             files.append(str(header_filename.as_posix()))
         if sources:
@@ -258,16 +246,8 @@ def _get_file_list(api, output_dir, headers=False, sources=False):
         if engine_class["name"] == "ClassDB":
             engine_class["name"] = "ClassDBSingleton"
             engine_class["alias_for"] = "ClassDB"
-        header_filename = (
-            include_gen_folder
-            / "classes"
-            / (camel_to_snake(engine_class["name"]) + ".hpp")
-        )
-        source_filename = (
-            source_gen_folder
-            / "classes"
-            / (camel_to_snake(engine_class["name"]) + ".cpp")
-        )
+        header_filename = include_gen_folder / "classes" / (camel_to_snake(engine_class["name"]) + ".hpp")
+        source_filename = source_gen_folder / "classes" / (camel_to_snake(engine_class["name"]) + ".cpp")
         if headers:
             files.append(str(header_filename.as_posix()))
         if sources:
@@ -296,9 +276,7 @@ def _get_file_list(api, output_dir, headers=False, sources=False):
         ]:
             files.append(str(path.as_posix()))
     if sources:
-        utility_functions_source_path = (
-            source_gen_folder / "variant" / "utility_functions.cpp"
-        )
+        utility_functions_source_path = source_gen_folder / "variant" / "utility_functions.cpp"
         files.append(str(utility_functions_source_path.as_posix()))
 
     return files
@@ -393,20 +371,14 @@ def generate_gdextension_interface_loader(interface_filepath, output_dir):
         functions_by_version[since].append(func)
 
     with header_filename.open("wt", encoding="utf-8") as header_file:
-        header_file.write(
-            generate_gdextension_interface_loader_header(functions_by_version)
-        )
+        header_file.write(generate_gdextension_interface_loader_header(functions_by_version))
 
     with source_filename.open("wt", encoding="utf-8") as source_file:
-        source_file.write(
-            generate_gdextension_interface_loader_source(functions_by_version)
-        )
+        source_file.write(generate_gdextension_interface_loader_source(functions_by_version))
 
 
 def gdextension_interface_type_name(name):
-    return "GDExtensionInterface" + "".join(
-        word.capitalize() for word in name.split("_")
-    )
+    return "GDExtensionInterface" + "".join(word.capitalize() for word in name.split("_"))
 
 
 def generate_gdextension_interface_loader_header(data):
@@ -436,12 +408,8 @@ def generate_gdextension_interface_loader_header(data):
             fn = gdextension_interface_type_name(name)
 
             if "deprecated" in func:
-                (deprecated_major, deprecated_minor) = func["deprecated"][
-                    "since"
-                ].split(".")
-                result.append(
-                    f"#if !defined(DISABLE_DEPRECATED) || GODOT_VERSION_MINOR < {deprecated_minor}"
-                )
+                (deprecated_major, deprecated_minor) = func["deprecated"]["since"].split(".")
+                result.append(f"#if !defined(DISABLE_DEPRECATED) || GODOT_VERSION_MINOR < {deprecated_minor}")
 
             result.append(f'extern "C" {fn} {name};')
 
@@ -455,9 +423,7 @@ def generate_gdextension_interface_loader_header(data):
     result.append("")
     result.append("namespace internal {")
     result.append("")
-    result.append(
-        "bool load_gdextension_interface(GDExtensionInterfaceGetProcAddress p_get_proc_address);"
-    )
+    result.append("bool load_gdextension_interface(GDExtensionInterfaceGetProcAddress p_get_proc_address);")
     result.append("")
     result.append("} // namespace internal")
     result.append("")
@@ -492,12 +458,8 @@ def generate_gdextension_interface_loader_source(data):
             fn = gdextension_interface_type_name(name)
 
             if "deprecated" in func:
-                (deprecated_major, deprecated_minor) = func["deprecated"][
-                    "since"
-                ].split(".")
-                result.append(
-                    f"#if !defined(DISABLE_DEPRECATED) || GODOT_VERSION_MINOR < {deprecated_minor}"
-                )
+                (deprecated_major, deprecated_minor) = func["deprecated"]["since"].split(".")
+                result.append(f"#if !defined(DISABLE_DEPRECATED) || GODOT_VERSION_MINOR < {deprecated_minor}")
 
             result.append(f"{fn} {name} = nullptr;")
 
@@ -512,9 +474,7 @@ def generate_gdextension_interface_loader_source(data):
     result.append("namespace internal {")
     result.append("")
 
-    result.append(
-        "bool load_gdextension_interface(GDExtensionInterfaceGetProcAddress p_get_proc_address) {"
-    )
+    result.append("bool load_gdextension_interface(GDExtensionInterfaceGetProcAddress p_get_proc_address) {")
 
     for version in versions:
         (major, minor) = version.split(".")
@@ -529,12 +489,8 @@ def generate_gdextension_interface_loader_source(data):
             fn = gdextension_interface_type_name(name)
 
             if "deprecated" in func:
-                (deprecated_major, deprecated_minor) = func["deprecated"][
-                    "since"
-                ].split(".")
-                result.append(
-                    f"#if !defined(DISABLE_DEPRECATED) || GODOT_VERSION_MINOR < {deprecated_minor}"
-                )
+                (deprecated_major, deprecated_minor) = func["deprecated"]["since"].split(".")
+                result.append(f"#if !defined(DISABLE_DEPRECATED) || GODOT_VERSION_MINOR < {deprecated_minor}")
 
             result.append(f"\tLOAD_PROC_ADDRESS({name}, {fn});")
 
@@ -605,9 +561,7 @@ def generate_builtin_bindings(api, output_dir, build_config):
         add_header("variant_size.hpp", variant_size_source)
 
         variant_size_source.append("#pragma once")
-        variant_size_source.append(
-            f"#define GODOT_CPP_VARIANT_SIZE {builtin_sizes['Variant']}"
-        )
+        variant_size_source.append(f"#define GODOT_CPP_VARIANT_SIZE {builtin_sizes['Variant']}")
 
         variant_size_file.write("\n".join(variant_size_source))
 
@@ -619,12 +573,8 @@ def generate_builtin_bindings(api, output_dir, build_config):
 
         size = builtin_sizes[builtin_api["name"]]
 
-        header_filename = include_gen_folder / (
-            camel_to_snake(builtin_api["name"]) + ".hpp"
-        )
-        source_filename = source_gen_folder / (
-            camel_to_snake(builtin_api["name"]) + ".cpp"
-        )
+        header_filename = include_gen_folder / (camel_to_snake(builtin_api["name"]) + ".hpp")
+        source_filename = source_gen_folder / (camel_to_snake(builtin_api["name"]) + ".cpp")
 
         # Check used classes for header include
         used_classes = set()
@@ -637,10 +587,7 @@ def generate_builtin_bindings(api, output_dir, build_config):
                 if "arguments" in constructor:
                     for argument in constructor["arguments"]:
                         if is_included(argument["type"], class_name):
-                            if (
-                                "default_value" in argument
-                                and argument["type"] != "Variant"
-                            ):
+                            if "default_value" in argument and argument["type"] != "Variant":
                                 fully_used_classes.add(argument["type"])
                             else:
                                 used_classes.add(argument["type"])
@@ -650,10 +597,7 @@ def generate_builtin_bindings(api, output_dir, build_config):
                 if "arguments" in method:
                     for argument in method["arguments"]:
                         if is_included(argument["type"], class_name):
-                            if (
-                                "default_value" in argument
-                                and argument["type"] != "Variant"
-                            ):
+                            if "default_value" in argument and argument["type"] != "Variant":
                                 fully_used_classes.add(argument["type"])
                             else:
                                 used_classes.add(argument["type"])
@@ -686,18 +630,10 @@ def generate_builtin_bindings(api, output_dir, build_config):
         fully_used_classes.sort()
 
         with header_filename.open("w+", encoding="utf-8") as header_file:
-            header_file.write(
-                generate_builtin_class_header(
-                    builtin_api, size, used_classes, fully_used_classes
-                )
-            )
+            header_file.write(generate_builtin_class_header(builtin_api, size, used_classes, fully_used_classes))
 
         with source_filename.open("w+", encoding="utf-8") as source_file:
-            source_file.write(
-                generate_builtin_class_source(
-                    builtin_api, size, used_classes, fully_used_classes
-                )
-            )
+            source_file.write(generate_builtin_class_source(builtin_api, size, used_classes, fully_used_classes))
 
     # Create a header with all builtin types for convenience.
     builtin_header_filename = include_gen_folder / "builtin_types.hpp"
@@ -737,9 +673,7 @@ def generate_builtin_bindings(api, output_dir, build_config):
             if is_included_type(builtin_api["name"]):
                 if "enums" in builtin_api:
                     for enum_api in builtin_api["enums"]:
-                        builtin_binds.append(
-                            f"VARIANT_ENUM_CAST({builtin_api['name']}::{enum_api['name']});"
-                        )
+                        builtin_binds.append(f"VARIANT_ENUM_CAST({builtin_api['name']}::{enum_api['name']});")
 
         builtin_binds.append("")
 
@@ -872,15 +806,11 @@ def generate_builtin_class_header(builtin_api, size, used_classes, fully_used_cl
     result.append("")
     result.append("\tstatic struct _MethodBindings {")
 
-    result.append(
-        "\t\tGDExtensionTypeFromVariantConstructorFunc from_variant_constructor;"
-    )
+    result.append("\t\tGDExtensionTypeFromVariantConstructorFunc from_variant_constructor;")
 
     if "constructors" in builtin_api:
         for constructor in builtin_api["constructors"]:
-            result.append(
-                f"\t\tGDExtensionPtrConstructor constructor_{constructor['index']};"
-            )
+            result.append(f"\t\tGDExtensionPtrConstructor constructor_{constructor['index']};")
 
     if builtin_api["has_destructor"]:
         result.append("\t\tGDExtensionPtrDestructor destructor;")
@@ -910,9 +840,7 @@ def generate_builtin_class_header(builtin_api, size, used_classes, fully_used_cl
                     f"\t\tGDExtensionPtrOperatorEvaluator operator_{get_operator_id_name(operator['name'])}_{operator['right_type']};"
                 )
             else:
-                result.append(
-                    f"\t\tGDExtensionPtrOperatorEvaluator operator_{get_operator_id_name(operator['name'])};"
-                )
+                result.append(f"\t\tGDExtensionPtrOperatorEvaluator operator_{get_operator_id_name(operator['name'])};")
 
     result.append("\t} _method_bindings;")
 
@@ -944,10 +872,7 @@ def generate_builtin_class_header(builtin_api, size, used_classes, fully_used_cl
                 method_signature += make_function_parameters(
                     constructor["arguments"], include_default=True, for_builtin=True
                 )
-                if (
-                    len(constructor["arguments"]) == 1
-                    and constructor["arguments"][0]["type"] == class_name
-                ):
+                if len(constructor["arguments"]) == 1 and constructor["arguments"][0]["type"] == class_name:
                     copy_constructor_index = constructor["index"]
             method_signature += ");"
 
@@ -982,9 +907,7 @@ def generate_builtin_class_header(builtin_api, size, used_classes, fully_used_cl
                 if axis_constants_count == 3:
                     result.append("\t};")
             else:
-                result.append(
-                    f"\tstatic const {correct_type(constant['type'])} {constant['name']};"
-                )
+                result.append(f"\tstatic const {correct_type(constant['type'])} {constant['name']};")
 
     if builtin_api["has_destructor"]:
         result.append(f"\t~{class_name}();")
@@ -1034,9 +957,7 @@ def generate_builtin_class_header(builtin_api, size, used_classes, fully_used_cl
     if class_name == "String":
         result.append("\tstatic String utf8(const char *p_from, int64_t p_len = -1);")
         result.append("\tError parse_utf8(const char *p_from, int64_t p_len = -1);")
-        result.append(
-            "\tstatic String utf16(const char16_t *p_from, int64_t p_len = -1);"
-        )
+        result.append("\tstatic String utf16(const char16_t *p_from, int64_t p_len = -1);")
         result.append(
             "\tError parse_utf16(const char16_t *p_from, int64_t p_len = -1, bool p_default_little_endian = true);"
         )
@@ -1051,13 +972,9 @@ def generate_builtin_class_header(builtin_api, size, used_classes, fully_used_cl
     if "members" in builtin_api:
         for member in builtin_api["members"]:
             if f"get_{member['name']}" not in method_list:
-                result.append(
-                    f"\t{correct_type(member['type'])} get_{member['name']}() const;"
-                )
+                result.append(f"\t{correct_type(member['type'])} get_{member['name']}() const;")
             if f"set_{member['name']}" not in method_list:
-                result.append(
-                    f"\tvoid set_{member['name']}({type_for_parameter(member['type'])}value);"
-                )
+                result.append(f"\tvoid set_{member['name']}({type_for_parameter(member['type'])}value);")
 
     if "operators" in builtin_api:
         for operator in builtin_api["operators"]:
@@ -1200,16 +1117,12 @@ def generate_builtin_class_header(builtin_api, size, used_classes, fully_used_cl
 			set(i++, element);
 		}
 	}"""
-        result.append(
-            init_list.replace("$TYPE", return_type).replace("$CLASS", class_name)
-        )
+        result.append(init_list.replace("$TYPE", return_type).replace("$CLASS", class_name))
 
     if class_name == "Array":
         result.append("\tconst Variant &operator[](int64_t p_index) const;")
         result.append("\tVariant &operator[](int64_t p_index);")
-        result.append(
-            "\tvoid set_typed(uint32_t p_type, const StringName &p_class_name, const Variant &p_script);"
-        )
+        result.append("\tvoid set_typed(uint32_t p_type, const StringName &p_class_name, const Variant &p_script);")
         result.append("""
 	struct Iterator {
 		_FORCE_INLINE_ Variant &operator*() const;
@@ -1403,7 +1316,9 @@ def generate_builtin_class_source(builtin_api, size, used_classes, fully_used_cl
                 if operator["right_type"] == "Variant":
                     right_type_variant_type = "GDEXTENSION_VARIANT_TYPE_NIL"
                 else:
-                    right_type_variant_type = f"GDEXTENSION_VARIANT_TYPE_{camel_to_snake(operator['right_type']).upper()}"
+                    right_type_variant_type = (
+                        f"GDEXTENSION_VARIANT_TYPE_{camel_to_snake(operator['right_type']).upper()}"
+                    )
                 result.append(
                     f"\t_method_bindings.operator_{get_operator_id_name(operator['name'])}_{operator['right_type']} = ::godot::gdextension_interface::variant_get_ptr_operator_evaluator(GDEXTENSION_VARIANT_OP_{get_operator_id_name(operator['name']).upper()}, {enum_type_name}, {right_type_variant_type});"
                 )
@@ -1418,9 +1333,7 @@ def generate_builtin_class_source(builtin_api, size, used_classes, fully_used_cl
     copy_constructor_index = -1
 
     result.append(f"{class_name}::{class_name}(const Variant *p_variant) {{")
-    result.append(
-        "\t_method_bindings.from_variant_constructor(&opaque, p_variant->_native_ptr());"
-    )
+    result.append("\t_method_bindings.from_variant_constructor(&opaque, p_variant->_native_ptr());")
     result.append("}")
     result.append("")
 
@@ -1437,10 +1350,7 @@ def generate_builtin_class_source(builtin_api, size, used_classes, fully_used_cl
 
             method_call = f"\t::godot::internal::_call_builtin_constructor(_method_bindings.constructor_{constructor['index']}, &opaque"
             if "arguments" in constructor:
-                if (
-                    len(constructor["arguments"]) == 1
-                    and constructor["arguments"][0]["type"] == class_name
-                ):
+                if len(constructor["arguments"]) == 1 and constructor["arguments"][0]["type"] == class_name:
                     copy_constructor_index = constructor["index"]
                 method_call += ", "
                 arguments = []
@@ -1535,18 +1445,14 @@ def generate_builtin_class_source(builtin_api, size, used_classes, fully_used_cl
     if "members" in builtin_api:
         for member in builtin_api["members"]:
             if f"get_{member['name']}" not in method_list:
-                result.append(
-                    f"{correct_type(member['type'])} {class_name}::get_{member['name']}() const {{"
-                )
+                result.append(f"{correct_type(member['type'])} {class_name}::get_{member['name']}() const {{")
                 result.append(
                     f"\treturn ::godot::internal::_call_builtin_ptr_getter<{correct_type(member['type'])}>(_method_bindings.member_{member['name']}_getter, (GDExtensionConstTypePtr)&opaque);"
                 )
                 result.append("}")
 
             if f"set_{member['name']}" not in method_list:
-                result.append(
-                    f"void {class_name}::set_{member['name']}({type_for_parameter(member['type'])}value) {{"
-                )
+                result.append(f"void {class_name}::set_{member['name']}({type_for_parameter(member['type'])}value) {{")
                 (encode, arg_name) = get_encoded_arg("value", member["type"], None)
                 result += encode
                 result.append(
@@ -1563,9 +1469,7 @@ def generate_builtin_class_source(builtin_api, size, used_classes, fully_used_cl
                     result.append(
                         f"{correct_type(operator['return_type'])} {class_name}::operator{get_operator_cpp_name(operator['name'])}({type_for_parameter(operator['right_type'])}p_other) const {{"
                     )
-                    (encode, arg_name) = get_encoded_arg(
-                        "other", operator["right_type"], None
-                    )
+                    (encode, arg_name) = get_encoded_arg("other", operator["right_type"], None)
                     result += encode
                     result.append(
                         f"\treturn ::godot::internal::_call_builtin_operator_ptr<{get_gdextension_type(correct_type(operator['return_type']))}>(_method_bindings.operator_{get_operator_id_name(operator['name'])}_{operator['right_type']}, (GDExtensionConstTypePtr)&opaque, (GDExtensionConstTypePtr){arg_name});"
@@ -1583,9 +1487,7 @@ def generate_builtin_class_source(builtin_api, size, used_classes, fully_used_cl
 
     # Copy assignment.
     if copy_constructor_index >= 0:
-        result.append(
-            f"{class_name} &{class_name}::operator=(const {class_name} &p_other) {{"
-        )
+        result.append(f"{class_name} &{class_name}::operator=(const {class_name} &p_other) {{")
         if builtin_api["has_destructor"]:
             result.append("\t_method_bindings.destructor(&opaque);")
         (encode, arg_name) = get_encoded_arg(
@@ -1657,12 +1559,8 @@ def generate_engine_classes_bindings(api, output_dir, use_template_get_node):
 
         class_name = class_api["name"]
 
-        header_filename = include_gen_folder / (
-            camel_to_snake(class_api["name"]) + ".hpp"
-        )
-        source_filename = source_gen_folder / (
-            camel_to_snake(class_api["name"]) + ".cpp"
-        )
+        header_filename = include_gen_folder / (camel_to_snake(class_api["name"]) + ".hpp")
+        source_filename = source_gen_folder / (camel_to_snake(class_api["name"]) + ".cpp")
 
         if "methods" in class_api:
             for method in class_api["methods"]:
@@ -1683,18 +1581,14 @@ def generate_engine_classes_bindings(api, output_dir, use_template_get_node):
                                     array_type_name = array_type_name[:-1]
                                 if is_included(array_type_name, class_name):
                                     if is_enum(array_type_name):
-                                        fully_used_classes.add(
-                                            get_enum_class(array_type_name)
-                                        )
+                                        fully_used_classes.add(get_enum_class(array_type_name))
                                     elif "default_value" in argument:
                                         fully_used_classes.add(array_type_name)
                                     else:
                                         used_classes.add(array_type_name)
                             elif type_name.startswith("typeddictionary::"):
                                 fully_used_classes.add("TypedDictionary")
-                                dict_type_name = type_name.replace(
-                                    "typeddictionary::", ""
-                                )
+                                dict_type_name = type_name.replace("typeddictionary::", "")
                                 if dict_type_name.startswith("const "):
                                     dict_type_name = dict_type_name[6:]
                                 dict_type_names = dict_type_name.split(";")
@@ -1703,9 +1597,7 @@ def generate_engine_classes_bindings(api, output_dir, use_template_get_node):
                                     dict_type_name = dict_type_name[:-1]
                                 if is_included(dict_type_name, class_name):
                                     if is_enum(dict_type_name):
-                                        fully_used_classes.add(
-                                            get_enum_class(dict_type_name)
-                                        )
+                                        fully_used_classes.add(get_enum_class(dict_type_name))
                                     elif "default_value" in argument:
                                         fully_used_classes.add(dict_type_name)
                                     else:
@@ -1715,9 +1607,7 @@ def generate_engine_classes_bindings(api, output_dir, use_template_get_node):
                                     dict_type_name = dict_type_name[:-1]
                                 if is_included(dict_type_name, class_name):
                                     if is_enum(dict_type_name):
-                                        fully_used_classes.add(
-                                            get_enum_class(dict_type_name)
-                                        )
+                                        fully_used_classes.add(get_enum_class(dict_type_name))
                                     elif "default_value" in argument:
                                         fully_used_classes.add(dict_type_name)
                                     else:
@@ -1746,9 +1636,7 @@ def generate_engine_classes_bindings(api, output_dir, use_template_get_node):
                                 array_type_name = array_type_name[:-1]
                             if is_included(array_type_name, class_name):
                                 if is_enum(array_type_name):
-                                    fully_used_classes.add(
-                                        get_enum_class(array_type_name)
-                                    )
+                                    fully_used_classes.add(get_enum_class(array_type_name))
                                 elif is_variant(array_type_name):
                                     fully_used_classes.add(array_type_name)
                                 else:
@@ -1764,9 +1652,7 @@ def generate_engine_classes_bindings(api, output_dir, use_template_get_node):
                                 dict_type_name = dict_type_name[:-1]
                             if is_included(dict_type_name, class_name):
                                 if is_enum(dict_type_name):
-                                    fully_used_classes.add(
-                                        get_enum_class(dict_type_name)
-                                    )
+                                    fully_used_classes.add(get_enum_class(dict_type_name))
                                 elif is_variant(dict_type_name):
                                     fully_used_classes.add(dict_type_name)
                                 else:
@@ -1776,9 +1662,7 @@ def generate_engine_classes_bindings(api, output_dir, use_template_get_node):
                                 dict_type_name = dict_type_name[:-1]
                             if is_included(dict_type_name, class_name):
                                 if is_enum(dict_type_name):
-                                    fully_used_classes.add(
-                                        get_enum_class(dict_type_name)
-                                    )
+                                    fully_used_classes.add(get_enum_class(dict_type_name))
                                 elif is_variant(dict_type_name):
                                     fully_used_classes.add(dict_type_name)
                                 else:
@@ -1824,23 +1708,17 @@ def generate_engine_classes_bindings(api, output_dir, use_template_get_node):
         used_classes.sort()
         fully_used_classes = list(fully_used_classes)
         if class_api["name"] == "RefCounted":
-            fully_used_classes.remove(
-                "Ref"
-            )  # Special case; Ref should include RefCounted but not vice versa.
+            fully_used_classes.remove("Ref")  # Special case; Ref should include RefCounted but not vice versa.
         fully_used_classes.sort()
 
         with header_filename.open("w+", encoding="utf-8") as header_file:
             header_file.write(
-                generate_engine_class_header(
-                    class_api, used_classes, fully_used_classes, use_template_get_node
-                )
+                generate_engine_class_header(class_api, used_classes, fully_used_classes, use_template_get_node)
             )
 
         with source_filename.open("w+", encoding="utf-8") as source_file:
             source_file.write(
-                generate_engine_class_source(
-                    class_api, used_classes, fully_used_classes, use_template_get_node
-                )
+                generate_engine_class_source(class_api, used_classes, fully_used_classes, use_template_get_node)
             )
 
     for native_struct in api["native_structures"]:
@@ -1857,19 +1735,10 @@ def generate_engine_classes_bindings(api, output_dir, use_template_get_node):
         result.append("#pragma once")
 
         used_classes = []
-        expanded_format = (
-            native_struct["format"]
-            .replace("(", " ")
-            .replace(")", ";")
-            .replace(",", ";")
-        )
+        expanded_format = native_struct["format"].replace("(", " ").replace(")", ";").replace(",", ";")
         for field in expanded_format.split(";"):
             field_type = field.strip().split(" ")[0].split("::")[0]
-            if (
-                field_type != ""
-                and not is_included_type(field_type)
-                and not is_pod_type(field_type)
-            ):
+            if field_type != "" and not is_included_type(field_type) and not is_pod_type(field_type):
                 if field_type not in used_classes:
                     used_classes.append(field_type)
 
@@ -1908,9 +1777,7 @@ def generate_engine_classes_bindings(api, output_dir, use_template_get_node):
             header_file.write("\n".join(result))
 
 
-def generate_engine_class_header(
-    class_api, used_classes, fully_used_classes, use_template_get_node
-):
+def generate_engine_class_header(class_api, used_classes, fully_used_classes, use_template_get_node):
     global singletons
     result = []
 
@@ -1970,9 +1837,7 @@ def generate_engine_class_header(
     result.append(f"class {class_name} : public {inherits} {{")
 
     if "alias_for" in class_api:
-        result.append(
-            f"\tGDEXTENSION_CLASS_ALIAS({class_name}, {class_api['alias_for']}, {inherits})"
-        )
+        result.append(f"\tGDEXTENSION_CLASS_ALIAS({class_name}, {class_api['alias_for']}, {inherits})")
     else:
         result.append(f"\tGDEXTENSION_CLASS({class_name}, {inherits})")
     result.append("")
@@ -2005,9 +1870,7 @@ def generate_engine_class_header(
                 # instead it sees 2147483648 (which is too big for an an int) and then applies the unary minus.
                 # This is a workaround for that.
                 const_value = "-2147483647 - 1"
-            result.append(
-                f"\tstatic const {value['type']} {value['name']} = {const_value};"
-            )
+            result.append(f"\tstatic const {value['type']} {value['name']} = {const_value};")
         result.append("")
 
     if is_singleton:
@@ -2077,9 +1940,7 @@ def generate_engine_class_header(
                 )
                 # If using an `extension_api.json` from Godot 4.3 or earlier, there will be no hash for virtual functions.
                 method_hash = method.get("hash", 0)
-                result.append(
-                    f"\t\t\tBIND_VIRTUAL_METHOD(T, {method_name}, {method_hash});"
-                )
+                result.append(f"\t\t\tBIND_VIRTUAL_METHOD(T, {method_name}, {method_hash});")
                 result.append("\t\t}")
 
     result.append("\t}")
@@ -2090,9 +1951,7 @@ def generate_engine_class_header(
         result.append("")
 
     if class_name == "Object":
-        result.append(
-            '\tString _to_string() const { return "<" + get_class() + "#" + itos(get_instance_id()) + ">"; }'
-        )
+        result.append('\tString _to_string() const { return "<" + get_class() + "#" + itos(get_instance_id()) + ">"; }')
         result.append("")
 
     if class_name == "Node":
@@ -2152,9 +2011,7 @@ def generate_engine_class_header(
     if "enums" in class_api and class_name != "Object":
         for enum_api in class_api["enums"]:
             if enum_api["is_bitfield"]:
-                result.append(
-                    f"VARIANT_BITFIELD_CAST({class_name}::{enum_api['name']});"
-                )
+                result.append(f"VARIANT_BITFIELD_CAST({class_name}::{enum_api['name']});")
             else:
                 result.append(f"VARIANT_ENUM_CAST({class_name}::{enum_api['name']});")
         result.append("")
@@ -2194,9 +2051,7 @@ def generate_engine_class_header(
                 )
             elif "return_value" in method:
                 return_type = correct_type(
-                    method["return_value"]["type"].replace(
-                        "ClassDBSingleton", "ClassDB"
-                    ),
+                    method["return_value"]["type"].replace("ClassDBSingleton", "ClassDB"),
                     method["return_value"].get("meta", None),
                     False,
                 )
@@ -2227,14 +2082,10 @@ def generate_engine_class_header(
             method_body = "\t\t"
             if return_type is not None:
                 method_body += "return "
-                if "alias_for" in class_api and return_type.startswith(
-                    class_api["alias_for"] + "::"
-                ):
+                if "alias_for" in class_api and return_type.startswith(class_api["alias_for"] + "::"):
                     method_body += f"({return_type})"
             method_body += f"ClassDBSingleton::get_singleton()->{method['name']}("
-            method_body += ", ".join(
-                map(lambda x: escape_argument(x["name"]), method_arguments)
-            )
+            method_body += ", ".join(map(lambda x: escape_argument(x["name"]), method_arguments))
             if vararg:
                 method_body += ", p_args..."
             method_body += "); \\"
@@ -2249,13 +2100,9 @@ def generate_engine_class_header(
         if "enums" in class_api:
             for enum_api in class_api["enums"]:
                 if enum_api["is_bitfield"]:
-                    result.append(
-                        f"\tVARIANT_BITFIELD_CAST({class_api['alias_for']}::{enum_api['name']}); \\"
-                    )
+                    result.append(f"\tVARIANT_BITFIELD_CAST({class_api['alias_for']}::{enum_api['name']}); \\")
                 else:
-                    result.append(
-                        f"\tVARIANT_ENUM_CAST({class_api['alias_for']}::{enum_api['name']}); \\"
-                    )
+                    result.append(f"\tVARIANT_ENUM_CAST({class_api['alias_for']}::{enum_api['name']}); \\")
 
         result.append("\t")
         result.append("")
@@ -2265,9 +2112,7 @@ def generate_engine_class_header(
     return "\n".join(result)
 
 
-def generate_engine_class_source(
-    class_api, used_classes, fully_used_classes, use_template_get_node
-):
+def generate_engine_class_source(class_api, used_classes, fully_used_classes, use_template_get_node):
     global singletons
     result = []
 
@@ -2318,9 +2163,7 @@ def generate_engine_class_source(
         result.append("\t\tERR_FAIL_NULL_V(singleton, nullptr);")
         result.append("#endif // DEBUG_ENABLED")
         result.append("\t\tif (likely(singleton)) {")
-        result.append(
-            f"\t\t\tClassDB::_register_engine_singleton({class_name}::get_class_static(), singleton);"
-        )
+        result.append(f"\t\t\tClassDB::_register_engine_singleton({class_name}::get_class_static(), singleton);")
         result.append("\t\t}")
         result.append("\t}")
         result.append("\treturn singleton;")
@@ -2329,9 +2172,7 @@ def generate_engine_class_source(
 
         result.append(f"{class_name}::~{class_name}() {{")
         result.append("\tif (singleton == this) {")
-        result.append(
-            f"\t\tClassDB::_unregister_engine_singleton({class_name}::get_class_static());"
-        )
+        result.append(f"\t\tClassDB::_unregister_engine_singleton({class_name}::get_class_static());")
         result.append("\t\tsingleton = nullptr;")
         result.append("\t}")
         result.append("}")
@@ -2346,9 +2187,7 @@ def generate_engine_class_source(
             vararg = "is_vararg" in method and method["is_vararg"]
 
             # Method signature.
-            method_signature = make_signature(
-                class_name, method, use_template_get_node=use_template_get_node
-            )
+            method_signature = make_signature(class_name, method, use_template_get_node=use_template_get_node)
             result.append(method_signature + " {")
 
             # Method body.
@@ -2356,9 +2195,7 @@ def generate_engine_class_source(
                 f'\tstatic GDExtensionMethodBindPtr _gde_method_bind = ::godot::gdextension_interface::classdb_get_method_bind({class_name}::get_class_static()._native_ptr(), StringName("{method["name"]}")._native_ptr(), {method["hash"]});'
             )
             method_call = "\t"
-            has_return = (
-                "return_value" in method and method["return_value"]["type"] != "void"
-            )
+            has_return = "return_value" in method and method["return_value"]["type"] != "void"
 
             if has_return:
                 result.append(
@@ -2371,11 +2208,7 @@ def generate_engine_class_source(
             if not vararg:
                 if has_return:
                     return_type = method["return_value"]["type"]
-                    meta_type = (
-                        method["return_value"]["meta"]
-                        if "meta" in method["return_value"]
-                        else None
-                    )
+                    meta_type = method["return_value"]["meta"] if "meta" in method["return_value"] else None
                     if is_enum(return_type):
                         if method["is_static"]:
                             method_call += f"return ({get_gdextension_type(correct_type(return_type, meta_type))})::godot::internal::_call_native_mb_ret<int64_t>(_gde_method_bind, nullptr"
@@ -2425,9 +2258,7 @@ def generate_engine_class_source(
             method_call += ");"
             result.append(method_call)
 
-            if vararg and (
-                "return_value" in method and method["return_value"]["type"] != "void"
-            ):
+            if vararg and ("return_value" in method and method["return_value"]["type"] != "void"):
                 return_type = get_enum_fullname(method["return_value"]["type"])
                 if return_type != "Variant":
                     result.append(f"\treturn VariantCaster<{return_type}>::cast(ret);")
@@ -2442,18 +2273,11 @@ def generate_engine_class_source(
             if not method["is_virtual"]:
                 continue
 
-            method_signature = make_signature(
-                class_name, method, use_template_get_node=use_template_get_node
-            )
+            method_signature = make_signature(class_name, method, use_template_get_node=use_template_get_node)
             method_signature += " {"
-            if (
-                "return_value" in method
-                and correct_type(method["return_value"]["type"]) != "void"
-            ):
+            if "return_value" in method and correct_type(method["return_value"]["type"]) != "void":
                 result.append(method_signature)
-                result.append(
-                    f"\treturn {get_default_value_for_type(method['return_value']['type'])};"
-                )
+                result.append(f"\treturn {get_default_value_for_type(method['return_value']['type'])};")
                 result.append("}")
             else:
                 method_signature += "}"
@@ -2501,15 +2325,11 @@ def generate_global_constants(api, output_dir):
         "INT64_MIN",
         "INT64_MAX",
     }
-    global_constants = [
-        c for c in api["global_constants"] if c["name"] not in limit_constants
-    ]
+    global_constants = [c for c in api["global_constants"] if c["name"] not in limit_constants]
 
     if len(global_constants) > 0:
         for constant in global_constants:
-            header.append(
-                f"const int64_t {escape_identifier(constant['name'])} = {constant['value']};"
-            )
+            header.append(f"const int64_t {escape_identifier(constant['name'])} = {constant['value']};")
 
         header.append("")
 
@@ -2637,9 +2457,7 @@ def generate_utility_functions(api, output_dir):
             header.append("private:")
 
         function_signature = "\t"
-        function_signature += make_signature(
-            "UtilityFunctions", function, for_header=True, static=True
-        )
+        function_signature += make_signature("UtilityFunctions", function, for_header=True, static=True)
         header.append(function_signature + ";")
 
         if vararg:
@@ -2697,9 +2515,7 @@ def generate_utility_functions(api, output_dir):
             if has_return:
                 function_call += "return "
                 if function["return_type"] == "Object":
-                    function_call += (
-                        "::godot::internal::_call_utility_ret_obj(_gde_function"
-                    )
+                    function_call += "::godot::internal::_call_utility_ret_obj(_gde_function"
                 else:
                     function_call += f"::godot::internal::_call_utility_ret<{get_gdextension_type(correct_type(function['return_type']))}>(_gde_function"
             else:
@@ -2719,9 +2535,7 @@ def generate_utility_functions(api, output_dir):
                 function_call += ", ".join(arguments)
         else:
             if has_return:
-                source.append(
-                    f"\t{get_gdextension_type(correct_type(function['return_type']))} ret;"
-                )
+                source.append(f"\t{get_gdextension_type(correct_type(function['return_type']))} ret;")
             else:
                 source.append("\tVariant ret;")
             function_call += "_gde_function(&ret, reinterpret_cast<GDExtensionConstVariantPtr *>(p_args), p_arg_count"
@@ -2750,25 +2564,17 @@ def camel_to_snake(name):
     return name.replace("2_D", "2D").replace("3_D", "3D").lower()
 
 
-def make_function_parameters(
-    parameters, include_default=False, for_builtin=False, is_vararg=False
-):
+def make_function_parameters(parameters, include_default=False, for_builtin=False, is_vararg=False):
     signature = []
 
     for index, par in enumerate(parameters):
-        parameter = type_for_parameter(
-            par["type"], par["meta"] if "meta" in par else None
-        )
+        parameter = type_for_parameter(par["type"], par["meta"] if "meta" in par else None)
         parameter_name = escape_argument(par["name"])
         if len(parameter_name) == 0:
             parameter_name = "p_arg_" + str(index + 1)
         parameter += parameter_name
 
-        if (
-            include_default
-            and "default_value" in par
-            and (not for_builtin or par["type"] != "Variant")
-        ):
+        if include_default and "default_value" in par and (not for_builtin or par["type"] != "Variant"):
             parameter += " = "
             if is_enum(par["type"]):
                 parameter_type = correct_type(par["type"])
@@ -2814,9 +2620,7 @@ def get_encoded_arg(arg_name, type_name, type_meta):
     arg_type = correct_type(type_name)
     if is_pod_type(arg_type):
         result.append(f"\t{get_gdextension_type(arg_type)} {name}_encoded;")
-        result.append(
-            f"\tPtrToArg<{correct_type(type_name)}>::encode({name}, &{name}_encoded);"
-        )
+        result.append(f"\tPtrToArg<{correct_type(type_name)}>::encode({name}, &{name}_encoded);")
         name = f"&{name}_encoded"
     elif is_enum(type_name) and not is_bitfield(type_name):
         result.append(f"\tint64_t {name}_encoded;")
@@ -2857,11 +2661,7 @@ def make_signature(
         return_type = correct_type(function_data["return_type"])
     elif "return_value" in function_data:
         return_type = function_data["return_value"]["type"]
-        return_meta = (
-            function_data["return_value"]["meta"]
-            if "meta" in function_data["return_value"]
-            else None
-        )
+        return_meta = function_data["return_value"]["meta"] if "meta" in function_data["return_value"] else None
 
     function_signature += correct_type(
         return_type,
@@ -2877,10 +2677,7 @@ def make_signature(
     function_signature += escape_identifier(function_data["name"])
 
     if is_vararg or (
-        not for_builtin
-        and use_template_get_node
-        and class_name == "Node"
-        and function_data["name"] == "get_node"
+        not for_builtin and use_template_get_node and class_name == "Node" and function_data["name"] == "get_node"
     ):
         function_signature += "_internal"
 
@@ -2889,9 +2686,7 @@ def make_signature(
     arguments = function_data["arguments"] if "arguments" in function_data else []
 
     if not is_vararg:
-        function_signature += make_function_parameters(
-            arguments, for_header, for_builtin, is_vararg
-        )
+        function_signature += make_function_parameters(arguments, for_header, for_builtin, is_vararg)
     else:
         function_signature += "const Variant **p_args, GDExtensionInt p_arg_count"
 
@@ -2927,11 +2722,7 @@ def make_varargs_template(
         return_type = correct_type(function_data["return_type"])
     elif "return_value" in function_data:
         return_type = function_data["return_value"]["type"]
-        return_meta = (
-            function_data["return_value"]["meta"]
-            if "meta" in function_data["return_value"]
-            else None
-        )
+        return_meta = function_data["return_value"]["meta"] if "meta" in function_data["return_value"] else None
 
     function_signature += correct_type(
         return_type,
@@ -2953,9 +2744,7 @@ def make_varargs_template(
 
     is_vararg = "is_vararg" in function_data and function_data["is_vararg"]
 
-    function_signature += make_function_parameters(
-        method_arguments, include_default=True, is_vararg=is_vararg
-    )
+    function_signature += make_function_parameters(method_arguments, include_default=True, is_vararg=is_vararg)
 
     function_signature += ")"
 
@@ -2975,9 +2764,7 @@ def make_varargs_template(
 
     args_array += "Variant(p_args)... }};"
     result.append(args_array)
-    result.append(
-        f"\tstd::array<const Variant *, {len(method_arguments)} + sizeof...(Args)> call_args;"
-    )
+    result.append(f"\tstd::array<const Variant *, {len(method_arguments)} + sizeof...(Args)> call_args;")
     result.append("\tfor (size_t i = 0; i < variant_args.size(); i++) {")
     result.append("\t\tcall_args[i] = &variant_args[i];")
     result.append("\t}")
@@ -3203,12 +2990,7 @@ def correct_typed_array(type_name):
 
 def correct_typed_dictionary(type_name):
     if type_name.startswith("typeddictionary::"):
-        return (
-            type_name.replace("typeddictionary::", "TypedDictionary<").replace(
-                ";", ", "
-            )
-            + ">"
-        )
+        return type_name.replace("typeddictionary::", "TypedDictionary<").replace(";", ", ") + ">"
     return type_name
 
 
@@ -3268,11 +3050,7 @@ def correct_type(type_name, meta=None, use_alias=True):
         return f"Ref<{type_name}>"
     if type_name == "Object" or is_engine_class(type_name):
         return f"{type_name} *"
-    if (
-        type_name.endswith("*")
-        and not type_name.endswith("**")
-        and not type_name.endswith(" *")
-    ):
+    if type_name.endswith("*") and not type_name.endswith("**") and not type_name.endswith(" *"):
         return f"{type_name[:-1]} *"
     return type_name
 

@@ -2,9 +2,9 @@
 
 from __future__ import annotations
 
+import json
 import tempfile
 import unittest
-import json
 from pathlib import Path
 
 from utility.validate_plugin_package import (
@@ -18,9 +18,7 @@ from utility.validate_plugin_package import (
 class PluginPackageValidatorTests(unittest.TestCase):
     def setUp(self) -> None:
         self.temporary_directory = tempfile.TemporaryDirectory()
-        self.package_dir = (
-            Path(self.temporary_directory.name) / "addons" / "ability_system"
-        )
+        self.package_dir = Path(self.temporary_directory.name) / "addons" / "ability_system"
         (self.package_dir / "bin").mkdir(parents=True)
         (self.package_dir / "icons").mkdir()
         self._write(
@@ -56,9 +54,7 @@ script=""
         self._write("LICENSE", "license text\n")
         self._write("icons/test.svg", "<svg/>\n")
         for filename in self.library_files.values():
-            self._write(
-                f"bin/{filename}", "not a real binary, only a non-empty fixture\n"
-            )
+            self._write(f"bin/{filename}", "not a real binary, only a non-empty fixture\n")
 
     def tearDown(self) -> None:
         self.temporary_directory.cleanup()
@@ -73,9 +69,7 @@ script=""
         libraries = validate_package(self.package_dir)
 
         self.assertEqual(len(libraries), len(EXPECTED_LIBRARY_KEYS))
-        linux_library = next(
-            row for row in libraries if row["descriptor_key"] == "linux.debug.x86_64"
-        )
+        linux_library = next(row for row in libraries if row["descriptor_key"] == "linux.debug.x86_64")
         self.assertEqual(linux_library["target"], "editor")
         self.assertEqual(linux_library["architecture"], "x86_64")
         self.assertEqual(len(linux_library["sha256"]), 64)
@@ -89,11 +83,7 @@ script=""
     def test_rejects_an_incomplete_platform_matrix(self) -> None:
         descriptor = self.package_dir / "ability_system.gdextension"
         content = descriptor.read_text(encoding="utf-8")
-        line = next(
-            line
-            for line in content.splitlines()
-            if line.startswith("linux.debug.x86_64=")
-        )
+        line = next(line for line in content.splitlines() if line.startswith("linux.debug.x86_64="))
         descriptor.write_text(content.replace(line + "\n", ""), encoding="utf-8")
 
         with self.assertRaisesRegex(ValueError, "matrix is incomplete"):
@@ -111,9 +101,7 @@ script=""
 
     def test_rejects_plugin_metadata_for_another_godot_minor(self) -> None:
         plugin_config = self.package_dir / "plugin.cfg"
-        content = plugin_config.read_text(encoding="utf-8").replace(
-            'godot="4.6"', 'godot="4.7"'
-        )
+        content = plugin_config.read_text(encoding="utf-8").replace('godot="4.6"', 'godot="4.7"')
         plugin_config.write_text(content, encoding="utf-8")
 
         with self.assertRaisesRegex(ValueError, "targets Godot 4.7"):
@@ -153,9 +141,7 @@ script=""
 
     def test_manifest_is_deterministic_and_rejects_missing_checksums(self) -> None:
         libraries = validate_package(self.package_dir)
-        manifest_path = write_manifest(
-            self.package_dir, Path(__file__).resolve().parents[2], libraries
-        )
+        manifest_path = write_manifest(self.package_dir, Path(__file__).resolve().parents[2], libraries)
         first_manifest = manifest_path.read_bytes()
         write_manifest(self.package_dir, Path(__file__).resolve().parents[2], libraries)
         self.assertEqual(manifest_path.read_bytes(), first_manifest)

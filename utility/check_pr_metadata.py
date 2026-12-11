@@ -5,7 +5,6 @@ from __future__ import annotations
 import os
 import re
 
-
 FORBIDDEN = re.compile(
     r"\b(?:sprint|bloco|fase|coderabbit|copilot|claude|chatgpt)\b",
     re.IGNORECASE,
