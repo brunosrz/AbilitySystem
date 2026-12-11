@@ -42,7 +42,7 @@
 #include "src/limboai/hsm/limbo_hsm.h"
 #include "src/scene/as_component.h"
 #include "src/tests/doctest.h"
-#include <godot_cpp/classes/character_body2d.hpp>
+#include <godot_cpp/classes/node.hpp>
 #include <godot_cpp/classes/scene_tree.hpp>
 #include <godot_cpp/classes/window.hpp>
 #else
@@ -50,7 +50,7 @@
 #include "modules/ability_system/limboai/hsm/limbo_hsm.h"
 #include "modules/ability_system/scene/as_component.h"
 #include "modules/ability_system/tests/doctest.h"
-#include "scene/2d/physics/character_body_2d.h"
+#include "scene/main/node.h"
 #include "scene/main/scene_tree.h"
 #include "scene/main/window.h"
 #endif
@@ -125,7 +125,7 @@ TEST_CASE("[ASBridgeState] Configuration API (Public)") {
 	}
 
 	SUBCASE("listened event dispatches LimboAI transition") {
-		CharacterBody2D *agent = memnew(CharacterBody2D);
+		Node *agent = memnew(Node);
 		SceneTree::get_singleton()->get_root()->add_child(agent);
 		ASComponent *agent_asc = memnew(ASComponent);
 		agent_asc->set_name("ASC");

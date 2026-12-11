@@ -88,7 +88,14 @@ jobs:
         if: inputs.target == 'editor' && inputs.module == 'standard'
         working-directory: zyris
         shell: bash
-        run: ./bin/godot.linuxbsd.editor.x86_64 --test --test-case='[AS*'
+        run: |
+          BINARY_PATH=$(find bin -maxdepth 1 -type f -executable -name 'godot.linuxbsd.editor*' | head -n 1)
+          if [ -z "$BINARY_PATH" ]; then
+            echo "Error: Zyris editor binary not found in bin/."
+            ls -F bin/
+            exit 1
+          fi
+          "$BINARY_PATH" --test --test-case='[AS*'
 
       - name: Update Doc Classes
         id: doctool
