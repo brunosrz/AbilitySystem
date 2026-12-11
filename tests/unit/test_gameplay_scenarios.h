@@ -111,7 +111,7 @@ static Ref<ASEffect> _make_periodic_effect(float p_tick_dmg, float p_period, flo
 // SCENARIO 1: The Tavern — NPC Dialog & Potions
 // ============================================================
 
-TEST_CASE("[Gameplay] Tavern: NPC Dialog Paralyzes Player + Potion Recovery") {
+TEST_CASE("[ASGameplay] Tavern: NPC Dialog Paralyzes Player + Potion Recovery") {
 	ASComponent *player = _make_char("Hero", 100.0f, 50.0f);
 	ASComponent *merchant = _make_char("Merchant", 50.0f, 0.0f);
 
@@ -167,7 +167,7 @@ TEST_CASE("[Gameplay] Tavern: NPC Dialog Paralyzes Player + Potion Recovery") {
 // SCENARIO 2: The Dungeon — Poison Trap & Horde Combat
 // ============================================================
 
-TEST_CASE("[Gameplay] Dungeon: Poison Trap (DoT) Lifecycle via tick()") {
+TEST_CASE("[ASGameplay] Dungeon: Poison Trap (DoT) Lifecycle via tick()") {
 	ASComponent *player = _make_char("Hero", 100.0f, 50.0f);
 
 	SUBCASE("Poison DURATION effect ticks and expires - 3 Variations") {
@@ -195,7 +195,7 @@ TEST_CASE("[Gameplay] Dungeon: Poison Trap (DoT) Lifecycle via tick()") {
 	memdelete(player);
 }
 
-TEST_CASE("[Gameplay] Dungeon: AoE Spell — Mana Cost + Multi-Target Damage") {
+TEST_CASE("[ASGameplay] Dungeon: AoE Spell — Mana Cost + Multi-Target Damage") {
 	ASComponent *player = _make_char("Hero", 100.0f, 50.0f);
 	ASComponent *goblin_1 = _make_char("Goblin_1", 30.0f, 0.0f);
 	ASComponent *goblin_2 = _make_char("Goblin_2", 30.0f, 0.0f);
@@ -256,7 +256,7 @@ TEST_CASE("[Gameplay] Dungeon: AoE Spell — Mana Cost + Multi-Target Damage") {
 // SCENARIO 3: Boss Arena — INFINITE Aura + Immunity Interaction
 // ============================================================
 
-TEST_CASE("[Gameplay] Boss Arena: Immunity negates fire aura") {
+TEST_CASE("[ASGameplay] Boss Arena: Immunity negates fire aura") {
 	ASComponent *boss = _make_char("FireBoss", 999.0f, 0.0f);
 	ASComponent *player = _make_char("Hero", 100.0f, 50.0f);
 	ASComponent *paladin = _make_char("Paladin", 120.0f, 30.0f);
@@ -301,7 +301,7 @@ TEST_CASE("[Gameplay] Boss Arena: Immunity negates fire aura") {
 // SCENARIO 4: Multiplayer — Event-based Parry Window
 // ============================================================
 
-TEST_CASE("[Gameplay] Combat: Event Dispatch + Reactive Window (Parry)") {
+TEST_CASE("[ASGameplay] Combat: Event Dispatch + Reactive Window (Parry)") {
 	ASComponent *warrior = _make_char("Warrior", 150.0f, 20.0f);
 	Ref<ASContainer> container;
 	container.instantiate();

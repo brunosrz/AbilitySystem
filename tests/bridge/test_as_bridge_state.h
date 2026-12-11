@@ -28,6 +28,8 @@
 /* SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.                 */
 /**************************************************************************/
 
+#pragma once
+
 // NOTE: ASBridgeState inherits LimboState (Node), not RefCounted — use memnew/memdelete.
 // set_blackboard() does not exist on ASBridgeState; the blackboard is managed by
 // LimboHSM/BTPlayer. These tests validate only the public configuration API.
@@ -37,12 +39,16 @@
 
 #ifdef ABILITY_SYSTEM_GDEXTENSION
 #include "src/bridge/as_bridge_state.h"
+#include "src/limboai/hsm/limbo_hsm.h"
 #include "src/scene/as_component.h"
 #include "src/tests/doctest.h"
+#include <godot_cpp/classes/node.hpp>
 #else
 #include "modules/ability_system/bridge/as_bridge_state.h"
+#include "modules/ability_system/limboai/hsm/limbo_hsm.h"
 #include "modules/ability_system/scene/as_component.h"
 #include "modules/ability_system/tests/doctest.h"
+#include "scene/main/node.h"
 #endif
 
 #ifdef ABILITY_SYSTEM_GDEXTENSION
@@ -112,6 +118,41 @@ TEST_CASE("[ASBridgeState] Configuration API (Public)") {
 		// Var 3: Overwriting with a different event is fine
 		bridge->set_transition_event(StringName("Event.OnHit"));
 		CHECK(bridge->get_transition_event() == StringName("Event.OnHit"));
+	}
+
+	SUBCASE("listened event dispatches LimboAI transition") {
+		Node *agent = memnew(Node);
+		ASComponent *agent_asc = memnew(ASComponent);
+		agent_asc->set_name("ASC");
+		agent->add_child(agent_asc);
+
+		LimboHSM *hsm = memnew(LimboHSM);
+		agent->add_child(hsm);
+		ASBridgeState *bridge_state = memnew(ASBridgeState);
+		bridge_state->set_asc_node_path(NodePath("ASC"));
+		bridge_state->set_transition_event(StringName("Event.BridgeFinished"));
+		hsm->add_child(bridge_state);
+		LimboState *finished_state = memnew(LimboState);
+		hsm->add_child(finished_state);
+		hsm->set_initial_state(bridge_state);
+		hsm->add_transition(bridge_state, finished_state, bridge_state->event_finished());
+		hsm->initialize(agent);
+		hsm->set_active(true);
+
+		CHECK(hsm->get_active_state() == bridge_state);
+		agent_asc->dispatch_event(StringName("Event.BridgeFinished"), agent, 1.0f, Dictionary());
+		CHECK(hsm->get_active_state() == finished_state);
+
+		TypedArray<StringName> listened_events;
+		listened_events.push_back(StringName("Event.BridgeListened"));
+		bridge_state->set_transition_event(StringName());
+		bridge_state->set_listen_events(listened_events);
+		hsm->change_active_state(bridge_state);
+		agent_asc->dispatch_event(StringName("Event.BridgeListened"), agent, 1.0f, Dictionary());
+		CHECK(hsm->get_active_state() == finished_state);
+
+		hsm->set_active(false);
+		memdelete(agent);
 	}
 
 	memdelete(root);

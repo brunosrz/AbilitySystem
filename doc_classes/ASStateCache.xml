@@ -1,23 +1,21 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <class name="ASStateCache" inherits="RefCounted" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../../../doc/class.xsd">
 	<brief_description>
-		Circular buffer for high-performance state caching and rollback.
+		Fixed-size circular buffer for recent Ability System state entries.
 	</brief_description>
 	<description>
-		ASStateCache provides optimized state management for multiplayer games
-		requiring rollback and prediction capabilities. Uses a circular buffer
-		to store recent state snapshots with minimal memory overhead.
+		ASStateCache stores recent state entries captured from an [ASComponent].
+		Entries are placed by tick in a fixed-size circular buffer. Capturing a tick
+		that maps to an occupied slot replaces the older entry in that slot. Restoring
+		an entry searches the buffer for the requested tick.
 
-		Key features:
-		- Circular buffer with configurable size (default: 128 entries)
-		- Fast O(1) capture and restore operations
-		- Automatic buffer management with overwrite protection
-		- Serialization support for save/load operations
-		- Debug utilities for state inspection
+		The default capacity is 128 entries. Serialization returns an Array of
+		Dictionaries for the entries currently stored. The cache contains Ability
+		System state only; it does not synchronize a game or provide a networking
+		transport.
 
-		Used internally by ASComponent for high-frequency state capture
-		during multiplayer gameplay, with fallback to ASStateSnapshot for
-		long-term storage or save games.
+		[ASComponent] uses this cache for recent captures and can use an assigned
+		[ASStateSnapshot] resource as a fallback for one separately stored tick.
 	</description>
 	<tutorials>
 	</tutorials>
@@ -27,7 +25,8 @@
 			<param index="0" name="component" type="ASComponent" />
 			<description>
 				Captures the current state of the ASComponent into the cache buffer.
-				Automatically increments tick and manages circular buffer indexing.
+				Advances the cache's current tick by one and writes to the corresponding
+				circular buffer slot, replacing any older entry in that slot.
 			</description>
 		</method>
 		<method name="clear">
@@ -40,7 +39,8 @@
 			<return type="void" />
 			<param index="0" name="data" type="Array" />
 			<description>
-				Loads cache data from a previously serialized Array.
+				Loads valid entries from a previously serialized Array. Entries are
+				placed according to their tick and the current buffer capacity.
 			</description>
 		</method>
 		<method name="dump_cache" qualifiers="const">
@@ -80,7 +80,8 @@
 			<param index="1" name="tick" type="int" />
 			<description>
 				Restores the ASComponent state from the cached entry at the specified tick.
-				Returns true if successful, false if tick not found in cache.
+				Searches the cache for the tick and returns true if it is found; otherwise
+				returns false.
 			</description>
 		</method>
 		<method name="serialize" qualifiers="const">
@@ -92,6 +93,8 @@
 	</methods>
 	<members>
 		<member name="buffer_size" type="int" setter="set_buffer_size" getter="get_buffer_size" default="128">
+			Capacity of the circular buffer. Setting this value to zero results in a
+			capacity of one. Changing the capacity clears stored entries.
 		</member>
 	</members>
 </class>

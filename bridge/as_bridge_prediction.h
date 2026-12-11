@@ -28,8 +28,7 @@
 /* SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.                 */
 /**************************************************************************/
 
-#ifndef AS_BRIDGE_PREDICTION_H
-#define AS_BRIDGE_PREDICTION_H
+#pragma once
 
 #include "../scene/as_component.h"
 
@@ -64,5 +63,3 @@ public:
 	ASBridgePrediction() = default;
 	virtual ~ASBridgePrediction() = default;
 };
-
-#endif // AS_BRIDGE_PREDICTION_H

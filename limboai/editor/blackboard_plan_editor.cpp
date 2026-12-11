@@ -311,7 +311,7 @@ void BlackboardPlanEditor::_drag_button_down(Control *p_row) {
 	drag_start = drag_index;
 	drag_mouse_y_delta = 0.0;
 #ifdef LIMBOAI_MODULE
-	Input::get_singleton()->set_mouse_mode(Input::MOUSE_MODE_CAPTURED);
+	Input::get_singleton()->set_mouse_mode(Input::MouseMode::MOUSE_MODE_CAPTURED);
 #elif LIMBOAI_GDEXTENSION
 	Input::get_singleton()->set_mouse_mode(Input::MOUSE_MODE_CAPTURED);
 #endif
@@ -319,7 +319,7 @@ void BlackboardPlanEditor::_drag_button_down(Control *p_row) {
 
 void BlackboardPlanEditor::_drag_button_up() {
 #ifdef LIMBOAI_MODULE
-	Input::get_singleton()->set_mouse_mode(Input::MOUSE_MODE_VISIBLE);
+	Input::get_singleton()->set_mouse_mode(Input::MouseMode::MOUSE_MODE_VISIBLE);
 #elif LIMBOAI_GDEXTENSION
 	Input::get_singleton()->set_mouse_mode(Input::MOUSE_MODE_VISIBLE);
 #endif
