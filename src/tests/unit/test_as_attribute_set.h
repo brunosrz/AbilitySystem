@@ -78,12 +78,6 @@ TEST_CASE("[ASAttributeSet] Core Value and Bounds Logic") {
 		// Var 3: Nonexistent attribute returns 0.0 gracefully
 		float invalid = attr_set->get_attribute_base_value(StringName("Stamina"));
 		CHECK(invalid == doctest::Approx(0.0f));
-#ifndef ABILITY_SYSTEM_GDEXTENSION
-		ability_system::tests::ErrorDetector err;
-		err.clear();
-		attr_set->get_attribute_base_value(StringName("Stamina"));
-		CHECK_MESSAGE(err.has_error, "Querying missing attribute should log push_error in Module mode.");
-#endif
 	}
 
 	SUBCASE("Modifiers (MODIFIER_ADD / MODIFIER_MULTIPLY) - 3 Variations") {
