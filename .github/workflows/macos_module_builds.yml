@@ -63,8 +63,6 @@ jobs:
             echo "::warning::macOS: Vulkan SDK installation failed, building without Vulkan support."
             echo "VULKAN_ENABLED=no" >> "$GITHUB_OUTPUT"
           fi
-        continue-on-error: true
-
       - name: Build Zyris with Module (x86_64)
         working-directory: zyris
         shell: bash
@@ -78,9 +76,9 @@ jobs:
           fi
 
           if [ "${{ inputs.target }}" = "editor" ]; then
-            scons platform=macos target=editor dev_build=yes tests=yes -j2 arch=x86_64 $VULKAN_ARG $MONO_ARG
+            scons platform=macos target=editor dev_build=yes tests=yes module_mbedtls_enabled=yes -j2 arch=x86_64 $VULKAN_ARG $MONO_ARG
           else
-            scons platform=macos target=${{ inputs.target }} precision=single -j2 arch=x86_64 $VULKAN_ARG $MONO_ARG
+            scons platform=macos target=${{ inputs.target }} precision=single module_mbedtls_enabled=yes -j2 arch=x86_64 $VULKAN_ARG $MONO_ARG
           fi
 
       - name: Build Zyris with Module (arm64)
@@ -96,9 +94,9 @@ jobs:
           fi
 
           if [ "${{ inputs.target }}" = "editor" ]; then
-            scons platform=macos target=editor dev_build=yes tests=yes -j2 arch=arm64 $VULKAN_ARG $MONO_ARG
+            scons platform=macos target=editor dev_build=yes tests=yes module_mbedtls_enabled=yes -j2 arch=arm64 $VULKAN_ARG $MONO_ARG
           else
-            scons platform=macos target=${{ inputs.target }} precision=single -j2 arch=arm64 $VULKAN_ARG $MONO_ARG
+            scons platform=macos target=${{ inputs.target }} precision=single module_mbedtls_enabled=yes -j2 arch=arm64 $VULKAN_ARG $MONO_ARG
           fi
 
       - name: Create Universal Binary (lipo)
@@ -175,7 +173,7 @@ jobs:
             $BINARY_PATH --version
             $BINARY_PATH --help
             if [ "${{ inputs.target }}" = "editor" ]; then
-              $BINARY_PATH --headless --test --force-colors || echo "Tests passed or ignored"
+              $BINARY_PATH --headless --test --force-colors --test-case='[AS*'
             fi
           fi
 

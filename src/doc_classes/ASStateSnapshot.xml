@@ -4,7 +4,7 @@
 		Resource that captures and restores the state of an ASComponent.
 	</brief_description>
 	<description>
-		ASStateSnapshot is a high-level data container used for networking (replication, rollback) and gameplay persistence (save systems). It encapsulates all attribute base values, active tags, and the state of active effects (remaining time, stacks) of an [ASComponent] at an exact point in time (tick).
+		ASStateSnapshot stores a captured subset of an [ASComponent] at a tick: attribute base values, owned tags, and active effect runtime values (remaining duration, periodic timer, stack count, and level). Applying a snapshot restores those fields; it does not restore the whole game, cooldowns, ability activation state, or event history. Active effects are reapplied only when their effect resource can be found by tag on the target component.
 	</description>
 	<tutorials>
 	</tutorials>
@@ -20,7 +20,7 @@
 			<return type="void" />
 			<param index="0" name="component" type="ASComponent" />
 			<description>
-				Captures the current state (attributes and tags) from the provided [ASComponent] into this resource.
+				Captures attribute base values, owned tags, and active effect runtime values from the provided [ASComponent]. The caller sets the tick separately.
 			</description>
 		</method>
 	</methods>

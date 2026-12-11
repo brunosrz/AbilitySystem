@@ -19,23 +19,19 @@ Utility functions for state management and serialization.
 Description
 -----------
 
-ASStateUtils provides a comprehensive set of utility functions for working
+ASStateUtils provides static comparison, serialization, compression,
 
-with :ref:`ASStateSnapshot<class_ASStateSnapshot>` objects. Includes state comparison, serialization,
-
-compression, validation, and debugging capabilities.
+validation, and debugging functions for :ref:`ASStateSnapshot<class_ASStateSnapshot>` resources.
 
 
 
 These utilities are designed to support advanced features like:
 
-- Network optimization through state diffing and compression
+Serialization includes the snapshot tick, attributes, tags, and active effects.
 
-- Save/load system integration with binary serialization
+Compression uses the engine's default PackedByteArray compression mode. These
 
-- Debugging and validation tools for state integrity
-
-- State analysis and comparison for testing
+functions do not synchronize state or implement a transport protocol.
 
 
 
@@ -161,9 +157,11 @@ Performs deep equality comparison between two state snapshots.
 
 ``PackedByteArray`` **compress_state**\ (\ state\: :ref:`ASStateSnapshot<class_ASStateSnapshot>`\ ) |static| :ref:`🔗<class_ASStateUtils_method_compress_state>`
 
-Compresses a state snapshot using compression algorithms.
+Serializes the snapshot, compresses the bytes using the engine's default
 
-Significantly reduces data size for network bandwidth optimization.
+PackedByteArray compression mode, and prefixes the uncompressed size for
+
+decompression. Small snapshots may produce a larger result.
 
 .. rst-class:: classref-item-separator
 
@@ -175,9 +173,13 @@ Significantly reduces data size for network bandwidth optimization.
 
 ``float`` **compute_state_difference**\ (\ a\: :ref:`ASStateSnapshot<class_ASStateSnapshot>`, b\: :ref:`ASStateSnapshot<class_ASStateSnapshot>`\ ) |static| :ref:`🔗<class_ASStateUtils_method_compute_state_difference>`
 
-Computes a numerical difference score between two snapshots.
+Returns the sum of absolute numeric attribute differences, one point per
 
-Higher values indicate greater differences. Useful for state change detection.
+added or removed attribute or tag, and a size-based score when active effect
+
+arrays differ. Different ticks and null versus non-null snapshots each add
+
+one point.
 
 .. rst-class:: classref-item-separator
 
@@ -189,7 +191,7 @@ Higher values indicate greater differences. Useful for state change detection.
 
 :ref:`ASStateSnapshot<class_ASStateSnapshot>` **decompress_state**\ (\ data\: ``PackedByteArray``\ ) |static| :ref:`🔗<class_ASStateUtils_method_decompress_state>`
 
-Decompresses state snapshot data created by compress_state().
+Decompresses data created by compress_state() and deserializes the snapshot.
 
 .. rst-class:: classref-item-separator
 
@@ -201,7 +203,9 @@ Decompresses state snapshot data created by compress_state().
 
 :ref:`ASStateSnapshot<class_ASStateSnapshot>` **deserialize_state**\ (\ data\: ``PackedByteArray``\ ) |static| :ref:`🔗<class_ASStateUtils_method_deserialize_state>`
 
-Deserializes a state snapshot from binary data created by serialize_state().
+Deserializes a versioned Godot Variant binary dictionary created by
+
+serialize_state(). Returns null for empty or invalid snapshot data.
 
 .. rst-class:: classref-item-separator
 
@@ -213,7 +217,7 @@ Deserializes a state snapshot from binary data created by serialize_state().
 
 |void| **dump_state**\ (\ state\: :ref:`ASStateSnapshot<class_ASStateSnapshot>`\ ) |static| :ref:`🔗<class_ASStateUtils_method_dump_state>`
 
-Prints detailed state information to the console for debugging.
+Prints the tick and counts of attributes, tags, and active effects.
 
 .. rst-class:: classref-item-separator
 
@@ -225,9 +229,11 @@ Prints detailed state information to the console for debugging.
 
 ``Array`` **get_validation_errors**\ (\ state\: :ref:`ASStateSnapshot<class_ASStateSnapshot>`\ ) |static| :ref:`🔗<class_ASStateUtils_method_get_validation_errors>`
 
-Returns an array of validation error messages for a state snapshot.
+Returns errors for a null snapshot, a zero tick, non-numeric or non-finite attribute values,
 
-Empty array indicates no validation errors found.
+empty tags, or active effect entries without a tag. An empty array means these
+
+checks passed.
 
 .. rst-class:: classref-item-separator
 
@@ -239,9 +245,9 @@ Empty array indicates no validation errors found.
 
 ``PackedByteArray`` **serialize_state**\ (\ state\: :ref:`ASStateSnapshot<class_ASStateSnapshot>`\ ) |static| :ref:`🔗<class_ASStateUtils_method_serialize_state>`
 
-Serializes a state snapshot to compact binary format.
+Serializes the snapshot to a versioned Godot Variant binary dictionary.
 
-Optimized for network transmission and file storage.
+The payload contains the tick, attributes, tags, and active effects.
 
 .. rst-class:: classref-item-separator
 

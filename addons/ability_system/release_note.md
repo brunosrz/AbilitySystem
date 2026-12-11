@@ -1,84 +1,259 @@
-# 🚀 Release Notes - v0.2.0 (The Atomic Integration Update)
+# Ability System — Release Notes
 
-> [!TIP]
-> **Read this in other languages / Leia isto em outros idiomas:**
-> [**English**](release_note.md) | [**Português**](release_note.pt.md)
+[Português](release_note.pt.md) · [README](README.md)
 
-This release marks the **pioneer birth** of the integration between **Ability System** and **LimboAI**. We've built from scratch an atomic architecture where both systems coexist in the same binary, providing unprecedented performance and stability for the Zyris Engine ecosystem.
+This release contains the Ability System source and, where included in the release assets, a compiled Godot GDExtension plugin. The version recorded in `VERSION` is the project version; the files attached to this release are authoritative for its actual binaries and build targets.
 
----
+## Included functionality
 
-## 🏗️ 1. Orchestrated Integration: LimboAI as a Framework Library
+- `ASComponent` manages registered tags, attributes, ability activation, effects, events, cues, and the state operations described by its class reference.
+- `ASAbility`, `ASEffect`, `ASAttributeSet`, `ASContainer`, `ASPackage`, and `ASDelivery` provide resource-driven gameplay configuration and delivery.
+- `ASStateSnapshot` and `ASStateCache` provide capture and restore operations for Ability System state. They do not synchronize a whole game or provide a complete multiplayer prediction/rollback implementation.
+- LimboAI integration classes are documented under `src/limboai/doc_classes/`; their availability depends on the build and distribution being used.
 
-- **The Birth of AS Bridge**: We've introduced the first official bridge between LimboAI and the Ability System. This is a native and atomic integration where Behavior Trees can formally "speak" to the Ability System with zero latency.
-- **HSM Synergy**: `ASComponent` is now fully compatible with **LimboHSM**, acting as the gameplay executor for LimboAI's state-driven intelligence.
+## Compatibility and build assets
 
-## 🔗 2. ASBridge: The Native AI Node Suite
+The GDExtension API target in this repository is Godot 4.6. No universal platform/architecture matrix is promised by these notes. Check the assets attached to this release for the binaries and export targets actually built. For the Zyris Engine native module, use an engine build that includes the corresponding Ability System source and follow that engine's build instructions.
 
-v0.2.0 introduces a comprehensive collection of nodes for Behavior Trees and HSM, allowing AI to perceive and interact with the Ability System:
+## API and migration reference
 
-### **BT Actions (Behavioral Actions)**:
+Class signatures, inheritance, properties, defaults, signals, enums, and documented behavior are defined by the XML files in [`src/doc_classes/`](https://github.com/brunosrz/AbilitySystem/tree/master/src/doc_classes) and, for LimboAI, [`src/limboai/doc_classes/`](https://github.com/brunosrz/AbilitySystem/tree/master/src/limboai/doc_classes). Read the corresponding XML for APIs used by your project. See [`BUSINESS_RULES.md`](https://github.com/brunosrz/AbilitySystem/blob/master/BUSINESS_RULES.md) for gameplay constraints and [`LLM.md`](https://github.com/brunosrz/AbilitySystem/blob/master/LLM.md) for the consumer-oriented usage guide.
 
-- **`ASActivateAbility`**: Allows AI to trigger abilities directly by Tag, adhering to costs and requirements.
-- **`ASDispatchEvent`**: Allows behavioral logic to manually dispatch gameplay Event Tags.
-- **`ASWaitEvent`**: A reactive state node that waits for a specific Event Tag within a temporal window, leveraging the new tick-based memory of the ASC.
+## Feature reference
 
-### **BT Conditions (AI Sensors)**:
+The following list identifies the principal public classes and their documented roles.
 
-- **`ASCanActivateAbility`**: Pre-check sensor for readiness, costs, and cooldowns before attempting an action.
-- **`ASEventOccurred`**: Checks if a specific event occurred recently (within the last few frames/seconds).
-- **`ASHasTag`**: Direct query of the actor's state via `CONDITIONAL` or `NAME` tags.
+It is an index for this release, not a substitute for individual class XML.
 
-### **LimboHSM Integration**:
+| Class                         | Documented role                                                                  |
+| ----------------------------- | -------------------------------------------------------------------------------- |
+| `AbilitySystem`               | Global tag registry and project-level utilities.                                 |
+| `ASComponent`                 | Actor component for abilities, attributes, effects, tags, events, and snapshots. |
+| `ASAttribute`                 | Attribute identity, base value, and bounds.                                      |
+| `ASAttributeSet`              | Attribute definitions, attribute drivers, and unlocked abilities.                |
+| `ASContainer`                 | Actor archetype containing attributes and gameplay resources.                    |
+| `ASAbility`                   | Ability definition, activation checks, costs, cooldown, and callbacks.           |
+| `ASAbilityPhase`              | Ability phase resource.                                                          |
+| `ASAbilitySpec`               | Runtime ability state.                                                           |
+| `ASEffect`                    | Attribute modifiers, conditions, granted/removed tags, duration, and stacking.   |
+| `ASEffectSpec`                | Runtime effect state.                                                            |
+| `ASPackage`                   | Reusable effects, cues, and delivery event collection.                           |
+| `ASDelivery`                  | Targeted package delivery node.                                                  |
+| `ASCue`                       | Base cue resource.                                                               |
+| `ASCueAnimation`              | Animation-oriented cue resource.                                                 |
+| `ASCueAudio`                  | Audio-oriented cue resource.                                                     |
+| `ASCueSpec`                   | Runtime cue context.                                                             |
+| `ASTagSpec`                   | Unique tag collection.                                                           |
+| `ASTagUtils`                  | Tag validation and tag history utilities.                                        |
+| `ASStateSnapshot`             | Captured Ability System state resource.                                          |
+| `ASStateCache`                | Recent state cache used by the component.                                        |
+| `ASStateUtils`                | State comparison and serialization utilities.                                    |
+| `ASBridgeState`               | LimboAI state with Ability System support.                                       |
+| `BTActionAS_ActivateAbility`  | LimboAI task that activates an ability by tag.                                   |
+| `BTActionAS_DispatchEvent`    | LimboAI task that dispatches an Ability System event.                            |
+| `BTActionAS_WaitForEvent`     | LimboAI task that waits for an Ability System event.                             |
+| `BTConditionAS_CanActivate`   | LimboAI condition that queries ability activation.                               |
+| `BTConditionAS_EventOccurred` | LimboAI condition that queries recent event history.                             |
+| `BTConditionAS_HasTag`        | LimboAI condition that queries a tag.                                            |
 
-- **`ASBridgeState`**: Specialized state nodes that bidirectionally synchronize the state machine state (e.g., Attacking, Stunned) with the Ability System's internal status.
+## Consumer setup checklist
 
-## 🏷️ 3. ASComponent v0.2.0: The Phase Maestro (Native HSM)
+Select one distribution for the project.
 
-- **Phase-Engine (Ability Phasing)**: The ASC now natively manages the lifecycle of **Multi-Phase Abilities** (e.g., Prelude, Action, Recovery), ensuring deterministic frame-by-frame transitions.
-- **Standalone HSM**: Even without LimboAI, the ASC acts as a gameplay state machine for ability logic.
-- **Tag Security & Governance**: Strict typing rules to ensure state integrity (`NAME`, `CONDITIONAL`, `EVENT`).
+For a standard Godot build, install the GDExtension package.
 
-## ⚡ 4. AS Event Tags: High-Performance Temporal Events
+For Zyris Engine, use a native build that contains the matching module source.
 
-- **Frame-Level Transience**: Event Tags (e.g., `Event.Damage.Block`) are instantaneous occurrences that do not persist in the actor's state.
-- **Reactive Memory**: `ASComponent` now possesses temporal memory via `ASEventTagHistorical`, allowing actors (and AI via Bridge) to react to past events from previous ticks.
+Do not load the plugin and native module together in the same game project.
 
-## 🛠️ 5. Mass Refactoring & Modularization
+Check the plugin's `.gdextension` descriptor and the Godot API target.
 
-- **`ASUtils` & `ASTagTypes`**: Total reorganization of static logic and type safety into dedicated utility classes.
-- **Registry Unification**: Centralized types and validations, making the framework robust and optimized for the Zyris Engine.
+Use release assets to determine which compiled binaries are available.
 
-## 🎮 6. New Functional Demo - Dual Mode Support
+Add an `ASComponent` to each actor that participates in Ability System behavior.
 
-A new, simple but functional demo project has been added with support for **both Singleplayer and Multiplayer modes**:
+Define game-specific attributes with `ASAttribute` resources.
 
-### **Singleplayer Mode**:
+Group attribute definitions in an `ASAttributeSet`.
 
-- **Solo Gameplay**: Full character progression and ability system gameplay
-- **Reference Implementation**: Demonstrates character movement, ability activation, and state management
-- **Complete AI System**: LimboAI behavior trees for enemies and dummies operating in unified environment
-- **Progression**: Skill trees, inventory management, and item upgrades
+Define actor catalogs with `ASContainer` when the setup is reusable.
 
-### **Multiplayer Mode** (Client-Server Architecture):
+Register tags and assign the tag types required by their uses.
 
-- **Network Communication**: Full player synchronization with server authority
-- **Dynamic Server**: Dedicated headless server for game sessions
-- **Player Registration**: User authentication and account management system
-- **Real-Time Chat**: In-game messaging between connected players
-- **Admin Commands**: Terminal-based admin panel with server commands
-  - `players` - List all connected players
-  - `kick` - Remove players from session
-  - `broadcast` - Send messages to all clients
-  - And more...
-- **RBAC System**: Role-based access control for admin privileges
-- **Cross-Platform**: Build for Windows, Linux, macOS, and Android
+Add abilities to the catalog before calling ability query or activation methods.
 
-### **Demo Features**:
+Configure effect identity and conditions in effect resources.
 
-- **Main Menu**: Mode selection (Singleplayer/Multiplayer)
-- **Multiplayer Configuration**: IP/Port settings for server connection
-- **HUD System**: Health bars, ability cooldowns, and status indicators
-- **Pause Menu**: In-game pause with settings
-- **Custom Rendering**: Player names rendered via `_draw()` (never flips with character)
-- **Showcase**: See `ASDelivery` and `ASPackage` working together with the new bridge nodes (`AS Bridge`)
+Use the resource XML to check modifier operation and duration enum values.
+
+Group delivery payloads with `ASPackage`.
+
+Configure `ASDelivery` for the intended scene and target groups.
+
+Use cues for documented feedback responsibilities.
+
+Use events for registered, transient occurrences.
+
+Connect component signals using their exact XML signatures.
+
+Keep game-specific policy in the consuming game.
+
+## Tag type summary
+
+| Type          | Use                                                                 |
+| ------------- | ------------------------------------------------------------------- |
+| `NAME`        | Resource identity, including ability/effect identity.               |
+| `CONDITIONAL` | Persistent or temporary condition queried by gameplay requirements. |
+| `EVENT`       | Occurrence identifier for event dispatch and reactive queries.      |
+
+Use the tag registration and XML contracts to verify which fields accept each type.
+
+Do not treat the three tag types as interchangeable.
+
+Do not assume dot-separated names define behavior without a documented query.
+
+## Activation and effect behavior
+
+`can_activate_ability_by_tag()` queries an available ability and its documented requirements.
+
+`try_activate_ability_by_tag()` requests an activation by registered ability tag.
+
+Use resource-based variants when a concrete `ASAbility` reference is available.
+
+The resource and runtime spec have different responsibilities.
+
+Use XML to confirm the checks performed by a particular method.
+
+Direct application methods and validated activation methods are not equivalent.
+
+Effects support documented instant, duration, and infinite duration policies.
+
+Periodic application and stacking are configured through the `ASEffect` resource.
+
+Effect tag conditions and attribute requirements should be checked before relying on a particular application path.
+
+Use signals such as `ability_activated`, `effect_applied`, and `tag_changed` only with the documented payload types.
+
+## Snapshot and networking scope
+
+The component can capture state for internal cache and assigned snapshot storage.
+
+The internal cache is documented as a circular buffer with a default capacity of 128 entries.
+
+`apply_snapshot(tick)` restores the documented Ability System state for a captured tick when available.
+
+The snapshot API is not an implementation of a multiplayer transport.
+
+It does not choose client/server authority or define RPCs for the game.
+
+It does not automatically replicate game nodes or unrelated game data.
+
+It does not prove that every gameplay operation is deterministic across peers.
+
+Games remain responsible for the authority and reconciliation rules around those calls.
+
+Do not interpret capture/restore support as full multiplayer prediction and rollback support.
+
+## API and documentation changes for consumers
+
+Check the XML class reference for the exact version selected by the project.
+
+Use generated RST as a rendered view, not as the canonical source.
+
+Use `BUSINESS_RULES.md` for gameplay invariants and tag policy.
+
+Use `LIMBOAI_BUSINESS_RULES.md` for AI task and state lifecycle conventions.
+
+Use `LLM.md` when an LLM is generating game code against the plugin or module.
+
+Use `AGENTS.md` only for instructions about contributing to this source repository.
+
+Do not treat a repository contributor instruction as a gameplay API contract.
+
+Do not assume a sample tag, attribute, resource, or scene is included in every game.
+
+Register game-specific vocabulary and resources in the consuming project.
+
+### API naming reference
+
+| Pattern            | Consumer interpretation                                        |
+| ------------------ | -------------------------------------------------------------- |
+| `can_`             | Query a documented possibility or precondition.                |
+| `try_`             | Attempt an operation through a documented path.                |
+| `get_`             | Retrieve the documented value or object.                       |
+| `has_`             | Query documented possession or availability.                   |
+| `is_`              | Query a documented state.                                      |
+| `apply_`           | Apply or restore according to that method's specific contract. |
+| `add_` / `remove_` | Mutate a collection or definition as documented.               |
+| `_by_tag`          | Select by registered tag identity.                             |
+| `_by_resource`     | Select by a concrete resource reference.                       |
+
+These prefixes are intent conventions, not a substitute for method descriptions.
+
+Check return type, defaults, and argument order in XML.
+
+Preserve the exact class, method, property, signal, and enum spelling.
+
+Do not invent a convenience method or overload absent from the reference.
+
+## Build and package availability
+
+The GDExtension API target configured by the source repository is Godot 4.6.
+
+The exact compatibility of a downloaded binary depends on the package descriptor and engine version.
+
+The release assets and checksums identify the artifacts published for a given release.
+
+The CI workflows describe intended build jobs, not a guarantee that a job passed for every commit.
+
+The project may build some editor binaries and some export template binaries separately.
+
+Inspect the actual files in the release package before enabling a target in a game's export preset.
+
+For native Zyris Engine use, the native engine build determines available platforms and architectures.
+
+These notes do not promise identical platform coverage between the two distributions.
+
+## Reporting a compatibility issue
+
+Include the exact Godot or Zyris Engine version.
+
+Include the release asset name or source commit.
+
+Include the operating system and architecture.
+
+Include whether the project uses GDExtension or the native module.
+
+Include the relevant XML class and method names.
+
+Include a minimal reproduction and the exact error output.
+
+State whether the issue occurs in the editor, an exported build, or both.
+
+Separate missing binaries from API incompatibility and runtime behavior.
+
+This information makes the report actionable without guessing the target environment.
+
+## Scope of these notes
+
+These notes describe the documented Ability System interfaces and the limits of claims made for them.
+
+They do not introduce a new networking service or multiplayer protocol.
+
+They do not claim that the demo is part of every release package.
+
+They do not claim that every platform job is green for every revision.
+
+They do not imply complete API parity between GDExtension and native module builds.
+
+Use the exact source revision, engine build, and release assets relevant to the project.
+
+When a feature's behavior is unclear, inspect the class XML before writing game code.
+
+When the XML is incomplete, state the uncertainty and verify against implementation and tests.
+
+Do not present an assumption as a supported feature.
+
+For setup steps, see the [README](https://github.com/brunosrz/AbilitySystem/blob/master/README.md).
+
+For Portuguese, see the [Portuguese release notes](https://github.com/brunosrz/AbilitySystem/blob/master/release_note.pt.md).

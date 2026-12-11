@@ -67,8 +67,6 @@ jobs:
             echo "::warning::iOS: Vulkan SDK installation failed, building without Vulkan support."
             echo "VULKAN_ENABLED=no" >> "$GITHUB_OUTPUT"
           fi
-        continue-on-error: true
-
       - name: Build Zyris (iOS Target)
         working-directory: zyris
         shell: bash
@@ -76,7 +74,7 @@ jobs:
           SCONS_CACHE: ${{ github.workspace }}/.scons_cache
         run: |
           VULKAN_ARG="vulkan=${{ steps.vulkan-sdk.outputs.VULKAN_ENABLED }}"
-          scons platform=ios target=${{ inputs.target }} arch=${{ inputs.arch }} precision=single -j2 $VULKAN_ARG
+          scons platform=ios target=${{ inputs.target }} arch=${{ inputs.arch }} precision=single module_mbedtls_enabled=yes -j2 $VULKAN_ARG
 
       - name: Save .scons_cache
         uses: ./.github/actions/zyris-cache-save

@@ -25,28 +25,18 @@ demo/limboai/*
 !addons/ability_system/bin/libability_system.macos.editor.dylib
 !addons/ability_system/bin/libability_system.macos.template_release.dylib
 
-!addons/ability_system/bin/ability_system.windows.editor.x86_32.dll
-!addons/ability_system/bin/ability_system.windows.template_release.x86_32.dll
 !addons/ability_system/bin/ability_system.windows.editor.x86_64.dll
 !addons/ability_system/bin/ability_system.windows.template_release.x86_64.dll
 
 !addons/ability_system/bin/libability_system.linux.editor.x86_64.so
 !addons/ability_system/bin/libability_system.linux.template_release.x86_64.so
-!addons/ability_system/bin/libability_system.linux.editor.x86_32.so
-!addons/ability_system/bin/libability_system.linux.template_release.x86_32.so
 !addons/ability_system/bin/libability_system.linux.editor.arm64.so
 !addons/ability_system/bin/libability_system.linux.template_release.arm64.so
-!addons/ability_system/bin/libability_system.linux.editor.arm32.so
-!addons/ability_system/bin/libability_system.linux.template_release.arm32.so
 
 !addons/ability_system/bin/libability_system.android.editor.arm64.so
 !addons/ability_system/bin/libability_system.android.template_release.arm64.so
-!addons/ability_system/bin/libability_system.android.editor.arm32.so
-!addons/ability_system/bin/libability_system.android.template_release.arm32.so
 !addons/ability_system/bin/libability_system.android.editor.x86_64.so
 !addons/ability_system/bin/libability_system.android.template_release.x86_64.so
-!addons/ability_system/bin/libability_system.android.editor.x86_32.so
-!addons/ability_system/bin/libability_system.android.template_release.x86_32.so
 
 !addons/ability_system/bin/libability_system.ios.editor.arm64.dylib
 !addons/ability_system/bin/libability_system.ios.template_release.arm64.dylib
@@ -116,3 +106,4 @@ CMakeUserPresets.json
 /godot
 /.claude
 /.mypy_cache
+/demo/vendor/nakama-godot

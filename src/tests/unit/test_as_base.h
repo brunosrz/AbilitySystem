@@ -43,7 +43,7 @@ using namespace godot;
 #endif
 
 // Example of the 300% standard (3 variations) from BUSINESS_RULES.md
-TEST_CASE("[AbilitySystem] Base Setup Validation") {
+TEST_CASE("[ASAbilitySystem] Base Setup Validation") {
 	SUBCASE("Engine Context - 3 Variations") {
 		// Var 1: Normal initialization
 		bool system_active = true;

@@ -28,10 +28,12 @@
 /* SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.                 */
 /**************************************************************************/
 
+#pragma once
+
 // NOTE: BTActionAS_ActivateAbility and BTConditionAS_HasTag expose only _tick()
 // as a protected virtual (LimboAI convention). Direct invocation of enter()/tick()
 // from outside the BT runner is not part of the public contract.
-// These tests validate the observable behaviour via ASComponent's public API,
+// These tests validate the observable behavior via ASComponent's public API,
 // which is exactly what a GDScript/C# user would do.
 
 #ifndef TEST_AS_BRIDGE_TASKS_H
@@ -43,12 +45,14 @@
 #include "src/resources/as_ability.h"
 #include "src/scene/as_component.h"
 #include "src/tests/doctest.h"
+#include <godot_cpp/classes/node.hpp>
 #else
 #include "modules/ability_system/bridge/as_bridge_action_activate.h"
 #include "modules/ability_system/bridge/as_bridge_condition_has_tag.h"
 #include "modules/ability_system/resources/as_ability.h"
 #include "modules/ability_system/scene/as_component.h"
 #include "modules/ability_system/tests/doctest.h"
+#include "scene/main/node.h"
 #endif
 
 #ifdef ABILITY_SYSTEM_GDEXTENSION

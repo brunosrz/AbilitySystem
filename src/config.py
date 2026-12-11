@@ -3,7 +3,7 @@ def can_build(env, platform):
 
 
 def configure(env):
-    env.Append(CPPDEFINES=["ABILITY_SYSTEM_MODULE"])
+    env.Append(CPPDEFINES=["ABILITY_SYSTEM_MODULE", "LIMBOAI_MODULE"])
 
 
 def get_doc_classes():

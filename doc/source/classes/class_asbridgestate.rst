@@ -19,9 +19,11 @@ LimboState with integrated Ability System support.
 Description
 -----------
 
-A ``LimboState`` that integrates with Ability System. Provides automatic event dispatching on state transitions and event listening for automatic transitions.
+A ``LimboState`` that integrates with Ability System. It dispatches configured events when entered and exited, can emit update events on each active state update, and can transition the root ``LimboHSM`` when a configured event is received.
 
-Can require specific tags to be present before entering, and dispatches AS events on ``_enter``, ``_exit``, and ``_update``.
+The component is resolved from :ref:`asc_node_path<class_ASBridgeState_property_asc_node_path>` relative to the HSM agent, then from the agent and its parent according to :ref:`AbilitySystem.resolve_component()<class_AbilitySystem_method_resolve_component>`.
+
+Required tags are checked by :ref:`can_enter_state()<class_ASBridgeState_method_can_enter_state>`; configure that method as a LimboAI transition guard when the HSM should reject entry.
 
 .. rst-class:: classref-reftable-group
 
@@ -83,9 +85,7 @@ Property Descriptions
 - |void| **set_asc_node_path**\ (\ value\: ``NodePath``\ )
 - ``NodePath`` **get_asc_node_path**\ (\ )
 
-.. container:: contribute
-
-	There is currently no description for this property. Please help us by `contributing one <https://contributing.godotengine.org/en/latest/documentation/class_reference.html>`__!
+Path from the HSM agent to the :ref:`ASComponent<class_ASComponent>` used by this state. An empty path uses Ability System component resolution on the agent and its parent.
 
 .. rst-class:: classref-item-separator
 
@@ -102,9 +102,7 @@ Property Descriptions
 - |void| **set_check_tags_on_enter**\ (\ value\: ``bool``\ )
 - ``bool`` **get_check_tags_on_enter**\ (\ )
 
-.. container:: contribute
-
-	There is currently no description for this property. Please help us by `contributing one <https://contributing.godotengine.org/en/latest/documentation/class_reference.html>`__!
+When ``true``, :ref:`can_enter_state()<class_ASBridgeState_method_can_enter_state>` checks that every :ref:`required_tags<class_ASBridgeState_property_required_tags>` entry is owned by the resolved component. This method does not automatically add a LimboAI transition guard.
 
 .. rst-class:: classref-item-separator
 
@@ -121,9 +119,7 @@ Property Descriptions
 - |void| **set_enter_events**\ (\ value\: :ref:`Array<class_Array>`\[``StringName``\]\ )
 - :ref:`Array<class_Array>`\[``StringName``\] **get_enter_events**\ (\ )
 
-.. container:: contribute
-
-	There is currently no description for this property. Please help us by `contributing one <https://contributing.godotengine.org/en/latest/documentation/class_reference.html>`__!
+Ability System events dispatched once when this state is entered. Each entry must use the ``Event.`` tag namespace.
 
 .. rst-class:: classref-item-separator
 
@@ -140,9 +136,7 @@ Property Descriptions
 - |void| **set_exit_events**\ (\ value\: :ref:`Array<class_Array>`\[``StringName``\]\ )
 - :ref:`Array<class_Array>`\[``StringName``\] **get_exit_events**\ (\ )
 
-.. container:: contribute
-
-	There is currently no description for this property. Please help us by `contributing one <https://contributing.godotengine.org/en/latest/documentation/class_reference.html>`__!
+Ability System events dispatched once when this state is exited. Each entry must use the ``Event.`` tag namespace.
 
 .. rst-class:: classref-item-separator
 
@@ -159,9 +153,7 @@ Property Descriptions
 - |void| **set_listen_events**\ (\ value\: :ref:`Array<class_Array>`\[``StringName``\]\ )
 - :ref:`Array<class_Array>`\[``StringName``\] **get_listen_events**\ (\ )
 
-.. container:: contribute
-
-	There is currently no description for this property. Please help us by `contributing one <https://contributing.godotengine.org/en/latest/documentation/class_reference.html>`__!
+Events that finish this state while it is active. The state dispatches LimboAI's ``event_finished`` event to its root HSM when one of these events is received.
 
 .. rst-class:: classref-item-separator
 
@@ -178,9 +170,7 @@ Property Descriptions
 - |void| **set_required_tags**\ (\ value\: :ref:`Array<class_Array>`\[``StringName``\]\ )
 - :ref:`Array<class_Array>`\[``StringName``\] **get_required_tags**\ (\ )
 
-.. container:: contribute
-
-	There is currently no description for this property. Please help us by `contributing one <https://contributing.godotengine.org/en/latest/documentation/class_reference.html>`__!
+Tags that must all be owned by the resolved Ability System component when :ref:`can_enter_state()<class_ASBridgeState_method_can_enter_state>` is called and :ref:`check_tags_on_enter<class_ASBridgeState_property_check_tags_on_enter>` is enabled.
 
 .. rst-class:: classref-item-separator
 
@@ -197,9 +187,7 @@ Property Descriptions
 - |void| **set_transition_event**\ (\ value\: ``StringName``\ )
 - ``StringName`` **get_transition_event**\ (\ )
 
-.. container:: contribute
-
-	There is currently no description for this property. Please help us by `contributing one <https://contributing.godotengine.org/en/latest/documentation/class_reference.html>`__!
+Optional single event that finishes this state while it is active. It follows the same behavior as an entry in :ref:`listen_events<class_ASBridgeState_property_listen_events>`.
 
 .. rst-class:: classref-item-separator
 
@@ -216,9 +204,7 @@ Property Descriptions
 - |void| **set_update_events**\ (\ value\: :ref:`Array<class_Array>`\[``StringName``\]\ )
 - :ref:`Array<class_Array>`\[``StringName``\] **get_update_events**\ (\ )
 
-.. container:: contribute
-
-	There is currently no description for this property. Please help us by `contributing one <https://contributing.godotengine.org/en/latest/documentation/class_reference.html>`__!
+Ability System events dispatched during each active LimboAI state update. These are transient events; avoid using them for per-frame data streams.
 
 .. rst-class:: classref-section-separator
 

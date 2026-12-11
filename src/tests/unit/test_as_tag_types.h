@@ -147,7 +147,7 @@ TEST_CASE("[ASTagUtils] detect_tag_type from naming convention") {
 	}
 }
 
-TEST_CASE("[AbilitySystem] Tag Registry (Singleton API)") {
+TEST_CASE("[ASAbilitySystem] Tag Registry (Singleton API)") {
 	// The Singleton must be initialized for unit tests to call it.
 	// In headless GDExtension mode this is set up by the test runner.
 	AbilitySystem *as = AbilitySystem::get_singleton();

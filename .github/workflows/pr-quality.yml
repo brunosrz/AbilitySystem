@@ -13,41 +13,46 @@ permissions:
   contents: read
 
 jobs:
-  metadata:
-    name: PR metadata
+  conventional-commits:
+    name: Commit and PR title (Conventional Commits)
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7.0.1
         with:
+          fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-python@v7
         with:
           python-version: "3.13"
-      - name: Validate title, body and release files
+      - name: Validate PR title and commit subjects
         env:
           PR_TITLE: ${{ github.event.pull_request.title }}
-          PR_BODY: ${{ github.event.pull_request.body }}
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
-          python utility/check_pr_metadata.py
-          python utility/check_release_config.py
+          python utility/check_conventional_commits.py
 
-  pre-commit:
-    name: Pre-commit
+  quality-checks:
+    name: Quality checks
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7.0.1
+        with:
+          submodules: recursive
       - uses: actions/setup-python@v7
         with:
           python-version: "3.13"
-      - uses: pre-commit/action@v3.0.1
-        with:
-          extra_args: --all-files
-
-  asset-package:
-    name: Package contract
-    runs-on: ubuntu-24.04
-    steps:
-      - uses: actions/checkout@v7.0.1
+      - name: Install pre-commit
+        run: python -m pip install pre-commit
+      - name: Run pre-commit
+        run: python -m pre_commit run --all-files
+      - name: Validate PR metadata
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: python utility/check_pr_metadata.py
+      - name: Validate release configuration
+        run: python utility/check_release_config.py
       - name: Validate required plugin metadata
         run: |
           test -f addons/ability_system/plugin.cfg
@@ -55,3 +60,7 @@ jobs:
           test -f addons/ability_system/README.md
           test -f LICENSE
           python utility/check_release_config.py
+      - name: Validate GDExtension source contract
+        run: python utility/validate_plugin_package.py --source-contract
+      - name: Run package validator unit tests
+        run: python -m unittest discover -s utility/tests -p 'test_*.py'

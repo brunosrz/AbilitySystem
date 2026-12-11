@@ -41,6 +41,7 @@
 #include "src/tests/unit/test_as_attribute_set.h"
 #include "src/tests/unit/test_as_container_package.h"
 #include "src/tests/unit/test_as_effect.h"
+#include "src/tests/unit/test_as_state_serialization.h"
 
 // --- Unit: Runtime Specs & Tag System ---
 #include "src/tests/unit/test_as_ability_spec.h"

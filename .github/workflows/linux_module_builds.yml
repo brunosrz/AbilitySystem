@@ -79,16 +79,28 @@ jobs:
           fi
 
           if [ "${{ inputs.target }}" = "editor" ]; then
-            scons platform=linuxbsd target=editor dev_build=yes tests=yes -j2 arch=${{ inputs.arch }} linker=mold $MONO_ARG
+            scons platform=linuxbsd target=editor dev_build=yes tests=yes module_mbedtls_enabled=yes -j2 arch=${{ inputs.arch }} linker=mold $MONO_ARG
           else
-            scons platform=linuxbsd target=${{ inputs.target }} precision=single -j2 arch=${{ inputs.arch }} linker=mold $MONO_ARG
+            scons platform=linuxbsd target=${{ inputs.target }} precision=single module_mbedtls_enabled=yes -j2 arch=${{ inputs.arch }} linker=mold $MONO_ARG
           fi
+
+      - name: Run AbilitySystem native tests
+        if: inputs.target == 'editor' && inputs.module == 'standard'
+        working-directory: zyris
+        shell: bash
+        run: |
+          BINARY_PATH=$(find bin -maxdepth 1 -type f -executable -name 'godot.linuxbsd.editor*' | head -n 1)
+          if [ -z "$BINARY_PATH" ]; then
+            echo "Error: Zyris editor binary not found in bin/."
+            ls -F bin/
+            exit 1
+          fi
+          "$BINARY_PATH" --test --test-case='[AS*'
 
       - name: Update Doc Classes
         id: doctool
         if: inputs.target == 'editor' && inputs.module == 'standard'
         uses: ./.github/actions/update-doc-classes
-        continue-on-error: true
 
       - name: Sync Modified Documentation
         if: inputs.target == 'editor' && inputs.module == 'standard' && steps.doctool.outputs.docs_modified == 'true'
@@ -134,7 +146,7 @@ jobs:
           BINARY_PATH=$(find zyris/bin/ -maxdepth 1 -name "*linuxbsd*" -not -path '*/.*' | head -n 1)
           if [ -n "$BINARY_PATH" ]; then
             cp "$BINARY_PATH" out/artifact/
-            strip out/artifact/*linuxbsd* || true
+            strip out/artifact/*linuxbsd*
             chmod +x out/artifact/*linuxbsd*
             echo "artifact_name=${PROJECT_ID}+v${PLUGIN_VER}.zyris-${ZYRIS_VER}.${MODULE_PART}${{ inputs.target }}.linux.${{ inputs.arch }}" >> $GITHUB_ENV
           else
@@ -153,7 +165,7 @@ jobs:
             $BINARY_PATH --version
             $BINARY_PATH --help
             if [ "${{ inputs.target }}" = "editor" ]; then
-              $BINARY_PATH --headless --test --force-colors || echo "Tests passed or ignored"
+              $BINARY_PATH --headless --test --force-colors --test-case='[AS*'
             fi
           fi
 

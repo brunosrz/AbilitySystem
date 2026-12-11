@@ -1,0 +1,60 @@
+name: Stage GDExtension binary
+description: Validate and stage the exact binary built by one platform matrix job.
+
+inputs:
+  platform:
+    description: GDExtension platform identifier.
+    required: true
+  architecture:
+    description: Architecture identifier used by the library filename.
+    required: true
+  target:
+    description: SCons target (editor or template_release).
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - name: Validate and stage binary
+      shell: bash
+      env:
+        PLATFORM: ${{ inputs.platform }}
+        ARCHITECTURE: ${{ inputs.architecture }}
+        TARGET: ${{ inputs.target }}
+      run: |
+        set -euo pipefail
+
+        case "$PLATFORM" in
+          windows)
+            filename="ability_system.windows.${TARGET}.${ARCHITECTURE}.dll"
+            ;;
+          linux|android)
+            filename="libability_system.${PLATFORM}.${TARGET}.${ARCHITECTURE}.so"
+            ;;
+          macos)
+            filename="libability_system.macos.${TARGET}.dylib"
+            ;;
+          ios)
+            filename="libability_system.ios.${TARGET}.${ARCHITECTURE}.dylib"
+            ;;
+          web)
+            filename="libability_system.web.${TARGET}.wasm32.wasm"
+            ;;
+          *)
+            echo "Unsupported GDExtension platform: $PLATFORM" >&2
+            exit 1
+            ;;
+        esac
+
+        source="addons/ability_system/bin/$filename"
+        if [[ ! -s "$source" && "$TARGET" == "editor" && -s "addons/ability_system/bin/test-yes/$filename" ]]; then
+          source="addons/ability_system/bin/test-yes/$filename"
+        fi
+        destination="tmp-builds/out/addons/ability_system/bin"
+        if [[ ! -s "$source" ]]; then
+          echo "Expected build output is missing or empty: $source" >&2
+          exit 1
+        fi
+
+        mkdir -p "$destination"
+        cp -- "$source" "$destination/$filename"

@@ -1,305 +1,484 @@
 <p align="center">
-  <img src="doc/images/logo.svg" width="600" alt="Ability System Logo">
+  <img src="https://raw.githubusercontent.com/brunosrz/AbilitySystem/master/doc/images/logo.svg" width="600" alt="Logo do Ability System">
 </p>
-<br/>
 
-# Ability System - Lógica Orientada a Dados para Godot 4.x
+# Ability System
 
-[![Godot Engine](https://img.shields.io/badge/Godot-4.6-blue?logo=godot-engine&logoColor=white)](https://godotengine.org)
-[![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+Habilidades, atributos, efeitos, tags, eventos e nós de entrega orientados a dados para projetos Godot.
 
-> [!TIP]
-> **Leia isto em outros idiomas / Read this in other languages:**
-> [**Português**](README.pt.md) | [**English**](README.md)
+O repositório do projeto é [github.com/brunosrz/AbilitySystem](https://github.com/brunosrz/AbilitySystem).
 
-O **Ability System** (AS) é um framework poderoso para criação de combate, habilidades e atributos modulares. Projetado para escalar desde mecânicas simples até sistemas complexos de RPG — tudo com alta performance em C++ e arquitetura modular.
+A API pública está documentada nos arquivos XML de classe em [`src/doc_classes/`](https://github.com/brunosrz/AbilitySystem/tree/master/src/doc_classes).
 
----
+As páginas renderizadas estão na [referência de classes gerada](https://github.com/brunosrz/AbilitySystem/tree/master/doc/source/classes).
 
-## 📦 Instalação
+[English](README.md) · [Releases](https://github.com/brunosrz/AbilitySystem/releases) · [Guia de uso para LLMs](https://github.com/brunosrz/AbilitySystem/blob/master/LLM.md)
 
-1. Baixe o `ability-system-plugin.zip` mais recente em nossas [Releases](https://github.com/brunosrz/AbilitySystem/releases/download/v0.1.0/ability-system+v0.1.0-dev.gdextension.zip).
-2. Extraia e copie a pasta `addons/ability_system` para o diretório `addons/` do seu projeto.
-3. Reinicie a Godot e vá em **Projeto > Configurações do Projeto > Plugins** para ativar o plugin "Ability System". Isso ativará o Editor de Tags e as funcionalidades customizadas do Inspetor.
+## Escolha uma distribuição
 
----
+O projeto oferece duas formas de consumir o Ability System.
 
-## 🧬 Sistemas de Alta Escalabilidade
+Elas compartilham os conceitos de gameplay e a implementação em código-fonte.
 
-Este framework introduz conceitos avançados para desacoplar a lógica de jogo:
+Não presuma que todas as classes e APIs são idênticas em todas as versões de engine.
 
-- **Ability Phases**: Divida suas habilidades em estágios como `Windup`, `Execution` e `Recovery`. Gerencie durações e efeitos específicos para cada fase de forma nativa.
-- **AS Events**: Gatilhos transitórios que carregam dados (`ASEventTag`). Perfeitos para comunicar impactos, interações de UI ou gatilhos de animação sem poluir o estado do personagem.
-- **Events Historical**: Memória de curto prazo para eventos que ocorreram recentemente, permitindo que habilidades e efeitos consultem o passado imediato (ex: "Se bloqueou um ataque nos últimos 0.5s").
+### Plugin GDExtension para Godot
 
----
+Use o plugin compilado em `addons/ability_system` com uma distribuição padrão da Godot.
 
-## 🛠️ Arquitetura de Build Dual
+Baixe um pacote em [Releases](https://github.com/brunosrz/AbilitySystem/releases).
 
-Este projeto foi projetado exclusivamente para suportar **Compilação Dual**, atendendo tanto ao desenvolvimento do núcleo da engine quanto ao ecossistema de plugins:
+Copie o diretório `addons/ability_system` para o mesmo caminho no projeto Godot.
 
-- **Zyris Engine (Nativo):** Este framework é um componente nativo do núcleo do **Zyris Engine**. O desenvolvimento neste repositório permite automação centralizada e validação rigorosa. Após estabilizado, o código é oficialmente integrado à branch `master` do Zyris Engine.
-- **GDExtension (Plugin):** Uma versão em biblioteca dinâmica para projetos Godot 4.x padrões. Oferece 100% de paridade lógica sem exigir a recompilação do motor, ideal para projetos que utilizam a distribuição oficial da Godot.
+Abra **Projeto > Configurações do Projeto > Plugins**.
 
-Uma base de código C++ unificada alimenta ambas as versões, utilizando um sistema robusto de pré-processamento (`#ifdef ABILITY_SYSTEM_GDEXTENSION`) para gerenciar as diferenças de integração, mantendo uma única fonte de verdade para a lógica.
+Ative **AbilitySystem**.
 
-### Compilar a partir do código-fonte
+O plugin exige binários compatíveis com a API Godot pretendida pelo pacote.
 
-As dependências C++ são fixadas como submódulos Git neste repositório. Clone-as junto com o projeto ou inicialize-as antes de compilar:
+O repositório-fonte atualmente tem como alvo a API GDExtension da Godot 4.6.
+
+Cada asset de release é a referência para os binários que ele realmente contém.
+
+Confira os arquivos da release antes de escolher sistema operacional, arquitetura ou alvo de exportação.
+
+Não deduza disponibilidade pelo nome de um workflow ou pelos assets de outra release.
+
+### Módulo nativo do Zyris Engine
+
+Use uma compilação do Zyris Engine que inclua o módulo nativo Ability System.
+
+Siga as instruções de configuração e compilação de módulos do checkout do Zyris Engine.
+
+Não instale o plugin GDExtension em um projeto que já usa o módulo nativo.
+
+O checkout da engine determina qual revisão e quais APIs do Ability System estão disponíveis.
+
+Use os XML e a revisão de código correspondentes àquele checkout da engine.
+
+Se o código do módulo na engine diferir deste repositório, prefira o código presente na engine.
+
+### Como escolher
+
+Escolha a distribuição antes de seguir instruções de instalação ou compilação.
+
+Para uma distribuição comum da Godot, o caminho relevante é o plugin GDExtension.
+
+Para uma compilação customizada do Zyris Engine com o módulo nativo, use o caminho do módulo.
+
+Não carregue duas cópias do Ability System no mesmo projeto.
+
+O plugin e o módulo são integrações alternativas do sistema.
+
+## O que o sistema oferece
+
+O Ability System organiza regras de gameplay em recursos e componentes de runtime.
+
+Ele oferece tags tipadas, definições de atributos, habilidades, efeitos, eventos, cues e auxiliares de entrega.
+
+A API expõe operações específicas por classe para configurar e executar esses objetos.
+
+O sistema não escolhe os atributos, vocabulário de tags, regras de combate ou protocolo de rede do seu jogo.
+
+Essas decisões pertencem ao projeto que consome o sistema.
+
+### Classes principais
+
+| Classe            | Função                                                                       |
+| ----------------- | ---------------------------------------------------------------------------- |
+| `AbilitySystem`   | Registro de tags do projeto e utilitários documentados em seu XML.           |
+| `ASComponent`     | Componente por ator para estado e operações do Ability System.               |
+| `ASAttribute`     | Recurso que define um atributo, valor base e limites.                        |
+| `ASAttributeSet`  | Coleção de definições, drivers e habilidades desbloqueadas.                  |
+| `ASContainer`     | Arquétipo reutilizável com atributos, habilidades, efeitos, cues e eventos.  |
+| `ASAbility`       | Recurso que define ação, configuração, requisitos, custos e ciclo de vida.   |
+| `ASAbilityPhase`  | Recurso derivado de habilidade para configurar fases.                        |
+| `ASAbilitySpec`   | Instância de runtime e estado associados a uma habilidade.                   |
+| `ASEffect`        | Recurso que define modificadores, tags, condições, duração e acúmulo.        |
+| `ASEffectSpec`    | Instância de runtime e estado associados a um efeito.                        |
+| `ASPackage`       | Grupo reutilizável de efeitos, cues e eventos de entrega.                    |
+| `ASDelivery`      | Nó que entrega pacotes a alvos elegíveis.                                    |
+| `ASCue`           | Recurso para ações de feedback documentadas.                                 |
+| `ASStateSnapshot` | Recurso que armazena um estado capturado do Ability System.                  |
+| `ASStateCache`    | Cache circular usado pelo `ASComponent` para captura e restauração recentes. |
+| `ASTagSpec`       | Coleção de runtime com tags únicas.                                          |
+| `ASTagUtils`      | Utilitários para validar tipo e consultar histórico de tags.                 |
+
+A tabela serve como mapa inicial, não como referência completa da API.
+
+Os XML documentam todas as classes, propriedades, métodos, sinais, enums e valores padrão.
+
+### Definições de recursos e especificações de runtime
+
+Recursos definem configurações reutilizáveis.
+
+Objetos de runtime `Spec` representam estado específico de uma execução.
+
+Um recurso `ASAbility` não é o mesmo objeto que uma instância de runtime `ASAbilitySpec`.
+
+Um recurso `ASEffect` não é o mesmo objeto que uma instância de runtime `ASEffectSpec`.
+
+Leia o XML da classe antes de armazenar ou modificar qualquer um desses objetos.
+
+Prefira APIs documentadas de `ASComponent` para operações de gameplay.
+
+Evite alterar internals de runtime para contornar validações ou o ciclo de vida.
+
+## Fluxo de configuração de gameplay
+
+O esboço abaixo descreve o caminho de configuração por recursos.
+
+Use o Inspector e o XML de cada classe para confirmar nomes e valores padrão.
+
+### 1. Registre tags de gameplay
+
+Crie um vocabulário que represente o domínio do jogo.
+
+Registre tags pelo editor Ability System e escolha o tipo exigido por cada campo.
+
+O sistema usa três tipos de tag com papéis distintos.
+
+| Tipo          | Papel no jogo                                                      |
+| ------------- | ------------------------------------------------------------------ |
+| `NAME`        | Identifica recursos do Ability System, como habilidades e efeitos. |
+| `CONDITIONAL` | Representa estado persistente e é usado em requisitos lógicos.     |
+| `EVENT`       | Identifica ocorrências enviadas para lógica reativa.               |
+
+Trate esses papéis como contratos separados.
+
+Não use um evento como estado persistente.
+
+Não use uma identidade de recurso como condição lógica.
+
+Use a grafia registrada da tag nos recursos e nos scripts.
+
+Nomes com pontos expressam uma hierarquia organizacional.
+
+A hierarquia não cria classes ou comportamento de gameplay por si só.
+
+Use o registro de tags e a API relevante para saber a semântica de correspondência.
+
+### 2. Defina atributos
+
+Crie um recurso `ASAttribute` para cada valor numérico gerenciado pelo sistema.
+
+Configure `attribute_name` e `base_value`.
+
+Configure `min_value` e `max_value` quando houver limites.
+
+Agrupe definições em um recurso `ASAttributeSet`.
+
+Mantenha nomes de atributos consistentes entre definições, modificadores, custos e código do jogo.
+
+Não presuma que nomes de exemplo como `Health` ou `Mana` sejam fornecidos pelo sistema.
+
+O jogo define seu próprio esquema de atributos.
+
+Um `ASAttributeSet` também pode declarar habilidades desbloqueadas e drivers de atributo.
+
+Consulte o XML da classe para conhecer a estrutura e o comportamento exatos desses campos.
+
+### 3. Defina habilidades
+
+Crie um recurso `ASAbility` para cada ação que deve usar o ciclo de vida do Ability System.
+
+Defina uma tag de identidade de habilidade registrada.
+
+Configure tags condicionais obrigatórias ou bloqueadas conforme necessário.
+
+Adicione custos de atributos quando a ativação deve consumir um valor.
+
+Adicione requisitos de atributo quando a ativação depende de um valor sem consumi-lo.
+
+Configure tags de cooldown e duração com as propriedades documentadas em `ASAbility.xml`.
+
+Use os callbacks de ativação documentados se precisar de comportamento customizado.
+
+Use `ASAbilityPhase` somente quando a ação precisar de configuração em fases.
+
+Use propriedades e callbacks de fases exatamente como definidos pelo XML.
+
+Adicione a habilidade ao catálogo apropriado de `ASContainer` ou do conjunto de atributos.
+
+Garanta que o componente tenha acesso à habilidade antes de consultá-la ou ativá-la.
+
+### 4. Configure efeitos
+
+Crie um recurso `ASEffect` para uma alteração reutilizável de atributos ou tags.
+
+Defina uma tag de identidade de efeito registrada.
+
+Adicione modificadores para os atributos que o efeito altera.
+
+Escolha uma operação de modificador e magnitude documentadas.
+
+Configure condições obrigatórias e bloqueadas usando tags `CONDITIONAL`.
+
+Escolha a política de duração adequada ao efeito.
+
+Um efeito pode ser instantâneo, ter duração ou ser infinito, conforme seu enum.
+
+Efeitos periódicos usam as propriedades de período documentadas.
+
+Tags concedidas representam estado enquanto o efeito está ativo.
+
+Tags removidas e políticas de acúmulo têm comportamento específico; consulte `ASEffect.xml`.
+
+Requisitos de efeito e requisitos de ativação de habilidade são verificações diferentes.
+
+Não presuma que aplicar um efeito diretamente executa todas as verificações de ativação.
+
+Para o comportamento de um método, consulte a descrição correspondente em `ASComponent.xml`.
+
+### 5. Agrupe recursos em um container
+
+Use `ASContainer` para agrupar um conjunto de atributos, habilidades, efeitos, cues e eventos.
+
+Use-o como configuração reutilizável para atores com o mesmo catálogo inicial.
+
+O método `apply_container()` inicializa um componente a partir de um container conforme o XML.
+
+Confira argumentos e comportamento de inicialização antes de chamá-lo no jogo.
+
+Evite atribuir recursos de gameplay que pertençam a outro arquétipo de ator.
+
+### 6. Adicione e configure um componente
+
+Adicione um nó `ASComponent` a cada ator que usa o sistema.
+
+O XML da classe documenta a relação de nó pai suportada e a API pública.
+
+Conecte aos sinais quando a apresentação do jogo precisar reagir às mudanças.
+
+Use os tipos e a ordem dos argumentos de sinais exatamente como documentados.
+
+Inicialize o componente pelo `ASContainer` pretendido ou por chamadas documentadas.
+
+Não dependa de compartilhamento de recursos sem consultar os contratos do recurso e do componente.
+
+### 7. Ative uma habilidade
+
+Use `can_activate_ability_by_tag()` para consultar se uma habilidade desbloqueada atende às condições.
+
+Use `try_activate_ability_by_tag()` para tentar ativação pela tag de identidade.
+
+Os dois métodos estão documentados em `ASComponent`.
+
+O método `try_` retorna um booleano que informa se a ativação foi bem-sucedida.
+
+Use os métodos por recurso quando o jogo já possui uma referência `ASAbility`.
+
+As APIs `by_tag` e `by_resource` selecionam formas diferentes de busca.
+
+Não presuma que exista uma sobrecarga sem verificar o XML.
+
+```gdscript
+func ativar_habilidade_de_fogo(asc: ASComponent) -> bool:
+	if not asc.can_activate_ability_by_tag(&"ability.fire"):
+		return false
+	return asc.try_activate_ability_by_tag(&"ability.fire")
+```
+
+A tag de exemplo deve estar registrada e a habilidade correspondente precisa estar disponível no componente.
+
+Substitua-a pela tag e pelo catálogo usados no jogo.
+
+### 8. Reaja às mudanças
+
+`ASComponent` expõe sinais para mudanças documentadas, como ativação de habilidade, aplicação de efeito e mudança de tag.
+
+Use os nomes e argumentos de sinal exatos de `ASComponent.xml`.
+
+Por exemplo, o XML documenta `tag_changed(tag_name, is_present)`.
+
+```gdscript
+func _ready() -> void:
+	$ASComponent.tag_changed.connect(_on_tag_changed)
+
+func _on_tag_changed(tag_name: StringName, is_present: bool) -> void:
+	print("Tag alterada: ", tag_name, " presente: ", is_present)
+```
+
+Sinais comunicam eventos do Ability System ao jogo que o consome.
+
+Use-os para atualizar apresentação ou outros sistemas do jogo.
+
+Não use um sinal como substituto para uma consulta de estado documentada.
+
+### 9. Entregue um pacote
+
+Use `ASPackage` para agrupar efeitos, cues e eventos de entrega.
+
+Adicione um nó `ASDelivery` a um projétil, área ou outro nó de cena apropriado.
+
+Atribua o pacote e configure grupos de alvos e duração documentados.
+
+`auto_connect` tenta conectar a sinais `Area2D` ou `Area3D` no nó pai.
+
+`activate()` habilita a entrega; um argumento positivo substitui a duração configurada.
+
+`one_shot` controla a desativação automática após uma entrega bem-sucedida.
+
+`source_component` identifica o componente Ability System que iniciou a entrega quando necessário.
+
+Leia `ASDelivery.xml` para conhecer o ciclo de vida e a validação de alvos exatos.
+
+Não presuma que formas de colisão, grupos ou origem sejam criados automaticamente.
+
+### 10. Use cues e eventos
+
+Use cues para os efeitos de feedback descritos pela classe e configuração de recurso.
+
+O projeto inclui classes como `ASCueAnimation` e `ASCueAudio`.
+
+Consulte o XML antes de depender de um método de reprodução ou campo específico.
+
+Use tags `EVENT` registradas para ocorrências transitórias.
+
+Use as APIs documentadas de envio de eventos e os tipos de payload declarados.
+
+O histórico de eventos serve a consultas reativas de curto prazo onde houver suporte.
+
+Ele não é um log durável, diário de save game ou protocolo de servidor.
+
+## Integração com LimboAI
+
+Este repositório contém classes de ponte do Ability System para o LimboAI.
+
+A ponte inclui ações e condições de Behavior Tree e uma classe de estado HSM documentadas.
+
+Exemplos incluem ativar uma habilidade por tag, enviar ou aguardar um evento e consultar ativação ou tags.
+
+Leia os XML correspondentes em [`src/doc_classes/`](https://github.com/brunosrz/AbilitySystem/tree/master/src/doc_classes).
+
+O LimboAI tem uma referência separada em [`src/limboai/doc_classes/`](https://github.com/brunosrz/AbilitySystem/tree/master/src/limboai/doc_classes).
+
+Use um nó de ponte somente quando a compilação escolhida incluir as classes necessárias do LimboAI.
+
+Configure `asc_node_path`, tags e janelas de tempo conforme os campos documentados.
+
+Não deduza o status de uma tarefa ou transição de estado pelo nome do nó.
+
+Leia os XML de tarefas/estados e as regras de negócio do LimboAI.
+
+Mantenha decisões de IA e execução do Ability System separadas na arquitetura do jogo.
+
+## Limites de snapshots e rede
+
+`ASStateSnapshot` captura e restaura dados documentados do Ability System.
+
+`ASComponent.capture_snapshot()` captura o estado de um componente.
+
+`ASComponent.apply_snapshot(tick)` tenta restaurar um tick capturado anteriormente.
+
+O `ASStateCache` interno é documentado como buffer circular com tamanho padrão de 128 entradas.
+
+Um recurso snapshot atribuído serve como fallback para armazenamento mais longo, conforme o XML.
+
+Essas APIs não replicam o restante do mundo do jogo.
+
+Elas não escolhem um modelo de autoridade do servidor nem definem RPCs para o jogo.
+
+Elas não garantem simulação determinística entre máquinas diferentes.
+
+Elas não sincronizam automaticamente nós, física, inventário, animação ou estado arbitrário do jogo.
+
+Trate predição, reconciliação, autoridade, transporte e política de save game como trabalho do jogo.
+
+Leia o XML relevante e teste o caso de uso exato antes de projetar uma solução de rede baseada em snapshots.
+
+## Referência de API e regras de nomes
+
+Os XML públicos das classes são a fonte de verdade para assinaturas e comportamentos documentados.
+
+Confira herança, argumentos, padrões, enums, sinais e valores de retorno nesses arquivos.
+
+Siga exatamente a grafia e o uso de maiúsculas/minúsculas do XML.
+
+Classes e recursos do Ability System usam o prefixo `AS` e PascalCase.
+
+Classes do LimboAI mantêm seus nomes documentados, como `BTPlayer` e `LimboState`.
+
+Métodos e propriedades geralmente usam `snake_case`.
+
+Use métodos `can_` para consultas e `try_` para tentativas quando o XML os definir.
+
+Use `get_`, `has_` e `is_` de acordo com a semântica de retorno documentada.
+
+Trate `_by_tag` e `_by_resource` como formas de seleção distintas.
+
+Não deduza semântica por semelhança entre nomes de métodos.
+
+`BUSINESS_RULES.pt.md` define regras de gameplay e convenções de API do Ability System.
+
+`LIMBOAI_BUSINESS_RULES.pt.md` define convenções do projeto para a integração do LimboAI.
+
+## Mapa da documentação
+
+- [XML das classes do Ability System](https://github.com/brunosrz/AbilitySystem/tree/master/src/doc_classes)
+- [XML das classes do LimboAI](https://github.com/brunosrz/AbilitySystem/tree/master/src/limboai/doc_classes)
+- [Referência de classes gerada](https://github.com/brunosrz/AbilitySystem/tree/master/doc/source/classes)
+- [Regras do Ability System (English)](https://github.com/brunosrz/AbilitySystem/blob/master/BUSINESS_RULES.md)
+- [Regras do Ability System (Português)](https://github.com/brunosrz/AbilitySystem/blob/master/BUSINESS_RULES.pt.md)
+- [Regras do LimboAI (English)](https://github.com/brunosrz/AbilitySystem/blob/master/LIMBOAI_BUSINESS_RULES.md)
+- [Regras do LimboAI (Português)](https://github.com/brunosrz/AbilitySystem/blob/master/LIMBOAI_BUSINESS_RULES.pt.md)
+- [Guia de instalação do plugin](https://github.com/brunosrz/AbilitySystem/blob/master/addons/ability_system/README.pt.md)
+- [Guia de uso para LLMs](https://github.com/brunosrz/AbilitySystem/blob/master/LLM.md)
+- [Notas de lançamento em inglês](https://github.com/brunosrz/AbilitySystem/blob/master/release_note.md)
+- [Notas de lançamento em português](https://github.com/brunosrz/AbilitySystem/blob/master/release_note.pt.md)
+
+## Compilar a partir do código-fonte
+
+As dependências C++ são fixadas como submódulos Git neste repositório.
+
+Clone inicializando recursivamente os submódulos:
 
 ```bash
 git clone --recurse-submodules https://github.com/brunosrz/AbilitySystem.git
-# Para um checkout existente:
+```
+
+Em um checkout existente, inicialize as dependências fixadas com:
+
+```bash
 git submodule update --init --recursive
 ```
 
-O `deps.env` continua guardando configurações da Godot, exportação, toolchain e empacotamento; os commits dos submódulos fixam as versões do código-fonte de godot-cpp e LimboAI.
+A configuração de build está em `deps.env`.
 
----
+Os commits de submódulos fixam as revisões de código das dependências.
 
-## 🏗️ Guia de Início Rápido
+Use a documentação de contribuidores e os workflows de CI para comandos de build e detalhes de toolchain.
 
-Transforme sua lógica de jogo em dados com estes passos fundamentais. Vamos construir um sistema onde interações sociais e combate coexistem.
+Este guia para consumidores não garante suporte a toda toolchain local ou plataforma.
 
-### 1. Acesse o Gerenciador de Tags
+## Disponibilidade de plataformas
 
-O Gerenciador de Tags é o coração do vocabulário do seu projeto. Sua localização depende da versão utilizada:
+A CI do projeto define jobs de build para GDExtension e módulos nativos.
 
-- **GDExtension (Plugin):** Procure pela aba **Ability System Tags** no **Painel Inferior** (ao lado de Output/Debugger).
-- **Zyris Engine (Nativo):** Vá em **Projeto > Configurações do Projeto** e procure pela aba **Ability System Tags** logo após o Input Map (Mapa de Entrada).
+A existência de um job de workflow não prova, por si só, que um binário foi produzido com sucesso.
 
-### 2. Defina o Vocabulário (Tags)
+Os assets anexados a uma release específica mostram quais artefatos foram realmente publicados.
 
-Defina identificadores hierárquicos. Pontos criam ramos que a lógica pode consultar:
+Use esses assets e seus checksums ao escolher um alvo.
 
-- `ability.social.talk`: A base para todas as conversas.
-- `state.emotional.angry`: Um estado que pode bloquear interações sociais.
-- `state.stun.frozen`: Um estado de combate (congelado).
+Não presuma que todas as releases contenham as mesmas plataformas, arquiteturas ou tipos de build.
 
-> [!TIP]
-> **Lógica Abrangente:** Verificar por `state.emotional` retornará verdadeiro se o ator tiver `state.emotional.angry` ou `state.emotional.happy`.
+Este README não promete uma matriz de plataformas.
 
-### 3. Crie o Esquema de Atributos (AttributeSet)
+## Limites de uso e contribuição
 
-Crie um recurso **AttributeSet** (ex: `AtributosRPG.tres`).
+Este README explica como um projeto de jogo consome o Ability System.
 
-- Adicione stats de combate: `Saúde`, `Mana`.
-- Adicione stats sociais: `Carisma`, `Paciência`.
-- Defina valores Mín (0), Máx (100) e Base (100).
-- O `ASComponent` (ASC) irá **duplicar profundamente** este set ao spawnar, garantindo pools de saúde/paciência únicos para cada NPC.
+Ele não é um guia para contribuir com alterações neste repositório.
 
-### 4. Projete Habilidades Sociais (Diálogos)
+Para alterações, builds, testes, formatação, dependências ou Git, leia [`AGENTS.md`](https://github.com/brunosrz/AbilitySystem/blob/master/AGENTS.md).
 
-Crie uma **Ability** (ex: `HabilidadeConversar.tres`):
+Para uso em um jogo, comece pelo XML da classe relevante e pelas regras de gameplay.
 
-- **Tag da Habilidade:** `ability.social.talk`.
-- **Tags de Ativação Bloqueadas:** Adicione `state.emotional.angry`. Um personagem furioso não consegue iniciar uma conversa educada!
-- **Tags de Posse (Owned Tags):** Adicione `state.busy.talking`. Esta tag é concedida _enquanto_ a habilidade está ativa e pode ser usada para bloquear outras ações como "Correr".
+Quando documentação, exemplos e API divergirem, confira a revisão exata do código.
 
-### 5. Crie Efeitos Emocionais
+Use o XML de classe como contrato da API exposta.
 
-Crie um **Effect** (ex: `EfeitoRaiva.tres`):
+Use o código de implementação apenas como contexto adicional se a documentação pública estiver incompleta.
 
-- **Política de Duração:** `Infinite` (Passivo) ou `Duration` (Temporário).
-- **Modificadores:** Adicione um modificador para `Carisma` (Multiplicar por 0.5) e `Ataque` (Somar 20).
-- **Tags Concedidas:** `state.emotional.angry`.
-
-### 6. Construa o Arquétipo (ASContainer)
-
-Crie um **ASContainer** (ex: `ArquetipoAldeao.tres`). Este é o seu "Blueprint de NPC":
-
-- Atribua o `AttributeSet`.
-- Adicione a habilidade `Conversar` ao catálogo.
-- Adicione efeitos padrão (ex: um estado "Neutro").
-
-### 7. Inicialize o Ator (ASC)
-
-Adicione o nó `ASComponent` ao seu CharacterBody e atribua o **ASContainer** no Inspetor.
-Registre seus nós de feedback (AnimationPlayer/Audio) via script para que o sistema possa disparar **Cues** automaticamente.
-
-### 8. Combate vs Interação Social
-
-O sistema lida com ambos de forma transparente. Aplicar um efeito "Congelado" irá bloquear automaticamente a habilidade "Conversar" se você adicionar `state.stun` à lista de tags bloqueadas da habilidade.
-
-```gdscript
-
-func interagir_com_npc(npc: ASComponent):
- if npc.can_activate_ability_by_tag(&"ability.social.talk"):
-  npc.try_activate_ability_by_tag(&"ability.social.talk")
- else:
-  print("O NPC está muito furioso ou atordoado para conversar!")
-```
-
-### 9. Reagindo a Mudanças de Estado (Sinais)
-
-O ASC notifica sua lógica de jogo quando mudanças significativas ocorrem:
-
-```gdscript
-
-func _ready():
- asc.tag_changed.connect(_on_tag_changed)
-
-func _on_tag_changed(tag: StringName, is_present: bool):
- if tag == &"state.emotional.angry" and is_present:
-  $Sprite.modulate = Color.RED # Feedback visual para mudança de emoção
-```
-
-### 10. O Payload: ASPackage
-
-O nó `ASDelivery` é a ponte entre suas habilidades e o impacto delas. Ele precisa de um "payload" (carga). Crie um recurso **ASPackage** (ex: `ExplosaoPayload.tres`).
-
-- Adicione **Effects**: Dano instantâneo, queima por tempo, etc.
-- Adicione **Cues**: Som de explosão, efeitos de partículas.
-
-### 11. Entregas de Combate (3 Formas)
-
-#### A. Ataques Melee (Area2D)
-
-Tipicamente um Area2D anexado ao jogador que fica ativo apenas durante frames de impacto.
-
-1. Adicione um `Area2D` ao seu Jogador (ex: `AreaEspada`).
-2. Adicione um `ASDelivery` como filho.
-3. **Configure**: `Package` = `DanoMelee.tres`, `Auto Connect` = **Ligado**.
-4. **Dispare**:
-
-   ```gdscript
-   func _on_attack_animation_hit_frame():
-       $AreaEspada/ASDelivery.activate(0.1) # Ativo por 100ms
-   ```
-
-#### B. Projéteis (Balas)
-
-Um projétil carrega a intenção através da tela.
-
-1. Crie uma cena de Bala (`Area2D` + `ASDelivery`).
-2. **Configure**: `Auto Connect` = **Ligado**, `One Shot` = **Ligado**.
-3. **Spawne**:
-
-   ```gdscript
-   func disparar():
-       var bala = CenaBala.instantiate()
-       get_parent().add_child(bala)
-       # Diga à entrega quem a enviou para lógica de atributos (Força/Atacante)
-       bala.get_node("ASDelivery").set_source_component(self.asc)
-       bala.get_node("ASDelivery").activate()
-   ```
-
-#### C. Armadilhas e Perigos
-
-Entregas passivas esperando por uma vítima.
-
-1. Crie uma cena de Armadilha (`Area2D` + `ASDelivery`).
-2. **Configure**: `Auto Connect` = **Ligado**, `Active` = **Ligado**, `Life Span` = **0**.
-3. **Resultado**: Nenhum script necessário! Qualquer `ASComponent` que entrar na área recebe o pacote.
-
----
-
-## 🌐 Guia de Multiplayer (Predição & Rollback)
-
-O Ability System foi projetado para alta performance em rede utilizando uma arquitetura de **Rollback Baseado em Estado**. Siga estes passos para implementar habilidades sem latência perceptível.
-
-### 1. Ative os Snapshots
-
-Para personagens jogáveis, atribua um recurso `ASStateSnapshot` à propriedade `snapshot_state` do `ASComponent`. Isso serve como uma ponte persistente para o `ASStateCache` interno de alta velocidade.
-
-### 2. O Loop de Predição (Cliente)
-
-Os clientes devem prever a ativação de habilidades para eliminar a latência. Antes de executar uma ação preditiva, capture o estado atual.
-
-```gdscript
-func _physics_process(delta):
-    if is_local_authority():
-        # 1. Captura o estado do tick atual antes da predição
-        asc.capture_snapshot()
-
-        # 2. Ativa localmente de forma preditiva
-        if Input.is_action_just_pressed("fire"):
-            asc.try_activate_ability_by_tag(&"ability.bola_fogo")
-
-            # 3. Informa o servidor sobre sua intenção
-            asc.request_activate_ability.rpc_id(1, &"ability.bola_fogo")
-```
-
-### 3. Validação e Confirmação (Servidor)
-
-O servidor atua como a autoridade. Ele recebe a requisição, valida custos/requisitos e notifica o cliente para confirmar ou corrigir o estado.
-
-```gdscript
-@rpc("any_peer", "call_local")
-func request_activate_ability(tag: StringName):
-    if is_server():
-        if asc.can_activate_ability_by_tag(tag):
-            asc.try_activate_ability_by_tag(tag)
-            # Confirma ao cliente que a predição estava correta
-            asc.confirm_ability_activation.rpc(tag)
-        else:
-            # Se for inválido, o servidor poderá enviar uma correção forçada
-            pass
-```
-
-### 4. Gerenciamento de Rollback (Automático)
-
-Se ocorrer um erro de predição (ex: o servidor diz que você estava atordoado quando tentou disparar), use `apply_snapshot(tick)` para reverter os atributos, tags e efeitos do ator para um estado válido anterior.
-
-- **ASEffectState:** Rastreia internamente a duração e stacks de cada efeito.
-- **ASStateCache:** Mantém automaticamente um buffer circular dos últimos 128 ticks para rollback quase instantâneo sem custo de alocação de memória.
-
-### 5. Efeitos Determinísticos
-
-Para garantir que servidor e cliente calculem o dano de forma idêntica:
-
-- Use **Attributes** para todos os cálculos de gameplay.
-- Evite usar `randf()` diretamente na lógica da habilidade; utilize um sistema de sementes (seed) ou deixe que o servidor dite resultados aleatórios via níveis de `ASPackage`.
-
-## 📚 Referências
-
-### 🧠 Componentes Principais
-
-| Componente        | Propósito                  | Destaques                                                  |
-| :---------------- | :------------------------- | :--------------------------------------------------------- |
-| **AbilitySystem** | Coordenador Global.        | Registro central de Tags, integração com Project Settings. |
-| **ASComponent**   | Processador do Ator (ASC). | Concede/Ativa habilidades, gerencia efeitos, dispara Cues. |
-| **ASDelivery**    | Injetor de Física.         | Propaga cargas (ASPackage) via Area2D/Area3D naturalmente. |
-
-### ⚙️ Recursos (Blueprints)
-
-| Recurso             | Propósito               | Destaques                                                  |
-| :------------------ | :---------------------- | :--------------------------------------------------------- |
-| **ASAbility**       | Lógica de uma ação.     | Custos, Cooldowns e Tags de Ativação nativos.              |
-| **ASAbilityPhase**  | Definição de Fase.      | Define duração e efeitos para estágios específicos.        |
-| **ASEffect**        | Pacote de alteração.    | Dano instantâneo, buffs temporários ou passivas.           |
-| **ASAttributeSet**  | Container de stats.     | Gerencia coleções de atributos. Único por ator.            |
-| **ASAttribute**     | Definição de stat.      | Esquema individual de HP, Mana com limites (clamping).     |
-| **ASContainer**     | Arquetipo / Blueprint.  | Catálogo de habilidades e efeitos permitidos.              |
-| **ASPackage**       | Payload de Dados.       | Coleção de efeitos e cues para sistemas de entrega.        |
-| **ASCue**           | Base de Feedback.       | Lógica de ativação de eventos audiovisuais.                |
-| **ASCueAnimation**  | Feedback de Animação.   | Especializado em tocar montagens (montages) nos atores.    |
-| **ASCueAudio**      | Feedback de Áudio.      | Especializado em tocar sons espaciais ou globais.          |
-| **ASStateSnapshot** | Persistência de Estado. | Captura Atributos/Tags para Rollback Multiplayer ou Saves. |
-| **ASEventTag**      | Definição de Evento.    | Define eventos customizados para interação entre sistemas. |
-
-### 🚀 Objetos de Runtime (Specs)
-
-| Spec              | Propósito                | Dados Chave                                                |
-| :---------------- | :----------------------- | :--------------------------------------------------------- |
-| **ASAbilitySpec** | Instância de habilidade. | Nível, estado ativo, consultas de cooldown/custo.          |
-| **ASEffectSpec**  | Instância de efeito.     | Duração restante, stacks, posição (Variant).               |
-| **ASCueSpec**     | Contexto de feedback.    | Magnitude, referências de origem/alvo, dados de impacto.   |
-| **ASTagSpec**     | Gestão de Tags.          | Container de alta performance para tags de estado do ator. |
-
-### 🛠️ Padrões de API e Acesso Seguro
-
-A interface do Ability System prioriza segurança e previsibilidade através de convenções rigorosas de nomenclatura:
-
-- **Instanciação Dual (`by_tag` vs `by_resource`)**: Cada método possui duas assinaturas. Use `by_tag` para ações dinâmicas ou `by_resource` para referências diretas.
-- **Execução Segura (`try_activate`)**: O uso obrigatório de `try_...` garante que os custos e requisitos do Blueprint sejam respeitados antes da execução.
-- **Autorização (`can_`)**: Avalia se uma ação é teoricamente permitida sem iniciá-la.
-- **Consulta de Status (`is_` / `has_`)**: Verificações limpas para validar a posse de Tags ou estados operacionais.
-- **Interrupção (`cancel_`)**: Encerra ativamente fluxos contínuos de habilidades ou efeitos.
-- **Intenção em Rede (`request_`)**: Metodologia formal para solicitar execuções via RPC (Autoridade do Servidor).
-- **Extração Segura (`get_`)**: Recupera valores e instâncias de forma limpa, sem expor mutabilidade desnecessária.
-- **Gestão de Inventário (`unlock_` / `lock_`)**: Define o catálogo ativo de habilidades que podem ser equipadas pelo ator.
-
----
-
-Desenvolvido com ❤️ por **brunosrz**
+Não prometa comportamentos que a compilação selecionada e seus testes não demonstrem.
