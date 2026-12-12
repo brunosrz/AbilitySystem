@@ -287,10 +287,21 @@ Elementos de interface de fantasia pintados à mão para um jogo de luta 2D, com
 
 ## Estado atual
 
-As imagens atuais das arenas ainda são placeholders de geometria simples e não cumprem esta direção.
+As camadas `sky.png`, `far.png` e `middle.png` das cinco arenas foram substituídas por
+ilustrações pintadas geradas para este projeto. `sky.png` é opaco; as duas camadas de
+parallax usam transparência e mantêm o centro da luta aberto. As cinco folhas
+`platforms.png` existentes continuam separadas das pinturas de fundo, e as cenas
+preservam suas colisões e posições de jogo.
+
+As novas ilustrações foram geradas em 12 de dezembro de 2026 com a ferramenta de
+geração de imagens da OpenAI, seguindo o prompt-base desta direção e prompts específicos
+para cada arena e profundidade. Elas não foram baixadas de pacotes externos. A revisão
+visual no jogo e o ajuste fino de offsets continuam necessários antes de considerar a
+direção de arte finalizada.
 
 As imagens de personagem do pacote comprado permanecem a fonte visual dos lutadores enquanto a arte final é produzida.
 
-A direção de arte define o padrão pretendido, mas sua existência não significa que todos os assets já foram refeitos.
+A direção de arte define o padrão pretendido, mas sua existência não significa que a
+revisão visual final das camadas e plataformas já foi concluída.
 
 Cada substituição de asset precisa preservar colisões, camadas, pontos de reaparecimento e leitura do combate.
