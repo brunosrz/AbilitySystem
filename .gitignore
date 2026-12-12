@@ -110,6 +110,7 @@ CMakeUserPresets.json
 /.mypy_cache
 /demo/vendor/nakama-godot
 node_modules/
+*.so
 /server/build/
 .env
 *.translation
