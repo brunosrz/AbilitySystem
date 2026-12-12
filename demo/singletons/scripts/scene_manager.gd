@@ -11,6 +11,7 @@ var _scene_stack: Array[Node] = []
 var quit_confirmation_dialog: PanelContainer = menu_control.get_node("QuitConfirmationDialog")
 
 @onready var game_viewport: SubViewport = $GameViewportContainer/GameViewport
+@onready var menu_viewport_container: SubViewportContainer = $MenuViewportContainer
 
 
 func _ready():
@@ -67,10 +68,11 @@ func _on_scene_push_requested(path: String):
 func _on_game_state_updated(state_data: Dictionary) -> void:
 	var new_state = state_data.get("new_state", "")
 	var is_paused = state_data.get("is_paused", false)
-	menu_control.mouse_filter = (
-		Control.MOUSE_FILTER_STOP
-		if new_state in ["MENU", "PAUSED", "SETTINGS", "QUIT_CONFIRMATION"]
-		else Control.MOUSE_FILTER_IGNORE
+	var menu_is_interactive := new_state in ["MENU", "PAUSED", "SETTINGS", "QUIT_CONFIRMATION"]
+	menu_viewport_container.visible = menu_is_interactive
+	menu_control.mouse_filter = Control.MOUSE_FILTER_STOP if menu_is_interactive else Control.MOUSE_FILTER_IGNORE
+	menu_viewport_container.mouse_filter = (
+		Control.MOUSE_FILTER_STOP if menu_is_interactive else Control.MOUSE_FILTER_IGNORE
 	)
 
 	main_menu.visible = false

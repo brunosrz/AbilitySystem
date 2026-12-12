@@ -79,9 +79,11 @@ func _ready() -> void:
 func _build_interface() -> void:
 	var background := ColorRect.new()
 	background.color = Color("171719")
+	background.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(background)
 	var center := CenterContainer.new()
+	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(center)
 	card_panel = PanelContainer.new()
