@@ -351,3 +351,10 @@ DEMO_EMPTY_LOBBY_CLOSED,The room closed because no players remained.,A sala foi 
 DEMO_REMOVED_FROM_ROOM,The host removed you from the room.,O anfitrião removeu você da sala.
 DEMO_ONLINE,Online,Online
 DEMO_OFFLINE,Offline,Offline
+DEMO_GAME_TITLE,Arena Fighter,Arena Fighter
+DEMO_MENU_SUBTITLE,Choose a mode or manage your account,Escolha um modo ou acesse sua conta
+DEMO_ACCOUNT,Account,Conta
+DEMO_PROFILE,Profile,Perfil
+DEMO_PROFILE_TITLE,Player profile,Perfil do jogador
+DEMO_GO_TO_MULTIPLAYER,Open multiplayer,Lobby multiplayer
+DEMO_ACCOUNT_RECORD,Matches: %d  •  Wins: %d  •  Losses: %d  •  Draws: %d,Partidas: %d  •  Vitórias: %d  •  Derrotas: %d  •  Empates: %d

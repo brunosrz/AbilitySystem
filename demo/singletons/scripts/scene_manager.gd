@@ -26,6 +26,8 @@ func _on_scene_push_requested(path: String):
 	if path.is_empty():
 		printerr("SceneManager: Recebido pedido para carregar cena com caminho vazio.")
 		return
+	var requested_view := DemoOnline.requested_view
+	DemoOnline.requested_view = ""
 
 	for i in range(_scene_stack.size()):
 		var existing_scene = _scene_stack[i]
@@ -40,6 +42,8 @@ func _on_scene_push_requested(path: String):
 
 			existing_scene.show()
 			existing_scene.process_mode = Node.PROCESS_MODE_INHERIT
+			if not requested_view.is_empty() and existing_scene.has_method("open_view"):
+				existing_scene.call("open_view", requested_view)
 			GlobalEvents.scene_updated.emit({"path": path, "type": "game_world"})
 			return
 
@@ -51,6 +55,8 @@ func _on_scene_push_requested(path: String):
 		_scene_stack.back().hide()
 
 	var new_scene = load(path).instantiate()
+	if not requested_view.is_empty() and new_scene.has_method("set_initial_view"):
+		new_scene.call("set_initial_view", requested_view)
 
 	game_viewport.add_child(new_scene)
 	_scene_stack.append(new_scene)
@@ -75,6 +81,9 @@ func _on_game_state_updated(state_data: Dictionary) -> void:
 	match new_state:
 		"MENU":
 			main_menu.visible = true
+			for scene in _scene_stack:
+				if scene != null and is_instance_valid(scene):
+					scene.hide()
 		"PLAYING":
 			pass
 		"PAUSED":

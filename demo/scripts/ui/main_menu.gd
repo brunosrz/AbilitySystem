@@ -1,34 +1,49 @@
 extends Panel
 
-const CLICK_SOUND = "click1"
-const HOVER_SOUND = "high_down"
+const ONLINE_FLOW_SCENE := "res://scenes/ui/online_flow.tscn"
 
-@onready var new_game_button: Button = $MainButtons/NewGameButton
-@onready var options_button: Button = $MainButtons/OptionsButton
-@onready var exit_button: Button = $MainButtons/ExitButton
+@onready var singleplayer_button: Button = $CenterContainer/MenuColumn/MainButtons/SingleplayerButton
+@onready var multiplayer_button: Button = $CenterContainer/MenuColumn/MainButtons/MultiplayerButton
+@onready var account_button: Button = $CenterContainer/MenuColumn/MainButtons/AccountButton
+@onready var options_button: Button = $CenterContainer/MenuColumn/MainButtons/OptionsButton
+@onready var exit_button: Button = $CenterContainer/MenuColumn/MainButtons/ExitButton
 
 
 func _ready() -> void:
-	new_game_button.mouse_entered.connect(_on_button_mouse_entered)
-	options_button.mouse_entered.connect(_on_button_mouse_entered)
-	exit_button.mouse_entered.connect(_on_button_mouse_entered)
-
+	for button in [singleplayer_button, multiplayer_button, account_button, options_button, exit_button]:
+		button.mouse_entered.connect(_on_button_mouse_entered)
 	GlobalEvents.game_state_updated.connect(_on_game_state_updated)
+	DemoOnline.connection_changed.connect(_on_connection_changed)
+	_refresh_account_button()
 
 
-func _exit_tree():
+func _exit_tree() -> void:
 	GlobalEvents.game_state_updated.disconnect(_on_game_state_updated)
+	DemoOnline.connection_changed.disconnect(_on_connection_changed)
 
 
-func _on_new_game_button_pressed() -> void:
+func _on_singleplayer_button_pressed() -> void:
+	_open_flow("singleplayer")
+
+
+func _on_multiplayer_button_pressed() -> void:
+	_open_flow("lobby" if DemoOnline.session != null else "auth")
+
+
+func _on_account_button_pressed() -> void:
+	_open_flow("profile" if DemoOnline.session != null else "auth")
+
+
+func _open_flow(view_name: String) -> void:
 	SoundSys.play_sfx_requested.emit("ui_click", "SFX")
+	DemoOnline.requested_view = view_name
 	GlobalEvents.request_game_state_change.emit(
 		{
 			"new_state": GameManager.GameState.keys()[GameManager.GameState.PLAYING],
-			"reason": "new_game"
+			"reason": "open_%s" % view_name,
 		}
 	)
-	GlobalEvents.scene_push_requested.emit("res://scenes/ui/online_flow.tscn")
+	GlobalEvents.scene_push_requested.emit(ONLINE_FLOW_SCENE)
 
 
 func _on_options_button_pressed() -> void:
@@ -36,7 +51,7 @@ func _on_options_button_pressed() -> void:
 	GlobalEvents.request_game_state_change.emit(
 		{
 			"new_state": GameManager.GameState.keys()[GameManager.GameState.SETTINGS],
-			"reason": "open_options"
+			"reason": "open_options",
 		}
 	)
 
@@ -46,15 +61,24 @@ func _on_exit_button_pressed() -> void:
 	GlobalEvents.request_game_state_change.emit(
 		{
 			"new_state": GameManager.GameState.keys()[GameManager.GameState.QUIT_CONFIRMATION],
-			"reason": "exit_game"
+			"reason": "exit_game",
 		}
 	)
 
 
-func _on_button_mouse_entered():
+func _on_button_mouse_entered() -> void:
 	SoundSys.play_sfx_requested.emit("ui_rollover", "SFX")
 
 
+func _on_connection_changed(_connected: bool) -> void:
+	_refresh_account_button()
+
+
+func _refresh_account_button() -> void:
+	account_button.text = tr("DEMO_PROFILE") if DemoOnline.session != null else tr("DEMO_ACCOUNT")
+
+
 func _on_game_state_updated(state_data: Dictionary) -> void:
-	var new_state_key = state_data.get("new_state", "")
-	visible = (new_state_key == GameManager.GameState.keys()[GameManager.GameState.MENU])
+	visible = state_data.get("new_state", "") == GameManager.GameState.keys()[GameManager.GameState.MENU]
+	if visible:
+		_refresh_account_button()

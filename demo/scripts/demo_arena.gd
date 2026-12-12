@@ -316,7 +316,7 @@ func _start_local_match() -> void:
 		fighter.network_target = body.position
 		fighter.name_label.text = DemoOnline.local_player_name if index == 0 else "Bot %d" % index
 		fighter.name_label.add_theme_color_override(
-			"font_color", Color("80d5ff") if team == 0 else Color("ff9b8d") if fighter_count == 4 else Color("f3dfbd")
+			"font_color", Color("c7d0d2") if team == 0 else Color("e1b9ae") if fighter_count == 4 else Color("e7d5b8")
 		)
 		if index > 0:
 			body.set_meta("demo_inventory", fighter.inventory)
@@ -427,10 +427,13 @@ func _build_hud() -> void:
 		fighter_panel.position = Vector2(18 if index in [0, 2] else 1012, 162 if index < 2 else 260)
 		fighter_panel.custom_minimum_size = Vector2(250, 92)
 		var panel_style := StyleBoxFlat.new()
-		panel_style.bg_color = Color(0.07, 0.11, 0.16, 0.9)
-		panel_style.border_color = Color("6b839a")
+		panel_style.bg_color = Color(0.08, 0.08, 0.085, 0.92)
+		panel_style.border_color = Color("55534f")
 		panel_style.set_border_width_all(1)
 		panel_style.set_corner_radius_all(10)
+		panel_style.shadow_color = Color(0, 0, 0, 0.38)
+		panel_style.shadow_size = 10
+		panel_style.shadow_offset = Vector2(0, 3)
 		panel_style.content_margin_left = 12
 		panel_style.content_margin_right = 12
 		panel_style.content_margin_top = 8
@@ -442,7 +445,7 @@ func _build_hud() -> void:
 		fighter_panel.add_child(stats_column)
 		var player_label := Label.new()
 		player_label.add_theme_font_size_override("font_size", 14)
-		player_label.add_theme_color_override("font_color", Color("e5edf4"))
+		player_label.add_theme_color_override("font_color", Color("e5e2dc"))
 		stats_column.add_child(player_label)
 		player_hud_labels.append(player_label)
 		var health_bar := ProgressBar.new()
@@ -790,7 +793,7 @@ func _on_network_state(state: Dictionary) -> void:
 		if team >= 0:
 			var team_name := tr("DEMO_TEAM_ONE") if team == 0 else tr("DEMO_TEAM_TWO")
 			fighter["name_label"].text = "%s  •  %s" % [team_name, player_name]
-			fighter["name_label"].add_theme_color_override("font_color", Color("80d5ff") if team == 0 else Color("ff9b8d"))
+			fighter["name_label"].add_theme_color_override("font_color", Color("c7d0d2") if team == 0 else Color("e1b9ae"))
 		else:
 			fighter["name_label"].text = player_name
 		fighter["network_data"] = player

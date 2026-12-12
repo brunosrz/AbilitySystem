@@ -25,6 +25,7 @@ var session: Variant
 var socket: Variant
 var match_id := ""
 var username := ""
+var requested_view := ""
 var local_mode := false
 var returning_from_singleplayer := false
 var local_capacity := 2

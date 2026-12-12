@@ -9,7 +9,7 @@ func show_toast(message: String, type: String = "info") -> void:
 
 	match type:
 		"info":
-			add_theme_color_override("panel_color", Color("007bff"))
+			add_theme_color_override("panel_color", Color("5a5a5d"))
 		"success":
 			add_theme_color_override("panel_color", Color("28a745"))
 		"error":

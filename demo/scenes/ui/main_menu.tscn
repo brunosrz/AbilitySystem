@@ -1,92 +1,79 @@
-[gd_scene load_steps=6 format=3 uid="uid://cgrv6f7vj3l3g"]
+[gd_scene load_steps=2 format=3 uid="uid://cgrv6f7vj3l3g"]
 
-[ext_resource type="StyleBox" uid="uid://clbbsxi0r0l6k" path="res://resources/panel.tres" id="1"]
-[ext_resource type="Script" uid="uid://hogaakrgr4q5" path="res://scripts/ui/main_menu.gd" id="2"]
-[ext_resource type="FontFile" uid="uid://bx2rlcexvq8ft" path="res://assets/fonts/sourcesans.otf" id="3"]
-[ext_resource type="StyleBox" uid="uid://ccucsa8kk57ft" path="res://resources/button_focus.tres" id="4"]
-[ext_resource type="StyleBox" uid="uid://bej76kq62gywe" path="res://resources/button_normal.tres" id="5"]
+[ext_resource type="Script" uid="uid://hogaakrgr4q5" path="res://scripts/ui/main_menu.gd" id="1"]
 
 [node name="MainMenu" type="Panel"]
 process_mode = 3
-texture_filter = 2
+anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-size_flags_horizontal = 4
-size_flags_vertical = 4
-theme_override_styles/panel = ExtResource("1")
-script = ExtResource("2")
+script = ExtResource("1")
 
-[node name="TitleLabel" type="Label" parent="."]
+[node name="CenterContainer" type="CenterContainer" parent="."]
 layout_mode = 1
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -190.0
-offset_top = -220.0
-offset_right = 190.0
-offset_bottom = -170.0
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_fonts/font = ExtResource("3")
-theme_override_font_sizes/font_size = 36
-text = "UI_MAIN_MENU_TITLE"
+
+[node name="MenuColumn" type="VBoxContainer" parent="CenterContainer"]
+custom_minimum_size = Vector2(440, 0)
+layout_mode = 2
+theme_override_constants/separation = 18
+alignment = 1
+
+[node name="TitleLabel" type="Label" parent="CenterContainer/MenuColumn"]
+custom_minimum_size = Vector2(0, 56)
+layout_mode = 2
+theme_override_font_sizes/font_size = 42
+text = "DEMO_GAME_TITLE"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="MainButtons" type="VBoxContainer" parent="."]
-custom_minimum_size = Vector2(160, 123)
-layout_mode = 1
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -80.0
-offset_top = -61.5
-offset_right = 80.0
-offset_bottom = 61.5
-grow_horizontal = 2
-grow_vertical = 2
-theme_override_constants/separation = 15
+[node name="SubtitleLabel" type="Label" parent="CenterContainer/MenuColumn"]
+custom_minimum_size = Vector2(0, 36)
+layout_mode = 2
+text = "DEMO_MENU_SUBTITLE"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="MainButtons" type="VBoxContainer" parent="CenterContainer/MenuColumn"]
+custom_minimum_size = Vector2(360, 0)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_constants/separation = 12
 alignment = 1
 
-[node name="NewGameButton" type="Button" parent="MainButtons"]
-custom_minimum_size = Vector2(0, 31)
+[node name="SingleplayerButton" type="Button" parent="CenterContainer/MenuColumn/MainButtons"]
+custom_minimum_size = Vector2(360, 54)
 layout_mode = 2
-theme_override_fonts/font = ExtResource("3")
-theme_override_styles/focus = ExtResource("4")
-theme_override_styles/hover_pressed = ExtResource("4")
-theme_override_styles/hover = ExtResource("4")
-theme_override_styles/pressed = ExtResource("4")
-theme_override_styles/normal = ExtResource("5")
-text = "UI_NEW_GAME"
+text = "DEMO_SINGLEPLAYER"
 
-[node name="OptionsButton" type="Button" parent="MainButtons"]
-custom_minimum_size = Vector2(0, 31)
+[node name="MultiplayerButton" type="Button" parent="CenterContainer/MenuColumn/MainButtons"]
+custom_minimum_size = Vector2(360, 54)
 layout_mode = 2
-theme_override_fonts/font = ExtResource("3")
-theme_override_styles/focus = ExtResource("4")
-theme_override_styles/hover_pressed = ExtResource("4")
-theme_override_styles/hover = ExtResource("4")
-theme_override_styles/pressed = ExtResource("4")
-theme_override_styles/normal = ExtResource("5")
+text = "DEMO_PLAY_ONLINE"
+
+[node name="AccountButton" type="Button" parent="CenterContainer/MenuColumn/MainButtons"]
+custom_minimum_size = Vector2(360, 54)
+layout_mode = 2
+text = "DEMO_ACCOUNT"
+
+[node name="OptionsButton" type="Button" parent="CenterContainer/MenuColumn/MainButtons"]
+custom_minimum_size = Vector2(360, 54)
+layout_mode = 2
 text = "UI_OPTIONS"
 
-[node name="ExitButton" type="Button" parent="MainButtons"]
-custom_minimum_size = Vector2(0, 31)
+[node name="ExitButton" type="Button" parent="CenterContainer/MenuColumn/MainButtons"]
+custom_minimum_size = Vector2(360, 54)
 layout_mode = 2
-theme_override_fonts/font = ExtResource("3")
-theme_override_styles/focus = ExtResource("4")
-theme_override_styles/hover_pressed = ExtResource("4")
-theme_override_styles/hover = ExtResource("4")
-theme_override_styles/pressed = ExtResource("4")
-theme_override_styles/normal = ExtResource("5")
 text = "UI_EXIT"
 
-[connection signal="pressed" from="MainButtons/NewGameButton" to="." method="_on_new_game_button_pressed"]
-[connection signal="pressed" from="MainButtons/OptionsButton" to="." method="_on_options_button_pressed"]
-[connection signal="pressed" from="MainButtons/ExitButton" to="." method="_on_exit_button_pressed"]
+[connection signal="pressed" from="CenterContainer/MenuColumn/MainButtons/SingleplayerButton" to="." method="_on_singleplayer_button_pressed"]
+[connection signal="pressed" from="CenterContainer/MenuColumn/MainButtons/MultiplayerButton" to="." method="_on_multiplayer_button_pressed"]
+[connection signal="pressed" from="CenterContainer/MenuColumn/MainButtons/AccountButton" to="." method="_on_account_button_pressed"]
+[connection signal="pressed" from="CenterContainer/MenuColumn/MainButtons/OptionsButton" to="." method="_on_options_button_pressed"]
+[connection signal="pressed" from="CenterContainer/MenuColumn/MainButtons/ExitButton" to="." method="_on_exit_button_pressed"]
