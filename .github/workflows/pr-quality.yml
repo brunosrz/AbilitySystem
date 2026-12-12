@@ -44,6 +44,8 @@ jobs:
           python-version: "3.13"
       - name: Install pre-commit
         run: python -m pip install pre-commit
+      - name: Validate pinned build dependencies
+        run: python utility/validate_dependency_pins.py
       - name: Run pre-commit
         run: python -m pre_commit run --all-files
       - name: Validate PR metadata
