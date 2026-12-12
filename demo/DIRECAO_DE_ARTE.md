@@ -1,0 +1,254 @@
+# Direção de arte da demo Ability System
+
+## Objetivo
+
+Este documento define a linguagem visual da demo de luta 2D para que personagens, arenas, interface e materiais pareçam pertencer ao mesmo jogo.
+
+A demo deve parecer uma pequena aventura de fantasia ilustrada, com combate legível e personagens expressivos.
+
+O acabamento busca pintura digital de guache e lápis de cor, com textura de papel sutil e contornos desenhados à mão.
+
+A direção precisa funcionar em telas de navegador, em tamanhos reduzidos e em partidas com até quatro lutadores.
+
+## Leitura visual
+
+- Cada tela deve ter um foco principal claro.
+- A silhueta dos lutadores deve continuar legível sobre qualquer arena.
+- As plataformas precisam se destacar do fundo sem parecerem elementos de interface.
+- Os indicadores de vida, fôlego e equipe devem ser identificados num relance.
+- Detalhes decorativos nunca podem esconder colisões, itens ou personagens.
+- A imagem deve sugerir um mundo artesanal, acolhedor e fantástico.
+- O combate pode ser enérgico sem transformar a tela em uma massa de efeitos.
+
+## Pintura e contorno
+
+- Pintar volumes com pinceladas visíveis, suaves e controladas.
+- Usar contornos orgânicos, ligeiramente irregulares e integrados ao volume.
+- Variar a espessura do contorno entre silhueta externa e detalhes internos.
+- Usar sombra colorida em vez de preto puro para modelar os objetos.
+- Reservar linhas escuras para separar formas importantes e melhorar a leitura.
+- Aplicar uma granulação fina, sem ruído excessivo em áreas pequenas.
+- Manter bordas pintadas e evitar o acabamento de vetor perfeitamente geométrico.
+- Evitar aparência fotográfica, plástico 3D e luz de neon.
+
+## Paleta
+
+| Uso               | Família de cores                                          |
+| ----------------- | --------------------------------------------------------- |
+| Sombras profundas | ameixa, berinjela, marrom-vinho e carvão quente           |
+| Luz ambiente      | âmbar, mel, cobre e creme dourado                         |
+| Pedra             | ardósia azulada, cinza quente e violeta acinzentado       |
+| Madeira           | castanho-avermelhado, terracota e nogueira                |
+| Vegetação         | oliva, musgo, sálvia e verde profundo                     |
+| Água e céu        | azul-petróleo, azul acinzentado e turquesa apagado        |
+| Acentos de equipe | coral, azul-claro, verde folha e ouro                     |
+| Interface         | ameixa escura, pergaminho claro, ouro envelhecido e coral |
+
+As cores de equipe devem diferenciar jogadores sem alterar a cor-base pintada do cenário.
+
+Modulate nos personagens deve ser moderado; preservamos a luz, a textura e os detalhes da arte original.
+
+Evitar banhos monocromáticos roxos em personagens, plataformas e fundos ao mesmo tempo.
+
+## Luz e atmosfera
+
+- Cada arena deve ter uma fonte de luz principal reconhecível.
+- A luz pode vir de um sol baixo, uma forja, lanternas ou cristais.
+- Superfícies voltadas para a luz recebem reflexos dourados ou coloridos.
+- Sombras de contato ajudam a fixar personagens e objetos no plano de jogo.
+- Brilhos mágicos aparecem em poucos lugares e sempre têm uma origem visível.
+- Partículas servem para acentuar impacto, coleta e habilidades específicas.
+- Não cobrir toda a tela com partículas, névoa ou bloom.
+- Usar o contraste com cuidado para manter os elementos de jogo legíveis.
+
+## Materiais
+
+- Madeira deve mostrar tábuas, fibras e variação de cor entre peças.
+- Pedra deve ter planos irregulares, rachaduras e bordas gastas.
+- Metal pode ter marcas de martelo e reflexos localizados.
+- Tecido deve ter dobras que acompanhem o movimento do personagem.
+- Cristais podem refratar a luz em pequenas áreas de cor saturada.
+- Papel, placas e pergaminhos devem parecer materiais, não retângulos planos.
+- Itens colecionáveis devem ter contorno forte e brilho controlado.
+- Interfaces podem usar metal, madeira ou papel como moldura, mas sem atrapalhar o texto.
+
+## Composição das arenas
+
+Cada cenário usa três a cinco planos de fundo com profundidade parallax.
+
+O plano de jogo contém plataformas, paredes e construções com colisão real.
+
+Os elementos de primeiro plano podem enquadrar a cena, mas não podem cobrir os lutadores.
+
+O plano mais distante tem pouco contraste e formas grandes.
+
+Os planos intermediários introduzem a identidade do local e repetem motivos de forma discreta.
+
+O plano de jogo tem contraste alto o suficiente para separar plataformas de fundo e cenário.
+
+O primeiro plano usa detalhes e sombras de borda sem criar falsas plataformas.
+
+As cinco arenas devem ter clima, silhueta, iluminação e cores secundárias diferentes.
+
+### Ruínas da Mata
+
+Usar pedra antiga coberta por musgo, raízes, copa de árvores e luz quente filtrada.
+
+As plataformas podem parecer degraus de ruínas ou pontes de madeira.
+
+Reservar espaço livre ao redor de cada ponto de reaparecimento.
+
+### Porto das Lanternas
+
+Usar água azul-petróleo, embarcações distantes, cordas e lanternas de cobre.
+
+Reflexos quentes aparecem na água sem comprometer as bordas das plataformas.
+
+As estruturas precisam sugerir cais, armazéns e pequenas docas.
+
+### Forja Vulcânica
+
+Usar rocha escura, brasa localizada, metal gasto e fumaça distante.
+
+O brilho da lava fica atrás das plataformas e não deve saturar a tela inteira.
+
+As áreas seguras e as regiões de combate devem ser fáceis de distinguir.
+
+### Jardim Suspenso
+
+Usar folhagem em camadas, flores pouco saturadas, pontes e estruturas de pedra.
+
+Luz atravessando folhas dá profundidade sem ocultar os personagens.
+
+As plataformas sugerem terraços construídos e passarelas suspensas.
+
+### Cripta de Cristal
+
+Usar pedra azulada, cristais translúcidos e reflexos violeta discretos.
+
+As formas cristalinas devem apontar para a arena sem imitar plataformas sólidas.
+
+O centro da luta precisa manter contraste entre personagem, cenário e interface.
+
+## Personagens
+
+- Usar o mesmo conjunto de sprites para os lutadores da demo.
+- Diferenciar equipes com modulate suave, nome e marca visual na interface.
+- Posicionar o nome acima da cabeça sem cobrir animações de salto.
+- Usar os quadros reais das animações compradas e manter suas proporções.
+- Não esticar sprites para preencher espaços nem redesenhar quadros com formas simples.
+- Animações de ataque devem antecipar o golpe, mostrar impacto e recuperar a pose.
+- Dano, invulnerabilidade e eliminação precisam ter sinais distintos.
+- O jogador humano deve ser identificável sem depender apenas da cor.
+- Bots podem ter um pequeno selo textual ou ícone de interface.
+- Manter silhueta e contraste mesmo com quatro personagens próximos.
+
+## Itens e efeitos
+
+- Armas e itens caídos ficam no plano de jogo e têm colisão de coleta.
+- Cada item recebe silhueta própria, cor de destaque e animação curta.
+- Uma arma nova mostra seu nome e o comando para equipar.
+- A coleta usa som de interface e um brilho breve.
+- Habilidades mostram custo, recarga e resultado com cores consistentes.
+- Impactos devem apontar para o alvo atingido, não para a câmera.
+- Evitar números, partículas ou flashes persistentes sobre a ação.
+- As habilidades precisam continuar compreensíveis em tela pequena.
+
+## Interface para navegador
+
+- Construir telas responsivas para janela estreita e larga.
+- Manter o conteúdo principal centralizado e limitar a largura dos formulários.
+- Não depender de hover para revelar ações importantes.
+- Usar áreas de clique grandes para mouse, toque e controles.
+- Dar foco de teclado visível a todos os botões e campos.
+- Separar ações primárias, secundárias e destrutivas por hierarquia visual.
+- Usar contraste suficiente para texto pequeno e estados desabilitados.
+- Mostrar estados de carregamento, erro, sucesso e conexão em texto claro.
+- Não deixar mensagens de tradução como chaves visíveis na interface.
+- Evitar inputs desalinhados, cortados ou sem rótulo persistente.
+
+### Cartões e botões
+
+- Cartões usam superfícies de ameixa escura com borda quente discreta.
+- O texto principal usa creme claro e o texto auxiliar usa cinza quente.
+- A ação primária recebe fundo de âmbar ou coral e texto escuro de alto contraste.
+- A ação secundária usa fundo escuro e contorno claro.
+- Botões têm estado normal, foco, pressionado, ocupado e desabilitado.
+- Raio de canto moderado; evitar aparência de painel genérico de aplicação.
+- Textura decorativa deve ser sutil e nunca competir com o rótulo.
+
+### Formulários
+
+- Campos de email, senha e apelido têm rótulos sempre visíveis.
+- O placeholder complementa o rótulo e não o substitui.
+- O campo de senha usa modo secreto e ação de revelar opcional.
+- A data de nascimento informa claramente o formato esperado.
+- Erros de validação ficam junto ao formulário e preservam o texto digitado.
+- Enquanto uma requisição está ativa, desativar envio repetido e mostrar progresso.
+- O botão principal de continuação fica visível sem rolagem em telas comuns.
+- A opção de jogo local aparece sem exigir email, senha ou apelido remoto.
+
+## Acessibilidade e escala
+
+- A interface precisa funcionar em 1280×720 e em viewport de navegador menor.
+- Usar anchors e containers adaptáveis, não posições fixas para formulários.
+- Em telas estreitas, reorganizar colunas em vez de cortar conteúdo.
+- Usar tamanho de texto legível e espaçamento consistente.
+- Não comunicar equipe, erro ou disponibilidade apenas pela cor.
+- Respeitar a configuração de escala da interface quando aplicável.
+- Manter controles essenciais navegáveis por teclado.
+- Testar zoom do navegador e proporções próximas a 16:9 e 4:3.
+
+## Som
+
+- A demo mantém efeitos curtos de interface.
+- A demo não inclui música até que uma trilha original seja produzida.
+- Efeitos de interface começam em volume moderado.
+- Feedback sonoro nunca substitui mensagens visuais de confirmação ou erro.
+
+## Restrições de produção
+
+- Não gerar texto, logotipos ou marcas d'água dentro de imagens de cenário.
+- Não adicionar conteúdo visual que imite marcas ou personagens de terceiros.
+- Assets livres precisam ter origem e licença registradas junto à demo.
+- Assets comprados devem seguir os termos de licença da compra.
+- Imagens geradas devem ser revisadas quanto a artefatos e consistência entre camadas.
+- Camadas parallax precisam alinhar horizonte e iluminação.
+- Plataformas devem corresponder exatamente à colisão jogável.
+- Interface e sprites precisam manter uma escala visual coerente.
+- Rejeitar formas geométricas temporárias como arte final de cenários.
+- Substituir placeholders antes de declarar a direção de arte completa.
+
+## Revisão de arte
+
+Antes de aprovar uma arena, verificar sua leitura em miniatura.
+
+Confirmar que cada plataforma visível corresponde à colisão configurada.
+
+Confirmar que as quatro cores de equipe continuam legíveis sobre todos os planos.
+
+Confirmar que o fundo mantém profundidade sem competir com a luta.
+
+Confirmar que o ponto de reaparecimento não fica coberto por decoração.
+
+Antes de aprovar um formulário, testar alinhamento, rolagem e teclado em janela estreita.
+
+Antes de publicar novos assets, registrar fonte, licença, arquivos e alterações realizadas.
+
+## Prompt-base para novas ilustrações
+
+Ilustração digital de fantasia para um jogo de luta 2D, pintada à mão com guache e lápis de cor sobre papel granulado. Mostrar uma arena de plataforma com planos bem separados, silhuetas pintadas de pedra, madeira e vegetação, luz quente localizada e sombras ameixa. Composição horizontal ampla, área de combate central desimpedida, plataformas legíveis e cenário com profundidade atmosférica. Contorno orgânico desenhado, pinceladas sutis, materiais táteis e acabamento de livro ilustrado. Sem texto, sem letras, sem logotipo, sem marca d'água, sem fotorrealismo, sem render 3D plástico, sem vetor plano, sem neon, sem excesso de partículas e sem formas geométricas simples como arte final. O plano de jogo deve ser separado do fundo e permitir recorte em camadas transparentes.
+
+## Prompt-base para interface ilustrada
+
+Elementos de interface de fantasia pintados à mão para um jogo de luta 2D, com painéis de ameixa escura, bordas de metal dourado envelhecido, pequenos detalhes de couro e papel, textura discreta de guache e contorno orgânico. Formas limpas, contraste forte e áreas internas simples para receber texto real do jogo. Sem texto desenhado, sem letras aleatórias, sem logotipo, sem marca d'água, sem brilho neon e sem reduzir a legibilidade.
+
+## Estado atual
+
+As imagens atuais das arenas ainda são placeholders de geometria simples e não cumprem esta direção.
+
+As imagens de personagem do pacote comprado permanecem a fonte visual dos lutadores enquanto a arte final é produzida.
+
+A direção de arte define o padrão pretendido, mas sua existência não significa que todos os assets já foram refeitos.
+
+Cada substituição de asset precisa preservar colisões, camadas, pontos de reaparecimento e leitura do combate.

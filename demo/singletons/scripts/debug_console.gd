@@ -129,7 +129,6 @@ func _connect_to_global_events() -> void:
 	GlobalEvents.input_action_triggered.connect(_on_input_action_triggered)
 
 	if SoundSys:
-		SoundSys.music_track_changed.connect(_on_sound_sys_music_track_changed)
 		SoundSys.volume_changed.connect(_on_sound_sys_volume_changed)
 
 
@@ -347,14 +346,6 @@ func _on_input_action_triggered(action_data: Dictionary) -> void:
 
 func _on_sound_sys_play_sfx_requested(sfx_key: String, bus: String) -> void:
 	_log_signal("SoundSys.play_sfx_requested", {"key": sfx_key, "bus": bus})
-
-
-func _on_sound_sys_play_music_requested(music_key: String) -> void:
-	_log_signal("SoundSys.play_music_requested", {"key": music_key})
-
-
-func _on_sound_sys_music_track_changed(music_key: String) -> void:
-	_log_signal("SoundSys.music_track_changed", {"track": music_key})
 
 
 func _on_sound_sys_volume_changed(bus_name: String, linear_volume: float) -> void:

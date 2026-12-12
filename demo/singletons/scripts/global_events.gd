@@ -43,7 +43,7 @@ signal return_to_previous_state_requested
 @warning_ignore("unused_signal")
 signal scene_updated(scene_data: Dictionary)
 @warning_ignore("unused_signal")
-signal scene_push_requested(scene_request_data: Dictionary)
+signal scene_push_requested(scene_path: String)
 @warning_ignore("unused_signal")
 signal scene_pop_requested
 @warning_ignore("unused_signal")

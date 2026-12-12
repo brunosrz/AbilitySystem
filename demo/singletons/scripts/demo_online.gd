@@ -10,6 +10,8 @@ const ROOM_CREATE_RPC := "demo_create_room"
 const ROOM_LIST_RPC := "demo_list_rooms"
 const PROFILE_RPC := "demo_register_profile"
 const PROFILE_STATUS_RPC := "demo_profile_status"
+const SNAPSHOT_SAVE_RPC := "demo_save_snapshot"
+const SNAPSHOT_LOAD_RPC := "demo_load_snapshot"
 const INVITE_RPC := "demo_invite_friend"
 const MATCH_DURATION_SECONDS := 10 * 60
 const OP_READY := 1
@@ -23,6 +25,11 @@ var session: Variant
 var socket: Variant
 var match_id := ""
 var username := ""
+var local_mode := false
+var returning_from_singleplayer := false
+var local_capacity := 2
+var local_arena_id := "forest_ruins"
+var local_player_name := "Player"
 var online_friend_ids: Dictionary = {}
 var _input_sequence := 0
 var latest_state: Dictionary = {}
@@ -65,7 +72,20 @@ func authenticate(email: String, password: String, nickname: String, birth_date:
 	if connect_result != OK:
 		return "Não foi possível conectar o socket do Nakama."
 	connection_changed.emit(true)
+	await _sync_match_history_from_cloud()
 	return ""
+
+
+func configure_singleplayer(capacity: int, arena_id: String, player_name: String = "Player") -> void:
+	local_mode = true
+	returning_from_singleplayer = false
+	local_capacity = 4 if capacity == 4 else 2
+	local_arena_id = arena_id
+	local_player_name = player_name.strip_edges().left(24)
+	if local_player_name.is_empty():
+		local_player_name = "Player"
+	match_id = ""
+	latest_state = {}
 
 
 func list_rooms(capacity: int = 0, arena_id: String = "") -> Dictionary:
@@ -111,6 +131,7 @@ func leave_room() -> void:
 	if socket != null and not match_id.is_empty():
 		await socket.leave_match_async(match_id)
 	match_id = ""
+	local_mode = false
 
 
 func send_room_command(op_code: int, payload: Dictionary) -> void:
@@ -238,26 +259,85 @@ func _save_match_result(state: Dictionary) -> void:
 			local_respawns = int(player.get("respawns", 0))
 			break
 	var won := winner == str(session.user_id) or (winner == "team_0" and local_team == 0) or (winner == "team_1" and local_team == 1)
-	var previous: Snapshot = PersistentServer.load_snapshot("match_history")
-	var history: Dictionary = previous.snapshot.duplicate(true) if previous != null else {"matches": 0, "wins": 0, "draws": 0, "losses": 0, "recent": []}
-	history["matches"] = int(history.get("matches", 0)) + 1
-	if winner == "draw":
-		history["draws"] = int(history.get("draws", 0)) + 1
-	elif won:
-		history["wins"] = int(history.get("wins", 0)) + 1
-	else:
-		history["losses"] = int(history.get("losses", 0)) + 1
-	var recent: Array = history.get("recent", [])
 	var elapsed_ticks := maxi(0, MATCH_DURATION_SECONDS * 10 - int(state.get("remainingTicks", 0)))
-	recent.push_front({
+	_record_result({
 		"winner": winner,
+		"won": won,
 		"arena": state.get("arenaId", ""),
 		"duration_seconds": elapsed_ticks / 10,
 		"deaths": local_deaths,
 		"respawns": local_respawns,
 		"played_at": Time.get_datetime_string_from_system(true),
 	})
+
+
+func record_singleplayer_result(result: Dictionary) -> void:
+	_record_result(result)
+
+
+func _record_result(result: Dictionary) -> void:
+	var previous: Snapshot = PersistentServer.load_snapshot("match_history")
+	var history: Dictionary = previous.snapshot.duplicate(true) if previous != null else {"matches": 0, "wins": 0, "draws": 0, "losses": 0, "recent": []}
+	history["matches"] = int(history.get("matches", 0)) + 1
+	if result.get("winner", "") == "draw":
+		history["draws"] = int(history.get("draws", 0)) + 1
+	elif result.get("won", false):
+		history["wins"] = int(history.get("wins", 0)) + 1
+	else:
+		history["losses"] = int(history.get("losses", 0)) + 1
+	var recent: Array = history.get("recent", [])
+	var entry := result.duplicate(true)
+	entry.erase("won")
+	recent.push_front(entry)
 	if recent.size() > 20:
 		recent.resize(20)
 	history["recent"] = recent
-	PersistentServer.save_snapshot("match_history", history)
+	var updated_at := Time.get_unix_time_from_system()
+	PersistentServer.save_snapshot("match_history", history, {"updated_at": updated_at})
+	if session != null and client != null:
+		_save_snapshot_to_cloud("match_history")
+
+
+func _save_snapshot_to_cloud(slot: String) -> void:
+	var local: Snapshot = PersistentServer.load_snapshot(slot)
+	if local == null or session == null or client == null:
+		return
+	var payload := {
+		"snapshot": {
+			"snapshot": local.snapshot,
+			"metadata": local.metadata,
+			"tag_slots": local.tag_slots,
+			"version": local.version,
+			"checksum": local.checksum,
+		},
+		"slot": slot,
+	}
+	var response: Variant = await client.rpc_async(session, SNAPSHOT_SAVE_RPC, payload)
+	if response.is_exception():
+		push_warning("Nakama snapshot sync failed: %s" % response.get_exception())
+
+
+func _sync_match_history_from_cloud() -> void:
+	if session == null or client == null:
+		return
+	var response: Variant = await client.rpc_async(session, SNAPSHOT_LOAD_RPC, {"slot": "match_history"})
+	if response.is_exception():
+		return
+	var parsed: Variant = JSON.parse_string(response.payload)
+	if not parsed is Dictionary or not parsed.get("snapshot") is Dictionary:
+		await _save_snapshot_to_cloud("match_history")
+		return
+	var remote: Dictionary = parsed.snapshot
+	var remote_metadata: Dictionary = remote.get("metadata", {})
+	var local: Snapshot = PersistentServer.load_snapshot("match_history")
+	var local_updated_at := float(local.metadata.get("updated_at", 0.0)) if local != null else 0.0
+	var remote_updated_at := float(remote_metadata.get("updated_at", 0.0))
+	if remote_updated_at > local_updated_at and remote.get("snapshot") is Dictionary:
+		PersistentServer.save_snapshot(
+			"match_history",
+			remote.snapshot,
+			remote_metadata,
+			remote.get("tag_slots", {})
+		)
+	elif local != null:
+		await _save_snapshot_to_cloud("match_history")

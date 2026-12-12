@@ -1,0 +1,9 @@
+[gd_resource type="BehaviorTree" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/ai/bot_fighter_brain.gd" id="1_brain"]
+
+[sub_resource type="BTAction" id="BTAction_brain"]
+script = ExtResource("1_brain")
+
+[resource]
+root_task = SubResource("BTAction_brain")

@@ -27,6 +27,8 @@ test("runtime registers account, room, social, status, and authoritative-match h
 		"demo_server_status",
 		"demo_register_profile",
 		"demo_profile_status",
+		"demo_save_snapshot",
+		"demo_load_snapshot",
 		"demo_create_room",
 		"demo_list_rooms",
 		"demo_invite_friend",
