@@ -451,7 +451,7 @@ function finishMatch(
 	broadcastState(dispatcher, state);
 }
 
-function matchInit(_ctx: nkruntime.Context, _logger: nkruntime.Logger, _nk: nkruntime.Nakama, params: {[key: string]: any}) {
+const matchInit = function(_ctx: nkruntime.Context, _logger: nkruntime.Logger, _nk: nkruntime.Nakama, params: {[key: string]: any}) {
 		const capacity = Number(params.capacity);
 		if ([2, 3, 4].indexOf(capacity) < 0) {
 			throw new Error("Invalid match capacity.");
@@ -473,9 +473,9 @@ function matchInit(_ctx: nkruntime.Context, _logger: nkruntime.Logger, _nk: nkru
 			finishReason: "",
 		};
 		return {state, tickRate: TICK_RATE, label: matchLabel(state)};
-	}
+	};
 
-function matchJoinAttempt(_ctx: nkruntime.Context, _logger: nkruntime.Logger, nk: nkruntime.Nakama, _dispatcher: nkruntime.MatchDispatcher, _tick: number, state: DemoMatchState, presence: nkruntime.Presence, _metadata: {[key: string]: any}) {
+const matchJoinAttempt = function(_ctx: nkruntime.Context, _logger: nkruntime.Logger, nk: nkruntime.Nakama, _dispatcher: nkruntime.MatchDispatcher, _tick: number, state: DemoMatchState, presence: nkruntime.Presence, _metadata: {[key: string]: any}) {
 		try {
 			requireRegisteredProfile(nk, presence.userId);
 		} catch (_error) {
@@ -487,9 +487,9 @@ function matchJoinAttempt(_ctx: nkruntime.Context, _logger: nkruntime.Logger, nk
 		const accept = state.phase === "lobby" &&
 			(returning || (!state.private || invited) && activeCount < state.capacity);
 		return {state, accept, rejectMessage: accept ? undefined : "Room is full, private, or no longer accepting players."};
-	}
+	};
 
-function matchJoin(ctx: nkruntime.Context, _logger: nkruntime.Logger, _nk: nkruntime.Nakama, dispatcher: nkruntime.MatchDispatcher, _tick: number, state: DemoMatchState, presences: nkruntime.Presence[]) {
+const matchJoin = function(ctx: nkruntime.Context, _logger: nkruntime.Logger, _nk: nkruntime.Nakama, dispatcher: nkruntime.MatchDispatcher, _tick: number, state: DemoMatchState, presences: nkruntime.Presence[]) {
 		for (const presence of presences) {
 			const previous = state.players[presence.userId];
 			const player = previous || newPlayer(presence);
@@ -510,9 +510,9 @@ function matchJoin(ctx: nkruntime.Context, _logger: nkruntime.Logger, _nk: nkrun
 		dispatcher.matchLabelUpdate(matchLabel(state));
 		broadcastState(dispatcher, state);
 		return {state};
-	}
+	};
 
-function matchLeave(_ctx: nkruntime.Context, _logger: nkruntime.Logger, _nk: nkruntime.Nakama, dispatcher: nkruntime.MatchDispatcher, _tick: number, state: DemoMatchState, presences: nkruntime.Presence[]) {
+const matchLeave = function(_ctx: nkruntime.Context, _logger: nkruntime.Logger, _nk: nkruntime.Nakama, dispatcher: nkruntime.MatchDispatcher, _tick: number, state: DemoMatchState, presences: nkruntime.Presence[]) {
 		for (const presence of presences) {
 			const player = state.players[presence.userId];
 			if (player) {
@@ -534,9 +534,9 @@ function matchLeave(_ctx: nkruntime.Context, _logger: nkruntime.Logger, _nk: nkr
 		}
 		broadcastState(dispatcher, state);
 		return {state};
-	}
+	};
 
-function matchLoop(_ctx: nkruntime.Context, logger: nkruntime.Logger, _nk: nkruntime.Nakama, dispatcher: nkruntime.MatchDispatcher, tick: number, state: DemoMatchState, messages: nkruntime.MatchMessage[]) {
+const matchLoop = function(_ctx: nkruntime.Context, logger: nkruntime.Logger, _nk: nkruntime.Nakama, dispatcher: nkruntime.MatchDispatcher, tick: number, state: DemoMatchState, messages: nkruntime.MatchMessage[]) {
 		if (state.phase === "finished") {
 			return null;
 		}
@@ -731,16 +731,16 @@ function matchLoop(_ctx: nkruntime.Context, logger: nkruntime.Logger, _nk: nkrun
 			broadcastState(dispatcher, state);
 		}
 		return {state};
-	}
+	};
 
-function matchTerminate(_ctx: nkruntime.Context, _logger: nkruntime.Logger, _nk: nkruntime.Nakama, dispatcher: nkruntime.MatchDispatcher, _tick: number, state: DemoMatchState, _graceSeconds: number) {
+const matchTerminate = function(_ctx: nkruntime.Context, _logger: nkruntime.Logger, _nk: nkruntime.Nakama, dispatcher: nkruntime.MatchDispatcher, _tick: number, state: DemoMatchState, _graceSeconds: number) {
 		state.phase = "finished";
 		state.finishReason = "terminated";
 		dispatcher.broadcastMessage(OP_NOTICE, JSON.stringify({kind: "closed"}));
 		return {state};
-	}
+	};
 
-function matchSignal(ctx: nkruntime.Context, _logger: nkruntime.Logger, _nk: nkruntime.Nakama, _dispatcher: nkruntime.MatchDispatcher, _tick: number, state: DemoMatchState, data: string) {
+const matchSignal = function(ctx: nkruntime.Context, _logger: nkruntime.Logger, _nk: nkruntime.Nakama, _dispatcher: nkruntime.MatchDispatcher, _tick: number, state: DemoMatchState, data: string) {
 		const request = parsePayload(data);
 		if (
 			request.kind !== "invite" ||
@@ -766,7 +766,7 @@ function matchSignal(ctx: nkruntime.Context, _logger: nkruntime.Logger, _nk: nkr
 				remainingLobbySeconds: Math.max(0, Math.ceil((5 * 60 * 1000 - (Date.now() - state.createdAtMs)) / 1000)),
 			}),
 		};
-	}
+	};
 
 const demoMatch: nkruntime.MatchHandler<DemoMatchState> = {
 	matchInit,
