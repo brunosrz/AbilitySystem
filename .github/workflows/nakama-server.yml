@@ -1,0 +1,221 @@
+name: 🎮 Nakama Demo Server
+
+on:
+  pull_request:
+    paths:
+      - "server/**"
+      - "demo/**"
+      - "deps.env"
+      - ".github/workflows/nakama-server.yml"
+  push:
+    branches:
+      - main
+      - master
+    paths:
+      - "server/**"
+      - "demo/**"
+      - "deps.env"
+      - ".github/workflows/nakama-server.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  runtime-tests:
+    name: 🧪 Runtime TypeScript
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: server
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7.0.1
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v6.5.0
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: server/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci --ignore-scripts
+
+      - name: Run runtime unit tests
+        run: npm test
+
+  container-build:
+    name: 🐳 Build Nakama Runtime Image
+    needs: runtime-tests
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7.0.1
+
+      - name: Build container image
+        run: |
+          npm --prefix server ci --ignore-scripts
+          npm --prefix server run build
+          docker build --file server/Dockerfile --tag ability-system-nakama:test server
+
+  godot-demo-smoke:
+    name: 🎮 Godot Client Smoke Check
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Checkout repository and pinned SDK
+        uses: actions/checkout@v7.0.1
+        with:
+          submodules: recursive
+
+      - name: Import dependency versions
+        run: grep -v '^#' deps.env | grep -v '^$' >> "$GITHUB_ENV"
+
+      - name: Setup Python for SCons
+        uses: actions/setup-python@v7
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      - name: Install pinned SCons
+        run: python -m pip install "scons==${SCONS_VERSION}"
+
+      - name: Build Linux editor GDExtension
+        run: scons target=editor platform=linux arch=x86_64 precision=single -j"$(nproc)"
+
+      - name: Stage demo extension binary
+        run: |
+          mkdir -p demo/addons/ability_system/bin
+          cp addons/ability_system/bin/libability_system.linux.editor.x86_64.so demo/addons/ability_system/bin/
+
+      - name: Download the pinned Godot editor
+        run: |
+          archive="Godot_v${DEMO_GODOT_VERSION_FOR_EXPORT}_linux.x86_64.zip"
+          curl --fail --silent --show-error --location \
+            "${GODOT_RELEASES_URL}/${DEMO_GODOT_VERSION}-${DEMO_GODOT_STATUS}/${archive}" \
+            --output godot.zip
+          unzip -q godot.zip
+          mv "Godot_v${DEMO_GODOT_VERSION_FOR_EXPORT}_linux.x86_64" godot.x86_64
+          chmod +x godot.x86_64
+
+      - name: Import project and validate scripts
+        run: ./godot.x86_64 --headless --editor --path demo --quit
+
+      - name: Verify Ability System and LimboAI extensions loaded
+        run: ./godot.x86_64 --headless --path demo --scene res://tests/extension_smoke.tscn
+
+      - name: Test PersistentSnapshot storage, backup, and migration
+        run: ./godot.x86_64 --headless --path demo --scene res://tests/persistent_snapshot_smoke.tscn
+
+      - name: Test singleplayer arena and LimboAI bots
+        run: ./godot.x86_64 --headless --path demo --scene res://tests/singleplayer_smoke.tscn
+
+  integration-tests:
+    name: 🧩 Nakama + PostgreSQL Integration
+    needs: runtime-tests
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: server
+    env:
+      NAKAMA_SERVER_KEY: defaultkey
+      NAKAMA_DB_PASSWORD: ci-only-not-a-secret
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7.0.1
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v6.5.0
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: server/package-lock.json
+
+      - name: Install dependencies and compile runtime
+        run: npm ci --ignore-scripts && npm run build
+
+      - name: Start Nakama and PostgreSQL
+        run: docker compose up -d --build
+
+      - name: Verify authenticated RPCs and access controls
+        run: |
+          for attempt in $(seq 1 60); do
+            if curl --fail --silent http://127.0.0.1:7350/healthcheck >/dev/null; then break; fi
+            if [ "$attempt" = 60 ]; then docker compose logs; exit 1; fi
+            sleep 3
+          done
+          npm run test:integration
+
+      - name: Stop integration stack
+        if: always()
+        run: docker compose down -v
+
+  deploy-aws:
+    name: ☁️ Deploy Nakama to AWS EC2
+    if: >-
+      (github.event_name == 'push' || github.event_name == 'workflow_dispatch') &&
+      (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master')
+    needs: [runtime-tests, container-build, integration-tests]
+    runs-on: ubuntu-24.04
+    environment: production
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      AWS_REGION: ${{ vars.AWS_REGION }}
+      ECR_REPOSITORY: ${{ vars.AWS_ECR_REPOSITORY }}
+      EC2_INSTANCE_ID: ${{ vars.AWS_EC2_INSTANCE_ID }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7.0.1
+
+      - name: Verify deployment configuration
+        env:
+          AWS_ROLE_ARN: ${{ secrets.AWS_DEPLOY_ROLE_ARN }}
+        run: |
+          test -n "$AWS_ROLE_ARN" || { echo "Missing AWS_DEPLOY_ROLE_ARN secret"; exit 1; }
+          test -n "$AWS_REGION" || { echo "Missing AWS_REGION variable"; exit 1; }
+          test -n "$ECR_REPOSITORY" || { echo "Missing AWS_ECR_REPOSITORY variable"; exit 1; }
+          test -n "$EC2_INSTANCE_ID" || { echo "Missing AWS_EC2_INSTANCE_ID variable"; exit 1; }
+
+      - name: Configure AWS credentials through OIDC
+        uses: aws-actions/configure-aws-credentials@v5.1.1
+        with:
+          role-to-assume: ${{ secrets.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Login to Amazon ECR
+        id: ecr
+        uses: aws-actions/amazon-ecr-login@v2.2.0
+
+      - name: Build and push immutable runtime image
+        env:
+          REGISTRY: ${{ steps.ecr.outputs.registry }}
+        run: |
+          npm --prefix server ci --ignore-scripts
+          npm --prefix server run build
+          image="$REGISTRY/$ECR_REPOSITORY:${GITHUB_SHA}"
+          docker build --file server/Dockerfile --tag "$image" server
+          docker push "$image"
+          echo "IMAGE_URI=$image" >> "$GITHUB_ENV"
+
+      - name: Deploy image through AWS Systems Manager
+        run: |
+          command_id="$(aws ssm send-command \
+            --instance-ids "$EC2_INSTANCE_ID" \
+            --document-name AWS-RunShellScript \
+            --comment "AbilitySystem Nakama ${GITHUB_SHA}" \
+            --parameters "commands=[\"AWS_REGION='$AWS_REGION' /opt/ability-system-nakama/deploy-instance.sh '$IMAGE_URI' '$GITHUB_SHA'\"]" \
+            --query 'Command.CommandId' --output text)"
+          for attempt in $(seq 1 60); do
+            status="$(aws ssm list-command-invocations --command-id "$command_id" --details --query 'CommandInvocations[0].Status' --output text)"
+            case "$status" in
+              Success) exit 0 ;;
+              Failed|Cancelled|TimedOut)
+                aws ssm get-command-invocation --command-id "$command_id" --instance-id "$EC2_INSTANCE_ID" --output json
+                exit 1
+                ;;
+            esac
+            if (( attempt < 60 )); then sleep 5; fi
+          done
+          echo "Timed out waiting for SSM deployment command $command_id"
+          exit 1

@@ -1,0 +1,26 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/demo_arena.gd" id="1_arena"]
+[ext_resource type="PackedScene" path="res://scenes/arenas/forest_ruins.tscn" id="2_arena"]
+[ext_resource type="PackedScene" path="res://scenes/actors/player_fighter.tscn" id="3_player"]
+
+[node name="World" type="Node2D"]
+script = ExtResource("1_arena")
+
+[node name="ArenaSlot" type="Node2D" parent="."]
+
+[node name="Arena_forest_ruins" parent="ArenaSlot" instance=ExtResource("2_arena")]
+
+[node name="Fighters" type="Node2D" parent="."]
+
+[node name="Fighter1" parent="Fighters" instance=ExtResource("3_player")]
+position = Vector2(160, 370)
+
+[node name="Fighter2" parent="Fighters" instance=ExtResource("3_player")]
+position = Vector2(1120, 370)
+
+[node name="Fighter3" parent="Fighters" instance=ExtResource("3_player")]
+position = Vector2(340, 370)
+
+[node name="Fighter4" parent="Fighters" instance=ExtResource("3_player")]
+position = Vector2(940, 370)

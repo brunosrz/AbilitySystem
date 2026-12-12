@@ -1,0 +1,461 @@
+[
+  {
+    "name": "air_spin",
+    "path": "res://assets/sprites/player/air_spin.png",
+    "frame_width": 48,
+    "frame_height": 48,
+    "frame_count": 6,
+    "fps": 8,
+    "loop": false
+  },
+  {
+    "name": "bow_crouch_draw_shoot",
+    "path": "res://assets/sprites/player/bow_crouch_draw_shoot.png",
+    "frame_width": 64,
+    "frame_height": 64,
+    "frame_count": 10,
+    "fps": 8,
+    "loop": false
+  },
+  {
+    "name": "bow_crouch_idle",
+    "path": "res://assets/sprites/player/bow_crouch_idle.png",
+    "frame_width": 64,
+    "frame_height": 64,
+    "frame_count": 12,
+    "fps": 8,
+    "loop": true
+  },
+  {
+    "name": "bow_draw_shoot",
+    "path": "res://assets/sprites/player/bow_draw_shoot.png",
+    "frame_width": 64,
+    "frame_height": 64,
+    "frame_count": 11,
+    "fps": 8,
+    "loop": false
+  },
+  {
+    "name": "bow_draw_walk",
+    "path": "res://assets/sprites/player/bow_draw_walk.png",
+    "frame_width": 64,
+    "frame_height": 64,
+    "frame_count": 8,
+    "fps": 8,
+    "loop": false
+  },
+  {
+    "name": "bow_idle",
+    "path": "res://assets/sprites/player/bow_idle.png",
+    "frame_width": 64,
+    "frame_height": 64,
+    "frame_count": 15,
+    "fps": 8,
+    "loop": true
+  },
+  {
+    "name": "climb_back",
+    "path": "res://assets/sprites/player/climb_back.png",
+    "frame_width": 48,
+    "frame_height": 48,
+    "frame_count": 4,
+    "fps": 8,
+    "loop": true
+  },
+  {
+    "name": "climb_side",
+    "path": "res://assets/sprites/player/climb_side.png",
+    "frame_width": 48,
+    "frame_height": 48,
+    "frame_count": 4,
+    "fps": 8,
+    "loop": true
+  },
+  {
+    "name": "climb_side_legacy",
+    "path": "res://assets/sprites/player/climb_side_legacy.png",
+    "frame_width": 48,
+    "frame_height": 48,
+    "frame_count": 4,
+    "fps": 8,
+    "loop": true
+  },
+  {
+    "name": "crouch_idle",
+    "path": "res://assets/sprites/player/crouch_idle.png",
+    "frame_width": 48,
+    "frame_height": 48,
+    "frame_count": 10,
+    "fps": 8,
+    "loop": true
+  },
+  {
+    "name": "crouch_walk",
+    "path": "res://assets/sprites/player/crouch_walk.png",
+    "frame_width": 48,
+    "frame_height": 48,
+    "frame_count": 10,
+    "fps": 8,
+    "loop": true
+  },
+  {
+    "name": "dash",
+    "path": "res://assets/sprites/player/dash.png",
+    "frame_width": 48,
+    "frame_height": 48,
+    "frame_count": 9,
+    "fps": 8,
+    "loop": false
+  },
+  {
+    "name": "death",
+    "path": "res://assets/sprites/player/death.png",
+    "frame_width": 48,
+    "frame_height": 48,
+    "frame_count": 10,
+    "fps": 8,
+    "loop": false
+  },
+  {
+    "name": "hurt",
+    "path": "res://assets/sprites/player/hurt.png",
+    "frame_width": 48,
+    "frame_height": 48,
+    "frame_count": 4,
+    "fps": 8,
+    "loop": false
+  },
+  {
+    "name": "idle",
+    "path": "res://assets/sprites/player/idle.png",
+    "frame_width": 48,
+    "frame_height": 48,
+    "frame_count": 10,
+    "fps": 8,
+    "loop": true
+  },
+  {
+    "name": "jump",
+    "path": "res://assets/sprites/player/jump.png",
+    "frame_width": 48,
+    "frame_height": 48,
+    "frame_count": 3,
+    "fps": 8,
+    "loop": false
+  },
+  {
+    "name": "jump_left",
+    "path": "res://assets/sprites/player/jump_left.png",
+    "frame_width": 48,
+    "frame_height": 48,
+    "frame_count": 6,
+    "fps": 8,
+    "loop": false
+  },
+  {
+    "name": "jump_new",
+    "path": "res://assets/sprites/player/jump_new.png",
+    "frame_width": 48,
+    "frame_height": 48,
+    "frame_count": 6,
+    "fps": 8,
+    "loop": false
+  },
+  {
+    "name": "katana_air_attack",
+    "path": "res://assets/sprites/player/katana_air_attack.png",
+    "frame_width": 80,
+    "frame_height": 64,
+    "frame_count": 9,
+    "fps": 8,
+    "loop": false
+  },
+  {
+    "name": "katana_attack_sheathe",
+    "path": "res://assets/sprites/player/katana_attack_sheathe.png",
+    "frame_width": 80,
+    "frame_height": 64,
+    "frame_count": 10,
+    "fps": 8,
+    "loop": false
+  },
+  {
+    "name": "katana_continuous_attack",
+    "path": "res://assets/sprites/player/katana_continuous_attack.png",
+    "frame_width": 80,
+    "frame_height": 64,
+    "frame_count": 9,
+    "fps": 8,
+    "loop": false
+  },
+  {
+    "name": "katana_idle",
+    "path": "res://assets/sprites/player/katana_idle.png",
+    "frame_width": 48,
+    "frame_height": 48,
+    "frame_count": 15,
+    "fps": 8,
+    "loop": true
+  },
+  {
+    "name": "katana_run_attack",
+    "path": "res://assets/sprites/player/katana_run_attack.png",
+    "frame_width": 80,
+    "frame_height": 64,
+    "frame_count": 8,
+    "fps": 8,
+    "loop": false
+  },
+  {
+    "name": "katana_run",
+    "path": "res://assets/sprites/player/katana_run.png",
+    "frame_width": 48,
+    "frame_height": 48,
+    "frame_count": 8,
+    "fps": 8,
+    "loop": true
+  },
+  {
+    "name": "katana_walk",
+    "path": "res://assets/sprites/player/katana_walk.png",
+    "frame_width": 48,
+    "frame_height": 48,
+    "frame_count": 10,
+    "fps": 8,
+    "loop": true
+  },
+  {
+    "name": "land",
+    "path": "res://assets/sprites/player/land.png",
+    "frame_width": 48,
+    "frame_height": 48,
+    "frame_count": 9,
+    "fps": 8,
+    "loop": false
+  },
+  {
+    "name": "ledge_climb",
+    "path": "res://assets/sprites/player/ledge_climb.png",
+    "frame_width": 48,
+    "frame_height": 48,
+    "frame_count": 5,
+    "fps": 8,
+    "loop": false
+  },
+  {
+    "name": "mining",
+    "path": "res://assets/sprites/player/mining.png",
+    "frame_width": 64,
+    "frame_height": 64,
+    "frame_count": 11,
+    "fps": 8,
+    "loop": false
+  },
+  {
+    "name": "pull",
+    "path": "res://assets/sprites/player/pull.png",
+    "frame_width": 48,
+    "frame_height": 48,
+    "frame_count": 6,
+    "fps": 8,
+    "loop": false
+  },
+  {
+    "name": "punch_cross",
+    "path": "res://assets/sprites/player/punch_cross.png",
+    "frame_width": 64,
+    "frame_height": 64,
+    "frame_count": 7,
+    "fps": 8,
+    "loop": false
+  },
+  {
+    "name": "punch_jab",
+    "path": "res://assets/sprites/player/punch_jab.png",
+    "frame_width": 48,
+    "frame_height": 48,
+    "frame_count": 10,
+    "fps": 8,
+    "loop": false
+  },
+  {
+    "name": "punch",
+    "path": "res://assets/sprites/player/punch.png",
+    "frame_width": 64,
+    "frame_height": 64,
+    "frame_count": 8,
+    "fps": 8,
+    "loop": false
+  },
+  {
+    "name": "push",
+    "path": "res://assets/sprites/player/push.png",
+    "frame_width": 48,
+    "frame_height": 48,
+    "frame_count": 10,
+    "fps": 8,
+    "loop": false
+  },
+  {
+    "name": "push_idle",
+    "path": "res://assets/sprites/player/push_idle.png",
+    "frame_width": 48,
+    "frame_height": 48,
+    "frame_count": 8,
+    "fps": 8,
+    "loop": true
+  },
+  {
+    "name": "roll_quick",
+    "path": "res://assets/sprites/player/roll_quick.png",
+    "frame_width": 48,
+    "frame_height": 48,
+    "frame_count": 7,
+    "fps": 8,
+    "loop": false
+  },
+  {
+    "name": "roll_slow",
+    "path": "res://assets/sprites/player/roll_slow.png",
+    "frame_width": 48,
+    "frame_height": 48,
+    "frame_count": 11,
+    "fps": 8,
+    "loop": false
+  },
+  {
+    "name": "run",
+    "path": "res://assets/sprites/player/run.png",
+    "frame_width": 48,
+    "frame_height": 48,
+    "frame_count": 8,
+    "fps": 8,
+    "loop": true
+  },
+  {
+    "name": "running_aiming",
+    "path": "res://assets/sprites/player/running_aiming.png",
+    "frame_width": 48,
+    "frame_height": 48,
+    "frame_count": 8,
+    "fps": 8,
+    "loop": true
+  },
+  {
+    "name": "running_shooting",
+    "path": "res://assets/sprites/player/running_shooting.png",
+    "frame_width": 48,
+    "frame_height": 48,
+    "frame_count": 8,
+    "fps": 8,
+    "loop": true
+  },
+  {
+    "name": "shoot_two_handed",
+    "path": "res://assets/sprites/player/shoot_two_handed.png",
+    "frame_width": 48,
+    "frame_height": 48,
+    "frame_count": 10,
+    "fps": 8,
+    "loop": true
+  },
+  {
+    "name": "slide",
+    "path": "res://assets/sprites/player/slide.png",
+    "frame_width": 48,
+    "frame_height": 48,
+    "frame_count": 8,
+    "fps": 8,
+    "loop": false
+  },
+  {
+    "name": "sword_attack",
+    "path": "res://assets/sprites/player/sword_attack.png",
+    "frame_width": 64,
+    "frame_height": 64,
+    "frame_count": 6,
+    "fps": 8,
+    "loop": false
+  },
+  {
+    "name": "sword_idle",
+    "path": "res://assets/sprites/player/sword_idle.png",
+    "frame_width": 48,
+    "frame_height": 48,
+    "frame_count": 10,
+    "fps": 8,
+    "loop": true
+  },
+  {
+    "name": "sword_run",
+    "path": "res://assets/sprites/player/sword_run.png",
+    "frame_width": 48,
+    "frame_height": 48,
+    "frame_count": 8,
+    "fps": 8,
+    "loop": true
+  },
+  {
+    "name": "sword_stab",
+    "path": "res://assets/sprites/player/sword_stab.png",
+    "frame_width": 96,
+    "frame_height": 48,
+    "frame_count": 7,
+    "fps": 8,
+    "loop": false
+  },
+  {
+    "name": "walk",
+    "path": "res://assets/sprites/player/walk.png",
+    "frame_width": 48,
+    "frame_height": 48,
+    "frame_count": 8,
+    "fps": 8,
+    "loop": true
+  },
+  {
+    "name": "wall_land_left",
+    "path": "res://assets/sprites/player/wall_land_left.png",
+    "frame_width": 48,
+    "frame_height": 48,
+    "frame_count": 6,
+    "fps": 8,
+    "loop": false
+  },
+  {
+    "name": "wall_land",
+    "path": "res://assets/sprites/player/wall_land.png",
+    "frame_width": 48,
+    "frame_height": 48,
+    "frame_count": 6,
+    "fps": 8,
+    "loop": false
+  },
+  {
+    "name": "wall_slide_left",
+    "path": "res://assets/sprites/player/wall_slide_left.png",
+    "frame_width": 48,
+    "frame_height": 48,
+    "frame_count": 3,
+    "fps": 8,
+    "loop": true
+  },
+  {
+    "name": "wall_slide",
+    "path": "res://assets/sprites/player/wall_slide.png",
+    "frame_width": 48,
+    "frame_height": 48,
+    "frame_count": 3,
+    "fps": 8,
+    "loop": true
+  },
+  {
+    "name": "woodcutting",
+    "path": "res://assets/sprites/player/woodcutting.png",
+    "frame_width": 64,
+    "frame_height": 64,
+    "frame_count": 11,
+    "fps": 8,
+    "loop": false
+  }
+]

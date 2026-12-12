@@ -1,0 +1,104 @@
+[gd_scene load_steps=12 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/arenas/lantern_harbor/sky.png" id="tex_sky"]
+[ext_resource type="Texture2D" path="res://assets/arenas/lantern_harbor/far.png" id="tex_far"]
+[ext_resource type="Texture2D" path="res://assets/arenas/lantern_harbor/middle.png" id="tex_middle"]
+[ext_resource type="Texture2D" path="res://assets/arenas/lantern_harbor/platforms.png" id="tex_platforms"]
+
+[sub_resource type="AtlasTexture" id="LeftPlatformArt"]
+atlas = ExtResource("tex_platforms")
+region = Rect2(0, 620, 820, 300)
+
+[sub_resource type="AtlasTexture" id="RightPlatformArt"]
+atlas = ExtResource("tex_platforms")
+region = Rect2(850, 620, 820, 300)
+
+[sub_resource type="AtlasTexture" id="FloorPlatformArt"]
+atlas = ExtResource("tex_platforms")
+region = Rect2(0, 220, 1672, 500)
+
+[sub_resource type="RectangleShape2D" id="FloorShape"]
+size = Vector2(1280, 120)
+
+[sub_resource type="RectangleShape2D" id="PlatformShape1"]
+size = Vector2(480, 24)
+
+[sub_resource type="RectangleShape2D" id="PlatformShape2"]
+size = Vector2(480, 24)
+
+[node name="Arena_lantern_harbor" type="Node2D"]
+
+[node name="SkyLayer" type="Parallax2D" parent="."]
+z_index = -13
+scroll_scale = Vector2(0, 0)
+repeat_size = Vector2(1280, 0)
+
+[node name="Artwork" type="Sprite2D" parent="SkyLayer"]
+texture = ExtResource("tex_sky")
+centered = false
+scale = Vector2(0.76555, 0.76555)
+
+[node name="FarLayer" type="Parallax2D" parent="."]
+z_index = -12
+scroll_scale = Vector2(0.045, 0.035)
+repeat_size = Vector2(1280, 0)
+
+[node name="Artwork" type="Sprite2D" parent="FarLayer"]
+texture = ExtResource("tex_far")
+centered = false
+scale = Vector2(0.76555, 0.76555)
+
+[node name="MiddleLayer" type="Parallax2D" parent="."]
+z_index = -11
+scroll_scale = Vector2(0.12, 0.08)
+repeat_size = Vector2(1280, 0)
+
+[node name="Artwork" type="Sprite2D" parent="MiddleLayer"]
+texture = ExtResource("tex_middle")
+centered = false
+scale = Vector2(0.76555, 0.76555)
+
+[node name="PlatformArt" type="Node2D" parent="."]
+z_index = -1
+
+[node name="LeftPlatform" type="Sprite2D" parent="PlatformArt"]
+texture = SubResource("LeftPlatformArt")
+centered = false
+scale = Vector2(0.65, 0.65)
+position = Vector2(10, 300)
+
+[node name="RightPlatform" type="Sprite2D" parent="PlatformArt"]
+texture = SubResource("RightPlatformArt")
+centered = false
+scale = Vector2(0.65, 0.65)
+position = Vector2(650, 300)
+
+[node name="GroundPlatform" type="Sprite2D" parent="PlatformArt"]
+texture = SubResource("FloorPlatformArt")
+centered = false
+scale = Vector2(0.76555, 0.76555)
+position = Vector2(0, 435)
+
+[node name="Floor" type="StaticBody2D" parent="."]
+position = Vector2(640, 545)
+collision_layer = 1
+collision_mask = 1
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Floor"]
+shape = SubResource("FloorShape")
+
+[node name="Platform1" type="StaticBody2D" parent="."]
+position = Vector2(300, 332)
+collision_layer = 1
+collision_mask = 1
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Platform1"]
+shape = SubResource("PlatformShape1")
+
+[node name="Platform2" type="StaticBody2D" parent="."]
+position = Vector2(980, 332)
+collision_layer = 1
+collision_mask = 1
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Platform2"]
+shape = SubResource("PlatformShape2")

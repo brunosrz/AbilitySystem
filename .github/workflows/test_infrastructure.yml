@@ -30,6 +30,9 @@ jobs:
         run: |
           grep -v '^#' deps.env | grep -v '^$' >> "$GITHUB_ENV"
 
+      - name: Validate pinned build dependencies
+        run: python utility/validate_dependency_pins.py
+
       - name: Setup godot-cpp
         uses: ./godot-cpp/.github/actions/setup-godot-cpp
         with:

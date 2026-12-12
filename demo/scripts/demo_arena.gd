@@ -1,0 +1,1100 @@
+extends Node2D
+
+const ANIMATION_CATALOG_PATH := "res://assets/sprites/player/animations.json"
+const FIGHTERS := [
+	{"name": "Player 1", "color": Color(0.65, 0.88, 1.0), "start": Vector2(160, 450), "bounds": Vector2(48, 1232), "floor": 485},
+	{"name": "Player 2", "color": Color(1.0, 0.67, 0.63), "start": Vector2(1120, 450), "bounds": Vector2(48, 1232), "floor": 485},
+	{"name": "Player 3", "color": Color(0.72, 1.0, 0.69), "start": Vector2(340, 450), "bounds": Vector2(48, 1232), "floor": 485},
+	{"name": "Player 4", "color": Color(1.0, 0.87, 0.58), "start": Vector2(940, 450), "bounds": Vector2(48, 1232), "floor": 485},
+]
+const GRAVITY := 1100.0
+const WALK_SPEED := 190.0
+const JUMP_SPEED := -670.0
+const ATTACK_ANIMATION := "punch_jab"
+const DEVICE_ID_PATH := "user://ability_system_nakama_device_id.txt"
+const ARENA_PLATFORM_DATA := {
+	"forest_ruins": [[95, 545, 300], [735, 1185, 315]],
+	"lantern_harbor": [[0, 600, 320], [680, 1280, 320]],
+	"volcanic_forge": [[120, 570, 330], [710, 1160, 330]],
+	"hanging_garden": [[100, 570, 280], [710, 1180, 315]],
+	"crystal_crypt": [[120, 570, 310], [710, 1160, 295]],
+}
+const PLAYER_SCENE := preload("res://scenes/actors/player_fighter.tscn")
+const PICKUP_SCENE := preload("res://scenes/actors/weapon_pickup.tscn")
+const BOT_BEHAVIOR := preload("res://resources/ability_system/bot_fighter.tres")
+const ARENA_SCENES := {
+	"forest_ruins": preload("res://scenes/arenas/forest_ruins.tscn"),
+	"lantern_harbor": preload("res://scenes/arenas/lantern_harbor.tscn"),
+	"volcanic_forge": preload("res://scenes/arenas/volcanic_forge.tscn"),
+	"hanging_garden": preload("res://scenes/arenas/hanging_garden.tscn"),
+	"crystal_crypt": preload("res://scenes/arenas/crystal_crypt.tscn"),
+}
+
+var animation_catalog: Array[Dictionary] = []
+var animation_names: Array[String] = []
+var fighters: Array[Dictionary] = []
+var selected_fighter := 0
+var preview_animation_index := 0
+var status_label: Label
+var hint_label: Label
+var nakama_label: Label
+var message_label: Label
+var match_status_label: Label
+var player_hud_labels: Array[Label] = []
+var player_health_bars: Array[ProgressBar] = []
+var player_stamina_bars: Array[ProgressBar] = []
+var arena_camera: Camera2D
+var online_mode := false
+var input_send_elapsed := 0.0
+var result_panel: PanelContainer
+var result_label: Label
+var local_mode := false
+var local_elapsed := 0.0
+var local_countdown := 3.0
+var local_match_started := false
+var next_drop_at := 7.0
+var match_finished := false
+
+
+func _ready() -> void:
+	randomize()
+	online_mode = not DemoOnline.match_id.is_empty()
+	local_mode = DemoOnline.local_mode
+	_load_animation_catalog()
+	_build_arena()
+	_build_fighters()
+	_build_camera()
+	_build_hud()
+	if online_mode:
+		DemoOnline.match_state_received.connect(_on_network_state)
+		DemoOnline.match_notice_received.connect(_on_network_notice)
+		for fighter: Dictionary in fighters:
+			fighter["body"].visible = false
+		if not DemoOnline.latest_state.is_empty():
+			_on_network_state(DemoOnline.latest_state)
+	elif local_mode:
+		_start_local_match()
+	else:
+		_connect_to_nakama()
+	queue_redraw()
+
+
+func _draw() -> void:
+	pass
+
+
+func _load_animation_catalog() -> void:
+	var file := FileAccess.open(ANIMATION_CATALOG_PATH, FileAccess.READ)
+	if file == null:
+		push_error("Unable to open the player animation catalog.")
+		return
+	var parsed: Variant = JSON.parse_string(file.get_as_text())
+	if not parsed is Array:
+		push_error("The player animation catalog must contain a JSON array.")
+		return
+	for entry: Variant in parsed:
+		if entry is Dictionary:
+			animation_catalog.append(entry)
+			animation_names.append(str(entry.get("name", "")))
+	animation_names.sort()
+
+
+func _build_arena() -> void:
+	var arena_id := str(DemoOnline.local_arena_id if local_mode else DemoOnline.latest_state.get("arenaId", "forest_ruins"))
+	if not ARENA_SCENES.has(arena_id):
+		arena_id = "forest_ruins"
+	var arena_slot := get_node_or_null("ArenaSlot") as Node2D
+	if arena_slot == null:
+		arena_slot = Node2D.new()
+		arena_slot.name = "ArenaSlot"
+		add_child(arena_slot)
+	var scene: PackedScene = ARENA_SCENES[arena_id]
+	var arena: Node2D = arena_slot.get_child(0) as Node2D if arena_slot.get_child_count() > 0 else null
+	if arena != null and arena.scene_file_path == scene.resource_path:
+		return
+	if arena != null:
+		arena_slot.remove_child(arena)
+		arena.queue_free()
+	arena = scene.instantiate() as Node2D
+	arena.name = "Arena_%s" % arena_id
+	arena_slot.add_child(arena)
+
+
+func _build_fighters() -> void:
+	var shared_frames := _create_sprite_frames()
+	var fighter_container := get_node_or_null("Fighters") as Node2D
+	if fighter_container == null:
+		fighter_container = Node2D.new()
+		fighter_container.name = "Fighters"
+		add_child(fighter_container)
+	for fighter_index in range(FIGHTERS.size()):
+		var data: Dictionary = FIGHTERS[fighter_index]
+		var body := fighter_container.get_node_or_null("Fighter%d" % (fighter_index + 1)) as CharacterBody2D
+		if body == null:
+			body = PLAYER_SCENE.instantiate() as CharacterBody2D
+			body.name = "Fighter%d" % (fighter_index + 1)
+			fighter_container.add_child(body)
+		body.name = "Fighter%d" % (fighter_index + 1)
+		if body.position == Vector2.ZERO:
+			body.position = data["start"]
+		body.set_meta("demo_player_index", fighter_index)
+		body.set_meta("demo_inventory", {"sword": true, "bow": false, "katana": false})
+		body.add_to_group("demo_fighters")
+		var sprite := body.get_node("CharacterSprite") as AnimatedSprite2D
+		body.get_node("EditorPreview").hide()
+		sprite.sprite_frames = shared_frames
+		sprite.modulate = data["color"]
+		sprite.scale = Vector2(2.0, 2.0)
+		sprite_animation_offset(sprite)
+		sprite.animation_finished.connect(_on_animation_finished.bind(fighter_index))
+		var name_label := body.get_node("Nameplate") as Label
+		var display_name := str(data["name"])
+		if local_mode:
+			display_name = DemoOnline.local_player_name if fighter_index == 0 else "Bot %d" % fighter_index
+		name_label.text = display_name
+		name_label.add_theme_font_size_override("font_size", 18)
+		name_label.add_theme_color_override("font_color", data["color"])
+		name_label.add_theme_color_override("font_shadow_color", Color(0.02, 0.04, 0.07, 0.9))
+		name_label.add_theme_constant_override("shadow_offset_x", 2)
+		name_label.add_theme_constant_override("shadow_offset_y", 2)
+
+		var ability_component: Variant = ClassDB.instantiate("ASComponent")
+		if ability_component == null:
+			push_error("AbilitySystem GDExtension did not register ASComponent.")
+			continue
+		ability_component.name = "AbilitySystem"
+		body.add_child(ability_component)
+		var attribute_set: Variant = ClassDB.instantiate("ASAttributeSet")
+		var health: Variant = ClassDB.instantiate("ASAttribute")
+		health.attribute_name = "Health"
+		health.min_value = 0.0
+		health.max_value = 100.0
+		health.base_value = 100.0
+		attribute_set.add_attribute_definition(health)
+		var stamina: Variant = ClassDB.instantiate("ASAttribute")
+		stamina.attribute_name = "Stamina"
+		stamina.min_value = 0.0
+		stamina.max_value = 100.0
+		stamina.base_value = 100.0
+		attribute_set.add_attribute_definition(stamina)
+		ability_component.add_attribute_set(attribute_set)
+		var strike: Variant = ClassDB.instantiate("ASAbility")
+		strike.ability_name = "Quick Strike"
+		strike.ability_tag = StringName("Ability.Demo.QuickStrike")
+		strike.cooldown_duration = 0.75
+		strike.add_cost("Stamina", 12.0)
+		strike.events_on_activate = [StringName("Event.Demo.Attack.Melee")]
+		var strike_cue: Variant = ClassDB.instantiate("ASCueAnimation")
+		strike_cue.cue_name = "Melee Swing"
+		strike_cue.cue_tag = StringName("Cue.Demo.Melee")
+		strike_cue.node_name = StringName("CharacterSprite")
+		strike_cue.animation_name = "punch_jab"
+		strike.cues = [strike_cue]
+		ability_component.unlock_ability_by_resource(strike)
+		var arrow: Variant = ClassDB.instantiate("ASAbility")
+		arrow.ability_name = "Bow Shot"
+		arrow.ability_tag = StringName("Ability.Demo.BowShot")
+		arrow.cooldown_duration = 1.0
+		arrow.add_cost("Stamina", 25.0)
+		arrow.events_on_activate = [StringName("Event.Demo.Attack.Ranged")]
+		var arrow_cue: Variant = ClassDB.instantiate("ASCueAnimation")
+		arrow_cue.cue_name = "Bow Release"
+		arrow_cue.cue_tag = StringName("Cue.Demo.Bow")
+		arrow_cue.node_name = StringName("CharacterSprite")
+		arrow_cue.animation_name = "bow_draw_shoot"
+		arrow.cues = [arrow_cue]
+		if not local_mode:
+			ability_component.unlock_ability_by_resource(arrow)
+		var katana: Variant = ClassDB.instantiate("ASAbility")
+		katana.ability_name = "Katana Crescent"
+		katana.ability_tag = StringName("Ability.Demo.KatanaCrescent")
+		katana.cooldown_duration = 1.15
+		katana.add_cost("Stamina", 18.0)
+		ability_component.register_node(StringName("CharacterSprite"), sprite)
+		var katana_cue: Variant = ClassDB.instantiate("ASCueAnimation")
+		katana_cue.cue_name = "Katana Crescent"
+		katana_cue.cue_tag = StringName("Cue.Demo.Katana")
+		katana_cue.node_name = StringName("CharacterSprite")
+		katana_cue.animation_name = "sword_attack"
+		katana.cues = [katana_cue]
+		var damage_effect: Variant = ClassDB.instantiate("ASEffect")
+		damage_effect.effect_name = "Arena Strike Damage"
+		damage_effect.effect_tag = StringName("Effect.Demo.Damage")
+		damage_effect.duration_policy = 0
+		damage_effect.add_modifier(StringName("Health"), 0, -12.0)
+		var arrow_damage: Variant = ClassDB.instantiate("ASEffect")
+		arrow_damage.effect_name = "Bow Shot Damage"
+		arrow_damage.effect_tag = StringName("Effect.Demo.Damage.Arrow")
+		arrow_damage.add_modifier(StringName("Health"), 0, -18.0)
+		var katana_damage: Variant = ClassDB.instantiate("ASEffect")
+		katana_damage.effect_name = "Katana Damage"
+		katana_damage.effect_tag = StringName("Effect.Demo.Damage.Katana")
+		katana_damage.add_modifier(StringName("Health"), 0, -20.0)
+		ability_component.ability_activated.connect(_on_ability_activated.bind(fighter_index))
+		ability_component.ability_failed.connect(_on_ability_failed.bind(fighter_index))
+		if local_mode and fighter_index > 0:
+			var bt_player := BTPlayer.new()
+			bt_player.name = "LimboAIBot"
+			bt_player.behavior_tree = BOT_BEHAVIOR.duplicate(true)
+			bt_player.agent_node = NodePath("..")
+			bt_player.set_scene_root_hint(self)
+			bt_player.active = fighter_index < DemoOnline.local_capacity
+			body.add_child(bt_player)
+
+		fighters.append(
+			{
+				"body": body,
+				"sprite": sprite,
+				"name_label": name_label,
+				"component": ability_component,
+				"attributes": attribute_set,
+				"strike": strike,
+				"arrow": arrow,
+				"katana": katana,
+				"damage_effect": damage_effect,
+				"arrow_damage": arrow_damage,
+				"katana_damage": katana_damage,
+				"team": (0 if fighter_index % 2 == 0 else 1) if local_mode and DemoOnline.local_capacity == 4 else -1,
+				"inventory": {"sword": true, "bow": false, "katana": false},
+				"health": 100.0,
+				"deaths": 0,
+				"respawns": 3,
+				"eliminated": false,
+				"bounds": data["bounds"],
+				"floor": data["floor"],
+				"is_attacking": false,
+				"regen_time": 0.0,
+				"last_animation": "idle",
+				"is_previewing": false,
+				"network_target": data["start"],
+				"network_data": {},
+			}
+		)
+		_play_animation(fighter_index, "idle")
+
+
+func _build_camera() -> void:
+	arena_camera = Camera2D.new()
+	arena_camera.name = "ArenaCamera"
+	arena_camera.zoom = Vector2(1.08, 1.08)
+	arena_camera.position_smoothing_enabled = true
+	arena_camera.position_smoothing_speed = 8.0
+	arena_camera.limit_left = 0
+	arena_camera.limit_right = 1280
+	arena_camera.limit_top = 0
+	arena_camera.limit_bottom = 720
+	add_child(arena_camera)
+	arena_camera.make_current()
+
+
+func _start_local_match() -> void:
+	local_elapsed = 0.0
+	local_countdown = 3.0
+	local_match_started = false
+	match_finished = false
+	var fighter_count := DemoOnline.local_capacity
+	var randomized_teams: Array[int] = [0, 0, 1, 1]
+	randomized_teams.shuffle()
+	var team_positions := {0: 0, 1: 0}
+	for index in range(fighters.size()):
+		var fighter: Dictionary = fighters[index]
+		var body: CharacterBody2D = fighter.body
+		body.visible = index < fighter_count
+		var collision := body.get_node("CollisionShape2D") as CollisionShape2D
+		collision.set_deferred("disabled", index >= fighter_count)
+		if index >= fighter_count:
+			continue
+		var team := randomized_teams[index] if fighter_count == 4 else index
+		fighter.team = team if fighter_count == 4 else -1
+		var team_slot := int(team_positions.get(team, 0))
+		team_positions[team] = team_slot + 1
+		if fighter_count == 4:
+			body.position = Vector2(250.0 + team_slot * 120.0, 450.0) if team == 0 else Vector2(910.0 + team_slot * 120.0, 450.0)
+		else:
+			var free_for_all_spawns: Array[Vector2] = [Vector2(220, 450), Vector2(1060, 450), Vector2(420, 450), Vector2(860, 450)]
+			body.position = free_for_all_spawns[index]
+		fighter.network_target = body.position
+		fighter.name_label.text = DemoOnline.local_player_name if index == 0 else "Bot %d" % index
+		fighter.name_label.add_theme_color_override(
+			"font_color", Color("80d5ff") if team == 0 else Color("ff9b8d") if fighter_count == 4 else Color("f3dfbd")
+		)
+		if index > 0:
+			body.set_meta("demo_inventory", fighter.inventory)
+	status_label.text = tr("DEMO_LOCAL_MATCH") % tr("DEMO_MODE_1V1" if fighter_count == 2 else "DEMO_MODE_2V2")
+	match_status_label.text = tr("DEMO_MATCH_COUNTDOWN") % 3
+	nakama_label.visible = false
+	hint_label.text = tr("DEMO_LOCAL_CONTROLS")
+	message_label.text = tr("DEMO_LOCAL_DROP_HINT")
+	selected_fighter = 0
+	_refresh_hud()
+
+
+func choose_bot_target(bot: CharacterBody2D) -> CharacterBody2D:
+	var bot_index := int(bot.get_meta("demo_player_index", -1))
+	if bot_index < 0 or bot_index >= fighters.size():
+		return null
+	var bot_data: Dictionary = fighters[bot_index]
+	var closest: CharacterBody2D
+	var closest_distance := INF
+	for index in range(mini(DemoOnline.local_capacity, fighters.size())):
+		if index == bot_index:
+			continue
+		var candidate: Dictionary = fighters[index]
+		if candidate.eliminated or (DemoOnline.local_capacity == 4 and candidate.team == bot_data.team):
+			continue
+		var candidate_body: CharacterBody2D = candidate.body
+		var distance := bot.global_position.distance_to(candidate_body.global_position)
+		if distance < closest_distance:
+			closest = candidate_body
+			closest_distance = distance
+	return closest
+
+
+func find_drop_height(world_x: float, _from_y: float) -> float:
+	var arena_id := str(DemoOnline.local_arena_id if local_mode else DemoOnline.latest_state.get("arenaId", "forest_ruins"))
+	var landing_height := 485.0
+	for platform: Array in ARENA_PLATFORM_DATA.get(arena_id, []):
+		if world_x >= float(platform[0]) and world_x <= float(platform[1]):
+			var platform_top := float(platform[2])
+			if platform_top < landing_height:
+				landing_height = platform_top
+	return landing_height - 28.0
+
+
+func _create_sprite_frames() -> SpriteFrames:
+	var frames := SpriteFrames.new()
+	if frames.has_animation("default"):
+		frames.remove_animation("default")
+	for entry: Dictionary in animation_catalog:
+		var animation_name: String = entry["name"]
+		var texture := load(entry["path"]) as Texture2D
+		if texture == null:
+			push_warning("Unable to load animation sheet: %s" % entry["path"])
+			continue
+		frames.add_animation(animation_name)
+		frames.set_animation_speed(animation_name, float(entry["fps"]))
+		frames.set_animation_loop(animation_name, bool(entry["loop"]))
+		var frame_width := int(entry["frame_width"])
+		var frame_height := int(entry["frame_height"])
+		for frame_index in range(int(entry["frame_count"])):
+			var atlas := AtlasTexture.new()
+			atlas.atlas = texture
+			atlas.region = Rect2(frame_index * frame_width, 0, frame_width, frame_height)
+			frames.add_frame(animation_name, atlas)
+	return frames
+
+
+func sprite_animation_offset(sprite: AnimatedSprite2D) -> void:
+	sprite.position.y = 22.0 - 48.0
+
+
+func _build_hud() -> void:
+	var canvas := CanvasLayer.new()
+	canvas.name = "DemoHUD"
+	add_child(canvas)
+	var panel := PanelContainer.new()
+	panel.position = Vector2(18, 16)
+	panel.custom_minimum_size = Vector2(510, 90)
+	canvas.add_child(panel)
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override("separation", 2)
+	panel.add_child(column)
+	status_label = Label.new()
+	status_label.text = tr("DEMO_ONLINE_TITLE")
+	status_label.add_theme_font_size_override("font_size", 19)
+	column.add_child(status_label)
+	hint_label = Label.new()
+	hint_label.add_theme_font_size_override("font_size", 14)
+	column.add_child(hint_label)
+	nakama_label = Label.new()
+	nakama_label.text = "Nakama: connecting to demo server…"
+	nakama_label.add_theme_color_override("font_color", Color("8fc8b2"))
+	column.add_child(nakama_label)
+	message_label = Label.new()
+	message_label.position = Vector2(18, 114)
+	message_label.add_theme_font_size_override("font_size", 16)
+	message_label.add_theme_color_override("font_color", Color("ffd27a"))
+	canvas.add_child(message_label)
+	match_status_label = Label.new()
+	match_status_label.position = Vector2(500, 20)
+	match_status_label.size = Vector2(280, 64)
+	match_status_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	match_status_label.add_theme_font_size_override("font_size", 17)
+	match_status_label.add_theme_color_override("font_color", Color("f6d88b"))
+	canvas.add_child(match_status_label)
+	for index in range(4):
+		var fighter_panel := PanelContainer.new()
+		fighter_panel.position = Vector2(18 if index in [0, 2] else 1012, 162 if index < 2 else 260)
+		fighter_panel.custom_minimum_size = Vector2(250, 92)
+		var panel_style := StyleBoxFlat.new()
+		panel_style.bg_color = Color(0.07, 0.11, 0.16, 0.9)
+		panel_style.border_color = Color("6b839a")
+		panel_style.set_border_width_all(1)
+		panel_style.set_corner_radius_all(10)
+		panel_style.content_margin_left = 12
+		panel_style.content_margin_right = 12
+		panel_style.content_margin_top = 8
+		panel_style.content_margin_bottom = 8
+		fighter_panel.add_theme_stylebox_override("panel", panel_style)
+		canvas.add_child(fighter_panel)
+		var stats_column := VBoxContainer.new()
+		stats_column.add_theme_constant_override("separation", 4)
+		fighter_panel.add_child(stats_column)
+		var player_label := Label.new()
+		player_label.add_theme_font_size_override("font_size", 14)
+		player_label.add_theme_color_override("font_color", Color("e5edf4"))
+		stats_column.add_child(player_label)
+		player_hud_labels.append(player_label)
+		var health_bar := ProgressBar.new()
+		health_bar.min_value = 0.0
+		health_bar.max_value = 100.0
+		health_bar.show_percentage = false
+		health_bar.custom_minimum_size.y = 12
+		var health_fill := StyleBoxFlat.new()
+		health_fill.bg_color = Color("cf665b")
+		health_bar.add_theme_stylebox_override("fill", health_fill)
+		stats_column.add_child(health_bar)
+		player_health_bars.append(health_bar)
+		var stamina_bar := ProgressBar.new()
+		stamina_bar.min_value = 0.0
+		stamina_bar.max_value = 100.0
+		stamina_bar.show_percentage = false
+		stamina_bar.custom_minimum_size.y = 9
+		var stamina_fill := StyleBoxFlat.new()
+		stamina_fill.bg_color = Color("e3ad63")
+		stamina_bar.add_theme_stylebox_override("fill", stamina_fill)
+		stats_column.add_child(stamina_bar)
+		player_stamina_bars.append(stamina_bar)
+	_build_result_overlay(canvas)
+	_refresh_hud()
+
+
+func _build_result_overlay(canvas: CanvasLayer) -> void:
+	result_panel = PanelContainer.new()
+	result_panel.position = Vector2(390, 245)
+	result_panel.custom_minimum_size = Vector2(500, 210)
+	result_panel.visible = false
+	canvas.add_child(result_panel)
+	var result_column := VBoxContainer.new()
+	result_column.alignment = BoxContainer.ALIGNMENT_CENTER
+	result_column.add_theme_constant_override("separation", 14)
+	result_panel.add_child(result_column)
+	result_label = Label.new()
+	result_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	result_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	result_label.add_theme_font_size_override("font_size", 24)
+	result_column.add_child(result_label)
+	var return_button := Button.new()
+	return_button.text = tr("DEMO_RETURN_TO_LOBBY")
+	return_button.pressed.connect(_return_to_lobby)
+	result_column.add_child(return_button)
+
+
+func _physics_process(delta: float) -> void:
+	if online_mode:
+		await _physics_process_online(delta)
+		return
+	if local_mode:
+		_physics_process_singleplayer(delta)
+		return
+	for fighter_index in range(fighters.size()):
+		var fighter: Dictionary = fighters[fighter_index]
+		var body: CharacterBody2D = fighter["body"]
+		if not body.is_on_floor():
+			body.velocity.y += GRAVITY * delta
+		if fighter_index == selected_fighter and not fighter["is_attacking"]:
+			var direction := Input.get_axis("move_left", "move_right")
+			body.velocity.x = direction * WALK_SPEED
+			if direction != 0.0:
+				fighter["is_previewing"] = false
+				fighter["sprite"].flip_h = direction < 0.0
+			if Input.is_action_just_pressed("jump") and body.is_on_floor():
+				fighter["is_previewing"] = false
+				body.velocity.y = JUMP_SPEED
+				_play_animation(fighter_index, "jump")
+			elif absf(direction) > 0.1:
+				_play_animation(fighter_index, "run")
+			elif body.is_on_floor() and not fighter["is_previewing"]:
+				_play_animation(fighter_index, "idle")
+		else:
+			body.velocity.x = move_toward(body.velocity.x, 0.0, WALK_SPEED * 5.0 * delta)
+		body.move_and_slide()
+		var bounds: Vector2 = fighter["bounds"]
+		body.position.x = clampf(body.position.x, bounds.x, bounds.y)
+		if body.is_on_floor() and body.position.y > float(fighter["floor"]) - 8.0 and not fighter["is_attacking"]:
+			if fighter["last_animation"] == "jump" or fighter["last_animation"] == "jump_new":
+				fighter["is_previewing"] = true
+				_play_animation(fighter_index, "land")
+		var attributes: Variant = fighter["attributes"]
+		fighter["regen_time"] = float(fighter["regen_time"]) + delta
+		if float(fighter["regen_time"]) >= 1.0:
+			fighter["regen_time"] = 0.0
+			var current_stamina := float(attributes.get_attribute_value("Stamina"))
+			if current_stamina < 100.0:
+				attributes.set_attribute_base_value("Stamina", minf(100.0, current_stamina + 8.0))
+	_refresh_hud()
+
+
+func _physics_process_singleplayer(delta: float) -> void:
+	if match_finished:
+		return
+	if not local_match_started:
+		local_countdown = maxf(0.0, local_countdown - delta)
+		match_status_label.text = tr("DEMO_MATCH_COUNTDOWN") % ceili(local_countdown)
+		if local_countdown <= 0.0:
+			local_match_started = true
+			message_label.text = tr("DEMO_LOCAL_DROP_HINT")
+		return
+	local_elapsed += delta
+	if local_elapsed >= 600.0:
+		_finish_singleplayer_match()
+		return
+	if local_elapsed >= next_drop_at:
+		_spawn_weapon_drop()
+		next_drop_at += randf_range(12.0, 18.0)
+	for fighter_index in range(DemoOnline.local_capacity):
+		var fighter: Dictionary = fighters[fighter_index]
+		if fighter.eliminated:
+			continue
+		var body: CharacterBody2D = fighter.body
+		var axis := 0.0
+		var jump := false
+		if fighter_index == 0:
+			axis = Input.get_axis("move_left", "move_right")
+			jump = Input.is_action_just_pressed("jump")
+			if axis != 0.0:
+				fighter.is_previewing = false
+				fighter.sprite.flip_h = axis < 0.0
+		else:
+			axis = float(body.get_meta("demo_bot_axis", 0.0))
+			if absf(axis) > 0.01:
+				fighter.sprite.flip_h = axis < 0.0
+			jump = bool(body.get_meta("demo_bot_jump", false))
+			body.set_meta("demo_bot_jump", false)
+			var bot_attack := str(body.get_meta("demo_bot_attack", ""))
+			if not bot_attack.is_empty():
+				body.set_meta("demo_bot_attack", "")
+				_activate_fighter_attack(fighter_index, bot_attack)
+		body.velocity.x = axis * WALK_SPEED
+		if jump and body.is_on_floor():
+			body.velocity.y = JUMP_SPEED
+			_play_animation(fighter_index, "jump")
+		if not body.is_on_floor():
+			body.velocity.y += GRAVITY * delta
+		body.move_and_slide()
+		body.position.x = clampf(body.position.x, 48.0, 1232.0)
+		if body.is_on_floor() and not fighter.is_attacking:
+			if absf(axis) > 0.1:
+				_play_animation(fighter_index, "run")
+			elif not fighter.is_previewing:
+				_play_animation(fighter_index, "idle")
+		fighter.regen_time = float(fighter.regen_time) + delta
+		if float(fighter.regen_time) >= 0.7:
+			fighter.regen_time = 0.0
+			var stamina_value := float(fighter.attributes.get_attribute_value("Stamina"))
+			if stamina_value < 100.0:
+				fighter.attributes.set_attribute_base_value("Stamina", minf(100.0, stamina_value + 7.0))
+	_update_local_camera(delta)
+	match_status_label.text = "%02d:%02d" % [int(maxf(0.0, 600.0 - local_elapsed)) / 60, int(maxf(0.0, 600.0 - local_elapsed)) % 60]
+	_refresh_local_hud()
+	_check_local_victory()
+
+
+func _update_local_camera(delta: float) -> void:
+	var min_x := INF
+	var max_x := -INF
+	var min_y := INF
+	var max_y := -INF
+	for index in range(DemoOnline.local_capacity):
+		var fighter: Dictionary = fighters[index]
+		if fighter.eliminated:
+			continue
+		var position: Vector2 = fighter.body.global_position
+		min_x = minf(min_x, position.x)
+		max_x = maxf(max_x, position.x)
+		min_y = minf(min_y, position.y)
+		max_y = maxf(max_y, position.y)
+	if min_x == INF:
+		return
+	var horizontal_span := max_x - min_x
+	var target_zoom := clampf(1280.0 / (horizontal_span + 340.0), 0.78, 1.0)
+	var target_position := Vector2((min_x + max_x) * 0.5, clampf((min_y + max_y) * 0.5, 300.0, 420.0))
+	arena_camera.position = arena_camera.position.lerp(target_position, minf(delta * 5.0, 1.0))
+	arena_camera.zoom = arena_camera.zoom.lerp(Vector2.ONE * target_zoom, minf(delta * 2.0, 1.0))
+
+
+func _spawn_weapon_drop() -> void:
+	var item := PICKUP_SCENE.instantiate() as Area2D
+	item.position = Vector2(randf_range(100.0, 1180.0), 90.0)
+	item.weapon_id = "bow" if randi() % 2 == 0 else "katana"
+	item.display_name = tr("DEMO_WEAPON_BOW") if item.weapon_id == "bow" else tr("DEMO_WEAPON_KATANA")
+	item.collected.connect(_on_weapon_collected)
+	add_child(item)
+	message_label.text = tr("DEMO_WEAPON_DROP") % item.display_name
+
+
+func _on_weapon_collected(weapon_id: String, fighter_index: int) -> void:
+	if fighter_index < 0 or fighter_index >= fighters.size():
+		fighter_index = 0
+	var fighter: Dictionary = fighters[fighter_index]
+	if fighter.inventory.get(weapon_id, false):
+		return
+	fighter.inventory[weapon_id] = true
+	fighter.body.set_meta("demo_inventory", fighter.inventory)
+	if weapon_id == "bow":
+		fighter.component.unlock_ability_by_resource(fighter.arrow)
+	else:
+		fighter.component.unlock_ability_by_resource(fighter.katana)
+	message_label.text = tr("DEMO_WEAPON_COLLECTED") % (tr("DEMO_WEAPON_BOW") if weapon_id == "bow" else tr("DEMO_WEAPON_KATANA"))
+	_refresh_local_hud()
+
+
+func _check_local_victory() -> void:
+	var living_teams := {}
+	for index in range(DemoOnline.local_capacity):
+		var fighter: Dictionary = fighters[index]
+		if not fighter.eliminated:
+			living_teams[fighter.team if DemoOnline.local_capacity == 4 else index] = true
+	if DemoOnline.local_capacity == 2 and living_teams.size() <= 1:
+		_finish_singleplayer_match()
+	elif DemoOnline.local_capacity == 4:
+		var living_team_count := 0
+		for team in [0, 1]:
+			var team_alive := false
+			for index in range(DemoOnline.local_capacity):
+				if fighters[index].team == team and not fighters[index].eliminated:
+					team_alive = true
+			if team_alive:
+				living_team_count += 1
+		if living_team_count <= 1:
+			_finish_singleplayer_match()
+
+
+func _finish_singleplayer_match() -> void:
+	if match_finished:
+		return
+	match_finished = true
+	var winner := "draw"
+	if DemoOnline.local_capacity == 2:
+		var local: Dictionary = fighters[0]
+		var bot: Dictionary = fighters[1]
+		if local.eliminated != bot.eliminated:
+			winner = "bot" if local.eliminated else "player"
+		elif local.deaths != bot.deaths:
+			winner = "player" if local.deaths < bot.deaths else "bot"
+	elif local_elapsed < 600.0:
+		var player_team: int = int(fighters[0]["team"])
+		var player_team_alive := false
+		var bot_team_alive := false
+		for fighter_index in range(DemoOnline.local_capacity):
+			var fighter: Dictionary = fighters[fighter_index]
+			if not fighter.eliminated:
+				if fighter.team == player_team:
+					player_team_alive = true
+				else:
+					bot_team_alive = true
+		if player_team_alive != bot_team_alive:
+			winner = "player_team" if player_team_alive else "bot_team"
+	else:
+		var team_deaths := [0, 0]
+		var team_lives := [0, 0]
+		for fighter_index in range(DemoOnline.local_capacity):
+			var fighter: Dictionary = fighters[fighter_index]
+			team_deaths[fighter.team] += int(fighter.deaths)
+			team_lives[fighter.team] += int(fighter.respawns) + (0 if fighter.eliminated else 1)
+		var player_team := int(fighters[0].team)
+		var opponent_team := 1 - player_team
+		if team_deaths[player_team] != team_deaths[opponent_team]:
+			winner = "player_team" if team_deaths[player_team] < team_deaths[opponent_team] else "bot_team"
+		elif team_lives[player_team] != team_lives[opponent_team]:
+			winner = "player_team" if team_lives[player_team] > team_lives[opponent_team] else "bot_team"
+	var player_won := winner == "player" or winner == "player_team"
+	var result_lines: PackedStringArray = [tr("DEMO_MATCH_RESULT") % tr("DEMO_VICTORY" if player_won else "DEMO_DEFEAT" if winner != "draw" else "DEMO_DRAW")]
+	for fighter_index in range(DemoOnline.local_capacity):
+		var fighter: Dictionary = fighters[fighter_index]
+		result_lines.append(tr("DEMO_RESULT_PLAYER") % [fighter.name_label.text, fighter.deaths, fighter.respawns])
+	result_label.text = "\n".join(result_lines)
+	result_panel.visible = true
+	DemoOnline.record_singleplayer_result({
+		"winner": winner,
+		"won": player_won,
+		"arena": DemoOnline.local_arena_id,
+		"duration_seconds": mini(600, int(local_elapsed)),
+		"deaths": fighters[0].deaths,
+		"respawns": fighters[0].respawns,
+		"played_at": Time.get_datetime_string_from_system(true),
+		"mode": "1v1" if DemoOnline.local_capacity == 2 else "2v2",
+	})
+
+
+func _refresh_local_hud() -> void:
+	for index in range(mini(DemoOnline.local_capacity, fighters.size())):
+		var fighter: Dictionary = fighters[index]
+		var team_name := tr("DEMO_TEAM_ONE") if fighter.team == 0 else tr("DEMO_TEAM_TWO") if fighter.team == 1 else ""
+		var inventory_names := PackedStringArray([tr("DEMO_WEAPON_SWORD")])
+		if fighter.inventory.get("bow", false):
+			inventory_names.append(tr("DEMO_WEAPON_BOW"))
+		if fighter.inventory.get("katana", false):
+			inventory_names.append(tr("DEMO_WEAPON_KATANA"))
+		player_hud_labels[index].get_parent().get_parent().visible = true
+		player_hud_labels[index].text = tr("DEMO_LOCAL_FIGHTER_HUD") % [team_name, fighter.name_label.text, fighter.health, fighter.attributes.get_attribute_value("Stamina"), fighter.respawns, ", ".join(inventory_names)]
+		player_health_bars[index].value = fighter.attributes.get_attribute_value("Health")
+		player_stamina_bars[index].value = fighter.attributes.get_attribute_value("Stamina")
+	for index in range(DemoOnline.local_capacity, player_hud_labels.size()):
+		player_hud_labels[index].get_parent().get_parent().visible = false
+
+
+func _physics_process_online(delta: float) -> void:
+	if fighters.is_empty():
+		return
+	input_send_elapsed += delta
+	var axis := Input.get_axis("move_left", "move_right")
+	if input_send_elapsed >= 0.1:
+		input_send_elapsed = 0.0
+		await DemoOnline.send_input(axis, Input.is_action_just_pressed("jump"))
+	for fighter: Dictionary in fighters:
+		var body: CharacterBody2D = fighter["body"]
+		if body.visible:
+			body.position = body.position.lerp(fighter["network_target"], minf(delta * 12.0, 1.0))
+			if fighter["network_data"].get("userId") == DemoOnline.session.user_id:
+				arena_camera.position = arena_camera.position.lerp(body.position, minf(delta * 8.0, 1.0))
+	_refresh_hud()
+
+
+func _on_network_state(state: Dictionary) -> void:
+	var players: Array = state.get("players", [])
+	var local_user_id := str(DemoOnline.session.user_id) if DemoOnline.session != null else ""
+	if state.get("phase") == "finished":
+		var result_lines: PackedStringArray = [tr("DEMO_MATCH_RESULT") % _winner_name(state)]
+		for player: Dictionary in players:
+			result_lines.append(
+				tr("DEMO_RESULT_PLAYER") % [
+					player.get("username", "Player"), player.get("deaths", 0), player.get("respawns", 0)
+				]
+			)
+		result_label.text = "\n".join(result_lines)
+		result_panel.visible = true
+	else:
+		result_panel.visible = false
+	for fighter_index in range(fighters.size()):
+		var fighter: Dictionary = fighters[fighter_index]
+		var body: CharacterBody2D = fighter["body"]
+		body.visible = fighter_index < players.size()
+		if not body.visible:
+			continue
+		var player: Dictionary = players[fighter_index]
+		var old_position: Vector2 = fighter["network_target"]
+		fighter["network_target"] = Vector2(float(player.get("x", 160.0)), 600.0 + float(player.get("y", 0.0)))
+		var player_name := str(player.get("username", "Player %d" % (fighter_index + 1)))
+		var team := int(player.get("team", -1))
+		if team >= 0:
+			var team_name := tr("DEMO_TEAM_ONE") if team == 0 else tr("DEMO_TEAM_TWO")
+			fighter["name_label"].text = "%s  •  %s" % [team_name, player_name]
+			fighter["name_label"].add_theme_color_override("font_color", Color("80d5ff") if team == 0 else Color("ff9b8d"))
+		else:
+			fighter["name_label"].text = player_name
+		fighter["network_data"] = player
+		if str(player.get("userId", "")) == local_user_id:
+			selected_fighter = fighter_index
+			var attributes: Variant = fighter["attributes"]
+			attributes.set_attribute_base_value("Stamina", float(player.get("stamina", 100)))
+		body.modulate = Color(0.45, 0.45, 0.45, 0.65) if player.get("eliminated", false) else Color.WHITE
+		if player.get("eliminated", false):
+			_play_animation(fighter_index, "death")
+		elif not fighter["last_animation"].begins_with("punch") and not fighter["last_animation"].begins_with("bow"):
+			if float(player.get("y", 0.0)) < -12.0:
+				_play_animation(fighter_index, "jump")
+			elif absf(float(player.get("x", 0.0)) - old_position.x) > 1.0:
+				_play_animation(fighter_index, "run")
+			else:
+				_play_animation(fighter_index, "idle")
+		var stat_label := player_hud_labels[fighter_index]
+		stat_label.text = tr("DEMO_FIGHTER_HUD") % [player.get("username", "Player"), player.get("health", 0), player.get("stamina", 0), player.get("respawns", 0)]
+		player_health_bars[fighter_index].value = float(player.get("health", 0))
+		player_stamina_bars[fighter_index].value = float(player.get("stamina", 0))
+		stat_label.get_parent().get_parent().visible = true
+	for fighter_index in range(players.size(), player_hud_labels.size()):
+		player_hud_labels[fighter_index].get_parent().get_parent().visible = false
+	var seconds_left := int(state.get("remainingTicks", 0)) / 10
+	if state.get("phase") == "countdown":
+		var count := ceili(float(state.get("countdownTicks", 0)) / 10.0)
+		match_status_label.text = "%s\n%02d:%02d" % [tr("DEMO_MATCH_COUNTDOWN") % count, seconds_left / 60, seconds_left % 60]
+	else:
+		match_status_label.text = "%02d:%02d" % [seconds_left / 60, seconds_left % 60]
+	_refresh_hud()
+
+
+func _winner_name(state: Dictionary) -> String:
+	var winner := str(state.get("winner", ""))
+	if winner == "team_0":
+		return tr("DEMO_TEAM_ONE")
+	if winner == "team_1":
+		return tr("DEMO_TEAM_TWO")
+	if winner.is_empty() or winner == "draw":
+		return tr("DEMO_DRAW")
+	for player: Dictionary in state.get("players", []):
+		if str(player.get("userId", "")) == winner:
+			return str(player.get("username", winner))
+	return winner
+
+
+func _return_to_lobby() -> void:
+	DemoOnline.returning_from_singleplayer = DemoOnline.local_mode
+	await DemoOnline.leave_room()
+	DemoOnline.latest_state = {}
+	DemoOnline.local_mode = false
+	GlobalEvents.scene_pop_requested.emit()
+
+
+func _on_network_notice(notice: Dictionary) -> void:
+	if notice.get("kind") == "attack":
+		for fighter_index in range(fighters.size()):
+			var player: Dictionary = fighters[fighter_index].get("network_data", {})
+			if player.get("userId") == notice.get("userId"):
+				var attack_animation := "bow_draw_shoot" if notice.get("attack") == "arrow" else ATTACK_ANIMATION
+				_play_animation(fighter_index, attack_animation)
+				break
+
+
+func _unhandled_key_input(event: InputEvent) -> void:
+	if not event is InputEventKey or not event.pressed or event.echo:
+		return
+	if online_mode:
+		if event.keycode == KEY_F:
+			_activate_strike()
+		elif event.keycode == KEY_E:
+			_activate_arrow()
+		return
+	if local_mode:
+		if event.keycode == KEY_F:
+			_activate_strike()
+		elif event.keycode == KEY_E:
+			_activate_arrow()
+		elif event.keycode == KEY_Q:
+			_activate_katana()
+		return
+	if event.keycode >= KEY_1 and event.keycode <= KEY_4:
+		selected_fighter = event.keycode - KEY_1
+		message_label.text = "Selected %s" % FIGHTERS[selected_fighter]["name"]
+		_refresh_hud()
+	elif event.keycode == KEY_F:
+		_activate_strike()
+	elif event.keycode == KEY_E:
+		_preview_animation(1)
+	elif event.keycode == KEY_Q:
+		_preview_animation(-1)
+
+
+func _activate_strike() -> void:
+	if fighters.is_empty():
+		return
+	if local_mode and not local_match_started:
+		return
+	if online_mode:
+		var fighter: Dictionary = fighters[selected_fighter]
+		if fighter["component"].try_activate_ability_by_resource(fighter["strike"]):
+			await DemoOnline.send_input(Input.get_axis("move_left", "move_right"), false, "strike")
+		return
+	_activate_fighter_attack(selected_fighter, "strike")
+
+
+func _activate_arrow() -> void:
+	if fighters.is_empty():
+		return
+	if local_mode and not local_match_started:
+		return
+	var fighter: Dictionary = fighters[selected_fighter]
+	if local_mode and not fighter.inventory.get("bow", false):
+		message_label.text = tr("DEMO_WEAPON_REQUIRED") % tr("DEMO_WEAPON_BOW")
+		return
+	if online_mode:
+		if fighter["component"].try_activate_ability_by_resource(fighter["arrow"]):
+			await DemoOnline.send_input(Input.get_axis("move_left", "move_right"), false, "arrow")
+	else:
+		_activate_fighter_attack(selected_fighter, "arrow")
+
+
+func _activate_katana() -> void:
+	if not local_mode or fighters.is_empty():
+		return
+	if not local_match_started:
+		return
+	var fighter: Dictionary = fighters[selected_fighter]
+	if not fighter.inventory.get("katana", false):
+		message_label.text = tr("DEMO_WEAPON_REQUIRED") % tr("DEMO_WEAPON_KATANA")
+		return
+	_activate_fighter_attack(selected_fighter, "katana")
+
+
+func _activate_fighter_attack(fighter_index: int, attack_kind: String) -> void:
+	if fighter_index < 0 or fighter_index >= fighters.size():
+		return
+	var fighter: Dictionary = fighters[fighter_index]
+	var resource: Variant = fighter.strike if attack_kind == "strike" else fighter.arrow if attack_kind == "arrow" else fighter.katana
+	fighter.pending_attack = attack_kind
+	if not fighter.component.try_activate_ability_by_resource(resource):
+		fighter.pending_attack = ""
+		if fighter_index == 0:
+			message_label.text = tr("DEMO_ABILITY_UNAVAILABLE")
+
+
+func _apply_local_attack(attacker_index: int, attack_kind: String) -> void:
+	var attacker: Dictionary = fighters[attacker_index]
+	var attacker_body: CharacterBody2D = attacker.body
+	var max_range := 420.0 if attack_kind == "arrow" else 90.0 if attack_kind == "strike" else 115.0
+	var candidates: Array[Dictionary] = []
+	for target_index in range(DemoOnline.local_capacity):
+		if target_index == attacker_index:
+			continue
+		var target: Dictionary = fighters[target_index]
+		if target.eliminated or (DemoOnline.local_capacity == 4 and target.team == attacker.team):
+			continue
+		var target_body: CharacterBody2D = target.body
+		if Time.get_ticks_msec() < int(target_body.get_meta("demo_invulnerable_until", 0)):
+			continue
+		if absf(target_body.position.x - attacker_body.position.x) > max_range:
+			continue
+		if attack_kind != "arrow" and absf(target_body.position.y - attacker_body.position.y) > 84.0:
+			continue
+		if attack_kind != "arrow" and attacker.sprite.flip_h != (target_body.position.x < attacker_body.position.x):
+			continue
+		candidates.append(target)
+	if candidates.is_empty():
+		return
+	candidates.sort_custom(func(left: Dictionary, right: Dictionary) -> bool:
+		return attacker_body.position.distance_to(left.body.position) < attacker_body.position.distance_to(right.body.position)
+	)
+	var target: Dictionary = candidates[0]
+	var effect: Variant = attacker.damage_effect if attack_kind == "strike" else attacker.arrow_damage if attack_kind == "arrow" else attacker.katana_damage
+	target.component.apply_effect_by_resource(effect)
+	target.health = maxf(0.0, float(target.attributes.get_attribute_value("Health")))
+	if target.health <= 0.0:
+		_register_local_death(target)
+	message_label.text = tr("DEMO_HIT_CONFIRMED") % target.name_label.text
+
+
+func _register_local_death(fighter: Dictionary) -> void:
+	fighter.deaths += 1
+	if fighter.respawns > 0:
+		fighter.respawns -= 1
+		fighter.health = 100.0
+		fighter.attributes.set_attribute_base_value("Health", 100.0)
+		var side_x := 300.0 if fighter.team == 0 else 980.0
+		fighter.body.position = Vector2(side_x, 450.0)
+		fighter.body.velocity = Vector2.ZERO
+		fighter.is_attacking = false
+		fighter.is_previewing = false
+		fighter.body.visible = true
+		fighter.body.set_meta("demo_invulnerable_until", Time.get_ticks_msec() + 1600)
+		message_label.text = tr("DEMO_PLAYER_RESPAWNED") % [fighter.name_label.text, fighter.respawns]
+	else:
+		fighter.eliminated = true
+		fighter.body.visible = false
+		(fighter.body.get_node("CollisionShape2D") as CollisionShape2D).set_deferred("disabled", true)
+		message_label.text = tr("DEMO_PLAYER_ELIMINATED") % fighter.name_label.text
+		return
+	(fighter.body.get_node("CollisionShape2D") as CollisionShape2D).set_deferred("disabled", false)
+
+
+func _preview_animation(direction: int) -> void:
+	if animation_names.is_empty():
+		return
+	preview_animation_index = posmod(preview_animation_index + direction, animation_names.size())
+	fighters[selected_fighter]["is_previewing"] = true
+	_play_animation(selected_fighter, animation_names[preview_animation_index])
+	message_label.text = "Animation %d/%d: %s" % [preview_animation_index + 1, animation_names.size(), animation_names[preview_animation_index]]
+
+
+func _play_animation(fighter_index: int, animation_name: String) -> void:
+	if fighter_index >= fighters.size():
+		return
+	var sprite: AnimatedSprite2D = fighters[fighter_index]["sprite"]
+	if not sprite.sprite_frames.has_animation(animation_name):
+		return
+	if sprite.animation == animation_name and sprite.is_playing():
+		return
+	for entry: Dictionary in animation_catalog:
+		if entry["name"] == animation_name:
+			sprite.position.y = 22.0 - float(entry["frame_height"])
+			break
+	sprite.play(animation_name)
+	fighters[fighter_index]["last_animation"] = animation_name
+
+
+func _on_animation_finished(fighter_index: int) -> void:
+	if fighter_index >= fighters.size():
+		return
+	fighters[fighter_index]["is_attacking"] = false
+	fighters[fighter_index]["is_previewing"] = false
+	if fighter_index == selected_fighter:
+		_play_animation(fighter_index, "idle")
+
+
+func _on_ability_activated(_spec: Object, fighter_index: int) -> void:
+	if fighter_index >= fighters.size():
+		return
+	fighters[fighter_index]["is_attacking"] = true
+	fighters[fighter_index]["is_previewing"] = false
+	var attack_kind := str(fighters[fighter_index].get("pending_attack", "strike"))
+	fighters[fighter_index].pending_attack = ""
+	var animation := "bow_draw_shoot" if attack_kind == "arrow" else "sword_attack" if attack_kind == "katana" else ATTACK_ANIMATION
+	_play_animation(fighter_index, animation)
+	if local_mode:
+		_apply_local_attack(fighter_index, attack_kind)
+	message_label.text = tr("DEMO_ABILITY_USED") % [fighters[fighter_index].name_label.text, attack_kind]
+
+
+func _on_ability_failed(ability_name: StringName, reason: String, fighter_index: int) -> void:
+	if fighter_index == selected_fighter:
+		message_label.text = "%s: %s" % [ability_name, reason]
+
+
+func _refresh_hud() -> void:
+	if status_label == null or hint_label == null:
+		return
+	var stamina_text := ""
+	if selected_fighter < fighters.size():
+		var current_stamina := float(fighters[selected_fighter]["attributes"].get_attribute_value("Stamina"))
+		stamina_text = "  •  Stamina %.0f/100" % current_stamina
+	var selected_name: String = fighters[selected_fighter]["name_label"].text if online_mode and selected_fighter < fighters.size() else FIGHTERS[selected_fighter]["name"]
+	status_label.text = tr("DEMO_FIGHTER_TITLE") % [selected_name, stamina_text]
+	hint_label.text = tr("DEMO_CONTROLS")
+
+
+func _connect_to_nakama() -> void:
+	_connect_to_nakama_async()
+
+
+func _connect_to_nakama_async() -> void:
+	var host := str(ProjectSettings.get_setting("nakama/host", "127.0.0.1"))
+	var port := int(ProjectSettings.get_setting("nakama/port", 7350))
+	var scheme := str(ProjectSettings.get_setting("nakama/scheme", "http"))
+	var server_key := str(ProjectSettings.get_setting("nakama/server_key", "defaultkey"))
+	var client: Variant = Nakama.create_client(server_key, host, port, scheme)
+	var session: Variant = await client.authenticate_device_async(_get_device_id(), "AbilitySystem Player", true)
+	if session.is_exception():
+		nakama_label.text = "Nakama: offline — %s:%d" % [host, port]
+		message_label.text = "Start the Nakama demo server to enable the connection status check."
+		return
+	nakama_label.text = "Nakama: authenticated as one player — checking server RPC…"
+	var rpc_result: Variant = await client.rpc_async(session, "demo_server_status", {})
+	if rpc_result.is_exception():
+		nakama_label.text = "Nakama: authenticated; status RPC failed."
+		return
+	var payload: Variant = JSON.parse_string(rpc_result.payload)
+	var service_name := "Nakama server"
+	if payload is Dictionary:
+		service_name = str(payload.get("service", service_name))
+	nakama_label.text = "Nakama: connected • one authenticated player controls four fighters • %s" % service_name
+
+
+func _get_device_id() -> String:
+	if FileAccess.file_exists(DEVICE_ID_PATH):
+		var existing := FileAccess.get_file_as_string(DEVICE_ID_PATH).strip_edges()
+		if not existing.is_empty():
+			return existing
+	var device_id := "%s-%s-%s" % [OS.get_unique_id().sha256_text().substr(0, 24), Time.get_ticks_usec(), randi()]
+	var file := FileAccess.open(DEVICE_ID_PATH, FileAccess.WRITE)
+	if file != null:
+		file.store_string(device_id)
+	return device_id

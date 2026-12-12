@@ -1,0 +1,38 @@
+services:
+  postgres:
+    image: postgres:16.16-alpine3.25
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: nakama
+      POSTGRES_USER: nakama
+      POSTGRES_PASSWORD: ${NAKAMA_DB_PASSWORD:?Set NAKAMA_DB_PASSWORD in server/.env}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U nakama -d nakama"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  nakama:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: ability-system-nakama:local
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    entrypoint: ["/bin/sh", "-ec"]
+    command:
+      - >-
+        /nakama/nakama migrate up --database.address nakama:${NAKAMA_DB_PASSWORD}@postgres:5432/nakama?sslmode=disable
+        && exec /nakama/nakama --name ability-demo --database.address nakama:${NAKAMA_DB_PASSWORD}@postgres:5432/nakama?sslmode=disable
+        --logger.level INFO --runtime.path /nakama/data/modules
+        --socket.server_key ${NAKAMA_SERVER_KEY:-defaultkey}
+    ports:
+      - "${NAKAMA_BIND_ADDRESS:-127.0.0.1}:7350:7350"
+      - "${NAKAMA_CONSOLE_BIND_ADDRESS:-127.0.0.1}:7351:7351"
+
+volumes:
+  postgres_data:

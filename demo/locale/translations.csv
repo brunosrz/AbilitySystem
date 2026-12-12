@@ -1,0 +1,353 @@
+keys,en,pt_BR
+COACH_MARK_INVENTORY_MESSAGE,Press E or Select to open your inventory.,Pressione E ou Select para abrir seu inventário.
+COACH_MARK_INVENTORY_TITLE,Inventory,Inventário
+COACH_MARK_MOVEMENT_MESSAGE,Use WASD or the Left Analog Stick to move.,Use WASD ou o Analógico Esquerdo para se mover.
+COACH_MARK_MOVEMENT_TITLE,Movement,Movimento
+COACH_MARK_NEXT_BUTTON,Next,Próximo
+COACH_MARK_PAUSE_MESSAGE,Press ESC or Start to pause the game and access menus.,Pressione ESC ou Start para pausar o jogo e acessar os menus.
+COACH_MARK_PAUSE_TITLE,Pause Game,Pausar Jogo
+COACH_MARK_SKIP_BUTTON,Skip Tutorial,Pular Tutorial
+COACH_MARK_WELCOME_MESSAGE,Welcome to the game! Let's learn the basics.,Bem-vindo ao jogo! Vamos aprender o básico.
+COACH_MARK_WELCOME_TITLE,Welcome!,Bem-vindo!
+DEBUG_CONSOLE_READY,Debug Console ready. Press 'P' to toggle.,Console de Depuração pronto. Pressione 'P' para alternar.
+DEBUG_CORES,  Cores: {cores},  Núcleos: {cores}
+DEBUG_CURRENT_SCENE,  Current Scene: {scene},  Cena Atual: {scene}
+DEBUG_DISPLAY_SECTION,[b]Display[/b],[b]Display[/b]
+DEBUG_GAME_SECTION,[b]Game[/b],[b]Jogo[/b]
+DEBUG_GAME_STATE,  State: {state},  Estado: {state}
+DEBUG_GAME_VERSION,  Game Version: ,  Versão do Jogo:
+DEBUG_LAST_SAVE,  Last Save: N/A,  Último Save: N/A
+DEBUG_LOG_TITLE,Global Events Log,Log de Eventos Globais
+DEBUG_MONITOR,  Monitor: {monitor},  Monitor: {monitor}
+DEBUG_MONITOR_INFO,Monitor {id}: {size} @ {hz}Hz,Monitor {id}: {size} @ {hz}Hz
+DEBUG_OS,  OS: {os},  SO: {os}
+DEBUG_PROCESSOR,  Processor: {processor},  Processador: {processor}
+DEBUG_RAM,  RAM: {ram},  RAM: {ram}
+DEBUG_SIGNAL_RECEIVED,Signal '{signal}' received,Sinal '{signal}' recebido
+DEBUG_SYSTEM_SECTION,[b]System[/b],[b]Sistema[/b]
+DEBUG_VIDEO_ADAPTER,  Video Adapter: {adapter},  Adaptador de Vídeo: {adapter}
+DEBUG_VIDEO_DRIVER,  Video Driver: {driver},  Driver de Vídeo: {driver}
+DEBUG_VIDEO_RENDERER,  Video Renderer: {renderer},  Renderizador de Vídeo: {renderer}
+DEBUG_WITH_ARGS, with arguments: {{args}}, com argumentos: {{args}}
+ENEMY_DUMMY_DESC,A stationary target for practice.,Um alvo estacionário para prática.
+ENEMY_DUMMY_NAME,Training Dummy,Boneco de Treino
+ENEMY_HUNTER_DESC,An agile enemy that actively pursues the player.,Um inimigo ágil que persegue ativamente o jogador.
+ENEMY_HUNTER_NAME,Hunter,Caçador
+ENEMY_PATROL_BOT_DESC,A robot that patrols a fixed path.,Um robô que patrulha um caminho fixo.
+ENEMY_PATROL_BOT_NAME,Patrol Bot,Robô Patrulha
+INPUT_ATTACK_NAME,Attack,Atacar
+INPUT_CROUCH_NAME,Crouch,Abaixar
+INPUT_INVENTORY_NAME,Inventory,Inventário
+INPUT_JUMP_NAME,Jump,Pular
+INPUT_MOVE_DOWN_NAME,Move Down,Mover Baixo
+INPUT_MOVE_LEFT_NAME,Move Left,Mover Esquerda
+INPUT_MOVE_RIGHT_NAME,Move Right,Mover Direita
+INPUT_MOVE_UP_NAME,Move Up,Mover Cima
+INPUT_PAUSE_NAME,Pause,Pausar
+INPUT_RELOAD_NAME,Reload,Recarregar
+INPUT_SPECIAL_NAME,Special Ability,Habilidade Especial
+INPUT_SPRINT_NAME,Sprint,Correr
+INPUT_TOGGLE_CONSOLE_NAME,Toggle Console,Alternar Console
+ITEM_DAMAGE_BOOST_DESC,Temporarily increases your attack damage.,Aumenta temporariamente o seu dano de ataque.
+ITEM_DAMAGE_BOOST_NAME,Damage Boost Potion,Poção de Aumento de Dano
+ITEM_GENERIC_DESC,A placeholder item.,Um item de preenchimento.
+ITEM_GENERIC_NAME,Generic Item,Item Genérico
+ITEM_HEALING_POTION_DESC,Restores a portion of your health.,Restaura uma porção da sua vida.
+ITEM_HEALING_POTION_NAME,Healing Potion,Poção de Cura
+POPOVER_CONFIRM_USE_ITEM_MESSAGE,Are you sure you want to use this item?,Tem certeza que deseja usar este item?
+POPOVER_CONFIRM_USE_ITEM_TITLE,Confirm Use,Confirmar Uso
+POPOVER_NO,No,Não
+POPOVER_YES,Yes,Sim
+TOAST_ERROR_LOAD_FAILED_MESSAGE,Failed to load game progress.,Falha ao carregar o progresso do jogo.
+TOAST_ERROR_SAVE_FAILED_MESSAGE,Failed to save game progress.,Falha ao salvar o progresso do jogo.
+TOAST_ERROR_SAVE_FAILED_TITLE,Save Failed,Falha ao Salvar
+TOAST_ITEM_COLLECTED_MESSAGE,You picked up an item!,Você pegou um item!
+TOAST_ITEM_COLLECTED_TITLE,Item Collected,Item Coletado
+TOAST_ITEM_EQUIPPED_MESSAGE,Item equipped: {item_name}!,Item equipado: {item_name}!
+TOAST_ITEM_USED_MESSAGE,Item used: {item_name}!,Item usado: {item_name}!
+TOAST_LOAD_SUCCESS_MESSAGE,Game loaded successfully!,Jogo carregado com sucesso!
+TOAST_SETTINGS_SAVED_MESSAGE,Your game settings have been saved.,Suas configurações de jogo foram salvas.
+TOAST_SETTINGS_SAVED_TITLE,Settings Saved,Configurações Salvas
+TOOLTIP_ASPECT_RATIO_DESC,"Adjusts the screen aspect ratio (e.g., 16:9, 4:3).","Ajusta a proporção da tela (ex: 16:9, 4:3)."
+TOOLTIP_ASPECT_RATIO_TITLE,Aspect Ratio,Proporção da Tela
+TOOLTIP_BRIGHTNESS_DESC,Adjusts the overall luminosity of the game.,Ajusta a luminosidade geral do jogo.
+TOOLTIP_BRIGHTNESS_TITLE,Brightness,Brilho
+TOOLTIP_COLORBLIND_MODE_DESC,"Applies a color filter for colorblindness (Protanopia, Deuteranopia, Tritanopia).","Aplica um filtro de cor para daltonismo (Protanopia, Deuteranopia, Tritanopia)."
+TOOLTIP_COLORBLIND_MODE_TITLE,Colorblind Mode,Modo Daltônico
+TOOLTIP_CONTRAST_DESC,Adjusts the difference between light and dark areas.,Ajusta a diferença entre áreas claras e escuras.
+TOOLTIP_CONTRAST_TITLE,Contrast,Contraste
+TOOLTIP_DYNAMIC_RENDER_SCALE_DESC,Dynamically adjusts rendering resolution for better performance.,Ajusta dinamicamente a resolução de renderização para melhor desempenho.
+TOOLTIP_DYNAMIC_RENDER_SCALE_TITLE,Dynamic Render Scale,Escala de Renderização Dinâmica
+TOOLTIP_EFFECTS_QUALITY_DESC,Defines the visual quality of special effects.,Define a qualidade visual dos efeitos especiais.
+TOOLTIP_EFFECTS_QUALITY_TITLE,Effects Quality,Qualidade dos Efeitos
+TOOLTIP_FRAME_RATE_LIMIT_DESC,Sets the maximum frames per second the game will render.,Define o máximo de quadros por segundo que o jogo irá renderizar.
+TOOLTIP_FRAME_RATE_LIMIT_TITLE,Frame Rate Limit,Limite de Taxa de Quadros
+TOOLTIP_GAMMA_CORRECTION_DESC,Adjusts the overall brightness and contrast of the game visuals.,Ajusta o brilho e contraste geral dos visuais do jogo.
+TOOLTIP_GAMMA_CORRECTION_TITLE,Gamma Correction,Correção Gama
+TOOLTIP_MASTER_VOLUME_DESC,Controls the overall game volume.,Controla o volume geral do jogo.
+TOOLTIP_MASTER_VOLUME_TITLE,Master Volume,Volume Geral
+TOOLTIP_MAX_FRAME_RATE_DESC,Sets the specific maximum frame rate when custom limit is enabled.,Define a taxa máxima de quadros específica quando o limite personalizado está ativado.
+TOOLTIP_MAX_FRAME_RATE_TITLE,Max Frame Rate,Taxa Máxima de Quadros
+TOOLTIP_MONITOR_DESC,Selects which monitor the game will run on.,Seleciona em qual monitor o jogo será executado.
+TOOLTIP_MONITOR_TITLE,Monitor Selection,Seleção de Monitor
+TOOLTIP_REDUCE_SCREEN_SHAKE_DESC,Reduces the intensity of screen shake effects.,Reduz a intensidade dos efeitos de tremor de tela.
+TOOLTIP_REDUCE_SCREEN_SHAKE_TITLE,Reduce Screen Shake,Reduzir Tremores de Tela
+TOOLTIP_RENDER_SCALE_DESC,Manually adjusts the internal rendering resolution.,Ajusta manualmente a resolução de renderização interna.
+TOOLTIP_RENDER_SCALE_TITLE,Render Scale,Escala de Renderização
+TOOLTIP_RESOLUTION_DESC,Sets the display resolution of the game.,Define a resolução da tela do jogo.
+TOOLTIP_RESOLUTION_TITLE,Resolution,Resolução
+TOOLTIP_SFX_VOLUME_DESC,Controls the volume of sound effects.,Controla o volume dos efeitos sonoros.
+TOOLTIP_SFX_VOLUME_TITLE,Sound Effects Volume,Volume dos Efeitos Sonoros
+TOOLTIP_SHADERS_QUALITY_DESC,Defines the visual quality of shaders.,Define a qualidade visual dos shaders.
+TOOLTIP_SHADERS_QUALITY_TITLE,Shaders Quality,Qualidade dos Shaders
+TOOLTIP_UI_SCALE_DESC,Adjusts the size of user interface elements.,Ajusta o tamanho dos elementos da interface do usuário.
+TOOLTIP_UI_SCALE_TITLE,UI Scale,Escala da UI
+TOOLTIP_UPSCALING_MODE_DESC,Selects the upscaling technology (FSR) to improve performance at a lower render resolution.,Seleciona a tecnologia de upscale (FSR) para melhorar o desempenho com uma resolução de renderização menor.
+TOOLTIP_UPSCALING_QUALITY_DESC,Sets how much the render resolution is reduced relative to the output resolution.,Define o quanto a resolução de renderização é reduzida em relação à resolução de saída.
+TOOLTIP_VSYNC_MODE_DESC,Synchronizes frames with your monitor's refresh rate to prevent 'screen tearing'.,Sincroniza os quadros com a taxa de atualização do seu monitor para evitar 'screen tearing'.
+TOOLTIP_VSYNC_MODE_TITLE,VSync Mode,Modo VSync
+TOOLTIP_WINDOW_MODE_DESC,"Changes how the game window is displayed (Windowed, Fullscreen, Borderless).","Altera como a janela do jogo é exibida (Janela, Tela Cheia, Sem Bordas)."
+TOOLTIP_WINDOW_MODE_TITLE,Window Mode,Modo de Janela
+UI_AMMO,Ammo,Munição
+UI_APPLY,Apply,Aplicar
+UI_ASPECT_EXPAND,Expand,Expandir
+UI_ASPECT_FREE,Free,Livre
+UI_ASPECT_KEEP,Keep Aspect,Manter Proporção
+UI_ASPECT_KEEP_HEIGHT,Keep Height,Manter Altura
+UI_ASPECT_KEEP_WIDTH,Keep Width,Manter Largura
+UI_ASPECT_RATIO,Aspect Ratio,Proporção da Tela
+UI_AUDIO,Audio,Áudio
+UI_AUDIO_OPTIONS,Audio Options,Opções de Áudio
+UI_BACK,Back,Voltar
+UI_BRIGHTNESS,Brightness,Brilho
+UI_CHANGE_GAME,Change Game,Trocar de Jogo
+UI_COLORBLIND_DEUTERANOPIA,Deuteranopia,Deuteranopia
+UI_COLORBLIND_NONE,None,Nenhum
+UI_COLORBLIND_OFF,Off,Desligado
+UI_COLORBLIND_PROTANOPIA,Protanopia,Protanopia
+UI_COLORBLIND_TRITANOPIA,Tritanopia,Tritanopia
+UI_CONTRAST,Contrast,Contraste
+UI_DRS_CUSTOM,Custom,Personalizado
+UI_DRS_OFF,Off,Desligado
+UI_DYNAMIC_RENDER_FSR1,FSR 1.0,FSR 1.0
+UI_DYNAMIC_RENDER_FSR2,FSR 2.0,FSR 2.0
+UI_DYNAMIC_RENDER_NONE,None,Nenhum
+UI_EXIT,Exit,Sair
+UI_FPS_CUSTOM,Custom,Personalizado
+UI_FRAME_RATE_ADAPTIVE_VSYNC,Adaptive VSync,VSync Adaptativo
+UI_FRAME_RATE_CUSTOM,Custom,Personalizado
+UI_FRAME_RATE_LIMIT,FPS Limit,Limite de FPS
+UI_FRAME_RATE_NO_LIMIT,No Limit,Sem Limite
+UI_FRAME_RATE_VSYNC,VSync,VSync
+UI_FSR_BALANCED,FSR Balanced,FSR Balanceado
+UI_FSR_PERFORMANCE,FSR Performance,FSR Desempenho
+UI_FSR_QUALITY,FSR Quality,FSR Qualidade
+UI_FSR_ULTRA_PERFORMANCE,FSR Ultra Performance,FSR Desempenho Ultra
+UI_FSR_ULTRA_QUALITY,FSR Ultra Quality,FSR Qualidade Ultra
+UI_FULLSCREEN,Fullscreen,Tela Cheia
+UI_GAMMA_CORRECTION,Gamma Correction,Correção Gama
+UI_HEALTH,Health,Vida
+UI_INPUTMAP,Key Mapping,Mapeamento de Teclas
+UI_INPUTMAP_OPTIONS,Key Mapping Options,Opções de Mapeamento de Teclas
+UI_INPUT_ACTION,Action,Ação
+UI_INPUT_ACTION_INTERACT,Interact,Interagir
+UI_INPUT_ACTION_JUMP,Jump,Pular
+UI_INPUT_ACTION_MOVE_DOWN,Move Down,Mover para Baixo
+UI_INPUT_ACTION_MOVE_LEFT,Move Left,Mover para Esquerda
+UI_INPUT_ACTION_MOVE_RIGHT,Move Right,Mover para Direita
+UI_INPUT_ACTION_MOVE_UP,Move Up,Mover para Cima
+UI_INPUT_ACTION_PAUSE,Pause,Pausar
+UI_INPUT_ACTION_SPRINT,Sprint,Correr
+UI_INPUT_ACTION_TOGGLE_CONSOLE,Toggle Console,Alternar Console
+UI_INPUT_CATEGORY_GENERAL,General,Geral
+UI_INPUT_CONTROLLER,Controller,Controle
+UI_INPUT_KEYBOARD,Keyboard,Teclado
+UI_INPUT_LISTENING,...,...
+UI_INPUT_MOUSE,Mouse,Mouse
+UI_INPUT_PRESS_KEY,Press a key...,Pressione uma tecla...
+UI_INVENTORY_DROP_BUTTON,Drop,Soltar
+UI_INVENTORY_EMPTY_SLOT,Empty Slot,Slot Vazio
+UI_INVENTORY_TITLE,Inventory,Inventário
+UI_INVENTORY_USE_BUTTON,Use,Usar
+UI_LANGUAGE,Language,Idioma
+UI_LANGUAGE_OPTIONS,Language Options,Opções de Idioma
+UI_MAIN_MENU_TITLE,Bruno's Template,Template do Bruno
+UI_MASTER_VOLUME,Master,Geral
+UI_MAX_FRAME_RATE,Max FPS,FPS Máximo
+UI_MONITOR,Monitor,Monitor
+UI_NEW_GAME,New Game,Novo Jogo
+UI_NO,No,Não
+UI_NONE,None,Nenhum
+UI_OPTIONS,Options,Opções
+UI_PAUSE_MENU_TITLE,Paused,Pausado
+UI_QUALITY_HIGH,High,Alta
+UI_QUALITY_LOW,Low,Baixa
+UI_QUALITY_MEDIUM,Medium,Média
+UI_QUIT_CONFIRMATION_PROMPT,Are you sure you want to quit?,Deseja realmente sair?
+UI_REDUCE_SCREEN_SHAKE,Reduce Screen Shake,Reduzir Tremor de Tela
+UI_RELOAD_PROMPT,Press R to Reload,Pressione R para Recarregar
+UI_RENDER_SCALE,Render Scale,Escala de Renderização
+UI_RESET_DEFAULTS,Reset to Defaults,Restaurar Padrões
+UI_RESOLUTION,Resolution,Resolução
+UI_RESUME_GAME,Resume Game,Voltar ao Jogo
+UI_SCALE_100_PERCENT,100%,100%
+UI_SCALE_125_PERCENT,125%,125%
+UI_SCALE_150_PERCENT,150%,150%
+UI_SCALE_175_PERCENT,175%,175%
+UI_SCALE_200_PERCENT,200%,200%
+UI_SCALE_PRESET,UI Scale,Escala da UI
+UI_SETTINGS_TITLE,Settings,Configurações
+UI_SFX_VOLUME,Sound Effects,Efeitos Sonoros
+UI_UPSCALE_FSR1,FSR 1.0,FSR 1.0
+UI_UPSCALE_FSR2,FSR 2.0,FSR 2.0
+UI_UPSCALE_MODE,Upscale Mode,Modo de Upscale
+UI_UPSCALING_NONE,None,Nenhum
+UI_UPSCALING_QUALITY,Upscaling Quality,Qualidade de Upscale
+UI_VIDEO,Video,Vídeo
+UI_VIDEO_OPTIONS,Video Options,Opções de Vídeo
+UI_VSYNC,VSync,VSync
+UI_VSYNC_ADAPTIVE,Adaptive,Adaptativo
+UI_VSYNC_DISABLED,Disabled,Desligado
+UI_VSYNC_ENABLED,Enabled,Ligado
+UI_VSYNC_OFF,Off,Desligado
+UI_VSYNC_ON,On,Ligado
+UI_WINDOW_MODE,Window Mode,Modo de Janela
+UI_WINDOW_MODE_BORDERLESS,Borderless Window,Janela sem Bordas
+UI_WINDOW_MODE_FULLSCREEN,Fullscreen,Tela Cheia
+UI_WINDOW_MODE_WINDOWED,Windowed,Janela
+UI_YES,Yes,Sim
+WEAPON_BOW_DESC,A long-range weapon for silent takedowns.,Uma arma de longo alcance para abates silenciosos.
+WEAPON_BOW_NAME,Bow,Arco
+WEAPON_GRENADE_DESC,Explosive device for area damage.,Dispositivo explosivo para dano em área.
+WEAPON_GRENADE_NAME,Grenade,Granada
+WEAPON_MACHINE_GUN_DESC,"High rate of fire, devastating at close range.","Alta cadência de tiro, devastadora a curta distância."
+WEAPON_MACHINE_GUN_NAME,Machine Gun,Metralhadora
+WEAPON_PISTOL_DESC,A reliable handgun for quick shots.,Uma arma de mão confiável para tiros rápidos.
+WEAPON_PISTOL_NAME,Pistol,Pistola
+WEAPON_PUNCH_DESC,Your basic melee attack.,Seu ataque corpo a corpo básico.
+WEAPON_PUNCH_NAME,Punch,Soco
+WEAPON_SWORD_DESC,A sharp blade for close combat.,Uma lâmina afiada para combate próximo.
+WEAPON_SWORD_NAME,Sword,Espada
+ui.main_menu.exit_tooltip,Exits the game.,Sai do jogo.
+ui.main_menu.new_game_tooltip,Starts a new game from the beginning.,Inicia um novo jogo do começo.
+ui.main_menu.options_tooltip,"Adjusts game settings, such as video, audio, and controls.","Ajusta as configurações do jogo, como vídeo, áudio e controles."
+ui.pause_menu.exit_tooltip,Exits the game.,Sai do jogo.
+ui.pause_menu.options_tooltip,"Adjusts game settings, such as video, audio, and controls.","Ajusta as configurações do jogo, como vídeo, áudio e controles."
+ui.pause_menu.resume_game_tooltip,Resumes the current game.,Retoma o jogo atual.
+UI_LANGUAGE_ENGLISH,English,Inglês
+UI_LANGUAGE_PORTUGUESE,Português (Brasil),Português (Brasil)
+DEMO_ONLINE_TITLE,ABILITY SYSTEM  •  NAKAMA,ABILITY SYSTEM  •  NAKAMA
+DEMO_ONLINE_WELCOME,Sign in or create an account to play online.,Entre ou crie sua conta para jogar online.
+DEMO_HOME_COPY,Choose a local match or connect to the Nakama community.,Escolha uma partida local ou conecte-se à comunidade Nakama.
+DEMO_SINGLEPLAYER,Singleplayer,Um jogador
+DEMO_PLAY_ONLINE,Play online,Jogar online
+DEMO_MATCH_RECORD,Matches: %d  •  wins: %d,Partidas: %d  •  vitórias: %d
+DEMO_LOCAL_PLAYER_NAME,Player name,Nome do jogador
+DEMO_LOCAL_PLAYER_HINT,Optional name shown above your fighter,Nome opcional exibido acima do lutador
+DEMO_MODE_1V1,1 vs 1 — you and one bot,1 contra 1 — você e um bot
+DEMO_MODE_2V2,2 vs 2 — you and three bots,2 contra 2 — você e três bots
+DEMO_CONTINUE,Continue,Continuar
+DEMO_BACK,Back,Voltar
+DEMO_HAVE_ACCOUNT,I already have an account,Já tenho uma conta
+DEMO_LOCAL_MATCH,Local match • %s,Partida local • %s
+DEMO_LOCAL_CONTROLS,A/D move • Space jump • F sword • E bow • Q katana, A/D mover • Espaço saltar • F espada • E arco • Q katana
+DEMO_LOCAL_DROP_HINT,Watch for weapon drops and collect them to unlock attacks.,Fique atento às armas que caem e colete-as para desbloquear ataques.
+DEMO_WEAPON_SWORD,Sword,Espada
+DEMO_WEAPON_BOW,Bow,Arco
+DEMO_WEAPON_KATANA,Katana,Katana
+DEMO_WEAPON_DROP,%s fell into the arena!,%s caiu na arena!
+DEMO_WEAPON_COLLECTED,%s added to your inventory.,%s foi adicionada ao seu inventário.
+DEMO_WEAPON_REQUIRED,Collect the %s weapon first.,Colete a arma %s primeiro.
+DEMO_ABILITY_UNAVAILABLE,Not enough stamina or the ability is cooling down.,Fôlego insuficiente ou habilidade em recarga.
+DEMO_HIT_CONFIRMED,Hit %s!,Acertou %s!
+DEMO_PLAYER_RESPAWNED,%s respawned • %d lives left,%s reapareceu • restam %d vidas
+DEMO_PLAYER_ELIMINATED,%s is out of the match.,%s foi eliminado da partida.
+DEMO_LOCAL_FIGHTER_HUD,%s  •  %s   ♥ %0.0f   ✦ %0.0f   ↻ %d   ⚔ %s,%s  •  %s   ♥ %0.0f   ✦ %0.0f   ↻ %d   ⚔ %s
+DEMO_VICTORY,Victory,Vitória
+DEMO_DEFEAT,Defeat,Derrota
+DEMO_EMAIL,Email,E-mail
+DEMO_EMAIL_HINT,player@example.com,jogador@exemplo.com
+DEMO_PASSWORD,Password,Senha
+DEMO_PASSWORD_HINT,At least 8 characters,Pelo menos 8 caracteres
+DEMO_NICKNAME,Nickname (no spaces),Nickname (sem espaços)
+DEMO_NICKNAME_HINT,player_name,nome_jogador
+DEMO_BIRTH_DATE,Date of birth (YYYY-MM-DD),Data de nascimento (AAAA-MM-DD)
+DEMO_BIRTH_DATE_HINT,2000-01-31,2000-01-31
+DEMO_LOGIN,Sign in,Entrar
+DEMO_CREATE_ACCOUNT,Create account,Criar conta
+DEMO_PRIVACY_NOTE,Nickname is public. Date of birth stays private on the server.,O nickname é público. A data de nascimento fica privada no servidor.
+DEMO_PUBLIC_ROOMS,Public rooms,Salas públicas
+DEMO_REFRESH_ROOMS,Refresh rooms,Atualizar salas
+DEMO_CREATE_ROOM,Create a room,Criar sala
+DEMO_ROOM_NAME,Room name,Nome da sala
+DEMO_ROOM_NAME_HINT,Forest room,Sala da mata
+DEMO_PLAYER_COUNT,%d players,%d jogadores
+DEMO_PRIVATE_ROOM,Private,Privada
+DEMO_CREATE_AND_JOIN,Create room and join,Criar sala e entrar
+DEMO_FRIENDS_INVITES,Friends and invites,Amigos e convites
+DEMO_FRIEND_NICKNAME,Friend nickname,Nickname do amigo
+DEMO_FRIEND_HINT,friend_name,nome_amigo
+DEMO_ADD_FRIEND,Add friend,Adicionar amigo
+DEMO_INVITE_TO_ROOM,Invite to room,Convidar para sala
+DEMO_REFRESH_FRIENDS,Refresh friends,Atualizar amigos
+DEMO_READY,Ready,Marcar pronto
+DEMO_START_MATCH,Start match (host),Iniciar partida (anfitrião)
+DEMO_BACK_TO_LOBBY,Back to lobby,Voltar ao lobby
+DEMO_ACCEPT_INVITE,Accept invitation,Aceitar convite recebido
+DEMO_INVALID_CREDENTIAL_FIELDS,Enter an email and a password with at least 8 characters.,Informe e-mail e senha com pelo menos 8 caracteres.
+DEMO_INVALID_REGISTRATION_FIELDS,Use a nickname without spaces and a date in YYYY-MM-DD format.,Use nickname sem espaços e data de nascimento AAAA-MM-DD.
+DEMO_CONNECTING,Connecting to the server…,Conectando ao servidor…
+DEMO_CONNECTED,Connected as %s. Invite friends or join a room.,Conectado como %s. Convide amigos ou entre em uma sala.
+DEMO_ROOM_JOINED,In the room. Everyone must be ready before the host starts.,Na sala. Todos precisam marcar pronto antes do anfitrião iniciar.
+DEMO_ROOM_CREATED,Room created. Invite friends and wait for players.,Sala criada. Convide amigos e aguarde os jogadores.
+DEMO_INVITE_REQUIRES_ROOM_FRIEND,Join a room and select a friend first.,Entre em uma sala e selecione um amigo primeiro.
+DEMO_INVITE_SENT,Invitation sent.,Convite enviado.
+DEMO_ROOM_PLAYER_COUNT,%d players in the room. Mark ready to start.,Jogadores na sala: %d. Marque pronto para iniciar.
+DEMO_MATCH_STARTS_IN,Match starts in %.1f s,A partida começa em %.1f s
+DEMO_MATCH_FINISHED,Match finished. Winner: %s,Partida encerrada. Vencedor: %s
+DEMO_DRAW,draw,empate
+DEMO_INVITE_RECEIVED,Invitation from %s to join %s — %d seconds left.,Convite de %s para %s — restam %d segundos.
+DEMO_FRIEND,friend,amigo
+DEMO_ROOM,room,sala
+DEMO_INVITE_ACCEPTED,You joined the invited room.,Você entrou na sala convidada.
+DEMO_MATCH_COUNTDOWN,MATCH STARTS IN %d,PARTIDA EM %d
+DEMO_FIGHTER_HUD,%s  ♥ %d  ⚡ %d  ×%d,%s  ♥ %d  ⚡ %d  ×%d
+DEMO_FIGHTER_TITLE,ABILITY SYSTEM   /   NAKAMA   •   %s%s,ABILITY SYSTEM   /   NAKAMA   •   %s%s
+DEMO_CONTROLS,A/D move   Space jump   F strike   E bow shot,A/D mover   Espaço pular   F golpe   E arco
+DEMO_ARENA_FOREST_RUINS,Forest Ruins,Ruínas da Mata
+DEMO_ARENA_LANTERN_HARBOR,Lantern Harbor,Porto das Lanternas
+DEMO_ARENA_VOLCANIC_FORGE,Volcanic Forge,Forja Vulcânica
+DEMO_ARENA_HANGING_GARDEN,Hanging Garden,Jardim Suspenso
+DEMO_ARENA_CRYSTAL_CRYPT,Crystal Crypt,Cripta de Cristal
+DEMO_ACCEPT_FRIEND,Accept friend request,Aceitar pedido de amizade
+DEMO_FRIEND_ACCEPTED,Friend,Amigo
+DEMO_FRIEND_REQUEST_RECEIVED,Request received,Pedido recebido
+DEMO_FRIEND_REQUEST_SENT,Request sent,Pedido enviado
+DEMO_NO_FRIEND_REQUEST,The selected user has no incoming request.,A pessoa selecionada não enviou um pedido de amizade.
+DEMO_ONLY_FRIENDS_CAN_BE_INVITED,Only accepted friends can be invited.,Só é possível convidar amigos que aceitaram o pedido.
+DEMO_COUNTDOWN_STARTED,Match countdown started!,Contagem regressiva iniciada!
+DEMO_RESULT,Result: %s,Resultado: %s
+DEMO_FILTER_ANY,Any capacity,Qualquer quantidade
+DEMO_FILTER_ANY_ARENA,Any arena,Qualquer arena
+DEMO_REJECT_FRIEND,Reject / remove,Recusar / remover
+DEMO_BLOCK_FRIEND,Block user,Bloquear usuário
+DEMO_UNREADY,Cancel ready,Desmarcar pronto
+DEMO_NOT_READY,Not ready,Não está pronto
+DEMO_LOBBY_ROOM_STATUS,%s  •  %s  •  %d/%d players,%s  •  %s  •  %d/%d jogadores
+DEMO_WAITING_FOR_PLAYERS,%d open seats,%d vagas disponíveis
+DEMO_DECLINE_INVITE,Decline invitation,Recusar convite
+DEMO_INVITE_DECLINED,Invitation declined.,Convite recusado.
+DEMO_TEAM_ONE,Team 1,Time 1
+DEMO_TEAM_TWO,Team 2,Time 2
+DEMO_MATCH_RESULT,Match result — %s,Resultado da partida — %s
+DEMO_RETURN_TO_LOBBY,Return to lobby,Voltar ao lobby
+DEMO_PROFILE_SETUP_REQUIRED,This account needs a birth date to complete its private profile. Enter it and sign in again.,Esta conta precisa de uma data de nascimento para concluir o perfil privado. Informe-a e entre novamente.
+DEMO_RESULT_PLAYER,%s — deaths: %d — respawns left: %d,%s — mortes: %d — respawns restantes: %d
+DEMO_REMOVE_PLAYER,Remove selected player,Remover jogador selecionado
+DEMO_CANCEL_ROOM,Cancel room,Cancelar sala
+DEMO_LOBBY_EXPIRED,The lobby expired after five minutes.,O lobby expirou após cinco minutos.
+DEMO_ROOM_CANCELLED,The host cancelled the room.,O anfitrião cancelou a sala.
+DEMO_EMPTY_LOBBY_CLOSED,The room closed because no players remained.,A sala foi encerrada porque não havia jogadores.
+DEMO_REMOVED_FROM_ROOM,The host removed you from the room.,O anfitrião removeu você da sala.
+DEMO_ONLINE,Online,Online
+DEMO_OFFLINE,Offline,Offline
