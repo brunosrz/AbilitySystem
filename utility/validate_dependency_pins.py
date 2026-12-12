@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import ast
 import configparser
 import re
 import subprocess
@@ -76,20 +77,28 @@ def _read_plugin_config(path: Path) -> configparser.ConfigParser:
 
 
 def _limbo_version(path: Path) -> str:
-    content = path.read_text(encoding="utf-8")
-    values: dict[str, str] = {}
-    for name in ("MAJOR", "MINOR", "PATCH", "STATUS", "HASH"):
-        match = re.search(
-            rf'^#define LIMBOAI_VERSION_{name} (?:"([^"]*)"|([^\s]+))$',
-            content,
-            re.M,
-        )
-        if not match:
-            raise ValueError(f"LimboAI generated version header has no {name} pin")
-        values[name] = match.group(1) if match.group(1) is not None else match.group(2)
-    version = ".".join((values["MAJOR"], values["MINOR"], values["PATCH"]))
-    if values["STATUS"]:
-        version += f"-{values['STATUS']}"
+    assignments: dict[str, ast.expr] = {}
+    for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
+        if isinstance(node, ast.Assign) and len(node.targets) == 1:
+            target = node.targets[0]
+            if isinstance(target, ast.Name):
+                assignments[target.id] = node.value
+
+    values: dict[str, int | str] = {}
+    for name in ("major", "minor", "patch", "status"):
+        expression = assignments.get(name)
+        if expression is None:
+            raise ValueError(f"LimboAI version source has no {name} pin")
+        value = ast.literal_eval(expression)
+        if name == "status" and not isinstance(value, str):
+            raise ValueError("LimboAI version status must be a string")
+        if name != "status" and (not isinstance(value, int) or value < 0):
+            raise ValueError(f"LimboAI version {name} must be a non-negative integer")
+        values[name] = value
+
+    version = ".".join(str(values[name]) for name in ("major", "minor", "patch"))
+    if values["status"]:
+        version += f"-{values['status']}"
     return version
 
 
@@ -145,26 +154,26 @@ def validate_repository(root: Path = ROOT) -> None:
         raise ValueError(f"godot-cpp build tooling does not support API {api_version}")
 
     limbo_root = root / "src/limboai"
+    version_source = limbo_root / "limboai_version.py"
     version_header = limbo_root / "util/limboai_version.gen.h"
-    if not version_header.is_file():
-        raise ValueError(
-            "LimboAI source submodule or generated version header is missing"
-        )
-    limbo_version = _limbo_version(version_header)
+    if not version_source.is_file():
+        raise ValueError("LimboAI source submodule or version source is missing")
+    limbo_version = _limbo_version(version_source)
     if limbo_version != values["PROJECT_INTEGRATION_VERSION"]:
         raise ValueError(
             "PROJECT_INTEGRATION_VERSION does not match the LimboAI source pin "
             f"({limbo_version})"
         )
     limbo_revision = _git_revision(limbo_root)
-    header = version_header.read_text(encoding="utf-8")
-    revision_match = re.search(
-        r'^#define LIMBOAI_VERSION_HASH "([0-9a-f]{40})"$', header, re.M
-    )
-    if not revision_match or revision_match.group(1) != limbo_revision:
-        raise ValueError(
-            "LimboAI generated version header does not match the submodule commit"
+    if version_header.is_file():
+        header = version_header.read_text(encoding="utf-8")
+        revision_match = re.search(
+            r'^#define LIMBOAI_VERSION_HASH "([0-9a-f]{40})"$', header, re.M
         )
+        if not revision_match or revision_match.group(1) != limbo_revision:
+            raise ValueError(
+                "LimboAI generated version header does not match the submodule commit"
+            )
 
 
 def main() -> int:
