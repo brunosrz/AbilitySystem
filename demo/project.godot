@@ -14,7 +14,7 @@ compatibility/default_parent_skeleton_in_mesh_instance_3d=true
 
 [application]
 
-config/name="Essentials"
+config/name="Ability System 2D Fighter Demo"
 config/tags=PackedStringArray("2d", "template")
 run/main_scene="uid://bqf02v5eog068"
 config/features=PackedStringArray("4.7", "GL Compatibility")
@@ -25,6 +25,7 @@ buses/default_bus_layout="uid://ds7iaq80ptcxo"
 
 [autoload]
 
+Nakama="*res://addons/com.heroiclabs.nakama/Nakama.gd"
 SettingsManager="*res://singletons/scripts/settings_manager.gd"
 GlobalEvents="*res://singletons/scripts/global_events.gd"
 GameManager="*res://singletons/scripts/game_manager.gd"
