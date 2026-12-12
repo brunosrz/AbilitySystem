@@ -46,7 +46,7 @@ Nenhum outro idioma faz parte do escopo de localização da demo.
 
 O branch contém cadastro/login por email, lobby Nakama e match autoritativo.
 O runtime valida nickname, data privada, capacidade e regras de partida.
-O cliente oferece gestão básica de amizades, filtros de sala, salas e convites privados.
+O cliente oferece gestão de amizades, presença online, filtros de sala e convites privados.
 As cinco arenas têm cinco PNGs de camadas e plataformas com colliders.
 O servidor simula movimento, saltos, colisões com plataformas e ataques.
 O jogo suporta FFA para dois/três e times aleatórios para quatro participantes.
@@ -485,7 +485,9 @@ Se não existir backup válido, oferecer reset apenas das preferências locais.
 
 ### Social e lobby
 
-- [ ] Um jogador pode enviar, aceitar, recusar e bloquear pedidos de amizade.
+- [x] Um jogador pode enviar, aceitar, recusar e bloquear pedidos de amizade.
+- [x] A lista mostra presença online/offline dos amigos aceitos e atualiza em tempo real.
+- [x] O anfitrião pode remover participantes, cancelar o lobby e transferir a liderança ao sair.
 - [x] Um host pode convidar amigos aceitos para uma sala privada.
 - [x] Jogadores conseguem listar e entrar em salas públicas com vaga.
 - [x] O anfitrião pode criar lobby com alvo de 2, 3 ou 4 jogadores.
@@ -513,7 +515,7 @@ Se não existir backup válido, oferecer reset apenas das preferências locais.
 - [x] O save local persiste perfil/histórico sem armazenar credenciais.
 - [x] O resource Snapshot contém os seis campos compatíveis com o Zyris.
 - [x] O plugin detecta slot inválido e tenta o backup após corrupção do arquivo principal.
-- [ ] Uma migração de schema transforma um save de versão anterior.
+- [x] Uma migração de schema transforma um save de versão anterior.
 - [ ] Builds Godot 4.8 e teste multiplayer são executados e validados no CI.
 
 ## 26. Fases propostas

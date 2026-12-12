@@ -4,6 +4,7 @@ signal match_state_received(state: Dictionary)
 signal match_notice_received(notice: Dictionary)
 signal connection_changed(connected: bool)
 signal invite_received(invite: Dictionary)
+signal friends_presence_changed
 
 const ROOM_CREATE_RPC := "demo_create_room"
 const ROOM_LIST_RPC := "demo_list_rooms"
@@ -22,9 +23,11 @@ var session: Variant
 var socket: Variant
 var match_id := ""
 var username := ""
+var online_friend_ids: Dictionary = {}
 var _input_sequence := 0
 var latest_state: Dictionary = {}
 var _last_saved_match_id := ""
+var _followed_friend_ids := PackedStringArray()
 
 
 func authenticate(email: String, password: String, nickname: String, birth_date: String, create: bool) -> String:
@@ -57,7 +60,8 @@ func authenticate(email: String, password: String, nickname: String, birth_date:
 	socket = Nakama.create_socket_from(client)
 	socket.received_match_state.connect(_on_match_state)
 	socket.received_notification.connect(_on_notification)
-	var connect_result: Variant = await socket.connect_async(session)
+	socket.received_status_presence.connect(_on_status_presence)
+	var connect_result: Variant = await socket.connect_async(session, true)
 	if connect_result != OK:
 		return "Não foi possível conectar o socket do Nakama."
 	connection_changed.emit(true)
@@ -157,7 +161,34 @@ func list_friends() -> Array:
 	var result: Variant = await client.list_friends_async(session, 0, 100)
 	if result.is_exception():
 		return []
-	return result.friends if result.friends is Array else []
+	var friends: Array = result.friends if result.friends is Array else []
+	var accepted_ids := PackedStringArray()
+	for friend: Variant in friends:
+		if friend.user != null and friend.state == 0:
+			accepted_ids.append(str(friend.user.id))
+	if socket != null:
+		var no_longer_friends := PackedStringArray()
+		var new_friends := PackedStringArray()
+		for user_id: String in _followed_friend_ids:
+			if not accepted_ids.has(user_id):
+				no_longer_friends.append(user_id)
+				online_friend_ids.erase(user_id)
+		for user_id: String in accepted_ids:
+			if not _followed_friend_ids.has(user_id):
+				new_friends.append(user_id)
+		if not no_longer_friends.is_empty():
+			await socket.unfollow_users_async(no_longer_friends)
+		_followed_friend_ids = accepted_ids
+		if not new_friends.is_empty():
+			var statuses: Variant = await socket.follow_users_async(new_friends, PackedStringArray())
+			if not statuses.is_exception():
+				for presence: Variant in statuses.presences:
+					online_friend_ids[str(presence.user_id)] = true
+	return friends
+
+
+func is_friend_online(user_id: String) -> bool:
+	return online_friend_ids.has(user_id)
 
 
 func _on_match_state(message: Variant) -> void:
@@ -183,6 +214,16 @@ func _on_notification(_notification: Variant) -> void:
 	if payload is Dictionary:
 		payload["inviter"] = payload.get("inviterName", _notification.sender_id)
 		invite_received.emit(payload)
+
+
+func _on_status_presence(event: Variant) -> void:
+	if event.joins is Array:
+		for presence: Variant in event.joins:
+			online_friend_ids[str(presence.user_id)] = true
+	if event.leaves is Array:
+		for presence: Variant in event.leaves:
+			online_friend_ids.erase(str(presence.user_id))
+	friends_presence_changed.emit()
 
 
 func _save_match_result(state: Dictionary) -> void:

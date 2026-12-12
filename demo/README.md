@@ -14,7 +14,7 @@ O GDD mantém as regras de produto e os critérios de aceite.
 A branch inclui cadastro e login por email e senha via Nakama.
 O cadastro recebe nickname sem espaços e data de nascimento.
 O runtime valida o nickname e mantém a data em armazenamento privado.
-O cliente permite enviar, aceitar e recusar pedidos, remover amigos e bloquear usuários.
+O cliente permite enviar, aceitar e recusar pedidos, remover amigos, bloquear usuários e acompanhar presença online de amigos aceitos.
 O lobby filtra salas públicas por lotação e arena, cria salas e envia convites.
 O match Nakama controla prontidão, início e timeout do lobby.
 O runtime valida movimento, salto, custo de estamina, dano e respawns.

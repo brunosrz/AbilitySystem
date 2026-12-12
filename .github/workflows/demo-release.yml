@@ -79,15 +79,15 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          godot_archive="Godot_v${GODOT_VERSION_FOR_EXPORT}_linux.x86_64.zip"
-          templates_archive="Godot_v${GODOT_VERSION_FOR_EXPORT}_export_templates.tpz"
-          release_url="${GODOT_RELEASES_URL}/${GODOT_VERSION}-${GODOT_STATUS}"
+          godot_archive="Godot_v${DEMO_GODOT_VERSION_FOR_EXPORT}_linux.x86_64.zip"
+          templates_archive="Godot_v${DEMO_GODOT_VERSION_FOR_EXPORT}_export_templates.tpz"
+          release_url="${GODOT_RELEASES_URL}/${DEMO_GODOT_VERSION}-${DEMO_GODOT_STATUS}"
           curl --fail --silent --show-error --location "${release_url}/${godot_archive}" --output godot.zip
           curl --fail --silent --show-error --location "${release_url}/${templates_archive}" --output export_templates.tpz
           unzip -q godot.zip
           mv "Godot_v${GODOT_VERSION_FOR_EXPORT}_linux.x86_64" godot.x86_64
           chmod +x godot.x86_64
-          template_dir="$HOME/.local/share/godot/export_templates/${GODOT_VERSION}.${GODOT_STATUS}"
+          template_dir="$HOME/.local/share/godot/export_templates/${DEMO_GODOT_VERSION}.${DEMO_GODOT_STATUS}"
           mkdir -p "$template_dir" "$RUNNER_TEMP/godot-export-templates"
           unzip -q export_templates.tpz -d "$RUNNER_TEMP/godot-export-templates"
           find "$RUNNER_TEMP/godot-export-templates" -type f -exec cp {} "$template_dir/" \;
