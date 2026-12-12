@@ -33,6 +33,7 @@
 #include "src/core/as_effect_spec.h"
 #include "src/scene/as_component.h"
 #else
+#include "core/object/class_db.h"
 #include "modules/ability_system/core/as_ability_spec.h"
 #include "modules/ability_system/core/as_effect_spec.h"
 #include "modules/ability_system/scene/as_component.h"

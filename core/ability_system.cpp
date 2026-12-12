@@ -34,6 +34,7 @@
 #include "src/core/as_utils.h"
 #include "src/scene/as_component.h"
 #else
+#include "core/object/class_db.h"
 #include "modules/ability_system/core/ability_system.h"
 #include "modules/ability_system/core/as_tag_types.h"
 #include "modules/ability_system/core/as_utils.h"

@@ -44,6 +44,8 @@
 #include "src/resources/as_package.h"
 #include "src/resources/as_state_snapshot.h"
 #else
+#include "core/object/callable_mp.h"
+#include "core/object/class_db.h"
 #include "modules/ability_system/core/ability_system.h"
 #include "modules/ability_system/core/as_ability_spec.h"
 #include "modules/ability_system/core/as_cue_spec.h"
@@ -59,6 +61,7 @@
 #include "modules/ability_system/resources/as_package.h"
 #include "modules/ability_system/resources/as_state_snapshot.h"
 #include "modules/ability_system/scene/as_component.h"
+#include "scene/main/scene_tree.h"
 #endif
 
 #ifdef ABILITY_SYSTEM_GDEXTENSION
