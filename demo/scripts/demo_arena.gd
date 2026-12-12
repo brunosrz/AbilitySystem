@@ -21,6 +21,14 @@ const ARENA_PLATFORM_DATA := {
 }
 const PLAYER_SCENE := preload("res://scenes/actors/player_fighter.tscn")
 const PICKUP_SCENE := preload("res://scenes/actors/weapon_pickup.tscn")
+const DROP_ITEMS := [
+	preload("res://resources/items/sword.tres"),
+	preload("res://resources/items/katana.tres"),
+	preload("res://resources/items/bow.tres"),
+	preload("res://resources/items/pistol.tres"),
+	preload("res://resources/items/pickaxe.tres"),
+	preload("res://resources/items/axe.tres"),
+]
 const BOT_BEHAVIOR := preload("res://resources/ability_system/bot_fighter.tres")
 const ARENA_SCENES := {
 	"forest_ruins": preload("res://scenes/arenas/forest_ruins.tscn"),
@@ -135,7 +143,7 @@ func _build_fighters() -> void:
 		if body.position == Vector2.ZERO:
 			body.position = data["start"]
 		body.set_meta("demo_player_index", fighter_index)
-		body.set_meta("demo_inventory", {"sword": true, "bow": false, "katana": false})
+		body.set_meta("demo_inventory", {"bow": false, "katana": false})
 		body.add_to_group("demo_fighters")
 		var sprite := body.get_node("CharacterSprite") as AnimatedSprite2D
 		body.get_node("EditorPreview").hide()
@@ -212,7 +220,7 @@ func _build_fighters() -> void:
 		katana_cue.cue_name = "Katana Crescent"
 		katana_cue.cue_tag = StringName("Cue.Demo.Katana")
 		katana_cue.node_name = StringName("CharacterSprite")
-		katana_cue.animation_name = "sword_attack"
+		katana_cue.animation_name = "katana_attack_sheathe"
 		katana.cues = [katana_cue]
 		var damage_effect: Variant = ClassDB.instantiate("ASEffect")
 		damage_effect.effect_name = "Arena Strike Damage"
@@ -252,7 +260,11 @@ func _build_fighters() -> void:
 				"arrow_damage": arrow_damage,
 				"katana_damage": katana_damage,
 				"team": (0 if fighter_index % 2 == 0 else 1) if local_mode and DemoOnline.local_capacity == 4 else -1,
-				"inventory": {"sword": true, "bow": false, "katana": false},
+				"inventory": {"bow": false, "katana": false},
+				"items": {},
+				"item_abilities": {},
+				"item_effects": {},
+				"equipped_item": null,
 				"health": 100.0,
 				"deaths": 0,
 				"respawns": 3,
@@ -602,26 +614,41 @@ func _update_local_camera(delta: float) -> void:
 func _spawn_weapon_drop() -> void:
 	var item := PICKUP_SCENE.instantiate() as Area2D
 	item.position = Vector2(randf_range(100.0, 1180.0), 90.0)
-	item.weapon_id = "bow" if randi() % 2 == 0 else "katana"
-	item.display_name = tr("DEMO_WEAPON_BOW") if item.weapon_id == "bow" else tr("DEMO_WEAPON_KATANA")
+	item.item = DROP_ITEMS.pick_random()
 	item.collected.connect(_on_weapon_collected)
 	add_child(item)
-	message_label.text = tr("DEMO_WEAPON_DROP") % item.display_name
+	message_label.text = tr("DEMO_WEAPON_DROP") % item.item.display_name
 
 
-func _on_weapon_collected(weapon_id: String, fighter_index: int) -> void:
+func _on_weapon_collected(item: DemoItemDefinition, fighter_index: int) -> void:
 	if fighter_index < 0 or fighter_index >= fighters.size():
 		fighter_index = 0
 	var fighter: Dictionary = fighters[fighter_index]
+	var weapon_id := str(item.id)
 	if fighter.inventory.get(weapon_id, false):
 		return
 	fighter.inventory[weapon_id] = true
+	fighter.items[weapon_id] = item
+	fighter.equipped_item = item
 	fighter.body.set_meta("demo_inventory", fighter.inventory)
 	if weapon_id == "bow":
 		fighter.component.unlock_ability_by_resource(fighter.arrow)
-	else:
+	elif weapon_id == "katana":
 		fighter.component.unlock_ability_by_resource(fighter.katana)
-	message_label.text = tr("DEMO_WEAPON_COLLECTED") % (tr("DEMO_WEAPON_BOW") if weapon_id == "bow" else tr("DEMO_WEAPON_KATANA"))
+	elif weapon_id != "arrow":
+		var ability: Variant = ClassDB.instantiate("ASAbility")
+		ability.ability_name = item.display_name
+		ability.ability_tag = StringName("Ability.Demo." + weapon_id.capitalize())
+		ability.cooldown_duration = item.cooldown
+		ability.add_cost("Stamina", item.stamina_cost)
+		var effect: Variant = ClassDB.instantiate("ASEffect")
+		effect.effect_name = item.display_name + " Damage"
+		effect.effect_tag = StringName("Effect.Demo.Damage." + weapon_id.capitalize())
+		effect.add_modifier(StringName("Health"), 0, -item.damage)
+		fighter.item_abilities[weapon_id] = ability
+		fighter.item_effects[weapon_id] = effect
+		fighter.component.unlock_ability_by_resource(ability)
+	message_label.text = tr("DEMO_WEAPON_COLLECTED") % item.display_name
 	_refresh_local_hud()
 
 
@@ -707,11 +734,9 @@ func _refresh_local_hud() -> void:
 	for index in range(mini(DemoOnline.local_capacity, fighters.size())):
 		var fighter: Dictionary = fighters[index]
 		var team_name := tr("DEMO_TEAM_ONE") if fighter.team == 0 else tr("DEMO_TEAM_TWO") if fighter.team == 1 else ""
-		var inventory_names := PackedStringArray([tr("DEMO_WEAPON_SWORD")])
-		if fighter.inventory.get("bow", false):
-			inventory_names.append(tr("DEMO_WEAPON_BOW"))
-		if fighter.inventory.get("katana", false):
-			inventory_names.append(tr("DEMO_WEAPON_KATANA"))
+		var inventory_names := PackedStringArray(["Punhos"])
+		for item_id in fighter.items:
+			inventory_names.append(fighter.items[item_id].display_name)
 		player_hud_labels[index].get_parent().get_parent().visible = true
 		player_hud_labels[index].text = tr("DEMO_LOCAL_FIGHTER_HUD") % [team_name, fighter.name_label.text, fighter.health, fighter.attributes.get_attribute_value("Stamina"), fighter.respawns, ", ".join(inventory_names)]
 		player_health_bars[index].value = fighter.attributes.get_attribute_value("Health")
@@ -851,6 +876,16 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	if online_mode:
 		return
 	if local_mode:
+		if event.keycode >= KEY_1 and event.keycode <= KEY_7 and not fighters.is_empty():
+			var slot := int(event.keycode - KEY_1)
+			if slot == 0:
+				fighters[selected_fighter].equipped_item = null
+				message_label.text = "Punhos"
+			elif slot <= DROP_ITEMS.size():
+				var selected: DemoItemDefinition = DROP_ITEMS[slot - 1]
+				if fighters[selected_fighter].inventory.get(str(selected.id), false):
+					fighters[selected_fighter].equipped_item = selected
+					message_label.text = selected.display_name
 		return
 	if event.keycode >= KEY_1 and event.keycode <= KEY_4:
 		selected_fighter = event.keycode - KEY_1
@@ -861,6 +896,10 @@ func _activate_strike() -> void:
 	if fighters.is_empty():
 		return
 	if local_mode and not local_match_started:
+		return
+	if local_mode and fighters[selected_fighter].equipped_item != null:
+		var equipped: DemoItemDefinition = fighters[selected_fighter].equipped_item
+		_activate_fighter_attack(selected_fighter, "arrow" if equipped.id == &"bow" else str(equipped.id))
 		return
 	if online_mode:
 		var fighter: Dictionary = fighters[selected_fighter]
@@ -902,7 +941,9 @@ func _activate_fighter_attack(fighter_index: int, attack_kind: String) -> void:
 	if fighter_index < 0 or fighter_index >= fighters.size():
 		return
 	var fighter: Dictionary = fighters[fighter_index]
-	var resource: Variant = fighter.strike if attack_kind == "strike" else fighter.arrow if attack_kind == "arrow" else fighter.katana
+	var resource: Variant = fighter.strike if attack_kind == "strike" else fighter.arrow if attack_kind == "arrow" else fighter.katana if attack_kind == "katana" else fighter.item_abilities.get(attack_kind)
+	if resource == null:
+		return
 	fighter.pending_attack = attack_kind
 	if not fighter.component.try_activate_ability_by_resource(resource):
 		fighter.pending_attack = ""
@@ -913,7 +954,9 @@ func _activate_fighter_attack(fighter_index: int, attack_kind: String) -> void:
 func _apply_local_attack(attacker_index: int, attack_kind: String) -> void:
 	var attacker: Dictionary = fighters[attacker_index]
 	var attacker_body: CharacterBody2D = attacker.body
-	var max_range := 420.0 if attack_kind == "arrow" else 90.0 if attack_kind == "strike" else 115.0
+	var item: DemoItemDefinition = attacker.items.get("bow" if attack_kind == "arrow" else attack_kind)
+	var max_range := item.attack_range if item != null else 90.0
+	var ranged := attack_kind in ["arrow", "pistol"]
 	var candidates: Array[Dictionary] = []
 	for target_index in range(DemoOnline.local_capacity):
 		if target_index == attacker_index:
@@ -926,9 +969,9 @@ func _apply_local_attack(attacker_index: int, attack_kind: String) -> void:
 			continue
 		if absf(target_body.position.x - attacker_body.position.x) > max_range:
 			continue
-		if attack_kind != "arrow" and absf(target_body.position.y - attacker_body.position.y) > 84.0:
+		if not ranged and absf(target_body.position.y - attacker_body.position.y) > 84.0:
 			continue
-		if attack_kind != "arrow" and attacker.sprite.flip_h != (target_body.position.x < attacker_body.position.x):
+		if attacker.sprite.flip_h != (target_body.position.x < attacker_body.position.x):
 			continue
 		candidates.append(target)
 	if candidates.is_empty():
@@ -937,7 +980,9 @@ func _apply_local_attack(attacker_index: int, attack_kind: String) -> void:
 		return attacker_body.position.distance_to(left.body.position) < attacker_body.position.distance_to(right.body.position)
 	)
 	var target: Dictionary = candidates[0]
-	var effect: Variant = attacker.damage_effect if attack_kind == "strike" else attacker.arrow_damage if attack_kind == "arrow" else attacker.katana_damage
+	var effect: Variant = attacker.damage_effect if attack_kind == "strike" else attacker.arrow_damage if attack_kind == "arrow" else attacker.katana_damage if attack_kind == "katana" else attacker.item_effects.get(attack_kind)
+	if effect == null:
+		return
 	target.component.apply_effect_by_resource(effect)
 	target.health = maxf(0.0, float(target.attributes.get_attribute_value("Health")))
 	if target.health <= 0.0:
@@ -1009,7 +1054,8 @@ func _on_ability_activated(_spec: Object, fighter_index: int) -> void:
 	fighters[fighter_index]["is_previewing"] = false
 	var attack_kind := str(fighters[fighter_index].get("pending_attack", "strike"))
 	fighters[fighter_index].pending_attack = ""
-	var animation := "bow_draw_shoot" if attack_kind == "arrow" else "sword_attack" if attack_kind == "katana" else ATTACK_ANIMATION
+	var selected_item: DemoItemDefinition = fighters[fighter_index].items.get("bow" if attack_kind == "arrow" else attack_kind)
+	var animation := str(selected_item.animation) if selected_item != null else ATTACK_ANIMATION
 	_play_animation(fighter_index, animation)
 	if local_mode:
 		_apply_local_attack(fighter_index, attack_kind)

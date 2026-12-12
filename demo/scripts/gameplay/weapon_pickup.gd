@@ -1,9 +1,17 @@
 extends Area2D
 
-signal collected(weapon_id: String, player_index: int)
+signal collected(item: DemoItemDefinition, player_index: int)
 
-@export_enum("bow", "katana") var weapon_id := "bow"
-@export var display_name := "Bow"
+@export var item: DemoItemDefinition:
+	set(value):
+		if item == value:
+			return
+		if item != null and item.changed.is_connected(_update_display):
+			item.changed.disconnect(_update_display)
+		item = value
+		if item != null:
+			item.changed.connect(_update_display)
+		_update_display()
 @export var lifetime_seconds := 18.0
 
 var _age := 0.0
@@ -22,16 +30,23 @@ func _ready() -> void:
 	_glow.color = Color(0.12, 0.16, 0.2, 0.65)
 	add_child(_glow)
 	_icon = Sprite2D.new()
-	_icon.texture = load("res://assets/weapons/bow.png" if weapon_id == "bow" else "res://assets/weapons/katana.png")
-	var texture_size := _icon.texture.get_size()
-	_icon.scale = Vector2.ONE * (42.0 / maxf(texture_size.x, texture_size.y))
-	_icon.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	_icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	add_child(_icon)
+	_update_display()
 	var collision := CollisionShape2D.new()
 	var shape := CircleShape2D.new()
 	shape.radius = 30.0
 	collision.shape = shape
 	add_child(collision)
+
+
+func _update_display() -> void:
+	if not is_instance_valid(_icon):
+		return
+	_icon.texture = item.icon if item != null else null
+	if _icon.texture != null:
+		var texture_size := _icon.texture.get_size()
+		_icon.scale = Vector2.ONE * (42.0 / maxf(texture_size.x, texture_size.y))
 
 
 func _process(delta: float) -> void:
@@ -54,5 +69,7 @@ func _process(delta: float) -> void:
 func _on_body_entered(body: Node2D) -> void:
 	if not body is CharacterBody2D or not body.has_meta("demo_player_index"):
 		return
-	collected.emit(weapon_id, int(body.get_meta("demo_player_index", 0)))
+	if item == null:
+		return
+	collected.emit(item, int(body.get_meta("demo_player_index", 0)))
 	queue_free()
