@@ -98,6 +98,9 @@ jobs:
       - name: Import project and validate scripts
         run: ./godot.x86_64 --headless --editor --path demo --quit
 
+      - name: Test PersistentSnapshot storage, backup, and migration
+        run: ./godot.x86_64 --headless --path demo --scene res://tests/persistent_snapshot_smoke.tscn
+
   integration-tests:
     name: 🧩 Nakama + PostgreSQL Integration
     needs: runtime-tests

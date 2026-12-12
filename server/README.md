@@ -1,21 +1,53 @@
 # AbilitySystem Nakama server
 
-This directory contains a small Nakama Server runtime and deployment examples.
-The runtime is written in TypeScript and compiled for Nakama's JavaScript runtime.
-It is separate from the AbilitySystem C++ library.
-It does not implement combat, matchmaking, player movement, moderation, or persistence APIs.
-The current Godot demo is a setup scene and does not connect to the runtime yet.
-The server currently provides one authenticated status RPC.
-That RPC confirms that the runtime bundle loaded and responds to an authenticated user.
+This directory contains the TypeScript runtime and deployment files for the
+AbilitySystem multiplayer demo. Nakama is the authority for registration data,
+room creation, invitations, lobby state, teams, combat state, respawns and results.
+The Godot client renders that state and sends player input; it cannot decide a
+match result or change server-side health, stamina, respawn count or team.
+This runtime is separate from the AbilitySystem C++ library and the GDScript
+PersistentSnapshot addon. It uses the official Nakama Server APIs and does not
+store passwords or birth dates in public account metadata or match labels.
 
 ## Current behavior
 
-The runtime registers `demo_server_status` during Nakama initialization.
-The RPC rejects calls that do not have an authenticated user ID.
-A successful response includes the service name and runtime API version.
-The response contains no account data or secret values.
-The runtime does not store data or change Nakama state.
-The server is a deployable foundation for later multiplayer work.
+The runtime registers status, private-profile, room, invitation and match
+handlers during Nakama initialization. Status and room RPCs require an
+authenticated session. A new account registers a nickname through Nakama email
+authentication; `demo_register_profile` validates the date of birth and stores
+it in private Nakama storage with client read and write permissions disabled.
+The date is not returned by the profile RPC, room listing, invitation payload,
+match state or local save. Email and password are handled by Nakama's account
+authentication API and are never included in logs by this runtime.
+
+`demo_create_room` validates the room name, arena and capacity before creating
+an authoritative match. Public room listing includes only public lobbies that
+are still accepting players. Capacity and arena filters are validated by the
+server. `demo_invite_friend` accepts only an accepted friend, the room owner,
+and a lobby that can still accept the invite. The recipient receives a Nakama
+notification; the match checks the invite before admitting that user to a
+private room.
+
+The authoritative match uses a 10 tick-per-second simulation. It tracks room
+owner, arena, capacity, readiness, participant presence, position, health,
+stamina, attack cooldown, invulnerability, respawns and team. Lobbies expire
+five minutes after creation. The owner can start only after all selected seats
+are occupied and every participant is ready. The server assigns random teams
+for a four-player match, then sends a three-second countdown. Two- and
+three-player games are free-for-all; four-player games are two-versus-two.
+Strike and arrow requests have server-side stamina costs and cooldowns. The
+server resolves damage, respawns and the winner; a match ends after ten minutes
+or when its elimination condition is met.
+
+The current unit tests exercise RPC registration, profile validation and
+privacy, room filtering and creation, friend invitations, and four-player team
+assignment/countdown. `npm run test:integration` additionally starts an HTTP
+client against a running Nakama server and verifies authenticated status,
+profile registration, room creation and room listing. That integration test
+does not yet exercise a complete multiplayer socket session across multiple
+client processes. CI also imports the Godot project after staging a built
+GDExtension; a successful import is not a substitute for a live multi-client
+match test.
 
 The server image combines the official Nakama Server image with the compiled runtime bundle.
 PostgreSQL stores Nakama's database data in a Docker volume.
@@ -150,35 +182,39 @@ docker compose down -v
 ```
 
 The integration test starts a disposable stack in GitHub Actions.
-It checks authentication and the status RPC, then removes its test volume.
-It does not test multiplayer behavior or game state.
+It checks authentication, status, private profile registration, room creation
+and public room listing, then removes its test volume. It does not yet test a
+complete multiplayer socket session with multiple independent clients.
 
 ## Runtime API
 
-The runtime registers exactly one RPC called `demo_server_status`.
-A caller must first authenticate with Nakama and send the session token.
-An unauthenticated call is rejected by the runtime.
-The input payload is ignored because this endpoint accepts no user-supplied data.
-The response is JSON with `service` and `runtimeVersion` fields.
-The current service identifier is `ability-system-demo`.
-The current runtime API version is `1`.
+The runtime registers six RPCs: `demo_server_status`,
+`demo_register_profile`, `demo_profile_status`, `demo_create_room`,
+`demo_list_rooms` and `demo_invite_friend`. All require a Nakama session.
+The status request returns the service identifier and runtime version. Profile
+registration accepts only an ISO date, validates it, and writes it to private
+storage. Profile status reveals only whether registration exists.
+Room creation validates a name, capacity and one of the five arena IDs.
+Room listing filters public lobbies by optional capacity and arena. Invitations
+require an accepted friendship and a host-owned lobby that accepts players.
 
 Example response:
 
 ```json
 {
 	"service": "ability-system-demo",
-	"runtimeVersion": 1
+	"runtimeVersion": 2
 }
 ```
 
-The local integration test creates a temporary Nakama device account.
-It authenticates through Nakama's REST endpoint.
-It calls `demo_server_status` using the returned bearer token.
-The test verifies the JSON response and does not create a match.
+The local integration test creates a temporary Nakama device account and
+authenticates through Nakama's REST endpoint. It calls the status and profile
+RPCs, creates a room, then confirms that the public room list includes it.
+The runtime unit tests cover private profile data, room filter behavior,
+friend invite restrictions, team assignment, readiness and match results.
 
 The RPC does not grant roles or expose server configuration.
-The endpoint is intended as a health and deployment smoke check for the runtime.
+The endpoint is intended as an authenticated deployment smoke check for runtime registration.
 Do not treat an RPC response as a complete health check for PostgreSQL or Caddy.
 Use Nakama's `/healthcheck` endpoint for the Nakama process health check.
 Use container health and logs to inspect PostgreSQL and the reverse proxy.
@@ -189,10 +225,12 @@ Pull requests that change `server/**`, `demo/**`, or the workflow run validation
 The runtime job installs dependencies and runs the Node test suite.
 The container job compiles the bundle and builds the Nakama image.
 The integration job starts PostgreSQL and Nakama with Docker Compose.
-The integration job authenticates a test device and calls the status RPC.
+The integration job authenticates a test device and calls profile and room RPCs.
 The Godot smoke job checks out all pinned submodules recursively.
 It builds a Linux editor GDExtension and imports the demo project headlessly.
-These jobs verify the current setup foundation, not multiplayer gameplay.
+The smoke import catches project and script errors with the Linux GDExtension.
+Unit tests cover authoritative server rules, but CI does not yet run multiple
+Godot clients through a full online match.
 
 The deploy job runs after a push to `main` or `master`.
 It can also be started manually from GitHub Actions on `main` or `master` only.
@@ -357,8 +395,8 @@ The runtime archive can be used as source for a separate self-hosted server.
 The server archive is source and container configuration, not a prebuilt EC2 image.
 An operator must choose a host, configure secrets, and start Docker Compose.
 The AWS CloudFormation files are examples that still need account-specific parameters.
-The desktop demo currently contains a setup scene and does not play a multiplayer game.
-The release pipeline does not claim that multiplayer gameplay has been implemented.
+The desktop demo contains account, lobby and arena flows. A live deployment and
+multi-client playtest are still required before claiming end-to-end validation.
 
 A workflow dispatch can rebuild assets for an existing GitHub Release tag.
 The release tag must already exist before the manual run starts.
@@ -435,10 +473,11 @@ If WebSocket connections fail, check TLS proxy logs and DNS proxy WebSocket supp
 
 ## Current limits
 
-The runtime does not register matches or implement game state.
-The demo scene does not authenticate or connect to Nakama yet.
-The status RPC is the only implemented game server endpoint.
-The repository does not include an account UI or a production identity system.
+The server does not yet have multi-client socket integration coverage or
+reconnection handling. Age policy, birth-date retention and account deletion
+need a product and privacy decision before public release.
+The repository uses Nakama email auth for the prototype; it is not a reviewed
+production identity and abuse-prevention system.
 The AWS example is a single EC2 host without automatic failover.
 The sample is not a benchmark for concurrent users or production availability.
 The release archives do not provide signed or notarized desktop binaries.
