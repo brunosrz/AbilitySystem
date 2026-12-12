@@ -140,8 +140,10 @@ jobs:
 
   deploy-aws:
     name: ☁️ Deploy Nakama to AWS EC2
-    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
-    needs: [runtime-tests, container-build]
+    if: >-
+      (github.event_name == 'push' || github.event_name == 'workflow_dispatch') &&
+      (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master')
+    needs: [runtime-tests, container-build, integration-tests]
     runs-on: ubuntu-24.04
     environment: production
     permissions:

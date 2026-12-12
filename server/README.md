@@ -195,7 +195,7 @@ It builds a Linux editor GDExtension and imports the demo project headlessly.
 These jobs verify the current setup foundation, not multiplayer gameplay.
 
 The deploy job runs after a push to `main` or `master`.
-It can also be started manually from GitHub Actions on an allowed deployment branch.
+It can also be started manually from GitHub Actions on `main` or `master` only.
 Pull request jobs do not receive AWS deployment credentials.
 The job uses GitHub's OIDC token to assume a short-lived AWS role.
 It builds an immutable image tagged with the full commit SHA.
@@ -326,7 +326,7 @@ Keep the production role permissions limited to the one ECR repository and EC2 i
 
 ## Deployment lifecycle
 
-A push to the default branch runs tests before the deploy job.
+A push to the default branch runs unit, container, and Nakama/PostgreSQL integration checks before the deploy job.
 The workflow compiles `src/main.ts` into the Nakama runtime bundle.
 It builds the container from `heroiclabs/nakama:3.42.0`.
 It tags the image with the workflow commit SHA.
