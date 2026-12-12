@@ -1,0 +1,60 @@
+extends Area2D
+
+signal collected(weapon_id: String, player_index: int)
+
+@export_enum("bow", "katana") var weapon_id := "bow"
+@export var display_name := "Bow"
+@export var lifetime_seconds := 18.0
+
+var _age := 0.0
+var _glow: Polygon2D
+var _icon: Label
+var _velocity_y := 0.0
+var _landed := false
+
+
+func _ready() -> void:
+	monitoring = true
+	monitorable = true
+	body_entered.connect(_on_body_entered)
+	_glow = Polygon2D.new()
+	_glow.polygon = PackedVector2Array([Vector2(0, -24), Vector2(18, 0), Vector2(0, 24), Vector2(-18, 0)])
+	_glow.color = Color("f7bd58")
+	add_child(_glow)
+	_icon = Label.new()
+	_icon.text = "BOW" if weapon_id == "bow" else "KATANA"
+	_icon.position = Vector2(-30, -9)
+	_icon.size = Vector2(60, 18)
+	_icon.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_icon.add_theme_font_size_override("font_size", 10)
+	_icon.add_theme_color_override("font_color", Color("40273d"))
+	add_child(_icon)
+	var collision := CollisionShape2D.new()
+	var shape := CircleShape2D.new()
+	shape.radius = 30.0
+	collision.shape = shape
+	add_child(collision)
+
+
+func _process(delta: float) -> void:
+	_age += delta
+	if not _landed:
+		_velocity_y += 980.0 * delta
+		var arena := get_parent()
+		var landing_y := float(arena.find_drop_height(global_position.x, global_position.y)) if arena.has_method("find_drop_height") else 572.0
+		position.y = minf(position.y + _velocity_y * delta, landing_y)
+		if position.y >= landing_y:
+			_landed = true
+	else:
+		position.y += sin(_age * 3.0) * 0.18
+	_glow.rotation += delta * 0.45
+	_glow.modulate.a = 0.82 + sin(_age * 4.0) * 0.14
+	if _age >= lifetime_seconds:
+		queue_free()
+
+
+func _on_body_entered(body: Node2D) -> void:
+	if not body is CharacterBody2D or not body.has_meta("demo_player_index"):
+		return
+	collected.emit(weapon_id, int(body.get_meta("demo_player_index", 0)))
+	queue_free()

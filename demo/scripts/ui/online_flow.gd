@@ -9,6 +9,7 @@ const ARENAS := [
 ]
 
 var root_column: VBoxContainer
+var card_panel: PanelContainer
 var status_label: Label
 var email_field: LineEdit
 var password_field: LineEdit
@@ -35,14 +36,26 @@ var kick_select: OptionButton
 var kick_button: Button
 var cancel_room_button: Button
 var pending_invite_id := ""
+var singleplayer_panel: VBoxContainer
+var home_panel: VBoxContainer
+var singleplayer_capacity: OptionButton
+var singleplayer_arena: OptionButton
+var singleplayer_name: LineEdit
+var continue_button: Button
+var signup_toggle: Button
+var signup_mode := false
+var auth_form: VBoxContainer
+var match_result_waiting_for_return := false
 
 
 func _ready() -> void:
 	_build_interface()
+	get_viewport().size_changed.connect(_on_viewport_size_changed)
 	DemoOnline.match_state_received.connect(_on_match_state)
 	DemoOnline.match_notice_received.connect(_on_match_notice)
 	DemoOnline.invite_received.connect(_on_invite_received)
 	DemoOnline.friends_presence_changed.connect(_on_friends_presence_changed)
+	GlobalEvents.scene_updated.connect(_on_scene_updated)
 	if DemoOnline.session != null:
 		_set_view("lobby")
 		status_label.text = tr("DEMO_CONNECTED") % DemoOnline.username
@@ -52,61 +65,267 @@ func _ready() -> void:
 
 func _build_interface() -> void:
 	var background := ColorRect.new()
-	background.color = Color("101723")
+	background.color = Color("211827")
 	background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(background)
 	var center := CenterContainer.new()
 	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(center)
-	var panel := PanelContainer.new()
-	panel.custom_minimum_size = Vector2(640, minf(760.0, get_viewport_rect().size.y - 48.0))
-	center.add_child(panel)
+	card_panel = PanelContainer.new()
+	card_panel.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	card_panel.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	var card_style := StyleBoxFlat.new()
+	card_style.bg_color = Color("302239")
+	card_style.border_color = Color("b7814e")
+	card_style.set_border_width_all(2)
+	card_style.set_corner_radius_all(18)
+	card_style.content_margin_left = 24
+	card_style.content_margin_right = 24
+	card_style.content_margin_top = 20
+	card_style.content_margin_bottom = 20
+	card_panel.add_theme_stylebox_override("panel", card_style)
+	center.add_child(card_panel)
 	var scroll := ScrollContainer.new()
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	panel.add_child(scroll)
+	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	card_panel.add_child(scroll)
+	var margin := MarginContainer.new()
+	margin.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	margin.add_theme_constant_override("margin_left", 8)
+	margin.add_theme_constant_override("margin_right", 8)
+	margin.add_theme_constant_override("margin_top", 8)
+	margin.add_theme_constant_override("margin_bottom", 8)
+	scroll.add_child(margin)
 	root_column = VBoxContainer.new()
 	root_column.add_theme_constant_override("separation", 12)
-	scroll.add_child(root_column)
+	root_column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	root_column.theme = _create_ui_theme()
+	margin.add_child(root_column)
 	var title := Label.new()
 	title.text = tr("DEMO_ONLINE_TITLE")
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title.add_theme_font_size_override("font_size", 26)
+	title.add_theme_color_override("font_color", Color("f2d49d"))
 	root_column.add_child(title)
 	status_label = Label.new()
 	status_label.text = tr("DEMO_ONLINE_WELCOME")
 	status_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	status_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	status_label.add_theme_color_override("font_color", Color("e2d4bd"))
 	root_column.add_child(status_label)
+	_build_home_form()
+	_build_singleplayer_form()
 	_build_auth_form()
 	_build_lobby_form()
 	_build_match_form()
-	_set_view("auth")
+	_set_view("home")
+	_apply_browser_control_layout()
+	_update_card_size()
+
+
+func _on_viewport_size_changed() -> void:
+	_update_card_size()
+	_apply_browser_control_layout()
+
+
+func _update_card_size() -> void:
+	if card_panel == null:
+		return
+	var viewport_size := get_viewport_rect().size
+	card_panel.custom_minimum_size = Vector2(
+		clampf(viewport_size.x - 32.0, 280.0, 760.0),
+		clampf(viewport_size.y - 32.0, 320.0, 760.0)
+	)
+
+
+func _create_ui_theme() -> Theme:
+	var theme := Theme.new()
+	theme.set_color("font_color", "Label", Color("f3e5cf"))
+	theme.set_color("font_color", "Button", Color("fff4df"))
+	theme.set_color("font_hover_color", "Button", Color("fffaf1"))
+	theme.set_color("font_pressed_color", "Button", Color("fffaf1"))
+	theme.set_color("font_disabled_color", "Button", Color("a99b8b"))
+	theme.set_color("font_color", "LineEdit", Color("fff4df"))
+	theme.set_color("font_placeholder_color", "LineEdit", Color("bfb0a1"))
+	theme.set_color("font_color", "OptionButton", Color("fff4df"))
+	theme.set_color("font_hover_color", "OptionButton", Color("fffaf1"))
+	theme.set_font_size("font_size", "Button", 17)
+	theme.set_font_size("font_size", "LineEdit", 16)
+	theme.set_font_size("font_size", "OptionButton", 15)
+	var button_normal := StyleBoxFlat.new()
+	button_normal.bg_color = Color("624653")
+	button_normal.border_color = Color("bd8755")
+	button_normal.set_border_width_all(1)
+	button_normal.set_corner_radius_all(10)
+	button_normal.content_margin_left = 16
+	button_normal.content_margin_right = 16
+	button_normal.content_margin_top = 10
+	button_normal.content_margin_bottom = 10
+	var button_hover := button_normal.duplicate() as StyleBoxFlat
+	button_hover.bg_color = Color("765464")
+	button_hover.border_color = Color("e1ae6d")
+	var button_pressed := button_normal.duplicate() as StyleBoxFlat
+	button_pressed.bg_color = Color("493444")
+	var button_disabled := button_normal.duplicate() as StyleBoxFlat
+	button_disabled.bg_color = Color("433640")
+	button_disabled.border_color = Color("594b53")
+	for style_entry in [
+		["normal", button_normal],
+		["hover", button_hover],
+		["pressed", button_pressed],
+		["disabled", button_disabled],
+		["focus", button_hover],
+	]:
+		theme.set_stylebox(style_entry[0], "Button", style_entry[1])
+		theme.set_stylebox(style_entry[0], "OptionButton", style_entry[1])
+	var field_style := StyleBoxFlat.new()
+	field_style.bg_color = Color("211b25")
+	field_style.border_color = Color("8a6a65")
+	field_style.set_border_width_all(1)
+	field_style.set_corner_radius_all(8)
+	field_style.content_margin_left = 12
+	field_style.content_margin_right = 12
+	field_style.content_margin_top = 8
+	field_style.content_margin_bottom = 8
+	var field_focus := field_style.duplicate() as StyleBoxFlat
+	field_focus.border_color = Color("e1ae6d")
+	theme.set_stylebox("normal", "LineEdit", field_style)
+	theme.set_stylebox("focus", "LineEdit", field_focus)
+	return theme
+
+
+func _apply_browser_control_layout() -> void:
+	for control in _get_all_controls(root_column):
+		if control is Button:
+			control.custom_minimum_size.y = maxf(control.custom_minimum_size.y, 44.0)
+			control.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		elif control is LineEdit:
+			control.custom_minimum_size.y = 46.0
+			control.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		elif control is ItemList:
+			control.custom_minimum_size.y = 160.0
+			control.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		elif control is OptionButton:
+			control.custom_minimum_size.y = 44.0
+			control.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+
+
+func _get_all_controls(parent: Node) -> Array[Control]:
+	var controls: Array[Control] = []
+	for child in parent.get_children():
+		if child is Control:
+			controls.append(child)
+		controls.append_array(_get_all_controls(child))
+	return controls
+
+
+func _build_home_form() -> void:
+	home_panel = VBoxContainer.new()
+	home_panel.name = "HomePanel"
+	home_panel.alignment = BoxContainer.ALIGNMENT_CENTER
+	home_panel.add_theme_constant_override("separation", 14)
+	root_column.add_child(home_panel)
+	var welcome := Label.new()
+	welcome.text = tr("DEMO_HOME_COPY")
+	welcome.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	welcome.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	home_panel.add_child(welcome)
+	var local_button := Button.new()
+	local_button.text = tr("DEMO_SINGLEPLAYER")
+	local_button.custom_minimum_size.y = 48
+	local_button.pressed.connect(func() -> void: _set_view("singleplayer"))
+	home_panel.add_child(local_button)
+	var online_button := Button.new()
+	online_button.text = tr("DEMO_PLAY_ONLINE")
+	online_button.custom_minimum_size.y = 48
+	online_button.pressed.connect(func() -> void: _set_view("auth"))
+	home_panel.add_child(online_button)
+	var history := Label.new()
+	history.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	var saved: Snapshot = PersistentServer.load_snapshot("match_history")
+	var matches := int(saved.snapshot.get("matches", 0)) if saved != null else 0
+	var wins := int(saved.snapshot.get("wins", 0)) if saved != null else 0
+	history.text = tr("DEMO_MATCH_RECORD") % [matches, wins]
+	home_panel.add_child(history)
+
+
+func _build_singleplayer_form() -> void:
+	singleplayer_panel = VBoxContainer.new()
+	singleplayer_panel.name = "SingleplayerPanel"
+	singleplayer_panel.add_theme_constant_override("separation", 14)
+	root_column.add_child(singleplayer_panel)
+	var heading := Label.new()
+	heading.text = tr("DEMO_SINGLEPLAYER")
+	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	heading.add_theme_font_size_override("font_size", 22)
+	singleplayer_panel.add_child(heading)
+	singleplayer_name = _line_edit(singleplayer_panel, "DEMO_LOCAL_PLAYER_NAME", "DEMO_LOCAL_PLAYER_HINT")
+	var settings := VBoxContainer.new()
+	settings.add_theme_constant_override("separation", 12)
+	singleplayer_panel.add_child(settings)
+	singleplayer_capacity = OptionButton.new()
+	singleplayer_capacity.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	singleplayer_capacity.add_item(tr("DEMO_MODE_1V1"), 2)
+	singleplayer_capacity.add_item(tr("DEMO_MODE_2V2"), 4)
+	settings.add_child(singleplayer_capacity)
+	singleplayer_arena = OptionButton.new()
+	singleplayer_arena.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	for arena_index in range(ARENAS.size()):
+		singleplayer_arena.add_item(tr("DEMO_ARENA_%s" % ARENAS[arena_index].id.to_upper()), arena_index)
+	settings.add_child(singleplayer_arena)
+	var continue_local := Button.new()
+	continue_local.text = tr("DEMO_CONTINUE")
+	continue_local.custom_minimum_size.y = 48
+	continue_local.pressed.connect(_on_singleplayer_continue)
+	singleplayer_panel.add_child(continue_local)
+	var back := Button.new()
+	back.text = tr("DEMO_BACK")
+	back.pressed.connect(func() -> void: _set_view("home"))
+	singleplayer_panel.add_child(back)
 
 
 func _build_auth_form() -> void:
-	var auth := VBoxContainer.new()
-	auth.name = "AuthForm"
-	root_column.add_child(auth)
-	email_field = _line_edit(auth, "DEMO_EMAIL", "DEMO_EMAIL_HINT")
-	password_field = _line_edit(auth, "DEMO_PASSWORD", "DEMO_PASSWORD_HINT")
+	auth_form = VBoxContainer.new()
+	auth_form.name = "AuthForm"
+	auth_form.add_theme_constant_override("separation", 10)
+	root_column.add_child(auth_form)
+	var heading := Label.new()
+	heading.text = tr("DEMO_PLAY_ONLINE")
+	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	heading.add_theme_font_size_override("font_size", 22)
+	auth_form.add_child(heading)
+	email_field = _line_edit(auth_form, "DEMO_EMAIL", "DEMO_EMAIL_HINT")
+	email_field.virtual_keyboard_type = LineEdit.KEYBOARD_TYPE_EMAIL_ADDRESS
+	password_field = _line_edit(auth_form, "DEMO_PASSWORD", "DEMO_PASSWORD_HINT")
 	password_field.secret = true
+	password_field.secret_character = "●"
 	signup_fields = VBoxContainer.new()
-	auth.add_child(signup_fields)
+	signup_fields.add_theme_constant_override("separation", 10)
+	auth_form.add_child(signup_fields)
+	signup_fields.visible = false
 	nickname_field = _line_edit(signup_fields, "DEMO_NICKNAME", "DEMO_NICKNAME_HINT")
 	birth_date_field = _line_edit(signup_fields, "DEMO_BIRTH_DATE", "DEMO_BIRTH_DATE_HINT")
-	var actions := HBoxContainer.new()
-	auth.add_child(actions)
-	var login := Button.new()
-	login.text = tr("DEMO_LOGIN")
-	login.pressed.connect(_on_login_pressed)
-	actions.add_child(login)
-	var register := Button.new()
-	register.text = tr("DEMO_CREATE_ACCOUNT")
-	register.pressed.connect(_on_register_pressed)
-	actions.add_child(register)
+	var actions := VBoxContainer.new()
+	actions.add_theme_constant_override("separation", 8)
+	auth_form.add_child(actions)
+	continue_button = Button.new()
+	continue_button.text = tr("DEMO_CONTINUE")
+	continue_button.custom_minimum_size.y = 48
+	continue_button.pressed.connect(_on_continue_pressed)
+	actions.add_child(continue_button)
+	signup_toggle = Button.new()
+	signup_toggle.text = tr("DEMO_CREATE_ACCOUNT")
+	signup_toggle.pressed.connect(_toggle_signup_mode)
+	actions.add_child(signup_toggle)
+	var back := Button.new()
+	back.text = tr("DEMO_BACK")
+	back.pressed.connect(func() -> void: _set_view("home"))
+	actions.add_child(back)
 	var note := Label.new()
 	note.text = tr("DEMO_PRIVACY_NOTE")
 	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	auth.add_child(note)
+	auth_form.add_child(note)
 
 
 func _build_lobby_form() -> void:
@@ -116,7 +335,11 @@ func _build_lobby_form() -> void:
 	var room_heading := Label.new()
 	room_heading.text = tr("DEMO_PUBLIC_ROOMS")
 	lobby_panel.add_child(room_heading)
-	var filters := HBoxContainer.new()
+	var local_play := Button.new()
+	local_play.text = tr("DEMO_SINGLEPLAYER")
+	local_play.pressed.connect(func() -> void: _set_view("singleplayer"))
+	lobby_panel.add_child(local_play)
+	var filters := VBoxContainer.new()
 	lobby_panel.add_child(filters)
 	capacity_filter = OptionButton.new()
 	capacity_filter.add_item(tr("DEMO_FILTER_ANY"), 0)
@@ -142,7 +365,7 @@ func _build_lobby_form() -> void:
 	create_heading.text = tr("DEMO_CREATE_ROOM")
 	lobby_panel.add_child(create_heading)
 	room_name_field = _line_edit(lobby_panel, "DEMO_ROOM_NAME", "DEMO_ROOM_NAME_HINT")
-	var settings := HBoxContainer.new()
+	var settings := VBoxContainer.new()
 	lobby_panel.add_child(settings)
 	capacity_select = OptionButton.new()
 	for capacity in [2, 3, 4]:
@@ -163,7 +386,7 @@ func _build_lobby_form() -> void:
 	friends_heading.text = tr("DEMO_FRIENDS_INVITES")
 	lobby_panel.add_child(friends_heading)
 	friend_name_field = _line_edit(lobby_panel, "DEMO_FRIEND_NICKNAME", "DEMO_FRIEND_HINT")
-	var friend_actions := HBoxContainer.new()
+	var friend_actions := VBoxContainer.new()
 	lobby_panel.add_child(friend_actions)
 	var add_friend := Button.new()
 	add_friend.text = tr("DEMO_ADD_FRIEND")
@@ -216,7 +439,7 @@ func _build_match_form() -> void:
 	start_button.visible = false
 	start_button.pressed.connect(func() -> void: await DemoOnline.send_room_command(DemoOnline.OP_START, {}))
 	match_panel.add_child(start_button)
-	var host_actions := HBoxContainer.new()
+	var host_actions := VBoxContainer.new()
 	match_panel.add_child(host_actions)
 	kick_select = OptionButton.new()
 	kick_select.visible = false
@@ -256,17 +479,55 @@ func _build_match_form() -> void:
 
 
 func _line_edit(parent: Node, label_key: String, placeholder_key: String) -> LineEdit:
+	var field_group := VBoxContainer.new()
+	field_group.add_theme_constant_override("separation", 5)
+	parent.add_child(field_group)
+	var field_label := Label.new()
+	field_label.text = tr(label_key)
+	field_label.add_theme_color_override("font_color", Color("e4c99e"))
+	field_group.add_child(field_label)
 	var field := LineEdit.new()
-	field.placeholder_text = "%s — %s" % [tr(label_key), tr(placeholder_key)]
+	field.placeholder_text = tr(placeholder_key)
 	field.custom_minimum_size.y = 38
-	parent.add_child(field)
+	field.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	field.focus_mode = Control.FOCUS_ALL
+	field_group.add_child(field)
 	return field
 
 
 func _set_view(view_name: String) -> void:
 	for child in root_column.get_children():
-		if child.name in ["AuthForm", "LobbyPanel", "MatchPanel"]:
-			child.visible = child.name == {"auth": "AuthForm", "lobby": "LobbyPanel", "match": "MatchPanel"}.get(view_name, "")
+		if child.name in ["HomePanel", "SingleplayerPanel", "AuthForm", "LobbyPanel", "MatchPanel"]:
+			child.visible = child.name == {
+				"home": "HomePanel",
+				"singleplayer": "SingleplayerPanel",
+				"auth": "AuthForm",
+				"lobby": "LobbyPanel",
+				"match": "MatchPanel",
+			}.get(view_name, "")
+	if view_name == "auth":
+		email_field.call_deferred("grab_focus")
+	elif view_name == "singleplayer":
+		singleplayer_name.call_deferred("grab_focus")
+
+
+func _on_singleplayer_continue() -> void:
+	var arena: Dictionary = ARENAS[singleplayer_arena.get_selected_id()]
+	DemoOnline.configure_singleplayer(
+		singleplayer_capacity.get_selected_id(), arena.id, singleplayer_name.text
+	)
+	GlobalEvents.scene_push_requested.emit("res://scenes/world.tscn")
+
+
+func _on_continue_pressed() -> void:
+	await _authenticate(signup_mode)
+
+
+func _toggle_signup_mode() -> void:
+	signup_mode = not signup_mode
+	signup_fields.visible = signup_mode
+	continue_button.text = tr("DEMO_CREATE_ACCOUNT") if signup_mode else tr("DEMO_CONTINUE")
+	signup_toggle.text = tr("DEMO_HAVE_ACCOUNT") if signup_mode else tr("DEMO_CREATE_ACCOUNT")
 
 
 func _on_login_pressed() -> void:
@@ -278,7 +539,9 @@ func _on_register_pressed() -> void:
 
 
 func _authenticate(create: bool) -> void:
-	if email_field.text.strip_edges().is_empty() or password_field.text.length() < 8:
+	var email_pattern := RegEx.new()
+	email_pattern.compile("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$")
+	if email_pattern.search(email_field.text.strip_edges()) == null or password_field.text.length() < 8:
 		status_label.text = tr("DEMO_INVALID_CREDENTIAL_FIELDS")
 		return
 	if create:
@@ -293,9 +556,13 @@ func _authenticate(create: bool) -> void:
 			status_label.text = tr("DEMO_INVALID_REGISTRATION_FIELDS")
 			return
 	status_label.text = tr("DEMO_CONNECTING")
+	continue_button.disabled = true
+	signup_toggle.disabled = true
 	var error_message: String = await DemoOnline.authenticate(
 		email_field.text, password_field.text, nickname_field.text, birth_date_field.text, create
 	)
+	continue_button.disabled = false
+	signup_toggle.disabled = false
 	if not error_message.is_empty():
 		status_label.text = error_message
 		return
@@ -426,10 +693,12 @@ func _on_match_state(state: Dictionary) -> void:
 		start_button.disabled = true
 		ready_button.disabled = true
 	elif phase == "playing":
-		if get_tree().current_scene.scene_file_path != "res://scenes/world.tscn":
-			get_tree().change_scene_to_file("res://scenes/world.tscn")
+		GlobalEvents.scene_push_requested.emit("res://scenes/world.tscn")
 	elif phase == "finished":
-		if get_tree().current_scene.scene_file_path != "res://scenes/world.tscn":
+		var world := get_tree().root.find_child("World", true, false)
+		if world != null:
+			match_result_waiting_for_return = true
+		else:
 			_set_view("lobby")
 			var reason := str(state.get("finishReason", ""))
 			if reason == "lobby_timeout":
@@ -444,6 +713,21 @@ func _on_match_state(state: Dictionary) -> void:
 			DemoOnline.match_id = ""
 			DemoOnline.latest_state = {}
 			await _refresh_rooms()
+
+
+func _on_scene_updated(scene_data: Dictionary) -> void:
+	if str(scene_data.get("path", "")) != "res://scenes/ui/online_flow.tscn":
+		return
+	if DemoOnline.returning_from_singleplayer:
+		DemoOnline.returning_from_singleplayer = false
+		_set_view("singleplayer")
+		return
+	if not match_result_waiting_for_return:
+		return
+	match_result_waiting_for_return = false
+	_set_view("lobby")
+	DemoOnline.latest_state = {}
+	await _refresh_rooms()
 
 
 func _on_match_notice(notice: Dictionary) -> void:

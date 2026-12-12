@@ -6,9 +6,8 @@ const INPUT_BINDINGS_PATH = "user://input_bindings.json"
 const DEFAULT_SETTINGS = {
 	"audio":
 	{
-		"master_volume": 1.0,
+		"master_volume": 0.5,
 		"sfx_volume": 1.0,
-		"music_volume": 1.0,
 	},
 	"locale": "pt_BR",
 	"video":
@@ -300,15 +299,11 @@ func _apply_all_settings() -> void:
 	var master_volume = settings.get("audio", {}).get(
 		"master_volume", DEFAULT_SETTINGS["audio"]["master_volume"]
 	)
-	var music_volume = settings.get("audio", {}).get(
-		"music_volume", DEFAULT_SETTINGS["audio"]["music_volume"]
-	)
 	var sfx_volume = settings.get("audio", {}).get(
 		"sfx_volume", DEFAULT_SETTINGS["audio"]["sfx_volume"]
 	)
 
 	AudioServer.set_bus_volume_db(AudioServer.get_bus_index("Master"), linear_to_db(master_volume))
-	AudioServer.set_bus_volume_db(AudioServer.get_bus_index("Music"), linear_to_db(music_volume))
 	AudioServer.set_bus_volume_db(AudioServer.get_bus_index("SFX"), linear_to_db(sfx_volume))
 
 	settings["locale"] = _normalize_supported_locale(

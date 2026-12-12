@@ -43,7 +43,6 @@ INPUT_MOVE_DOWN_NAME,Move Down,Mover Baixo
 INPUT_MOVE_LEFT_NAME,Move Left,Mover Esquerda
 INPUT_MOVE_RIGHT_NAME,Move Right,Mover Direita
 INPUT_MOVE_UP_NAME,Move Up,Mover Cima
-INPUT_MUSIC_CHANGE_NAME,Change Music,Trocar Música
 INPUT_PAUSE_NAME,Pause,Pausar
 INPUT_RELOAD_NAME,Reload,Recarregar
 INPUT_SPECIAL_NAME,Special Ability,Habilidade Especial
@@ -91,8 +90,6 @@ TOOLTIP_MAX_FRAME_RATE_DESC,Sets the specific maximum frame rate when custom lim
 TOOLTIP_MAX_FRAME_RATE_TITLE,Max Frame Rate,Taxa Máxima de Quadros
 TOOLTIP_MONITOR_DESC,Selects which monitor the game will run on.,Seleciona em qual monitor o jogo será executado.
 TOOLTIP_MONITOR_TITLE,Monitor Selection,Seleção de Monitor
-TOOLTIP_MUSIC_VOLUME_DESC,Controls the volume of in-game music.,Controla o volume da música do jogo.
-TOOLTIP_MUSIC_VOLUME_TITLE,Music Volume,Volume da Música
 TOOLTIP_REDUCE_SCREEN_SHAKE_DESC,Reduces the intensity of screen shake effects.,Reduz a intensidade dos efeitos de tremor de tela.
 TOOLTIP_REDUCE_SCREEN_SHAKE_TITLE,Reduce Screen Shake,Reduzir Tremores de Tela
 TOOLTIP_RENDER_SCALE_DESC,Manually adjusts the internal rendering resolution.,Ajusta manualmente a resolução de renderização interna.
@@ -159,7 +156,6 @@ UI_INPUT_ACTION_MOVE_DOWN,Move Down,Mover para Baixo
 UI_INPUT_ACTION_MOVE_LEFT,Move Left,Mover para Esquerda
 UI_INPUT_ACTION_MOVE_RIGHT,Move Right,Mover para Direita
 UI_INPUT_ACTION_MOVE_UP,Move Up,Mover para Cima
-UI_INPUT_ACTION_MUSIC_CHANGE,Change Music,Trocar Música
 UI_INPUT_ACTION_PAUSE,Pause,Pausar
 UI_INPUT_ACTION_SPRINT,Sprint,Correr
 UI_INPUT_ACTION_TOGGLE_CONSOLE,Toggle Console,Alternar Console
@@ -179,7 +175,6 @@ UI_MAIN_MENU_TITLE,Bruno's Template,Template do Bruno
 UI_MASTER_VOLUME,Master,Geral
 UI_MAX_FRAME_RATE,Max FPS,FPS Máximo
 UI_MONITOR,Monitor,Monitor
-UI_MUSIC_VOLUME,Music,Música
 UI_NEW_GAME,New Game,Novo Jogo
 UI_NO,No,Não
 UI_NONE,None,Nenhum
@@ -243,6 +238,33 @@ UI_LANGUAGE_ENGLISH,English,Inglês
 UI_LANGUAGE_PORTUGUESE,Português (Brasil),Português (Brasil)
 DEMO_ONLINE_TITLE,ABILITY SYSTEM  •  NAKAMA,ABILITY SYSTEM  •  NAKAMA
 DEMO_ONLINE_WELCOME,Sign in or create an account to play online.,Entre ou crie sua conta para jogar online.
+DEMO_HOME_COPY,Choose a local match or connect to the Nakama community.,Escolha uma partida local ou conecte-se à comunidade Nakama.
+DEMO_SINGLEPLAYER,Singleplayer,Um jogador
+DEMO_PLAY_ONLINE,Play online,Jogar online
+DEMO_MATCH_RECORD,Matches: %d  •  wins: %d,Partidas: %d  •  vitórias: %d
+DEMO_LOCAL_PLAYER_NAME,Player name,Nome do jogador
+DEMO_LOCAL_PLAYER_HINT,Optional name shown above your fighter,Nome opcional exibido acima do lutador
+DEMO_MODE_1V1,1 vs 1 — you and one bot,1 contra 1 — você e um bot
+DEMO_MODE_2V2,2 vs 2 — you and three bots,2 contra 2 — você e três bots
+DEMO_CONTINUE,Continue,Continuar
+DEMO_BACK,Back,Voltar
+DEMO_HAVE_ACCOUNT,I already have an account,Já tenho uma conta
+DEMO_LOCAL_MATCH,Local match • %s,Partida local • %s
+DEMO_LOCAL_CONTROLS,A/D move • Space jump • F sword • E bow • Q katana, A/D mover • Espaço saltar • F espada • E arco • Q katana
+DEMO_LOCAL_DROP_HINT,Watch for weapon drops and collect them to unlock attacks.,Fique atento às armas que caem e colete-as para desbloquear ataques.
+DEMO_WEAPON_SWORD,Sword,Espada
+DEMO_WEAPON_BOW,Bow,Arco
+DEMO_WEAPON_KATANA,Katana,Katana
+DEMO_WEAPON_DROP,%s fell into the arena!,%s caiu na arena!
+DEMO_WEAPON_COLLECTED,%s added to your inventory.,%s foi adicionada ao seu inventário.
+DEMO_WEAPON_REQUIRED,Collect the %s weapon first.,Colete a arma %s primeiro.
+DEMO_ABILITY_UNAVAILABLE,Not enough stamina or the ability is cooling down.,Fôlego insuficiente ou habilidade em recarga.
+DEMO_HIT_CONFIRMED,Hit %s!,Acertou %s!
+DEMO_PLAYER_RESPAWNED,%s respawned • %d lives left,%s reapareceu • restam %d vidas
+DEMO_PLAYER_ELIMINATED,%s is out of the match.,%s foi eliminado da partida.
+DEMO_LOCAL_FIGHTER_HUD,%s  •  %s   ♥ %0.0f   ✦ %0.0f   ↻ %d   ⚔ %s,%s  •  %s   ♥ %0.0f   ✦ %0.0f   ↻ %d   ⚔ %s
+DEMO_VICTORY,Victory,Vitória
+DEMO_DEFEAT,Defeat,Derrota
 DEMO_EMAIL,Email,E-mail
 DEMO_EMAIL_HINT,player@example.com,jogador@exemplo.com
 DEMO_PASSWORD,Password,Senha

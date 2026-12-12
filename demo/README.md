@@ -1,13 +1,19 @@
-# Demo multiplayer do Ability System
+# Demo local e multiplayer do Ability System
 
 Este projeto é uma arena de demonstração 2D para Ability System e Nakama.
 A direção atual é um jogo curto de luta em plataformas com quatro participantes.
 O jogador pode usar os mesmos assets em quatro personagens coloridos.
 A proposta reúne habilidades, partidas online, arenas, contas e persistência local.
 
-Este README descreve o protótipo online em desenvolvimento.
+Este README descreve o protótipo local e online em desenvolvimento.
 O documento de design completo está em [GDD.md](GDD.md).
+A direção visual está em [DIRECAO_DE_ARTE.md](DIRECAO_DE_ARTE.md).
 O GDD mantém as regras de produto e os critérios de aceite.
+
+O menu oferece partida local sem cadastro e partida online com conta Nakama.
+A partida local permite 1x1 ou 2x2 contra bots dirigidos pelo LimboAI.
+A partida online exige conta e sala; o perfil não é necessário para o modo local.
+As partidas não são salvas como estado reabrível; somente os resultados ficam no histórico.
 
 ## Estado do protótipo
 
@@ -20,11 +26,16 @@ O match Nakama controla prontidão, início e timeout do lobby.
 O runtime valida movimento, salto, custo de estamina, dano e respawns.
 Partidas de quatro participantes recebem dois times aleatórios.
 Partidas de dois e três participantes são todos-contra-todos.
-Cinco arenas usam cinco PNGs em camadas, com plataformas e colliders.
-O plugin `PersistentSnapshot` grava perfil local e histórico de partidas com placar.
+Cinco cenas de arena usam cinco camadas parallax e plataformas com colliders.
+`scenes/actors/player_fighter.tscn` define o corpo e a placa de nome do lutador.
+`scenes/actors/weapon_pickup.tscn` define coleta física de arco e katana.
+O modo local instancia quatro lutadores, um humano e bots conforme 1x1 ou 2x2.
+Cada lutador tem ASComponent, vida, estamina, habilidades, custos, cues e efeitos.
+Drops coletados liberam habilidades e entram no inventário da partida.
+O plugin `PersistentSnapshot` grava histórico local e sincroniza o histórico online com Nakama.
 
-Os testes unitários do runtime cobrem registro, perfil privado, salas e times.
-O typecheck TypeScript e os testes locais passam.
+O runtime TypeScript contém chamadas para persistir e recuperar Snapshot privado por conta.
+O typecheck TypeScript e os testes locais são executados pelo workflow do servidor.
 O teste de integração espera um Nakama ativo, mas não foi executado localmente.
 Esta máquina não tem Docker para subir Nakama e PostgreSQL.
 A GDExtension precisa ser compilada antes de abrir a cena de luta.
@@ -74,8 +85,10 @@ A GDExtension Ability System precisa estar compilada e disponível no addon.
 O SDK Godot do Nakama é mantido no submódulo `demo/vendor/nakama-godot`.
 O caminho `demo/addons/com.heroiclabs.nakama` liga o projeto ao addon do SDK.
 Importe o projeto antes de executá-lo para gerar os dados de importação de assets.
-Use `New Game` para abrir cadastro, login e o lobby Nakama.
-Depois de iniciar a partida, a cena `res://scenes/world.tscn` acompanha o match.
+Use `Novo Jogo` para escolher uma partida local sem conta ou continuar para o online.
+No modo online, faça cadastro ou login antes de abrir o lobby Nakama.
+A cena `res://scenes/world.tscn` carrega o mapa escolhido e instancia os lutadores.
+O botão de resultado retorna à seleção local ou ao lobby online pela pilha de cenas.
 
 O fluxo de build da demo prepara uma GDExtension antes de importar o projeto.
 Verifique os workflows ativos para saber quais builds de engine foram validados.
@@ -91,11 +104,14 @@ O protótipo mantém o menu existente enquanto substitui a cena do mundo.
 | `←` ou `→` | Move o personagem local.                   |
 | `Space`    | Salta.                                     |
 | `F`        | Usa o ataque corpo a corpo `Quick Strike`. |
-| `E`        | Dispara uma flecha.                        |
+| `E`        | Dispara uma flecha após coletar o arco.    |
+| `Q`        | Usa a katana após coletá-la.               |
 
 O servidor continua sendo a fonte de verdade para posições e resultados.
 O cliente envia comandos de movimento ao match autoritativo.
-O atalho `Q` permanece no protótipo offline de inspeção de animações.
+No modo local, o teclado controla o jogador humano; os oponentes usam LimboAI.
+O botão `F` usa espada inicial; arcos e katanas desbloqueiam após coleta de drops.
+As partidas locais também registram resultado, duração, mortes e respawns restantes.
 
 ## Ability System e combate
 
@@ -160,7 +176,7 @@ Exemplo de uso no código da demo:
 ```gdscript
 var result := PersistentServer.save_snapshot(
     "profile",
-    {"nickname": "Fighter", "music_volume": 0.8},
+    {"nickname": "Fighter", "sfx_volume": 0.8},
     {"source": "settings_menu"}
 )
 if result == OK:
@@ -175,7 +191,9 @@ As operações da versão inicial são síncronas e devem gravar payloads pequen
 Não use o plugin para dados pessoais, senhas, tokens ou datas de nascimento.
 Não use o snapshot local como fonte oficial do resultado de uma partida.
 O histórico local da demo guarda arena, duração, resultado, mortes e respawns restantes,
-sem email, data de nascimento, senha ou token.
+sem email, data de nascimento, senha ou token. No modo online, o Nakama mantém cópia
+privada do mesmo resource serializado por meio dos RPCs `demo_save_snapshot` e
+`demo_load_snapshot`. O modo local não cria sessão e não faz chamadas de rede.
 
 O `SaveServer` e o `Snapshot` do Zyris servem de referência de arquitetura,
 não de código a copiar. O plugin não replica sua thread, serialização de toda
@@ -187,8 +205,10 @@ A senha e a data de nascimento não serão armazenadas em um save local.
 
 ## Arte, arenas e colisão
 
-O projeto contém cinco arenas originais para o protótipo.
-Cada cenário tem céu, fundo distante, plano intermediário, primeiro plano e plataformas PNG.
+As cenas jogáveis das arenas estão em `scenes/arenas/`.
+O projeto contém cinco arenas para o protótipo.
+Cada cenário instancia uma cena própria e tem céu, fundo distante, plano intermediário,
+primeiro plano e plataformas PNG com cinco parallax separados.
 As camadas visuais usam `Parallax2D` com velocidades diferentes.
 As plataformas ficam no plano principal e têm colliders no cliente.
 O runtime também replica as alturas de plataforma para simular pousos autoritativos.
@@ -255,6 +275,13 @@ A lista abaixo espelha os nomes normalizados do catálogo.
 | Deslizar na parede, esquerda     | `wall_slide_left.png`          |
 | Deslizar na parede               | `wall_slide.png`               |
 | Cortar madeira                   | `woodcutting.png`              |
+
+## Música e efeitos sonoros
+
+O pacote de música foi removido da demo e não há bus nem controle de música na interface.
+Os efeitos de interface continuam disponíveis pelo autoload `SoundSys`.
+O volume geral começa em 50%; o slider de efeitos controla o bus `SFX` separadamente.
+A próxima trilha será composta para esta demo e não reaproveitará a biblioteca anterior.
 
 ## Créditos e referências
 
