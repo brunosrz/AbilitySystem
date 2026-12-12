@@ -7,15 +7,31 @@ extends PanelContainer
 func show_toast(message: String, type: String = "info") -> void:
 	label.text = message
 
+	var panel_style := StyleBoxFlat.new()
+	panel_style.set_border_width_all(1)
+	panel_style.set_corner_radius_all(8)
+	panel_style.content_margin_left = 16.0
+	panel_style.content_margin_top = 10.0
+	panel_style.content_margin_right = 16.0
+	panel_style.content_margin_bottom = 10.0
+	panel_style.shadow_color = Color(0, 0, 0, 0.35)
+	panel_style.shadow_size = 12
+	panel_style.shadow_offset = Vector2(0, 4)
+
 	match type:
 		"info":
-			add_theme_color_override("panel_color", Color("5a5a5d"))
+			panel_style.bg_color = Color("29292b")
+			panel_style.border_color = Color("68686b")
 		"success":
-			add_theme_color_override("panel_color", Color("28a745"))
+			panel_style.bg_color = Color("26352c")
+			panel_style.border_color = Color("587260")
 		"error":
-			add_theme_color_override("panel_color", Color("dc3545"))
+			panel_style.bg_color = Color("392829")
+			panel_style.border_color = Color("805457")
 		_:
-			add_theme_color_override("panel_color", Color("6c757d"))
+			panel_style.bg_color = Color("2d2d2e")
+			panel_style.border_color = Color("606063")
+	add_theme_stylebox_override("panel", panel_style)
 
 	visible = true
 	animation_player.play("fade_in_out")

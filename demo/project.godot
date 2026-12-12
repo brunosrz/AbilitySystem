@@ -47,10 +47,10 @@ window/size/viewport_height=720
 window/size/initial_position_type=4
 window/size/window_width_override=1600
 window/size/window_height_override=900
-window/size/min_width=1280
-window/size/min_height=720
 window/stretch/mode="canvas_items"
 window/vsync/vsync_mode=2
+window/size/min_width=1280
+window/size/min_height=720
 window/hdr_2d=false
 window/use_hidden_project_data_directory=true
 window/canvas_textures/default_texture_filter=0
@@ -59,13 +59,13 @@ window/canvas_textures/default_texture_filter=0
 
 enabled=PackedStringArray("res://addons/sound_system/plugin.cfg", "res://addons/PersistentSnapshot/plugin.cfg", "res://addons/godot_mcp/plugin.cfg")
 
-[gui]
-
-theme/custom="res://resources/theme.tres"
-
 [filesystem]
 
 import/blender/enabled=false
+
+[gui]
+
+theme/custom="res://resources/theme.tres"
 
 [input]
 

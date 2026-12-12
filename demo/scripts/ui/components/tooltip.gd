@@ -9,5 +9,6 @@ func _ready() -> void:
 
 func set_text(text_content: String) -> void:
 	label.text = text_content
-
-	size = label.get_minimum_size() + Vector2(10, 10)
+	var label_size := label.get_combined_minimum_size()
+	custom_minimum_size = Vector2(maxf(280.0, label_size.x + 28.0), maxf(52.0, label_size.y + 20.0))
+	size = custom_minimum_size
