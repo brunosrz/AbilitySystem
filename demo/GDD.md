@@ -39,6 +39,8 @@ As cinco arenas compartilham controles, escala de personagem e leitura de combat
 O sistema local de save não substitui a persistência oficial do backend.
 Os dados pessoais não são expostos em nomes, placares ou metadados públicos.
 O GDD diferencia parâmetros provisórios de requisitos fixos do pedido.
+O protótipo oferece interface em português brasileiro e inglês por chaves.
+Nenhum outro idioma faz parte do escopo de localização da demo.
 
 ## 4. Estado atual e escopo
 

@@ -109,3 +109,4 @@ CMakeUserPresets.json
 node_modules/
 /server/build/
 .env
+*.translation

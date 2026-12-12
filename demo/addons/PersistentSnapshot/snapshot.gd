@@ -14,7 +14,7 @@ func update_checksum() -> void:
 	if context.start(HashingContext.HASH_SHA256) != OK:
 		checksum = ""
 		return
-	context.update(var_to_bytes(snapshot, false))
+	context.update(var_to_bytes(snapshot))
 	checksum = context.finish().hex_encode()
 
 
