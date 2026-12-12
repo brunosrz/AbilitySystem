@@ -44,6 +44,9 @@ demo/limboai/*
 !addons/ability_system/bin/libability_system.web.editor.wasm32.wasm
 !addons/ability_system/bin/libability_system.web.template_release.wasm32.wasm
 
+# Local SCons editor build; CI artifacts are published separately.
+/addons/ability_system/bin/libability_system.linux.editor.x86_64.so
+
 .sconsign*.dblite
 
 # Ignore custom.py
