@@ -26,7 +26,7 @@ A data de nascimento ainda não é recolhida nem armazenada.
 A versão atual ainda não implementa lista de amigos nem convites.
 A versão atual ainda não implementa salas públicas ou partidas autoritativas.
 A versão atual ainda não contém as cinco arenas do GDD.
-A versão atual ainda não possui o snapshot local em GDScript.
+A demo inclui o plugin local `PersistentSnapshot`, que grava snapshots simples.
 A versão atual ainda não possui a lógica completa de combate e vidas.
 
 Os itens acima são requisitos do projeto futuro, não funcionalidades já entregues.
@@ -143,20 +143,51 @@ Em FFA, vence o último jogador restante ou quem morrer menos no tempo limite.
 Em 2x2, vence o último time restante ou aquele com menos mortes somadas.
 Os critérios de empate estão detalhados no GDD.
 
-## Persistência GDScript planejada
+## Plugin PersistentSnapshot
 
-A demo pretende criar um `SnapshotResource` em GDScript.
-Esse resource representará a versão e os dados salvos de um perfil local.
-Um autoload `SaveServer` ficará responsável por slots e operações de arquivo.
-A primeira entrega salvará dados locais simples e com versão.
-A gravação terá nome de slot validado, arquivo temporário e backup anterior.
-Os dados terão metadados mínimos e checksum para detectar corrupção acidental.
-As migrações serão registradas por versão do schema.
-O sistema não prometerá criptografia ou proteção contra adulteração local.
+O plugin da demo está em `addons/PersistentSnapshot/`.
+O projeto ativa o plugin `PersistentSnapshot` e registra `PersistentServer`.
+O resource `Snapshot` expõe os seis campos do sistema do Zyris:
+`snapshot`, `metadata`, `tag_slots`, `thumbnail`, `version` e `checksum`.
+O autoload salva snapshots em slots locais dentro do diretório `user://`.
+Os slots aceitam apenas letras minúsculas, números, hífen e sublinhado.
+O limite do nome de slot é 48 caracteres.
+Cada gravação escreve um arquivo temporário antes de substituir o slot.
+O slot anterior é mantido como um backup `.backup.tres`.
+Se o arquivo principal falhar na validação, o servidor tenta ler o backup.
+Um checksum SHA-256 detecta corrupção acidental do conteúdo serializado.
+O checksum não é assinatura e não protege contra adulteração deliberada.
+O sistema oferece sinais para resultado de gravação, leitura e exclusão.
+Migrações são registradas com `register_migration()` entre versões do projeto.
+Após carregar uma versão antiga, salve novamente o snapshot para persistir a migração.
+Os dados aceitos são valores nulos, booleanos, números e strings,
+além de arrays e dicionários com chaves string contendo esses mesmos tipos.
+Referências a objetos, Nodes e Callables não são aceitas no dicionário principal.
+O campo separado `thumbnail` aceita um `Resource` salvo com o resource Snapshot.
 
-O `SaveServer` do Zyris servirá de referência de arquitetura, não de código a copiar.
-A implementação GDScript não replicará sua thread, serialização de toda árvore,
-respawn dinâmico, satélites, criptografia nem todos os casos de recuperação.
+Exemplo de uso no código da demo:
+
+```gdscript
+var result := PersistentServer.save_snapshot(
+    "profile",
+    {"nickname": "Fighter", "music_volume": 0.8},
+    {"source": "settings_menu"}
+)
+if result == OK:
+    var snapshot := PersistentServer.load_snapshot("profile")
+    if snapshot != null:
+        print(snapshot.snapshot.get("nickname", ""))
+```
+
+As APIs principais são `save_snapshot`, `load_snapshot`, `delete_snapshot`,
+`list_slots`, `has_snapshot` e `register_migration`.
+As operações da versão inicial são síncronas e devem gravar payloads pequenos.
+Não use o plugin para dados pessoais, senhas, tokens ou datas de nascimento.
+Não use o snapshot local como fonte oficial do resultado de uma partida.
+
+O `SaveServer` e o `Snapshot` do Zyris servem de referência de arquitetura,
+não de código a copiar. O plugin não replica sua thread, serialização de toda
+árvore, respawn dinâmico, slots satélite, criptografia ou todas as recuperações.
 O estado oficial da partida permanecerá no servidor Nakama.
 Um snapshot local nunca poderá restaurar uma partida competitiva concluída.
 A conta, lista de amigos e estatísticas online ficarão no serviço de backend.
