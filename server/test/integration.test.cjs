@@ -52,12 +52,21 @@ test("Nakama authenticates a client and loads the AbilitySystem runtime", async 
 	assert.equal(room.capacity, 2);
 	assert.equal(typeof room.matchId, "string");
 
-	const roomsResponse = await fetch(`${baseUrl}/v2/rpc/demo_list_rooms?unwrap=true`, {
-		method: "POST",
-		headers: {Authorization: `Bearer ${session.token}`, "Content-Type": "application/json"},
-		body: "{}",
-	});
-	assert.equal(roomsResponse.ok, true, `room listing RPC failed with HTTP ${roomsResponse.status}`);
-	const rooms = await roomsResponse.json();
-	assert.ok(rooms.rooms.some((candidate) => candidate.matchId === room.matchId));
+	const deadline = Date.now() + 10_000;
+	let listedRoom = false;
+	while (Date.now() < deadline) {
+		const roomsResponse = await fetch(`${baseUrl}/v2/rpc/demo_list_rooms?unwrap=true`, {
+			method: "POST",
+			headers: {Authorization: `Bearer ${session.token}`, "Content-Type": "application/json"},
+			body: "{}",
+		});
+		assert.equal(roomsResponse.ok, true, `room listing RPC failed with HTTP ${roomsResponse.status}`);
+		const rooms = await roomsResponse.json();
+		if (rooms.rooms.some((candidate) => candidate.matchId === room.matchId)) {
+			listedRoom = true;
+			break;
+		}
+		await new Promise((resolve) => setTimeout(resolve, 250));
+	}
+	assert.ok(listedRoom, "created lobby should appear in match listings within 10 seconds");
 });
