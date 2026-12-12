@@ -196,6 +196,17 @@ o alinhamento com o topo das colisões.
 - Evitar números, partículas ou flashes persistentes sobre a ação.
 - As habilidades precisam continuar compreensíveis em tela pequena.
 
+### Pixel art para ícones de itens
+
+Os ícones de equipamentos e itens usam pixel art em uma tela de **128 × 128 pixels**, com fundo transparente. Essa regra se aplica aos ícones de punho, espada, katana, arco, flecha, pistola, picareta e machado; os cenários continuam seguindo a direção pintada descrita neste documento.
+
+- Use uma grade consistente, contornos definidos, paleta limitada e silhueta legível no tamanho do pickup e da HUD.
+- Mantenha iluminação, perspectiva e espessura do contorno coerentes entre itens. Não inclua texto, moldura nem efeitos de interface na imagem da arma.
+- Quando a ferramenta gerar a arte em resolução maior, converta uma cópia para exatamente 128 × 128 com Pillow e `Image.Resampling.NEAREST`, preservando o canal alpha. Esse filtro evita borrão por interpolação.
+- Abra o resultado em tamanho real e ampliado por um fator inteiro com nearest neighbor. Confira dimensões, transparência, contorno, silhueta, detalhes e consistência da grade.
+- Nearest neighbor garante tamanho e bordas sem interpolação, mas não reconstrói automaticamente uma grade de pixels coerente. Se os blocos tiverem tamanhos irregulares ou o item perder detalhes, ajuste a arte em uma grade de 128 × 128 ou gere outra versão antes de aprová-la.
+- Configure a renderização do ícone no Godot com filtragem nearest para preservar os pixels. Preserve os originais e registre a origem dos assets conforme as restrições de produção.
+
 ## Interface para navegador
 
 - Construir telas responsivas para janela estreita e larga.
