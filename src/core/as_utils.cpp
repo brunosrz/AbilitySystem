@@ -40,6 +40,7 @@
 #include <godot_cpp/variant/utility_functions.hpp>
 #else
 #include "core/io/compression.h"
+#include "core/object/class_db.h"
 #include "core/os/os.h"
 #include "core/string/print_string.h"
 #include "modules/ability_system/core/ability_system.h"

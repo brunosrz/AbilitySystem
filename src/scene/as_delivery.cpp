@@ -38,6 +38,7 @@
 #include <godot_cpp/classes/area2d.hpp>
 #include <godot_cpp/classes/area3d.hpp>
 #else
+#include "core/object/class_db.h"
 #include "modules/ability_system/core/ability_system.h"
 #include "modules/ability_system/core/as_effect_spec.h"
 #include "modules/ability_system/resources/as_container.h"

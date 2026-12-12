@@ -36,6 +36,8 @@
 #include <godot_cpp/classes/v_box_container.hpp>
 #include <godot_cpp/variant/utility_functions.hpp>
 #else
+#include "core/object/callable_mp.h"
+#include "core/object/class_db.h"
 #include "modules/ability_system/core/ability_system.h"
 #include "modules/ability_system/editor/as_editor_property.h"
 #include "scene/gui/box_container.h"

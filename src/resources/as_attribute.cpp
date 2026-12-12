@@ -32,6 +32,7 @@
 #include "src/resources/as_attribute.h"
 #include "src/core/ability_system.h"
 #else
+#include "core/object/class_db.h"
 #include "modules/ability_system/core/ability_system.h"
 #include "modules/ability_system/resources/as_attribute.h"
 #endif

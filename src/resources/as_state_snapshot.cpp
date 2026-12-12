@@ -39,6 +39,7 @@
 #include <godot_cpp/core/class_db.hpp>
 #include <godot_cpp/variant/utility_functions.hpp>
 #else
+#include "core/object/class_db.h"
 #include "core/variant/variant_utility.h"
 #include "modules/ability_system/core/as_tag_spec.h"
 #include "modules/ability_system/resources/as_attribute.h"

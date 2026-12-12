@@ -37,6 +37,7 @@
 #include <godot_cpp/classes/audio_stream_player2d.hpp>
 #include <godot_cpp/classes/audio_stream_player3d.hpp>
 #else
+#include "core/object/class_db.h"
 #include "modules/ability_system/core/as_cue_spec.h"
 #include "modules/ability_system/resources/as_cue_audio.h"
 #include "modules/ability_system/scene/as_component.h"
