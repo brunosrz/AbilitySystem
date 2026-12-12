@@ -33,6 +33,10 @@ Os itens acima são requisitos do projeto futuro, não funcionalidades já entre
 Use o GDD para acompanhar decisões de produto e etapas de implementação.
 Não use screenshots ou a cena inicial como evidência de multiplayer funcional.
 
+A interface oferece somente português brasileiro e inglês.
+As mensagens são selecionadas por chaves na tabela `locale/translations.csv`.
+Outros idiomas não são incluídos no importador, nas opções ou nas configurações.
+
 ## Motor alvo
 
 O alvo definido para a demo é o Godot Engine 4.8 stable oficial.

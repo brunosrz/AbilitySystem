@@ -110,3 +110,4 @@ node_modules/
 *.so
 /server/build/
 .env
+*.translation

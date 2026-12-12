@@ -10,7 +10,7 @@ const DEFAULT_SETTINGS = {
 		"sfx_volume": 1.0,
 		"music_volume": 1.0,
 	},
-	"locale": "pt_br",
+	"locale": "pt_BR",
 	"video":
 	{
 		"monitor_index": 0,
@@ -107,9 +107,10 @@ func _on_setting_changed_live(change_data: Dictionary) -> void:
 
 
 func _on_language_changed_live(change_data: Dictionary) -> void:
-	var locale_code = change_data.get("language", {}).get("locale", "pt_br")
+	var locale_code := _normalize_supported_locale(
+		str(change_data.get("language", {}).get("locale", DEFAULT_SETTINGS["locale"]))
+	)
 	settings["locale"] = locale_code
-	TranslationServer.set_locale(locale_code)
 	_apply_all_settings()
 
 
@@ -118,7 +119,9 @@ func _on_request_live_settings_data() -> void:
 
 
 func _on_request_live_language_data() -> void:
-	GlobalEvents.live_language_data_provided.emit({"locale": settings.get("locale", "pt_br")})
+	GlobalEvents.live_language_data_provided.emit(
+		{"locale": _normalize_supported_locale(str(settings.get("locale", DEFAULT_SETTINGS["locale"])))}
+	)
 
 
 func save_settings() -> void:
@@ -308,7 +311,10 @@ func _apply_all_settings() -> void:
 	AudioServer.set_bus_volume_db(AudioServer.get_bus_index("Music"), linear_to_db(music_volume))
 	AudioServer.set_bus_volume_db(AudioServer.get_bus_index("SFX"), linear_to_db(sfx_volume))
 
-	TranslationServer.set_locale(settings.get("locale", DEFAULT_SETTINGS["locale"]))
+	settings["locale"] = _normalize_supported_locale(
+		str(settings.get("locale", DEFAULT_SETTINGS["locale"]))
+	)
+	TranslationServer.set_locale(settings["locale"])
 
 	var video_settings = settings.get("video", {})
 	var window_mode = video_settings.get("window_mode", DEFAULT_SETTINGS["video"]["window_mode"])
@@ -382,6 +388,13 @@ func _apply_all_settings() -> void:
 
 	print("Configurações aplicadas.")
 	print("DEBUG: _apply_all_settings - settings: ", settings)
+
+
+func _normalize_supported_locale(p_locale: String) -> String:
+	var normalized := p_locale.replace("-", "_").to_lower()
+	if normalized.begins_with("en"):
+		return "en"
+	return "pt_BR"
 
 
 func _apply_field_of_view(_fov_value: float) -> void:
