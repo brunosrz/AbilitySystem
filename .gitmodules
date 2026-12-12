@@ -7,3 +7,6 @@
 [submodule "demo/vendor/nakama-godot"]
 	path = demo/vendor/nakama-godot
 	url = https://github.com/heroiclabs/nakama-godot.git
+[submodule "demo/addons/sound_system"]
+	path = demo/addons/sound_system
+	url = https://github.com/brunosrz/sound_system.git
