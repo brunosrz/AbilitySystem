@@ -5,6 +5,9 @@ on:
     branches:
       - master
       - develop
+  # Permite reprocessar uma linha de release depois de corrigir permissões ou
+  # recuperar uma falha transitória, selecionando master ou develop no dispatch.
+  workflow_dispatch:
 
 concurrency:
   group: release-please-${{ github.ref_name }}
