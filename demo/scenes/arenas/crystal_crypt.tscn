@@ -1,9 +1,9 @@
-[gd_scene load_steps=12 format=3]
+[gd_scene format=3 uid="uid://dwvbayub4jscj"]
 
-[ext_resource type="Texture2D" path="res://assets/arenas/crystal_crypt/sky.png" id="tex_sky"]
-[ext_resource type="Texture2D" path="res://assets/arenas/crystal_crypt/far.png" id="tex_far"]
-[ext_resource type="Texture2D" path="res://assets/arenas/crystal_crypt/middle.png" id="tex_middle"]
-[ext_resource type="Texture2D" path="res://assets/arenas/crystal_crypt/platforms.png" id="tex_platforms"]
+[ext_resource type="Texture2D" uid="uid://dcarshd42ms44" path="res://assets/arenas/crystal_crypt/far.png" id="tex_far"]
+[ext_resource type="Texture2D" uid="uid://b7hfm0ushtscr" path="res://assets/arenas/crystal_crypt/middle.png" id="tex_middle"]
+[ext_resource type="Texture2D" uid="uid://begx0hpkc0a5b" path="res://assets/arenas/crystal_crypt/platforms.png" id="tex_platforms"]
+[ext_resource type="Texture2D" uid="uid://k1pjqywi1j4k" path="res://assets/arenas/crystal_crypt/sky.png" id="tex_sky"]
 
 [sub_resource type="AtlasTexture" id="LeftPlatformArt"]
 atlas = ExtResource("tex_platforms")
@@ -18,87 +18,81 @@ atlas = ExtResource("tex_platforms")
 region = Rect2(0, 430, 1672, 500)
 
 [sub_resource type="RectangleShape2D" id="FloorShape"]
-size = Vector2(1280, 120)
+size = Vector2(1179, 92)
 
 [sub_resource type="RectangleShape2D" id="PlatformShape1"]
-size = Vector2(480, 24)
+size = Vector2(321, 24)
 
 [sub_resource type="RectangleShape2D" id="PlatformShape2"]
-size = Vector2(480, 24)
+size = Vector2(321, 24)
 
-[node name="Arena_crystal_crypt" type="Node2D"]
+[node name="Arena_crystal_crypt" type="Node2D" unique_id=100384284]
 
-[node name="SkyLayer" type="Parallax2D" parent="."]
+[node name="SkyLayer" type="Parallax2D" parent="." unique_id=303470990]
 z_index = -13
 scroll_scale = Vector2(0, 0)
 repeat_size = Vector2(1280, 0)
 
-[node name="Artwork" type="Sprite2D" parent="SkyLayer"]
+[node name="Artwork" type="Sprite2D" parent="SkyLayer" unique_id=242454838]
+scale = Vector2(0.76555, 0.76555)
 texture = ExtResource("tex_sky")
 centered = false
-scale = Vector2(0.76555, 0.76555)
 
-[node name="FarLayer" type="Parallax2D" parent="."]
+[node name="FarLayer" type="Parallax2D" parent="." unique_id=464223555]
 z_index = -12
 scroll_scale = Vector2(0.045, 0.035)
 repeat_size = Vector2(1280, 0)
 
-[node name="Artwork" type="Sprite2D" parent="FarLayer"]
+[node name="Artwork" type="Sprite2D" parent="FarLayer" unique_id=762389494]
+scale = Vector2(0.76555, 0.76555)
 texture = ExtResource("tex_far")
 centered = false
-scale = Vector2(0.76555, 0.76555)
 
-[node name="MiddleLayer" type="Parallax2D" parent="."]
+[node name="MiddleLayer" type="Parallax2D" parent="." unique_id=1582586779]
 z_index = -11
 scroll_scale = Vector2(0.12, 0.08)
 repeat_size = Vector2(1280, 0)
 
-[node name="Artwork" type="Sprite2D" parent="MiddleLayer"]
+[node name="Artwork" type="Sprite2D" parent="MiddleLayer" unique_id=1202102031]
+scale = Vector2(0.76555, 0.76555)
 texture = ExtResource("tex_middle")
 centered = false
-scale = Vector2(0.76555, 0.76555)
 
-[node name="PlatformArt" type="Node2D" parent="."]
+[node name="PlatformArt" type="Node2D" parent="." unique_id=792768223]
 z_index = -1
 
-[node name="LeftPlatform" type="Sprite2D" parent="PlatformArt"]
+[node name="LeftPlatform" type="Sprite2D" parent="PlatformArt" unique_id=1094730717]
+position = Vector2(86, 278)
+scale = Vector2(0.65, 0.65)
 texture = SubResource("LeftPlatformArt")
 centered = false
-scale = Vector2(0.65, 0.65)
-position = Vector2(86, 278)
 
-[node name="RightPlatform" type="Sprite2D" parent="PlatformArt"]
+[node name="RightPlatform" type="Sprite2D" parent="PlatformArt" unique_id=980562221]
+position = Vector2(700, 263)
+scale = Vector2(0.65, 0.65)
 texture = SubResource("RightPlatformArt")
 centered = false
-scale = Vector2(0.65, 0.65)
-position = Vector2(700, 263)
 
-[node name="GroundPlatform" type="Sprite2D" parent="PlatformArt"]
+[node name="GroundPlatform" type="Sprite2D" parent="PlatformArt" unique_id=446340590]
+position = Vector2(0, 431)
+scale = Vector2(0.76555, 0.76555)
 texture = SubResource("FloorPlatformArt")
 centered = false
-scale = Vector2(0.76555, 0.76555)
-position = Vector2(0, 431)
 
-[node name="Floor" type="StaticBody2D" parent="."]
-position = Vector2(640, 545)
-collision_layer = 1
-collision_mask = 1
+[node name="Floor" type="StaticBody2D" parent="." unique_id=62059765]
+position = Vector2(647, 557)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Floor"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Floor" unique_id=383402227]
 shape = SubResource("FloorShape")
 
-[node name="Platform1" type="StaticBody2D" parent="."]
-position = Vector2(330, 322)
-collision_layer = 1
-collision_mask = 1
+[node name="Platform1" type="StaticBody2D" parent="." unique_id=189194979]
+position = Vector2(258, 376)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Platform1"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Platform1" unique_id=320191213]
 shape = SubResource("PlatformShape1")
 
-[node name="Platform2" type="StaticBody2D" parent="."]
-position = Vector2(950, 307)
-collision_layer = 1
-collision_mask = 1
+[node name="Platform2" type="StaticBody2D" parent="." unique_id=1570079762]
+position = Vector2(1038, 361)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Platform2"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Platform2" unique_id=1751490769]
 shape = SubResource("PlatformShape2")

@@ -35,9 +35,6 @@ var animation_names: Array[String] = []
 var fighters: Array[Dictionary] = []
 var selected_fighter := 0
 var preview_animation_index := 0
-var status_label: Label
-var hint_label: Label
-var nakama_label: Label
 var message_label: Label
 var match_status_label: Label
 var player_hud_labels: Array[Label] = []
@@ -320,13 +317,9 @@ func _start_local_match() -> void:
 		)
 		if index > 0:
 			body.set_meta("demo_inventory", fighter.inventory)
-	status_label.text = tr("DEMO_LOCAL_MATCH") % tr("DEMO_MODE_1V1" if fighter_count == 2 else "DEMO_MODE_2V2")
 	match_status_label.text = tr("DEMO_MATCH_COUNTDOWN") % 3
-	nakama_label.visible = false
-	hint_label.text = tr("DEMO_LOCAL_CONTROLS")
 	message_label.text = tr("DEMO_LOCAL_DROP_HINT")
 	selected_fighter = 0
-	_refresh_hud()
 
 
 func choose_bot_target(bot: CharacterBody2D) -> CharacterBody2D:
@@ -392,24 +385,6 @@ func _build_hud() -> void:
 	var canvas := CanvasLayer.new()
 	canvas.name = "DemoHUD"
 	add_child(canvas)
-	var panel := PanelContainer.new()
-	panel.position = Vector2(18, 16)
-	panel.custom_minimum_size = Vector2(510, 90)
-	canvas.add_child(panel)
-	var column := VBoxContainer.new()
-	column.add_theme_constant_override("separation", 2)
-	panel.add_child(column)
-	status_label = Label.new()
-	status_label.text = tr("DEMO_ONLINE_TITLE")
-	status_label.add_theme_font_size_override("font_size", 19)
-	column.add_child(status_label)
-	hint_label = Label.new()
-	hint_label.add_theme_font_size_override("font_size", 14)
-	column.add_child(hint_label)
-	nakama_label = Label.new()
-	nakama_label.text = "Nakama: connecting to demo server…"
-	nakama_label.add_theme_color_override("font_color", Color("8fc8b2"))
-	column.add_child(nakama_label)
 	message_label = Label.new()
 	message_label.position = Vector2(18, 114)
 	message_label.add_theme_font_size_override("font_size", 16)
@@ -469,7 +444,6 @@ func _build_hud() -> void:
 		stats_column.add_child(stamina_bar)
 		player_stamina_bars.append(stamina_bar)
 	_build_result_overlay(canvas)
-	_refresh_hud()
 
 
 func _build_result_overlay(canvas: CanvasLayer) -> void:
@@ -535,7 +509,6 @@ func _physics_process(delta: float) -> void:
 			var current_stamina := float(attributes.get_attribute_value("Stamina"))
 			if current_stamina < 100.0:
 				attributes.set_attribute_base_value("Stamina", minf(100.0, current_stamina + 8.0))
-	_refresh_hud()
 
 
 func _physics_process_singleplayer(delta: float) -> void:
@@ -761,7 +734,6 @@ func _physics_process_online(delta: float) -> void:
 			body.position = body.position.lerp(fighter["network_target"], minf(delta * 12.0, 1.0))
 			if fighter["network_data"].get("userId") == DemoOnline.session.user_id:
 				arena_camera.position = arena_camera.position.lerp(body.position, minf(delta * 8.0, 1.0))
-	_refresh_hud()
 
 
 func _on_network_state(state: Dictionary) -> void:
@@ -824,7 +796,6 @@ func _on_network_state(state: Dictionary) -> void:
 		match_status_label.text = "%s\n%02d:%02d" % [tr("DEMO_MATCH_COUNTDOWN") % count, seconds_left / 60, seconds_left % 60]
 	else:
 		match_status_label.text = "%02d:%02d" % [seconds_left / 60, seconds_left % 60]
-	_refresh_hud()
 
 
 func _winner_name(state: Dictionary) -> String:
@@ -884,7 +855,6 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	if event.keycode >= KEY_1 and event.keycode <= KEY_4:
 		selected_fighter = event.keycode - KEY_1
 		message_label.text = "Selected %s" % FIGHTERS[selected_fighter]["name"]
-		_refresh_hud()
 
 
 func _activate_strike() -> void:
@@ -1051,18 +1021,6 @@ func _on_ability_failed(ability_name: StringName, reason: String, fighter_index:
 		message_label.text = "%s: %s" % [ability_name, reason]
 
 
-func _refresh_hud() -> void:
-	if status_label == null or hint_label == null:
-		return
-	var stamina_text := ""
-	if selected_fighter < fighters.size():
-		var current_stamina := float(fighters[selected_fighter]["attributes"].get_attribute_value("Stamina"))
-		stamina_text = "  •  Stamina %.0f/100" % current_stamina
-	var selected_name: String = fighters[selected_fighter]["name_label"].text if online_mode and selected_fighter < fighters.size() else FIGHTERS[selected_fighter]["name"]
-	status_label.text = tr("DEMO_FIGHTER_TITLE") % [selected_name, stamina_text]
-	hint_label.text = tr("DEMO_CONTROLS")
-
-
 func _connect_to_nakama() -> void:
 	_connect_to_nakama_async()
 
@@ -1075,19 +1033,13 @@ func _connect_to_nakama_async() -> void:
 	var client: Variant = Nakama.create_client(server_key, host, port, scheme)
 	var session: Variant = await client.authenticate_device_async(_get_device_id(), "AbilitySystem Player", true)
 	if session.is_exception():
-		nakama_label.text = "Nakama: offline — %s:%d" % [host, port]
-		message_label.text = "Start the Nakama demo server to enable the connection status check."
+		push_warning("Nakama is offline at %s://%s:%d." % [scheme, host, port])
+		message_label.text = "Start the Nakama demo server to play online."
 		return
-	nakama_label.text = "Nakama: authenticated as one player — checking server RPC…"
 	var rpc_result: Variant = await client.rpc_async(session, "demo_server_status", {})
 	if rpc_result.is_exception():
-		nakama_label.text = "Nakama: authenticated; status RPC failed."
+		push_warning("Nakama authenticated, but demo_server_status RPC failed.")
 		return
-	var payload: Variant = JSON.parse_string(rpc_result.payload)
-	var service_name := "Nakama server"
-	if payload is Dictionary:
-		service_name = str(payload.get("service", service_name))
-	nakama_label.text = "Nakama: connected • one authenticated player controls four fighters • %s" % service_name
 
 
 func _get_device_id() -> String:

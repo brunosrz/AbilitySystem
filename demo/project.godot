@@ -44,6 +44,7 @@ DemoOnline="*res://singletons/scripts/demo_online.gd"
 
 window/size/viewport_width=1280
 window/size/viewport_height=720
+window/size/enable_toggle_fullscreen_shortcut=true
 window/size/initial_position_type=4
 window/size/window_width_override=1600
 window/size/window_height_override=900

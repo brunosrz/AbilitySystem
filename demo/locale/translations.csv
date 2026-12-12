@@ -253,7 +253,6 @@ DEMO_CONTINUE,Continue,Continuar
 DEMO_BACK,Back,Voltar
 DEMO_HAVE_ACCOUNT,I already have an account,Já tenho uma conta
 DEMO_LOCAL_MATCH,Local match • %s,Partida local • %s
-DEMO_LOCAL_CONTROLS,A/D move • Space jump • F sword • E bow (collect it) • Q katana (collect it),A/D mover • Espaço pular • F espada • E arco (colete) • Q katana (colete)
 DEMO_LOCAL_DROP_HINT,Watch for weapon drops and collect them to unlock attacks.,Fique atento às armas que caem e colete-as para desbloquear ataques.
 DEMO_WEAPON_SWORD,Sword,Espada
 DEMO_WEAPON_BOW,Bow,Arco
@@ -315,8 +314,6 @@ DEMO_ROOM,room,sala
 DEMO_INVITE_ACCEPTED,You joined the invited room.,Você entrou na sala convidada.
 DEMO_MATCH_COUNTDOWN,MATCH STARTS IN %d,PARTIDA EM %d
 DEMO_FIGHTER_HUD,%s  ♥ %d  ⚡ %d  ×%d,%s  ♥ %d  ⚡ %d  ×%d
-DEMO_FIGHTER_TITLE,ABILITY SYSTEM   /   NAKAMA   •   %s%s,ABILITY SYSTEM   /   NAKAMA   •   %s%s
-DEMO_CONTROLS,A/D move   Space jump   F strike   E bow shot (collect bow first),A/D mover   Espaço pular   F golpe   E arco (colete antes)
 DEMO_ARENA_FOREST_RUINS,Forest Ruins,Ruínas da Mata
 DEMO_ARENA_LANTERN_HARBOR,Lantern Harbor,Porto das Lanternas
 DEMO_ARENA_VOLCANIC_FORGE,Volcanic Forge,Forja Vulcânica
