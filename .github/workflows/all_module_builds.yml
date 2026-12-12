@@ -13,6 +13,7 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       zyris_version: ${{ steps.version.outputs.version }}
+      zyris_revision: ${{ steps.version.outputs.revision }}
     steps:
       - name: Checkout Ability System
         uses: actions/checkout@v7.0.1
@@ -58,6 +59,7 @@ jobs:
             VERSION="$VERSION-$STATUS"
           fi
           echo "version=$VERSION" >> $GITHUB_OUTPUT
+          echo "revision=$(git rev-parse HEAD)" >> $GITHUB_OUTPUT
           echo "Zyris Version Detected: $VERSION"
 
   linux:
@@ -75,6 +77,7 @@ jobs:
       arch: ${{ matrix.arch }}
       module: ${{ matrix.module }}
       zyris_version: ${{ needs.setup.outputs.zyris_version }}
+      zyris_revision: ${{ needs.setup.outputs.zyris_revision }}
       plugin_version: ${{ inputs.plugin-version }}
 
   windows:
@@ -92,6 +95,7 @@ jobs:
       arch: ${{ matrix.arch }}
       module: ${{ matrix.module }}
       zyris_version: ${{ needs.setup.outputs.zyris_version }}
+      zyris_revision: ${{ needs.setup.outputs.zyris_revision }}
       plugin_version: ${{ inputs.plugin-version }}
 
   macos:
@@ -107,6 +111,7 @@ jobs:
       target: ${{ matrix.target }}
       module: ${{ matrix.module }}
       zyris_version: ${{ needs.setup.outputs.zyris_version }}
+      zyris_revision: ${{ needs.setup.outputs.zyris_revision }}
       plugin_version: ${{ inputs.plugin-version }}
 
   android:
@@ -124,6 +129,7 @@ jobs:
       arch: ${{ matrix.arch }}
       module: ${{ matrix.module }}
       zyris_version: ${{ needs.setup.outputs.zyris_version }}
+      zyris_revision: ${{ needs.setup.outputs.zyris_revision }}
       plugin_version: ${{ inputs.plugin-version }}
 
   ios:
@@ -139,6 +145,7 @@ jobs:
       target: ${{ matrix.target }}
       arch: ${{ matrix.arch }}
       zyris_version: ${{ needs.setup.outputs.zyris_version }}
+      zyris_revision: ${{ needs.setup.outputs.zyris_revision }}
       plugin_version: ${{ inputs.plugin-version }}
 
   web:
@@ -154,4 +161,5 @@ jobs:
       target: ${{ matrix.target }}
       arch: ${{ matrix.arch }}
       zyris_version: ${{ needs.setup.outputs.zyris_version }}
+      zyris_revision: ${{ needs.setup.outputs.zyris_revision }}
       plugin_version: ${{ inputs.plugin-version }}

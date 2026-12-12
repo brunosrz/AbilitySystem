@@ -65,12 +65,15 @@ if not os.path.isfile("src/limboai/SConstruct"):
     print("LimboAI is missing. Run 'git submodule update --init --recursive'.")
     sys.exit(1)
 
-godot_extension_api_version = "4.6"
+godot_extension_api_version = ""
 with open("deps.env", "r", encoding="utf-8") as deps_file:
     for line in deps_file:
         if line.startswith("GODOT_GDEXTENSION_API_VERSION="):
             godot_extension_api_version = line.split("=", 1)[1].strip()
             break
+if not godot_extension_api_version:
+    print_error("GODOT_GDEXTENSION_API_VERSION is missing from deps.env.")
+    Exit(1)
 
 # --- godot-cpp Build (Isolated from AS defines) ---
 gcpp_env = env.Clone()
