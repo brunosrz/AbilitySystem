@@ -41,22 +41,50 @@ test("profile registration validates the date and stores it privately", () => {
 	const {handlers} = createHarness();
 	const writes = [];
 	const nk = {
-		storageRead: () => writes,
-		storageWrite: (items) => writes.push(...items),
+		storageRead: (items) => writes.filter((item) => item.key === items[0].key),
+		storageWrite: (items) => {
+			for (const item of items) {
+				const existing = writes.findIndex((write) => write.key === item.key && write.userId === item.userId);
+				if (existing >= 0) writes.splice(existing, 1);
+				writes.push(item);
+			}
+		},
 	};
 	const context = {userId: "test-user", username: "test_user"};
 	const register = handlers.get("demo_register_profile");
 	assert.throws(() => register(context, {}, nk, JSON.stringify({birthDate: "2035-01-01"})));
 	const result = JSON.parse(register(context, {}, nk, JSON.stringify({birthDate: "2001-09-24"})));
 	assert.deepEqual(result, {registered: true});
-	assert.equal(writes.length, 1);
-	assert.deepEqual(JSON.parse(JSON.stringify(writes[0].value)), {birthDate: "2001-09-24"});
-	assert.equal(writes[0].permissionRead, 0);
-	assert.equal(writes[0].permissionWrite, 0);
+	const registration = writes.find((item) => item.key === "registration");
+	assert.deepEqual(JSON.parse(JSON.stringify(registration.value)), {birthDate: "2001-09-24"});
+	assert.equal(registration.permissionRead, 0);
+	assert.equal(registration.permissionWrite, 0);
 	assert.throws(() => register(context, {}, nk, JSON.stringify({birthDate: "2002-01-01"})), /already complete/);
 	const status = JSON.parse(handlers.get("demo_profile_status")(context, {}, nk, "{}"));
 	assert.deepEqual(status, {registered: true});
 	assert.deepEqual(JSON.parse(handlers.get("demo_profile_status")({userId: "new-user"}, {}, {storageRead: () => []}, "{}")), {registered: false});
+});
+
+test("profile registration rejects oversized payloads and rate-limits invalid attempts", () => {
+	const {handlers} = createHarness();
+	const writes = [];
+	const nk = {
+		storageRead: (items) => writes.filter((item) => item.key === items[0].key),
+		storageWrite: (items) => {
+			for (const item of items) {
+				const existing = writes.findIndex((write) => write.key === item.key && write.userId === item.userId);
+				if (existing >= 0) writes.splice(existing, 1);
+				writes.push(item);
+			}
+		},
+	};
+	const register = handlers.get("demo_register_profile");
+	const context = {userId: "test-user", username: "test_user"};
+	assert.throws(() => register(context, {}, nk, "x".repeat(4097)), /too large/);
+	for (let attempt = 0; attempt < 5; attempt++) {
+		assert.throws(() => register(context, {}, nk, JSON.stringify({birthDate: "2035-01-01"})), /future/);
+	}
+	assert.throws(() => register(context, {}, nk, JSON.stringify({birthDate: "2001-09-24"})), /Too many profile attempts/);
 });
 
 test("room creation validates capacity and creates the requested authoritative match", () => {
@@ -106,14 +134,16 @@ test("friend invitations require an accepted friend and notify the recipient", (
 	const notifications = [];
 	const nk = {
 		friendsList: () => ({friends: [{user: {userId: "friend-id"}, state: 0}]}),
-		matchSignal: (_matchId, _data) => JSON.stringify({accepted: true, roomName: "Duel"}),
+		matchSignal: (_matchId, _data) => JSON.stringify({accepted: true, roomName: "Duel", remainingLobbySeconds: 42}),
 		notificationSend: (...args) => notifications.push(args),
 	};
 	const invite = handlers.get("demo_invite_friend");
-	const context = {userId: "host-id"};
+	const context = {userId: "host-id", username: "host_name"};
 	const payload = JSON.stringify({matchId: "match-id", friendId: "friend-id"});
 	assert.deepEqual(JSON.parse(invite(context, {}, nk, payload)), {sent: true});
 	assert.equal(notifications[0][0], "friend-id");
+	assert.equal(notifications[0][2].inviterName, "host_name");
+	assert.equal(notifications[0][2].remainingLobbySeconds, 42);
 	assert.throws(() => invite(context, {}, {
 		friendsList: () => ({friends: [{user: {userId: "friend-id"}, state: 2}]}),
 	}, payload));
@@ -135,6 +165,24 @@ test("match entry requires a completed private profile before checking room capa
 		storageRead: () => [{value: {birthDate: "2001-09-24"}}],
 	}, {}, 0, state, presence);
 	assert.equal(registered.accept, true);
+});
+
+test("lobby invitations enforce a per-room cooldown", () => {
+	const {matches} = createHarness();
+	const handler = matches.get("ability_system_demo_match");
+	const logger = {debug() {}, info() {}, warn() {}, error() {}};
+	const presence = {userId: "host", sessionId: "host-session", username: "host", node: "node-a"};
+	const state = handler.matchInit({userId: "host"}, logger, {}, {
+		ownerId: "host", roomName: "Lobby", capacity: 4, arenaId: "forest_ruins", private: true,
+	}).state;
+	const joined = handler.matchJoin({}, logger, {}, {broadcastMessage() {}, matchLabelUpdate() {}}, 0, state, [presence]).state;
+	const invite = JSON.stringify({kind: "invite", userId: "host", friendId: "friend-1"});
+	const first = handler.matchSignal({userId: "host"}, logger, {}, {}, 0, joined, invite);
+	assert.equal(JSON.parse(first.data).accepted, true);
+	const second = handler.matchSignal({userId: "host"}, logger, {}, {}, 0, first.state, JSON.stringify({
+		kind: "invite", userId: "host", friendId: "friend-2",
+	}));
+	assert.equal(JSON.parse(second.data).accepted, false);
 });
 
 test("match assigns random teams for four players and starts only after everyone is ready", () => {

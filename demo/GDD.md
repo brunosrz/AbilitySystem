@@ -108,7 +108,7 @@ O nickname é o nome público usado em salas e na lista de amigos.
 O nickname não pode conter espaços.
 A validação do nickname acontece no cliente e novamente no servidor.
 O GDD propõe letras, números e sublinhado como caracteres permitidos.
-O tamanho inicial proposto é de 3 a 20 caracteres.
+O nickname aceita de 3 a 24 caracteres, conforme a validação do runtime.
 A unicidade deve ser verificada pelo backend, sem confiar apenas no formulário.
 O email é tratado como identificador privado de autenticação.
 A senha segue os requisitos configurados pelo Nakama para autenticação por email.
@@ -145,7 +145,7 @@ O destinatário pode aceitar ou recusar sem abandonar a tela atual.
 Um convite aceito leva o jogador à sala correspondente.
 O servidor confere se o convite ainda é válido e se há espaço na sala.
 Convites expirados não podem adicionar usuários à partida.
-Mensagens de convite devem ser limitadas para evitar spam.
+O runtime limita o payload de RPC a 4 KiB e aplica intervalo de dez segundos entre convites do mesmo lobby.
 O bloqueio de usuários impede convites, pedidos e comunicação direta indesejada.
 
 O desenho combina sala autoritativa e mecanismos sociais do Nakama.
@@ -447,7 +447,7 @@ Partidas competitivas usam estado autoritativo do Nakama, não o save local.
 
 Toda chamada online usa TLS em ambiente publicado.
 Chaves administrativas do Nakama nunca são colocadas no aplicativo cliente.
-As requisições de cadastro limitam frequência e tamanho de payload.
+O runtime limita cadastro a cinco tentativas por perfil a cada quinze minutos e RPCs a 4 KiB.
 Nicknames são normalizados antes da checagem de unicidade.
 Data de nascimento não aparece em logs, metadata público ou mensagem de match.
 O backend autoriza leitura e escrita dos registros privados de perfil.
