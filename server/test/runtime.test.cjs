@@ -26,6 +26,7 @@ test("runtime registers account, room, social, status, and authoritative-match h
 	assert.deepEqual([...handlers.keys()], [
 		"demo_server_status",
 		"demo_register_profile",
+		"demo_profile_status",
 		"demo_create_room",
 		"demo_list_rooms",
 		"demo_invite_friend",
@@ -39,7 +40,10 @@ test("runtime registers account, room, social, status, and authoritative-match h
 test("profile registration validates the date and stores it privately", () => {
 	const {handlers} = createHarness();
 	const writes = [];
-	const nk = {storageWrite: (items) => writes.push(...items)};
+	const nk = {
+		storageRead: () => writes,
+		storageWrite: (items) => writes.push(...items),
+	};
 	const context = {userId: "test-user", username: "test_user"};
 	const register = handlers.get("demo_register_profile");
 	assert.throws(() => register(context, {}, nk, JSON.stringify({birthDate: "2035-01-01"})));
@@ -49,6 +53,10 @@ test("profile registration validates the date and stores it privately", () => {
 	assert.deepEqual(JSON.parse(JSON.stringify(writes[0].value)), {birthDate: "2001-09-24"});
 	assert.equal(writes[0].permissionRead, 0);
 	assert.equal(writes[0].permissionWrite, 0);
+	assert.throws(() => register(context, {}, nk, JSON.stringify({birthDate: "2002-01-01"})), /already complete/);
+	const status = JSON.parse(handlers.get("demo_profile_status")(context, {}, nk, "{}"));
+	assert.deepEqual(status, {registered: true});
+	assert.deepEqual(JSON.parse(handlers.get("demo_profile_status")({userId: "new-user"}, {}, {storageRead: () => []}, "{}")), {registered: false});
 });
 
 test("room creation validates capacity and creates the requested authoritative match", () => {
@@ -88,6 +96,9 @@ test("room listing exposes only open public lobbies for registered profiles", ()
 	assert.deepEqual(JSON.parse(JSON.stringify(result.rooms)), [{
 		matchId: "public-id", name: "Public", phase: "lobby", capacity: 2, players: 1, arenaId: "forest_ruins",
 	}]);
+	const filtered = JSON.parse(list({userId: "registered"}, {}, nk, JSON.stringify({capacity: 2, arenaId: "forest_ruins"})));
+	assert.equal(filtered.rooms.length, 1);
+	assert.throws(() => list({userId: "registered"}, {}, nk, JSON.stringify({arenaId: "missing"})));
 });
 
 test("friend invitations require an accepted friend and notify the recipient", () => {
@@ -106,6 +117,24 @@ test("friend invitations require an accepted friend and notify the recipient", (
 	assert.throws(() => invite(context, {}, {
 		friendsList: () => ({friends: [{user: {userId: "friend-id"}, state: 2}]}),
 	}, payload));
+});
+
+test("match entry requires a completed private profile before checking room capacity", () => {
+	const {matches} = createHarness();
+	const handler = matches.get("ability_system_demo_match");
+	const logger = {debug() {}, info() {}, warn() {}, error() {}};
+	const state = handler.matchInit({userId: "host"}, logger, {}, {
+		ownerId: "host", roomName: "Invite only", capacity: 2, arenaId: "forest_ruins", private: true,
+	}).state;
+	const presence = {userId: "guest", sessionId: "guest-session", username: "guest", node: "node-a"};
+	const unregistered = handler.matchJoinAttempt({}, logger, {storageRead: () => []}, {}, 0, state, presence);
+	assert.equal(unregistered.accept, false);
+	assert.match(unregistered.rejectMessage, /private profile/);
+	state.invitedUserIds.guest = true;
+	const registered = handler.matchJoinAttempt({}, logger, {
+		storageRead: () => [{value: {birthDate: "2001-09-24"}}],
+	}, {}, 0, state, presence);
+	assert.equal(registered.accept, true);
 });
 
 test("match assigns random teams for four players and starts only after everyone is ready", () => {
@@ -137,6 +166,124 @@ test("match assigns random teams for four players and starts only after everyone
 	};
 	state = handler.matchLoop(ctx, logger, nk, dispatcher, 2, state, [startMessage]).state;
 	assert.equal(state.phase, "countdown");
+	assert.equal(state.ownerId, "player-1");
 	assert.deepEqual(Object.values(state.players).map((player) => player.team).sort(), [0, 0, 1, 1]);
 	assert.ok(emitted.some((entry) => entry[0] === 102 && JSON.parse(entry[1]).kind === "countdown"));
+});
+
+test("match counts deaths and spends one respawn on each successful revival", () => {
+	const {matches} = createHarness();
+	const handler = matches.get("ability_system_demo_match");
+	const logger = {debug() {}, info() {}, warn() {}, error() {}};
+	const dispatcher = {broadcastMessage() {}, matchLabelUpdate() {}};
+	const presences = ["attacker", "target"].map((userId) => ({userId, sessionId: `session-${userId}`, username: userId}));
+	let state = handler.matchInit({userId: "attacker"}, logger, {}, {
+		ownerId: "attacker", roomName: "Duel", capacity: 2, arenaId: "forest_ruins", private: false,
+	}).state;
+	state = handler.matchJoin({userId: "attacker"}, logger, {}, dispatcher, 0, state, presences).state;
+	state.phase = "playing";
+	state.players.target.x = state.players.attacker.x + 40;
+	state.players.target.health = 12;
+	state.players.attacker.attackRequested = "strike";
+	state = handler.matchLoop({}, logger, {}, dispatcher, 1, state, []).state;
+	assert.equal(state.players.target.deaths, 1);
+	assert.equal(state.players.target.respawns, 2);
+	assert.equal(state.players.target.health, 100);
+	assert.equal(state.players.target.eliminated, false);
+});
+
+test("host can remove a player and cancel a lobby, while leaving transfers ownership", () => {
+	const {matches} = createHarness();
+	const handler = matches.get("ability_system_demo_match");
+	const logger = {debug() {}, info() {}, warn() {}, error() {}};
+	const presences = ["host", "guest"].map((userId) => ({
+		userId, sessionId: `session-${userId}`, username: userId, node: "node-a",
+	}));
+	const emitted = [];
+	const kicked = [];
+	const dispatcher = {
+		broadcastMessage: (...args) => emitted.push(args),
+		matchLabelUpdate: (label) => emitted.push(["label", label]),
+		matchKick: (targets) => kicked.push(...targets),
+	};
+	const create = () => handler.matchInit({userId: "host"}, logger, {}, {
+		ownerId: "host", roomName: "Lobby", capacity: 2, arenaId: "forest_ruins", private: false,
+	}).state;
+	let state = handler.matchJoin({}, logger, {}, dispatcher, 0, create(), presences).state;
+	state = handler.matchLoop({}, logger, {}, dispatcher, 1, state, [{
+		sender: presences[0], opCode: 4, data: new TextEncoder().encode(JSON.stringify({userId: "guest"})).buffer,
+	}]).state;
+	assert.equal(kicked.length, 1);
+	assert.equal(kicked[0].userId, "guest");
+	assert.equal(kicked[0].node, "node-a");
+	assert.equal(state.players.guest.connected, false);
+
+	state = handler.matchLoop({}, logger, {}, dispatcher, 2, state, [{
+		sender: presences[0], opCode: 5, data: new TextEncoder().encode("{}").buffer,
+	}]).state;
+	assert.equal(state.phase, "finished");
+	assert.equal(state.finishReason, "host_cancelled");
+
+	let transferState = handler.matchJoin({}, logger, {}, dispatcher, 0, create(), presences).state;
+	transferState = handler.matchLeave({}, logger, {}, dispatcher, 1, transferState, [presences[0]]).state;
+	assert.equal(transferState.ownerId, "guest");
+	assert.equal(transferState.players.guest.ready, false);
+	assert.ok(emitted.some((entry) => entry[0] === "label" && entry[1].includes('"phase":"lobby"')));
+});
+
+test("lobby timeout and final disconnects publish explicit finish reasons", () => {
+	const {matches} = createHarness();
+	const handler = matches.get("ability_system_demo_match");
+	const logger = {debug() {}, info() {}, warn() {}, error() {}};
+	const state = handler.matchInit({userId: "host"}, logger, {}, {
+		ownerId: "host", roomName: "Lobby", capacity: 2, arenaId: "forest_ruins", private: false,
+	}).state;
+	const dispatcher = {broadcastMessage() {}, matchLabelUpdate() {}};
+	state.createdAtMs = Date.now() - 5 * 60 * 1000;
+	const timedOut = handler.matchLoop({}, logger, {}, dispatcher, 1, state, []);
+	assert.equal(timedOut, null);
+	assert.equal(state.finishReason, "lobby_timeout");
+
+	const onlyHost = handler.matchInit({userId: "host"}, logger, {}, {
+		ownerId: "host", roomName: "Lobby", capacity: 2, arenaId: "forest_ruins", private: false,
+	}).state;
+	const hostPresence = {userId: "host", sessionId: "session-host", username: "host", node: "node-a"};
+	const joined = handler.matchJoin({}, logger, {}, dispatcher, 0, onlyHost, [hostPresence]).state;
+	const closed = handler.matchLeave({}, logger, {}, dispatcher, 1, joined, [hostPresence]).state;
+	assert.equal(closed.finishReason, "empty_lobby");
+});
+
+test("time limit resolves FFA by fewest deaths and teams by fewest deaths", () => {
+	const {matches} = createHarness();
+	const handler = matches.get("ability_system_demo_match");
+	const logger = {debug() {}, info() {}, warn() {}, error() {}};
+	const dispatcher = {broadcastMessage() {}, matchLabelUpdate() {}};
+	const duelPresences = ["low-deaths", "high-deaths"].map((userId) => ({
+		userId, sessionId: `session-${userId}`, username: userId,
+	}));
+	let duel = handler.matchInit({userId: "low-deaths"}, logger, {}, {
+		ownerId: "low-deaths", roomName: "Duel", capacity: 2, arenaId: "forest_ruins", private: false,
+	}).state;
+	duel = handler.matchJoin({userId: "low-deaths"}, logger, {}, dispatcher, 0, duel, duelPresences).state;
+	duel.phase = "playing";
+	duel.remainingTicks = 1;
+	duel.players["high-deaths"].deaths = 2;
+	duel = handler.matchLoop({}, logger, {}, dispatcher, 1, duel, []).state;
+	assert.equal(duel.winner, "low-deaths");
+
+	const teamPresences = ["a", "b", "c", "d"].map((userId) => ({
+		userId, sessionId: `session-${userId}`, username: userId,
+	}));
+	let teams = handler.matchInit({userId: "a"}, logger, {}, {
+		ownerId: "a", roomName: "Teams", capacity: 4, arenaId: "forest_ruins", private: false,
+	}).state;
+	teams = handler.matchJoin({userId: "a"}, logger, {}, dispatcher, 0, teams, teamPresences).state;
+	teams.phase = "playing";
+	teams.remainingTicks = 1;
+	for (const player of Object.values(teams.players)) {
+		player.team = player.userId === "a" || player.userId === "b" ? 0 : 1;
+		player.deaths = player.team === 0 ? 1 : 0;
+	}
+	teams = handler.matchLoop({}, logger, {}, dispatcher, 1, teams, []).state;
+	assert.equal(teams.winner, "team_1");
 });

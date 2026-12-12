@@ -305,3 +305,25 @@ DEMO_NO_FRIEND_REQUEST,The selected user has no incoming request.,A pessoa selec
 DEMO_ONLY_FRIENDS_CAN_BE_INVITED,Only accepted friends can be invited.,Só é possível convidar amigos que aceitaram o pedido.
 DEMO_COUNTDOWN_STARTED,Match countdown started!,Contagem regressiva iniciada!
 DEMO_RESULT,Result: %s,Resultado: %s
+DEMO_FILTER_ANY,Any capacity,Qualquer quantidade
+DEMO_FILTER_ANY_ARENA,Any arena,Qualquer arena
+DEMO_REJECT_FRIEND,Reject / remove,Recusar / remover
+DEMO_BLOCK_FRIEND,Block user,Bloquear usuário
+DEMO_UNREADY,Cancel ready,Desmarcar pronto
+DEMO_NOT_READY,Not ready,Não está pronto
+DEMO_LOBBY_ROOM_STATUS,%s  •  %s  •  %d/%d players,%s  •  %s  •  %d/%d jogadores
+DEMO_WAITING_FOR_PLAYERS,%d open seats,%d vagas disponíveis
+DEMO_DECLINE_INVITE,Decline invitation,Recusar convite
+DEMO_INVITE_DECLINED,Invitation declined.,Convite recusado.
+DEMO_TEAM_ONE,Team 1,Time 1
+DEMO_TEAM_TWO,Team 2,Time 2
+DEMO_MATCH_RESULT,Match result — %s,Resultado da partida — %s
+DEMO_RETURN_TO_LOBBY,Return to lobby,Voltar ao lobby
+DEMO_PROFILE_SETUP_REQUIRED,This account needs a birth date to complete its private profile. Enter it and sign in again.,Esta conta precisa de uma data de nascimento para concluir o perfil privado. Informe-a e entre novamente.
+DEMO_RESULT_PLAYER,%s — deaths: %d — respawns left: %d,%s — mortes: %d — respawns restantes: %d
+DEMO_REMOVE_PLAYER,Remove selected player,Remover jogador selecionado
+DEMO_CANCEL_ROOM,Cancel room,Cancelar sala
+DEMO_LOBBY_EXPIRED,The lobby expired after five minutes.,O lobby expirou após cinco minutos.
+DEMO_ROOM_CANCELLED,The host cancelled the room.,O anfitrião cancelou a sala.
+DEMO_EMPTY_LOBBY_CLOSED,The room closed because no players remained.,A sala foi encerrada porque não havia jogadores.
+DEMO_REMOVED_FROM_ROOM,The host removed you from the room.,O anfitrião removeu você da sala.

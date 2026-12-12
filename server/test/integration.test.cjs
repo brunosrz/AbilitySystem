@@ -9,7 +9,7 @@ test("Nakama authenticates a client and loads the AbilitySystem runtime", async 
 	const health = await fetch(`${baseUrl}/healthcheck`);
 	assert.equal(health.ok, true, "Nakama health endpoint should be ready");
 
-	const deviceId = `ability_demo_ci_${process.env.GITHUB_RUN_ID || Date.now()}`;
+	const deviceId = `ability_${(process.env.GITHUB_RUN_ID || Date.now()).toString().slice(-12)}`;
 	const authResponse = await fetch(`${baseUrl}/v2/account/authenticate/device?create=true&username=${deviceId}`, {
 		method: "POST",
 		headers: {Authorization: basicAuthorization, "Content-Type": "application/json"},
@@ -33,6 +33,13 @@ test("Nakama authenticates a client and loads the AbilitySystem runtime", async 
 	});
 	assert.equal(profileResponse.ok, true, `profile registration RPC failed with HTTP ${profileResponse.status}`);
 	assert.deepEqual(await profileResponse.json(), {registered: true});
+	const profileStatusResponse = await fetch(`${baseUrl}/v2/rpc/demo_profile_status?unwrap=true`, {
+		method: "POST",
+		headers: {Authorization: `Bearer ${session.token}`, "Content-Type": "application/json"},
+		body: "{}",
+	});
+	assert.equal(profileStatusResponse.ok, true, `profile status RPC failed with HTTP ${profileStatusResponse.status}`);
+	assert.deepEqual(await profileStatusResponse.json(), {registered: true});
 
 	const roomResponse = await fetch(`${baseUrl}/v2/rpc/demo_create_room?unwrap=true`, {
 		method: "POST",

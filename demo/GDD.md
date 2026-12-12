@@ -46,11 +46,14 @@ Nenhum outro idioma faz parte do escopo de localização da demo.
 
 O branch contém cadastro/login por email, lobby Nakama e match autoritativo.
 O runtime valida nickname, data privada, capacidade e regras de partida.
-O cliente oferece pedidos e aceite de amizade, salas e convites privados.
+O cliente oferece gestão básica de amizades, filtros de sala, salas e convites privados.
 As cinco arenas têm cinco PNGs de camadas e plataformas com colliders.
 O servidor simula movimento, saltos, colisões com plataformas e ataques.
 O jogo suporta FFA para dois/três e times aleatórios para quatro participantes.
-O `PersistentSnapshot` salva perfil local e histórico limitado de partidas.
+O `PersistentSnapshot` salva perfil local e histórico limitado com arena,
+duração, resultado, mortes e respawns restantes, sem dados de conta sensíveis.
+O lobby mostra participantes e prontidão; o host só inicia com todas as vagas prontas.
+O resultado aparece na arena e permite voltar ao lobby sem perder a sessão Nakama.
 Os testes unitários e o typecheck passam para o runtime TypeScript.
 O teste de integração com Nakama não foi executado localmente sem Docker.
 O build nativo da GDExtension e o teste online com dois clientes seguem pendentes.

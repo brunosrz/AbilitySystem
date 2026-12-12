@@ -10,6 +10,8 @@ const COUNTDOWN_TICKS = 3 * TICK_RATE;
 const OP_READY = 1;
 const OP_START = 2;
 const OP_INPUT = 3;
+const OP_KICK = 4;
+const OP_CANCEL = 5;
 const OP_STATE = 101;
 const OP_NOTICE = 102;
 const OP_INVITE = 103;
@@ -22,6 +24,7 @@ type Phase = "lobby" | "countdown" | "playing" | "finished";
 type PlayerState = {
 	userId: string;
 	sessionId: string;
+	node: string;
 	username: string;
 	ready: boolean;
 	connected: boolean;
@@ -32,6 +35,7 @@ type PlayerState = {
 	velocityY: number;
 	health: number;
 	stamina: number;
+	deaths: number;
 	respawns: number;
 	eliminated: boolean;
 	grounded: boolean;
@@ -56,6 +60,7 @@ type DemoMatchState = {
 	players: {[userId: string]: PlayerState};
 	invitedUserIds: {[userId: string]: boolean};
 	winner: string;
+	finishReason: string;
 };
 
 const ROOM_NAME_PATTERN = /^[A-Za-z0-9 _-]{1,28}$/;
@@ -157,6 +162,9 @@ function rpcRegisterProfile(
 	if (parsedDate.getTime() > Date.now()) {
 		throw new Error("Birth date cannot be in the future.");
 	}
+	if (nk.storageRead([{collection: PROFILE_COLLECTION, key: PROFILE_KEY, userId}]).length > 0) {
+		throw new Error("Profile is already complete.");
+	}
 	nk.storageWrite([
 		{
 			collection: PROFILE_COLLECTION,
@@ -168,6 +176,17 @@ function rpcRegisterProfile(
 		},
 	]);
 	return JSON.stringify({registered: true});
+}
+
+function rpcProfileStatus(
+	ctx: nkruntime.Context,
+	_logger: nkruntime.Logger,
+	nk: nkruntime.Nakama,
+	_payload: string
+): string {
+	const userId = requireUser(ctx);
+	const records = nk.storageRead([{collection: PROFILE_COLLECTION, key: PROFILE_KEY, userId}]);
+	return JSON.stringify({registered: records.length > 0});
 }
 
 function rpcCreateRoom(
@@ -212,8 +231,12 @@ function rpcListRooms(
 	requireRegisteredProfile(nk, userId);
 	const request = parsePayload(payload);
 	const capacityFilter = request.capacity == null ? null : Number(request.capacity);
+	const arenaFilter = typeof request.arenaId === "string" ? request.arenaId : "";
 	if (capacityFilter !== null && [2, 3, 4].indexOf(capacityFilter) < 0) {
 		throw new Error("Room capacity filter must be 2, 3, or 4.");
+	}
+	if (arenaFilter && ARENA_IDS.indexOf(arenaFilter) < 0) {
+		throw new Error("Unknown arena filter.");
 	}
 	const matches = nk.matchList(100, true, null, 0, 4, "");
 	const rooms: Array<{matchId: string; name: string; phase: string; capacity: number; players: number; arenaId: string}> = [];
@@ -227,7 +250,11 @@ function rpcListRooms(
 		} catch (_error) {
 			continue;
 		}
-		if (label.phase !== "lobby" || label.private || (capacityFilter !== null && label.capacity !== capacityFilter)) {
+		if (
+			label.phase !== "lobby" || label.private ||
+			(capacityFilter !== null && label.capacity !== capacityFilter) ||
+			(arenaFilter && label.arena !== arenaFilter)
+		) {
 			continue;
 		}
 		rooms.push({
@@ -279,6 +306,7 @@ function newPlayer(presence: nkruntime.Presence): PlayerState {
 	return {
 		userId: presence.userId,
 		sessionId: presence.sessionId,
+		node: presence.node,
 		username: presence.username.slice(0, MAX_USERNAME_LENGTH),
 		ready: false,
 		connected: true,
@@ -289,6 +317,7 @@ function newPlayer(presence: nkruntime.Presence): PlayerState {
 		velocityY: 0,
 		health: 100,
 		stamina: 100,
+		deaths: 0,
 		respawns: 3,
 		eliminated: false,
 		grounded: true,
@@ -304,6 +333,10 @@ function newPlayer(presence: nkruntime.Presence): PlayerState {
 function broadcastState(dispatcher: nkruntime.MatchDispatcher, state: DemoMatchState): void {
 	const snapshot = {
 		phase: state.phase,
+		finishReason: state.finishReason,
+		roomName: state.roomName,
+		ownerId: state.ownerId,
+		capacity: state.capacity,
 		arenaId: state.arenaId,
 		remainingTicks: state.remainingTicks,
 		countdownTicks: state.phaseTicks,
@@ -318,6 +351,7 @@ function broadcastState(dispatcher: nkruntime.MatchDispatcher, state: DemoMatchS
 			y: player.y,
 			health: player.health,
 			stamina: player.stamina,
+			deaths: player.deaths,
 			respawns: player.respawns,
 			eliminated: player.eliminated,
 			grounded: player.grounded,
@@ -326,9 +360,16 @@ function broadcastState(dispatcher: nkruntime.MatchDispatcher, state: DemoMatchS
 	dispatcher.broadcastMessage(OP_STATE, JSON.stringify(snapshot), null, null, false);
 }
 
-function finishMatch(dispatcher: nkruntime.MatchDispatcher, state: DemoMatchState, winner: string): void {
+function finishMatch(
+	dispatcher: nkruntime.MatchDispatcher,
+	state: DemoMatchState,
+	winner: string,
+	reason: string = "elimination"
+): void {
 	state.phase = "finished";
 	state.winner = winner;
+	state.finishReason = reason;
+	dispatcher.matchLabelUpdate(matchLabel(state));
 	dispatcher.broadcastMessage(OP_NOTICE, JSON.stringify({kind: "finished", winner}));
 	broadcastState(dispatcher, state);
 }
@@ -352,10 +393,16 @@ const demoMatch: nkruntime.MatchHandler<DemoMatchState> = {
 			players: {},
 			invitedUserIds: {[String(params.ownerId || "")]: true},
 			winner: "",
+			finishReason: "",
 		};
 		return {state, tickRate: TICK_RATE, label: matchLabel(state)};
 	},
-	matchJoinAttempt: (_ctx, _logger, _nk, _dispatcher, _tick, state, presence) => {
+	matchJoinAttempt: (_ctx, _logger, nk, _dispatcher, _tick, state, presence) => {
+		try {
+			requireRegisteredProfile(nk, presence.userId);
+		} catch (_error) {
+			return {state, accept: false, rejectMessage: "Complete the private profile before joining a room."};
+		}
 		const returning = Boolean(state.players[presence.userId]);
 		const invited = Boolean(state.invitedUserIds[presence.userId]);
 		const activeCount = getPlayers(state).filter((player) => player.connected).length;
@@ -372,6 +419,7 @@ const demoMatch: nkruntime.MatchHandler<DemoMatchState> = {
 				player.x = 160 + spawnIndex * 320;
 			}
 			player.sessionId = presence.sessionId;
+			player.node = presence.node;
 			player.username = presence.username.slice(0, MAX_USERNAME_LENGTH);
 			player.connected = true;
 			state.players[presence.userId] = player;
@@ -392,8 +440,17 @@ const demoMatch: nkruntime.MatchHandler<DemoMatchState> = {
 				player.ready = false;
 			}
 		}
+		if (state.phase === "lobby" && presences.some((presence) => presence.userId === state.ownerId)) {
+			const replacement = getPlayers(state).find((player) => player.connected);
+			state.ownerId = replacement?.userId || "";
+			if (replacement) {
+				state.invitedUserIds[replacement.userId] = true;
+				getPlayers(state).forEach((player) => { player.ready = false; });
+			}
+			dispatcher.matchLabelUpdate(matchLabel(state));
+		}
 		if (state.phase === "lobby" && getPlayers(state).every((player) => !player.connected)) {
-			state.phase = "finished";
+			finishMatch(dispatcher, state, "", "empty_lobby");
 		}
 		broadcastState(dispatcher, state);
 		return {state};
@@ -403,8 +460,7 @@ const demoMatch: nkruntime.MatchHandler<DemoMatchState> = {
 			return null;
 		}
 		if (state.phase === "lobby" && Date.now() - state.createdAtMs >= 5 * 60 * 1000) {
-			finishMatch(dispatcher, state, "");
-			dispatcher.matchLabelUpdate(matchLabel(state));
+			finishMatch(dispatcher, state, "", "lobby_timeout");
 			return null;
 		}
 		for (const message of messages) {
@@ -420,6 +476,26 @@ const demoMatch: nkruntime.MatchHandler<DemoMatchState> = {
 			}
 			if (message.opCode === OP_READY && state.phase === "lobby") {
 				sender.ready = input.ready === true;
+			} else if (message.opCode === OP_KICK && state.phase === "lobby") {
+				const targetId = typeof input.userId === "string" ? input.userId : "";
+				const target = state.players[targetId];
+				if (message.sender.userId !== state.ownerId || !target || !target.connected || targetId === state.ownerId) {
+					continue;
+				}
+				dispatcher.matchKick([{
+					userId: target.userId,
+					sessionId: target.sessionId,
+					username: target.username,
+					node: target.node,
+				}]);
+				target.connected = false;
+				target.ready = false;
+				dispatcher.matchLabelUpdate(matchLabel(state));
+			} else if (message.opCode === OP_CANCEL && state.phase === "lobby") {
+				if (message.sender.userId !== state.ownerId) {
+					continue;
+				}
+				finishMatch(dispatcher, state, "", "host_cancelled");
 			} else if (message.opCode === OP_START && state.phase === "lobby") {
 				const players = getPlayers(state).filter((player) => player.connected);
 				if (message.sender.userId !== state.ownerId || players.length !== state.capacity || players.some((player) => !player.ready)) {
@@ -518,6 +594,7 @@ const demoMatch: nkruntime.MatchHandler<DemoMatchState> = {
 				if (target) {
 					target.health -= attackKind === "arrow" ? 18 : 12;
 					if (target.health <= 0) {
+						target.deaths += 1;
 						if (target.respawns > 0) {
 							target.respawns -= 1;
 							target.health = 100;
@@ -544,17 +621,27 @@ const demoMatch: nkruntime.MatchHandler<DemoMatchState> = {
 				}
 			}
 			if (state.phase === "playing" && state.remainingTicks <= 0) {
-				const remaining = players.map((player) => ({
-					player,
-					lives: player.eliminated ? 0 : player.respawns + 1,
-				}));
 				if (state.capacity === 4) {
-					const a = remaining.filter((item) => item.player.team === 0).reduce((sum, item) => sum + item.lives, 0);
-					const b = remaining.filter((item) => item.player.team === 1).reduce((sum, item) => sum + item.lives, 0);
-					finishMatch(dispatcher, state, a === b ? "draw" : a > b ? "team_0" : "team_1");
+					const scores = [0, 1].map((team) => {
+						const members = players.filter((player) => player.team === team);
+						return {
+							deaths: members.reduce((sum, player) => sum + player.deaths, 0),
+							respawns: members.reduce((sum, player) => sum + (player.eliminated ? 0 : player.respawns), 0),
+						};
+					});
+					const deathDifference = scores[0].deaths - scores[1].deaths;
+					const respawnDifference = scores[0].respawns - scores[1].respawns;
+					const winner = deathDifference === 0
+						? (respawnDifference === 0 ? "draw" : respawnDifference > 0 ? "team_0" : "team_1")
+						: deathDifference < 0 ? "team_0" : "team_1";
+					finishMatch(dispatcher, state, winner);
 				} else {
-					remaining.sort((left, right) => right.lives - left.lives);
-					finishMatch(dispatcher, state, remaining.length > 1 && remaining[0].lives === remaining[1].lives ? "draw" : remaining[0]?.player.userId || "draw");
+					const scores = players.map((player) => ({player, deaths: player.deaths, respawns: player.eliminated ? 0 : player.respawns}));
+					scores.sort((left, right) => left.deaths - right.deaths || right.respawns - left.respawns);
+					const first = scores[0];
+					const second = scores[1];
+					const tied = first && second && first.deaths === second.deaths && first.respawns === second.respawns;
+					finishMatch(dispatcher, state, tied || !first ? "draw" : first.player.userId);
 				}
 			}
 		}
@@ -566,6 +653,7 @@ const demoMatch: nkruntime.MatchHandler<DemoMatchState> = {
 	},
 	matchTerminate: (_ctx, _logger, _nk, dispatcher, _tick, state) => {
 		state.phase = "finished";
+		state.finishReason = "terminated";
 		dispatcher.broadcastMessage(OP_NOTICE, JSON.stringify({kind: "closed"}));
 		return {state};
 	},
@@ -595,6 +683,7 @@ let InitModule: nkruntime.InitModule = function(
 ): void {
 	initializer.registerRpc("demo_server_status", rpcServerStatus);
 	initializer.registerRpc("demo_register_profile", rpcRegisterProfile);
+	initializer.registerRpc("demo_profile_status", rpcProfileStatus);
 	initializer.registerRpc("demo_create_room", rpcCreateRoom);
 	initializer.registerRpc("demo_list_rooms", rpcListRooms);
 	initializer.registerRpc("demo_invite_friend", rpcInviteFriend);

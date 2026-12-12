@@ -18,13 +18,22 @@ var signup_fields: VBoxContainer
 var lobby_panel: VBoxContainer
 var room_list: ItemList
 var room_name_field: LineEdit
+var capacity_filter: OptionButton
+var arena_filter: OptionButton
 var capacity_select: OptionButton
 var arena_select: OptionButton
 var private_check: CheckBox
 var friend_name_field: LineEdit
 var friends_select: OptionButton
 var match_panel: VBoxContainer
+var room_status_label: Label
+var players_label: Label
 var ready_button: Button
+var start_button: Button
+var invite_button: Button
+var kick_select: OptionButton
+var kick_button: Button
+var cancel_room_button: Button
 var pending_invite_id := ""
 
 
@@ -49,11 +58,14 @@ func _build_interface() -> void:
 	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(center)
 	var panel := PanelContainer.new()
-	panel.custom_minimum_size = Vector2(640, 0)
+	panel.custom_minimum_size = Vector2(640, minf(760.0, get_viewport_rect().size.y - 48.0))
 	center.add_child(panel)
+	var scroll := ScrollContainer.new()
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	panel.add_child(scroll)
 	root_column = VBoxContainer.new()
 	root_column.add_theme_constant_override("separation", 12)
-	panel.add_child(root_column)
+	scroll.add_child(root_column)
 	var title := Label.new()
 	title.text = tr("DEMO_ONLINE_TITLE")
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -103,6 +115,18 @@ func _build_lobby_form() -> void:
 	var room_heading := Label.new()
 	room_heading.text = tr("DEMO_PUBLIC_ROOMS")
 	lobby_panel.add_child(room_heading)
+	var filters := HBoxContainer.new()
+	lobby_panel.add_child(filters)
+	capacity_filter = OptionButton.new()
+	capacity_filter.add_item(tr("DEMO_FILTER_ANY"), 0)
+	for capacity in [2, 3, 4]:
+		capacity_filter.add_item(tr("DEMO_PLAYER_COUNT") % capacity, capacity)
+	filters.add_child(capacity_filter)
+	arena_filter = OptionButton.new()
+	arena_filter.add_item(tr("DEMO_FILTER_ANY_ARENA"), -1)
+	for arena_index in range(ARENAS.size()):
+		arena_filter.add_item(tr("DEMO_ARENA_%s" % ARENAS[arena_index].id.to_upper()), arena_index)
+	filters.add_child(arena_filter)
 	room_list = ItemList.new()
 	room_list.custom_minimum_size = Vector2(0, 150)
 	room_list.item_activated.connect(_on_room_selected)
@@ -111,6 +135,8 @@ func _build_lobby_form() -> void:
 	refresh.text = tr("DEMO_REFRESH_ROOMS")
 	refresh.pressed.connect(_refresh_rooms)
 	lobby_panel.add_child(refresh)
+	capacity_filter.item_selected.connect(func(_index: int) -> void: await _refresh_rooms())
+	arena_filter.item_selected.connect(func(_index: int) -> void: await _refresh_rooms())
 	var create_heading := Label.new()
 	create_heading.text = tr("DEMO_CREATE_ROOM")
 	lobby_panel.add_child(create_heading)
@@ -153,6 +179,14 @@ func _build_lobby_form() -> void:
 	accept_friend.text = tr("DEMO_ACCEPT_FRIEND")
 	accept_friend.pressed.connect(_on_accept_friend_pressed)
 	friend_actions.add_child(accept_friend)
+	var reject_friend := Button.new()
+	reject_friend.text = tr("DEMO_REJECT_FRIEND")
+	reject_friend.pressed.connect(_on_reject_friend_pressed)
+	friend_actions.add_child(reject_friend)
+	var block_friend := Button.new()
+	block_friend.text = tr("DEMO_BLOCK_FRIEND")
+	block_friend.pressed.connect(_on_block_friend_pressed)
+	friend_actions.add_child(block_friend)
 	var refresh_friends := Button.new()
 	refresh_friends.text = tr("DEMO_REFRESH_FRIENDS")
 	refresh_friends.pressed.connect(_refresh_friends)
@@ -163,14 +197,40 @@ func _build_match_form() -> void:
 	match_panel = VBoxContainer.new()
 	match_panel.name = "MatchPanel"
 	root_column.add_child(match_panel)
+	room_status_label = Label.new()
+	room_status_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	match_panel.add_child(room_status_label)
+	players_label = Label.new()
+	players_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	match_panel.add_child(players_label)
 	var ready := Button.new()
 	ready.text = tr("DEMO_READY")
-	ready.pressed.connect(func() -> void: await DemoOnline.send_room_command(1, {"ready": true}))
-	match_panel.add_child(ready)
-	ready_button = Button.new()
-	ready_button.text = tr("DEMO_START_MATCH")
-	ready_button.pressed.connect(func() -> void: await DemoOnline.send_room_command(2, {}))
+	ready_button = ready
+	ready_button.visible = false
+	ready_button.pressed.connect(_on_ready_pressed)
 	match_panel.add_child(ready_button)
+	start_button = Button.new()
+	start_button.text = tr("DEMO_START_MATCH")
+	start_button.disabled = true
+	start_button.visible = false
+	start_button.pressed.connect(func() -> void: await DemoOnline.send_room_command(DemoOnline.OP_START, {}))
+	match_panel.add_child(start_button)
+	var host_actions := HBoxContainer.new()
+	match_panel.add_child(host_actions)
+	kick_select = OptionButton.new()
+	kick_select.visible = false
+	kick_select.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	host_actions.add_child(kick_select)
+	kick_button = Button.new()
+	kick_button.text = tr("DEMO_REMOVE_PLAYER")
+	kick_button.visible = false
+	kick_button.pressed.connect(_on_kick_pressed)
+	host_actions.add_child(kick_button)
+	cancel_room_button = Button.new()
+	cancel_room_button.text = tr("DEMO_CANCEL_ROOM")
+	cancel_room_button.visible = false
+	cancel_room_button.pressed.connect(_on_cancel_room_pressed)
+	host_actions.add_child(cancel_room_button)
 	var back := Button.new()
 	back.text = tr("DEMO_BACK_TO_LOBBY")
 	back.pressed.connect(_on_back_to_lobby)
@@ -181,10 +241,17 @@ func _build_match_form() -> void:
 	accept_invite.visible = false
 	accept_invite.pressed.connect(_on_accept_invite_pressed)
 	match_panel.add_child(accept_invite)
-	var invite_from_room := Button.new()
-	invite_from_room.text = tr("DEMO_INVITE_TO_ROOM")
-	invite_from_room.pressed.connect(_on_invite_pressed)
-	match_panel.add_child(invite_from_room)
+	var decline_invite := Button.new()
+	decline_invite.name = "DeclineInviteButton"
+	decline_invite.text = tr("DEMO_DECLINE_INVITE")
+	decline_invite.visible = false
+	decline_invite.pressed.connect(_on_decline_invite_pressed)
+	match_panel.add_child(decline_invite)
+	invite_button = Button.new()
+	invite_button.text = tr("DEMO_INVITE_TO_ROOM")
+	invite_button.visible = false
+	invite_button.pressed.connect(_on_invite_pressed)
+	match_panel.add_child(invite_button)
 
 
 func _line_edit(parent: Node, label_key: String, placeholder_key: String) -> LineEdit:
@@ -213,9 +280,17 @@ func _authenticate(create: bool) -> void:
 	if email_field.text.strip_edges().is_empty() or password_field.text.length() < 8:
 		status_label.text = tr("DEMO_INVALID_CREDENTIAL_FIELDS")
 		return
-	if create and (not nickname_field.text.is_valid_identifier() or nickname_field.text.contains(" ") or birth_date_field.text.is_empty()):
-		status_label.text = tr("DEMO_INVALID_REGISTRATION_FIELDS")
-		return
+	if create:
+		var nickname_pattern := RegEx.new()
+		nickname_pattern.compile("^[A-Za-z0-9_]{3,24}$")
+		if nickname_pattern.search(nickname_field.text) == null:
+			status_label.text = tr("DEMO_INVALID_REGISTRATION_FIELDS")
+			return
+		var birth_date_pattern := RegEx.new()
+		birth_date_pattern.compile("^\\d{4}-\\d{2}-\\d{2}$")
+		if birth_date_pattern.search(birth_date_field.text.strip_edges()) == null:
+			status_label.text = tr("DEMO_INVALID_REGISTRATION_FIELDS")
+			return
 	status_label.text = tr("DEMO_CONNECTING")
 	var error_message: String = await DemoOnline.authenticate(
 		email_field.text, password_field.text, nickname_field.text, birth_date_field.text, create
@@ -232,7 +307,9 @@ func _authenticate(create: bool) -> void:
 func _refresh_rooms() -> void:
 	if DemoOnline.session == null:
 		return
-	var result := await DemoOnline.list_rooms()
+	var selected_arena := arena_filter.get_selected_id()
+	var arena_id := str(ARENAS[selected_arena].id) if selected_arena >= 0 else ""
+	var result := await DemoOnline.list_rooms(capacity_filter.get_selected_id(), arena_id)
 	room_list.clear()
 	for room: Dictionary in result.get("rooms", []):
 		var item_index := room_list.add_item("%s  •  %d/%d  •  %s" % [room.name, room.players, room.capacity, room.arenaId])
@@ -246,7 +323,7 @@ func _on_room_selected(index: int) -> void:
 	var error_message: String = await DemoOnline.join_room(match_id)
 	if error_message.is_empty():
 		_set_view("match")
-	status_label.text = tr("DEMO_ROOM_JOINED")
+		status_label.text = tr("DEMO_ROOM_JOINED")
 	else:
 		status_label.text = error_message
 
@@ -258,7 +335,7 @@ func _on_create_room_pressed() -> void:
 	)
 	if error_message.is_empty():
 		_set_view("match")
-	status_label.text = tr("DEMO_ROOM_CREATED")
+		status_label.text = tr("DEMO_ROOM_CREATED")
 	else:
 		status_label.text = error_message
 
@@ -290,8 +367,30 @@ func _on_accept_friend_pressed() -> void:
 	await _refresh_friends()
 
 
+func _on_reject_friend_pressed() -> void:
+	if friends_select.selected < 0:
+		return
+	var friend_data: Dictionary = friends_select.get_item_metadata(friends_select.selected)
+	var friend_id := str(friend_data.get("id", ""))
+	if friend_data.get("state") == 2:
+		status_label.text = await DemoOnline.reject_friend_request(friend_id)
+	elif friend_data.get("state") == 0:
+		status_label.text = await DemoOnline.remove_friend(friend_id)
+	else:
+		status_label.text = tr("DEMO_NO_FRIEND_REQUEST")
+	await _refresh_friends()
+
+
+func _on_block_friend_pressed() -> void:
+	if friends_select.selected < 0:
+		return
+	var friend_data: Dictionary = friends_select.get_item_metadata(friends_select.selected)
+	status_label.text = await DemoOnline.block_friend(str(friend_data.get("id", "")))
+	await _refresh_friends()
+
+
 func _on_invite_pressed() -> void:
-	if friends_select.item_count == 0 or DemoOnline.match_id.is_empty():
+	if friends_select.item_count == 0 or friends_select.selected < 0 or DemoOnline.match_id.is_empty():
 		status_label.text = tr("DEMO_INVITE_REQUIRES_ROOM_FRIEND")
 		return
 	var friend_data: Dictionary = friends_select.get_item_metadata(friends_select.selected)
@@ -305,28 +404,131 @@ func _on_invite_pressed() -> void:
 
 func _on_match_state(state: Dictionary) -> void:
 	var phase := str(state.get("phase", ""))
+	DemoOnline.latest_state = state
 	if phase == "lobby":
 		_set_view("match")
-		status_label.text = tr("DEMO_ROOM_PLAYER_COUNT") % state.get("players", []).size()
+		await _update_lobby(state)
 	elif phase == "countdown":
 		status_label.text = tr("DEMO_MATCH_STARTS_IN") % (float(state.get("countdownTicks", 0)) / 10.0)
+		start_button.disabled = true
+		ready_button.disabled = true
 	elif phase == "playing":
 		if get_tree().current_scene.scene_file_path != "res://scenes/world.tscn":
 			get_tree().change_scene_to_file("res://scenes/world.tscn")
 	elif phase == "finished":
-		status_label.text = tr("DEMO_MATCH_FINISHED") % state.get("winner", tr("DEMO_DRAW"))
-		get_tree().change_scene_to_file("res://scenes/ui/online_flow.tscn")
+		if get_tree().current_scene.scene_file_path != "res://scenes/world.tscn":
+			_set_view("lobby")
+			var reason := str(state.get("finishReason", ""))
+			if reason == "lobby_timeout":
+				status_label.text = tr("DEMO_LOBBY_EXPIRED")
+			elif reason == "host_cancelled":
+				status_label.text = tr("DEMO_ROOM_CANCELLED")
+			elif reason == "empty_lobby":
+				status_label.text = tr("DEMO_EMPTY_LOBBY_CLOSED")
+			else:
+				status_label.text = tr("DEMO_MATCH_FINISHED") % _winner_name(state)
+			await DemoOnline.leave_room()
+			DemoOnline.match_id = ""
+			DemoOnline.latest_state = {}
+			await _refresh_rooms()
 
 
 func _on_match_notice(notice: Dictionary) -> void:
 	if notice.get("kind") == "countdown":
-	status_label.text = tr("DEMO_COUNTDOWN_STARTED")
+		status_label.text = tr("DEMO_COUNTDOWN_STARTED")
 	elif notice.get("kind") == "finished":
 		status_label.text = tr("DEMO_RESULT") % notice.get("winner", tr("DEMO_DRAW"))
 
 
+func _update_lobby(state: Dictionary) -> void:
+	var players: Array = state.get("players", [])
+	var capacity := int(state.get("capacity", players.size()))
+	var owner_id := str(state.get("ownerId", ""))
+	var is_owner := DemoOnline.session != null and owner_id == str(DemoOnline.session.user_id)
+	var local_ready := false
+	var ready_count := 0
+	var names: PackedStringArray = []
+	for player: Dictionary in players:
+		var is_player_ready: bool = bool(player.get("ready", false))
+		if is_player_ready:
+			ready_count += 1
+		var player_name := str(player.get("username", tr("DEMO_FRIEND")))
+		names.append("%s  •  %s" % [player_name, tr("DEMO_READY") if is_player_ready else tr("DEMO_NOT_READY")])
+		if DemoOnline.session != null and str(player.get("userId", "")) == str(DemoOnline.session.user_id):
+			local_ready = is_player_ready
+			if not player.get("connected", true):
+				await DemoOnline.leave_room()
+				DemoOnline.latest_state = {}
+				_set_view("lobby")
+				status_label.text = tr("DEMO_REMOVED_FROM_ROOM")
+				await _refresh_rooms()
+				return
+	var arena_id := str(state.get("arenaId", ""))
+	var arena_name := arena_id
+	for arena: Dictionary in ARENAS:
+		if arena.id == arena_id:
+			arena_name = tr("DEMO_ARENA_%s" % arena_id.to_upper())
+	room_status_label.text = tr("DEMO_LOBBY_ROOM_STATUS") % [state.get("roomName", tr("DEMO_ROOM")), arena_name, players.size(), capacity]
+	players_label.text = "\n".join(names)
+	if players.size() < capacity:
+		players_label.text += "\n" + (tr("DEMO_WAITING_FOR_PLAYERS") % (capacity - players.size()))
+	ready_button.text = tr("DEMO_UNREADY") if local_ready else tr("DEMO_READY")
+	ready_button.disabled = state.get("phase") != "lobby"
+	start_button.visible = is_owner
+	start_button.disabled = not is_owner or players.size() != capacity or ready_count != capacity
+	invite_button.visible = is_owner and state.get("phase") == "lobby"
+	kick_select.clear()
+	for player: Dictionary in players:
+		var player_id := str(player.get("userId", ""))
+		if player_id != owner_id and player.get("connected", true):
+			var item := kick_select.item_count
+			kick_select.add_item(str(player.get("username", player_id)), item)
+			kick_select.set_item_metadata(item, player_id)
+	kick_select.visible = is_owner and state.get("phase") == "lobby"
+	kick_button.visible = kick_select.visible
+	kick_button.disabled = kick_select.item_count == 0
+	cancel_room_button.visible = is_owner and state.get("phase") == "lobby"
+	status_label.text = tr("DEMO_ROOM_PLAYER_COUNT") % players.size()
+
+
+func _on_ready_pressed() -> void:
+	var current_state := DemoOnline.latest_state
+	var local_id := str(DemoOnline.session.user_id) if DemoOnline.session != null else ""
+	var currently_ready := false
+	for player: Dictionary in current_state.get("players", []):
+		if str(player.get("userId", "")) == local_id:
+			currently_ready = player.get("ready", false)
+			break
+	await DemoOnline.send_room_command(DemoOnline.OP_READY, {"ready": not currently_ready})
+
+
+func _on_kick_pressed() -> void:
+	if kick_select.selected < 0:
+		return
+	await DemoOnline.send_room_command(DemoOnline.OP_KICK, {"userId": kick_select.get_item_metadata(kick_select.selected)})
+
+
+func _on_cancel_room_pressed() -> void:
+	await DemoOnline.send_room_command(DemoOnline.OP_CANCEL, {})
+
+
+func _winner_name(state: Dictionary) -> String:
+	var winner := str(state.get("winner", ""))
+	if winner == "team_0":
+		return tr("DEMO_TEAM_ONE")
+	if winner == "team_1":
+		return tr("DEMO_TEAM_TWO")
+	if winner.is_empty() or winner == "draw":
+		return tr("DEMO_DRAW")
+	for player: Dictionary in state.get("players", []):
+		if str(player.get("userId", "")) == winner:
+			return str(player.get("username", winner))
+	return winner
+
+
 func _on_back_to_lobby() -> void:
 	await DemoOnline.leave_room()
+	DemoOnline.latest_state = {}
 	_set_view("lobby")
 	await _refresh_rooms()
 
@@ -334,7 +536,9 @@ func _on_back_to_lobby() -> void:
 func _on_invite_received(invite: Dictionary) -> void:
 	pending_invite_id = str(invite.get("matchId", ""))
 	var accept_button := match_panel.get_node("AcceptInviteButton") as Button
+	var decline_button := match_panel.get_node("DeclineInviteButton") as Button
 	accept_button.visible = not pending_invite_id.is_empty()
+	decline_button.visible = not pending_invite_id.is_empty()
 	status_label.text = tr("DEMO_INVITE_RECEIVED") % [invite.get("inviter", tr("DEMO_FRIEND")), invite.get("roomName", tr("DEMO_ROOM"))]
 	_set_view("match")
 
@@ -347,3 +551,11 @@ func _on_accept_invite_pressed() -> void:
 		status_label.text = tr("DEMO_INVITE_ACCEPTED")
 	else:
 		status_label.text = error_message
+
+
+func _on_decline_invite_pressed() -> void:
+	pending_invite_id = ""
+	match_panel.get_node("AcceptInviteButton").visible = false
+	match_panel.get_node("DeclineInviteButton").visible = false
+	_set_view("lobby")
+	status_label.text = tr("DEMO_INVITE_DECLINED")

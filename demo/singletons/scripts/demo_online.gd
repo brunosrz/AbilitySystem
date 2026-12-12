@@ -8,7 +8,14 @@ signal invite_received(invite: Dictionary)
 const ROOM_CREATE_RPC := "demo_create_room"
 const ROOM_LIST_RPC := "demo_list_rooms"
 const PROFILE_RPC := "demo_register_profile"
+const PROFILE_STATUS_RPC := "demo_profile_status"
 const INVITE_RPC := "demo_invite_friend"
+const MATCH_DURATION_SECONDS := 10 * 60
+const OP_READY := 1
+const OP_START := 2
+const OP_INPUT := 3
+const OP_KICK := 4
+const OP_CANCEL := 5
 
 var client: Variant
 var session: Variant
@@ -31,13 +38,22 @@ func authenticate(email: String, password: String, nickname: String, birth_date:
 	if session.is_exception():
 		return str(session.get_exception())
 	username = str(session.username)
-	if not birth_date.strip_edges().is_empty():
+	if create:
 		var profile_result: Variant = await client.rpc_async(session, PROFILE_RPC, {"birthDate": birth_date})
 		if profile_result.is_exception():
 			return str(profile_result.get_exception())
-		PersistentServer.save_snapshot("player_profile", {"username": username})
 	else:
-		PersistentServer.save_snapshot("player_profile", {"username": username})
+		var profile_status: Variant = await client.rpc_async(session, PROFILE_STATUS_RPC, {})
+		if profile_status.is_exception():
+			return str(profile_status.get_exception())
+		var profile_payload: Variant = JSON.parse_string(profile_status.payload)
+		if not profile_payload is Dictionary or not profile_payload.get("registered", false):
+			if birth_date.strip_edges().is_empty():
+				return tr("DEMO_PROFILE_SETUP_REQUIRED")
+			var profile_result: Variant = await client.rpc_async(session, PROFILE_RPC, {"birthDate": birth_date})
+			if profile_result.is_exception():
+				return str(profile_result.get_exception())
+	PersistentServer.save_snapshot("player_profile", {"username": username})
 	socket = Nakama.create_socket_from(client)
 	socket.received_match_state.connect(_on_match_state)
 	socket.received_notification.connect(_on_notification)
@@ -48,8 +64,11 @@ func authenticate(email: String, password: String, nickname: String, birth_date:
 	return ""
 
 
-func list_rooms(capacity: int = 0) -> Dictionary:
-	var result: Variant = await client.rpc_async(session, ROOM_LIST_RPC, {"capacity": capacity if capacity > 0 else null})
+func list_rooms(capacity: int = 0, arena_id: String = "") -> Dictionary:
+	var result: Variant = await client.rpc_async(session, ROOM_LIST_RPC, {
+		"capacity": capacity if capacity > 0 else null,
+		"arenaId": arena_id if not arena_id.is_empty() else null,
+	})
 	if result.is_exception():
 		return {"error": str(result.get_exception()), "rooms": []}
 	var parsed: Variant = JSON.parse_string(result.payload)
@@ -71,10 +90,16 @@ func create_room(room_name: String, capacity: int, arena_id: String, private_roo
 func join_room(p_match_id: String) -> String:
 	if p_match_id.is_empty():
 		return "ID da sala inválido."
-	var result: Variant = await socket.join_match_async(p_match_id)
-	if result.is_exception():
-		return str(result.get_exception())
+	if socket == null:
+		return "O socket do Nakama não está conectado."
 	match_id = p_match_id
+	var result: Variant = await socket.join_match_async(p_match_id)
+	if result == null:
+		match_id = ""
+		return "O servidor não respondeu ao pedido para entrar na sala."
+	if result.is_exception():
+		match_id = ""
+		return str(result.get_exception())
 	return ""
 
 
@@ -93,7 +118,7 @@ func send_input(axis: float, jump: bool, attack: String = "") -> void:
 	if socket == null or match_id.is_empty():
 		return
 	_input_sequence += 1
-	await socket.send_match_state_async(match_id, 3, JSON.stringify({
+	await socket.send_match_state_async(match_id, OP_INPUT, JSON.stringify({
 		"sequence": _input_sequence, "axis": axis, "jump": jump, "attack": attack,
 	}))
 
@@ -111,6 +136,21 @@ func add_friend(username_or_id: String) -> String:
 func accept_friend(user_id: String) -> String:
 	var result: Variant = await client.add_friends_async(session, PackedStringArray([user_id]), PackedStringArray())
 	return str(result.get_exception()) if result.is_exception() else "Solicitação aceita."
+
+
+func reject_friend_request(user_id: String) -> String:
+	var result: Variant = await client.delete_friends_async(session, PackedStringArray([user_id]))
+	return str(result.get_exception()) if result.is_exception() else "Pedido de amizade recusado."
+
+
+func remove_friend(user_id: String) -> String:
+	var result: Variant = await client.delete_friends_async(session, PackedStringArray([user_id]))
+	return str(result.get_exception()) if result.is_exception() else "Amizade removida."
+
+
+func block_friend(user_id: String) -> String:
+	var result: Variant = await client.block_friends_async(session, PackedStringArray([user_id]))
+	return str(result.get_exception()) if result.is_exception() else "Usuário bloqueado."
 
 
 func list_friends() -> Array:
@@ -148,9 +188,13 @@ func _on_notification(_notification: Variant) -> void:
 func _save_match_result(state: Dictionary) -> void:
 	var winner := str(state.get("winner", "draw"))
 	var local_team := -1
+	var local_deaths := 0
+	var local_respawns := 0
 	for player: Dictionary in state.get("players", []):
 		if str(player.get("userId", "")) == str(session.user_id):
 			local_team = int(player.get("team", -1))
+			local_deaths = int(player.get("deaths", 0))
+			local_respawns = int(player.get("respawns", 0))
 			break
 	var won := winner == str(session.user_id) or (winner == "team_0" and local_team == 0) or (winner == "team_1" and local_team == 1)
 	var previous: Snapshot = PersistentServer.load_snapshot("match_history")
@@ -163,7 +207,15 @@ func _save_match_result(state: Dictionary) -> void:
 	else:
 		history["losses"] = int(history.get("losses", 0)) + 1
 	var recent: Array = history.get("recent", [])
-	recent.push_front({"winner": winner, "arena": state.get("arenaId", ""), "played_at": Time.get_datetime_string_from_system(true)})
+	var elapsed_ticks := maxi(0, MATCH_DURATION_SECONDS * 10 - int(state.get("remainingTicks", 0)))
+	recent.push_front({
+		"winner": winner,
+		"arena": state.get("arenaId", ""),
+		"duration_seconds": elapsed_ticks / 10,
+		"deaths": local_deaths,
+		"respawns": local_respawns,
+		"played_at": Time.get_datetime_string_from_system(true),
+	})
 	if recent.size() > 20:
 		recent.resize(20)
 	history["recent"] = recent

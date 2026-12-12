@@ -14,14 +14,14 @@ O GDD mantém as regras de produto e os critérios de aceite.
 A branch inclui cadastro e login por email e senha via Nakama.
 O cadastro recebe nickname sem espaços e data de nascimento.
 O runtime valida o nickname e mantém a data em armazenamento privado.
-O cliente permite enviar e aceitar pedidos de amizade.
-O lobby lista salas públicas, cria salas privadas ou públicas e envia convites.
+O cliente permite enviar, aceitar e recusar pedidos, remover amigos e bloquear usuários.
+O lobby filtra salas públicas por lotação e arena, cria salas e envia convites.
 O match Nakama controla prontidão, início e timeout do lobby.
 O runtime valida movimento, salto, custo de estamina, dano e respawns.
 Partidas de quatro participantes recebem dois times aleatórios.
 Partidas de dois e três participantes são todos-contra-todos.
 Cinco arenas usam cinco PNGs em camadas, com plataformas e colliders.
-O plugin `PersistentSnapshot` grava perfil local e histórico de partidas.
+O plugin `PersistentSnapshot` grava perfil local e histórico de partidas com placar.
 
 Os testes unitários do runtime cobrem registro, perfil privado, salas e times.
 O typecheck TypeScript e os testes locais passam.
@@ -117,18 +117,20 @@ A política de idade, retenção e exclusão precisa ser definida antes do lanç
 A senha não será armazenada em arquivos locais do jogo.
 A sessão de autenticação será mantida pelo cliente Nakama.
 
-O cliente permite enviar pedidos de amizade, aceitar e listar relações.
-Convites são enviados apenas a amigos aceitos.
-O lobby lista salas públicas e aceita convite privado.
+O cliente permite enviar pedidos de amizade, aceitar, recusar, remover e bloquear.
+Convites são enviados apenas a amigos aceitos; o destinatário pode aceitar ou recusar.
+O lobby lista salas públicas com filtros de capacidade e arena e aceita convite privado.
 O host escolhe arena, privacidade e capacidade de 2, 3 ou 4 participantes.
-Todos marcam pronto; somente o host pode iniciar a partida.
+Todos marcam ou desmarcam pronto; somente o host inicia quando todas as vagas estão prontas.
 O lobby expira em cinco minutos; a partida encerra após dez minutos.
 
 As partidas de dois e três participantes serão todos-contra-todos.
 As partidas com quatro participantes formarão dois times aleatórios de dois.
-Cada personagem terá uma vida inicial e até três respawns adicionais.
-Em FFA, vence o último jogador restante ou quem morrer menos no tempo limite.
-Em 2x2, vence o último time restante ou aquele com menos mortes somadas.
+Cada personagem tem uma vida inicial e até três respawns adicionais.
+Em FFA, vence o último jogador restante ou quem morrer menos no tempo limite;
+empates usam respawns restantes e depois são registrados como empate.
+Em 2x2, vence o último time restante ou aquele com menos mortes somadas;
+empates usam respawns restantes.
 Os critérios de empate estão detalhados no GDD.
 
 ## Plugin PersistentSnapshot
@@ -172,6 +174,8 @@ As APIs principais são `save_snapshot`, `load_snapshot`, `delete_snapshot`,
 As operações da versão inicial são síncronas e devem gravar payloads pequenos.
 Não use o plugin para dados pessoais, senhas, tokens ou datas de nascimento.
 Não use o snapshot local como fonte oficial do resultado de uma partida.
+O histórico local da demo guarda arena, duração, resultado, mortes e respawns restantes,
+sem email, data de nascimento, senha ou token.
 
 O `SaveServer` e o `Snapshot` do Zyris servem de referência de arquitetura,
 não de código a copiar. O plugin não replica sua thread, serialização de toda

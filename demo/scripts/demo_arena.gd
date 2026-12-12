@@ -36,6 +36,8 @@ var player_hud_labels: Array[Label] = []
 var arena_camera: Camera2D
 var online_mode := false
 var input_send_elapsed := 0.0
+var result_panel: PanelContainer
+var result_label: Label
 
 
 func _ready() -> void:
@@ -296,16 +298,38 @@ func _build_hud() -> void:
 	match_status_label.add_theme_color_override("font_color", Color("f6d88b"))
 	canvas.add_child(match_status_label)
 	for index in range(4):
-		var panel := PanelContainer.new()
-		panel.position = Vector2(18 if index in [0, 2] else 1000, 162 if index < 2 else 244)
-		panel.custom_minimum_size = Vector2(260, 70)
-		canvas.add_child(panel)
+		var fighter_panel := PanelContainer.new()
+		fighter_panel.position = Vector2(18 if index in [0, 2] else 1000, 162 if index < 2 else 244)
+		fighter_panel.custom_minimum_size = Vector2(260, 70)
+		canvas.add_child(fighter_panel)
 		var player_label := Label.new()
 		player_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		player_label.add_theme_font_size_override("font_size", 15)
-		panel.add_child(player_label)
+		fighter_panel.add_child(player_label)
 		player_hud_labels.append(player_label)
+	_build_result_overlay(canvas)
 	_refresh_hud()
+
+
+func _build_result_overlay(canvas: CanvasLayer) -> void:
+	result_panel = PanelContainer.new()
+	result_panel.position = Vector2(390, 245)
+	result_panel.custom_minimum_size = Vector2(500, 210)
+	result_panel.visible = false
+	canvas.add_child(result_panel)
+	var result_column := VBoxContainer.new()
+	result_column.alignment = BoxContainer.ALIGNMENT_CENTER
+	result_column.add_theme_constant_override("separation", 14)
+	result_panel.add_child(result_column)
+	result_label = Label.new()
+	result_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	result_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	result_label.add_theme_font_size_override("font_size", 24)
+	result_column.add_child(result_label)
+	var return_button := Button.new()
+	return_button.text = tr("DEMO_RETURN_TO_LOBBY")
+	return_button.pressed.connect(_return_to_lobby)
+	result_column.add_child(return_button)
 
 
 func _physics_process(delta: float) -> void:
@@ -370,6 +394,18 @@ func _physics_process_online(delta: float) -> void:
 func _on_network_state(state: Dictionary) -> void:
 	var players: Array = state.get("players", [])
 	var local_user_id := str(DemoOnline.session.user_id) if DemoOnline.session != null else ""
+	if state.get("phase") == "finished":
+		var result_lines: PackedStringArray = [tr("DEMO_MATCH_RESULT") % _winner_name(state)]
+		for player: Dictionary in players:
+			result_lines.append(
+				tr("DEMO_RESULT_PLAYER") % [
+					player.get("username", "Player"), player.get("deaths", 0), player.get("respawns", 0)
+				]
+			)
+		result_label.text = "\n".join(result_lines)
+		result_panel.visible = true
+	else:
+		result_panel.visible = false
 	for fighter_index in range(fighters.size()):
 		var fighter: Dictionary = fighters[fighter_index]
 		var body: CharacterBody2D = fighter["body"]
@@ -379,7 +415,14 @@ func _on_network_state(state: Dictionary) -> void:
 		var player: Dictionary = players[fighter_index]
 		var old_position: Vector2 = fighter["network_target"]
 		fighter["network_target"] = Vector2(float(player.get("x", 160.0)), 600.0 + float(player.get("y", 0.0)))
-		fighter["name_label"].text = str(player.get("username", "Player %d" % (fighter_index + 1)))
+		var player_name := str(player.get("username", "Player %d" % (fighter_index + 1)))
+		var team := int(player.get("team", -1))
+		if team >= 0:
+			var team_name := tr("DEMO_TEAM_ONE") if team == 0 else tr("DEMO_TEAM_TWO")
+			fighter["name_label"].text = "%s  •  %s" % [team_name, player_name]
+			fighter["name_label"].add_theme_color_override("font_color", Color("80d5ff") if team == 0 else Color("ff9b8d"))
+		else:
+			fighter["name_label"].text = player_name
 		fighter["network_data"] = player
 		if str(player.get("userId", "")) == local_user_id:
 			selected_fighter = fighter_index
@@ -407,6 +450,26 @@ func _on_network_state(state: Dictionary) -> void:
 	else:
 		match_status_label.text = "%02d:%02d" % [seconds_left / 60, seconds_left % 60]
 	_refresh_hud()
+
+
+func _winner_name(state: Dictionary) -> String:
+	var winner := str(state.get("winner", ""))
+	if winner == "team_0":
+		return tr("DEMO_TEAM_ONE")
+	if winner == "team_1":
+		return tr("DEMO_TEAM_TWO")
+	if winner.is_empty() or winner == "draw":
+		return tr("DEMO_DRAW")
+	for player: Dictionary in state.get("players", []):
+		if str(player.get("userId", "")) == winner:
+			return str(player.get("username", winner))
+	return winner
+
+
+func _return_to_lobby() -> void:
+	await DemoOnline.leave_room()
+	DemoOnline.latest_state = {}
+	get_tree().change_scene_to_file("res://scenes/ui/online_flow.tscn")
 
 
 func _on_network_notice(notice: Dictionary) -> void:
