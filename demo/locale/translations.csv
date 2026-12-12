@@ -327,3 +327,5 @@ DEMO_LOBBY_EXPIRED,The lobby expired after five minutes.,O lobby expirou após c
 DEMO_ROOM_CANCELLED,The host cancelled the room.,O anfitrião cancelou a sala.
 DEMO_EMPTY_LOBBY_CLOSED,The room closed because no players remained.,A sala foi encerrada porque não havia jogadores.
 DEMO_REMOVED_FROM_ROOM,The host removed you from the room.,O anfitrião removeu você da sala.
+DEMO_ONLINE,Online,Online
+DEMO_OFFLINE,Offline,Offline

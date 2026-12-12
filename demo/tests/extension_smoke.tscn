@@ -1,0 +1,9 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="PackedScene" path="res://singletons/scenes/scene_manager.tscn" id="1_root"]
+[ext_resource type="Script" path="res://tests/extension_smoke.gd" id="2_test"]
+
+[node name="SceneManager" instance=ExtResource("1_root")]
+
+[node name="ExtensionSmoke" type="Node" parent="."]
+script = ExtResource("2_test")

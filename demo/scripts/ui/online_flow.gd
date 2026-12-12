@@ -42,6 +42,7 @@ func _ready() -> void:
 	DemoOnline.match_state_received.connect(_on_match_state)
 	DemoOnline.match_notice_received.connect(_on_match_notice)
 	DemoOnline.invite_received.connect(_on_invite_received)
+	DemoOnline.friends_presence_changed.connect(_on_friends_presence_changed)
 	if DemoOnline.session != null:
 		_set_view("lobby")
 		status_label.text = tr("DEMO_CONNECTED") % DemoOnline.username
@@ -350,10 +351,22 @@ func _refresh_friends() -> void:
 	for friend: Variant in await DemoOnline.list_friends():
 		if friend.user != null:
 			var relationship := "DEMO_FRIEND_ACCEPTED" if friend.state == 0 else "DEMO_FRIEND_REQUEST_RECEIVED" if friend.state == 2 else "DEMO_FRIEND_REQUEST_SENT"
-			friends_select.add_item("%s  •  %s" % [friend.user.username, tr(relationship)], friends_select.item_count)
-			friends_select.set_item_metadata(friends_select.item_count - 1, {"id": friend.user.id, "state": friend.state})
+			var presence := tr("DEMO_ONLINE") if DemoOnline.is_friend_online(str(friend.user.id)) else tr("DEMO_OFFLINE")
+			var detail := presence if friend.state == 0 else tr(relationship)
+			friends_select.add_item("%s  •  %s" % [friend.user.username, detail], friends_select.item_count)
+			friends_select.set_item_metadata(friends_select.item_count - 1, {"id": friend.user.id, "state": friend.state, "username": friend.user.username})
 	if friends_select.item_count > 0:
 		friends_select.select(0)
+
+
+func _on_friends_presence_changed() -> void:
+	for item_index in range(friends_select.item_count):
+		var friend_data: Dictionary = friends_select.get_item_metadata(item_index)
+		if friend_data.get("state") != 0:
+			continue
+		var friend_id := str(friend_data.get("id", ""))
+		var presence := tr("DEMO_ONLINE") if DemoOnline.is_friend_online(friend_id) else tr("DEMO_OFFLINE")
+		friends_select.set_item_text(item_index, "%s  •  %s" % [friend_data.get("username", tr("DEMO_FRIEND")), presence])
 
 
 func _on_accept_friend_pressed() -> void:

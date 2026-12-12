@@ -5,6 +5,7 @@ on:
     paths:
       - "server/**"
       - "demo/**"
+      - "deps.env"
       - ".github/workflows/nakama-server.yml"
   push:
     branches:
@@ -13,6 +14,7 @@ on:
     paths:
       - "server/**"
       - "demo/**"
+      - "deps.env"
       - ".github/workflows/nakama-server.yml"
   workflow_dispatch:
 
@@ -87,16 +89,19 @@ jobs:
 
       - name: Download the pinned Godot editor
         run: |
-          archive="Godot_v${GODOT_VERSION_FOR_EXPORT}_linux.x86_64.zip"
+          archive="Godot_v${DEMO_GODOT_VERSION_FOR_EXPORT}_linux.x86_64.zip"
           curl --fail --silent --show-error --location \
-            "${GODOT_RELEASES_URL}/${GODOT_VERSION}-${GODOT_STATUS}/${archive}" \
+            "${GODOT_RELEASES_URL}/${DEMO_GODOT_VERSION}-${DEMO_GODOT_STATUS}/${archive}" \
             --output godot.zip
           unzip -q godot.zip
-          mv "Godot_v${GODOT_VERSION_FOR_EXPORT}_linux.x86_64" godot.x86_64
+          mv "Godot_v${DEMO_GODOT_VERSION_FOR_EXPORT}_linux.x86_64" godot.x86_64
           chmod +x godot.x86_64
 
       - name: Import project and validate scripts
         run: ./godot.x86_64 --headless --editor --path demo --quit
+
+      - name: Verify Ability System and LimboAI extensions loaded
+        run: ./godot.x86_64 --headless --path demo --scene res://tests/extension_smoke.tscn
 
       - name: Test PersistentSnapshot storage, backup, and migration
         run: ./godot.x86_64 --headless --path demo --scene res://tests/persistent_snapshot_smoke.tscn
