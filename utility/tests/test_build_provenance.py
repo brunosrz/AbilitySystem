@@ -10,6 +10,7 @@ from pathlib import Path
 
 from utility.create_module_manifest import create_manifest, validate_manifest
 from utility.validate_dependency_pins import (
+    _limbo_version,
     read_dependencies,
     validate_version_alignment,
 )
@@ -48,6 +49,16 @@ class DependencyPinTests(unittest.TestCase):
 
         with self.assertRaisesRegex(ValueError, "must match the configured Godot"):
             validate_version_alignment(values)
+
+    def test_reads_limboai_version_without_generated_build_header(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary_directory:
+            path = Path(temporary_directory) / "limboai_version.py"
+            path.write_text(
+                'major = 1\nminor = 8\npatch = 1\nstatus = ""\n',
+                encoding="utf-8",
+            )
+
+            self.assertEqual(_limbo_version(path), "1.8.1")
 
 
 class ModuleManifestTests(unittest.TestCase):
