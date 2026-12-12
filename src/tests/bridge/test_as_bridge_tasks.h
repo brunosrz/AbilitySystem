@@ -71,7 +71,7 @@ TEST_CASE("[ASBridge] Task Configuration & Registration (Public API)") {
 
 	SUBCASE("BTActionAS_ActivateAbility — property setters/getters - 3 Variations") {
 		// Var 1: Default ability tag is empty
-		BTActionAS_ActivateAbility *action = memnew(BTActionAS_ActivateAbility);
+		Ref<BTActionAS_ActivateAbility> action = memnew(BTActionAS_ActivateAbility);
 		CHECK(action->get_ability_tag() == StringName(""));
 
 		// Var 2: Tag is set and retrieved correctly
@@ -81,13 +81,11 @@ TEST_CASE("[ASBridge] Task Configuration & Registration (Public API)") {
 		// Var 3: NodePath setter is safe and round-trips
 		action->set_asc_node_path(NodePath(".."));
 		CHECK(action->get_asc_node_path() == NodePath(".."));
-
-		memdelete(action);
 	}
 
 	SUBCASE("BTConditionAS_HasTag — property setters/getters - 3 Variations") {
 		// Var 1: Default tag is empty
-		BTConditionAS_HasTag *cond = memnew(BTConditionAS_HasTag);
+		Ref<BTConditionAS_HasTag> cond = memnew(BTConditionAS_HasTag);
 		CHECK(cond->get_tag() == StringName(""));
 
 		// Var 2: Tag is set and retrieved correctly
@@ -98,8 +96,6 @@ TEST_CASE("[ASBridge] Task Configuration & Registration (Public API)") {
 		CHECK_FALSE(cond->get_exact_match());
 		cond->set_exact_match(true);
 		CHECK(cond->get_exact_match());
-
-		memdelete(cond);
 	}
 
 	SUBCASE("ASComponent tag/ability state observable via public API - 3 Variations") {
