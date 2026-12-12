@@ -36,6 +36,7 @@
 #include "src/resources/as_ability.h"
 #include "src/resources/as_cue.h"
 #else
+#include "core/object/class_db.h"
 #include "modules/ability_system/core/ability_system.h"
 #include "modules/ability_system/core/as_tag_types.h"
 #include "modules/ability_system/core/as_utils.h"

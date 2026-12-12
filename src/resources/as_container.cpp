@@ -36,6 +36,7 @@
 #include "src/resources/as_cue.h"
 #include "src/resources/as_effect.h"
 #else
+#include "core/object/class_db.h"
 #include "modules/ability_system/core/ability_system.h"
 #include "modules/ability_system/resources/as_ability.h"
 #include "modules/ability_system/resources/as_attribute_set.h"

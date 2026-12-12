@@ -35,6 +35,9 @@
 
 #ifdef ABILITY_SYSTEM_GDEXTENSION
 using namespace godot;
+#else
+#include "core/object/callable_mp.h"
+#include "core/object/class_db.h"
 #endif
 
 /**

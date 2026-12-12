@@ -36,6 +36,7 @@
 #include <godot_cpp/classes/node.hpp>
 using namespace godot;
 #else
+#include "core/object/class_db.h"
 #include "scene/main/node.h"
 #endif
 
