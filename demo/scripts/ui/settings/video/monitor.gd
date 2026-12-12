@@ -21,8 +21,9 @@ func _on_monitor_option_button_item_selected(index: int) -> void:
 
 
 func _on_loading_settings_changed(settings: Dictionary) -> void:
-	if settings.has("video") and settings.video.has("monitor_index"):
-		option_button.select(settings.video.monitor_index)
+	if settings.has("video") and settings.video.has("monitor_index") and option_button.item_count > 0:
+		var monitor_index := clampi(int(settings.video.monitor_index), 0, option_button.item_count - 1)
+		option_button.select(monitor_index)
 
 
 func _on_mouse_entered_control(control_node: Control) -> void:

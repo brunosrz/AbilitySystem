@@ -241,3 +241,67 @@ ui.pause_menu.options_tooltip,"Adjusts game settings, such as video, audio, and 
 ui.pause_menu.resume_game_tooltip,Resumes the current game.,Retoma o jogo atual.
 UI_LANGUAGE_ENGLISH,English,Inglês
 UI_LANGUAGE_PORTUGUESE,Português (Brasil),Português (Brasil)
+DEMO_ONLINE_TITLE,ABILITY SYSTEM  •  NAKAMA,ABILITY SYSTEM  •  NAKAMA
+DEMO_ONLINE_WELCOME,Sign in or create an account to play online.,Entre ou crie sua conta para jogar online.
+DEMO_EMAIL,Email,E-mail
+DEMO_EMAIL_HINT,player@example.com,jogador@exemplo.com
+DEMO_PASSWORD,Password,Senha
+DEMO_PASSWORD_HINT,At least 8 characters,Pelo menos 8 caracteres
+DEMO_NICKNAME,Nickname (no spaces),Nickname (sem espaços)
+DEMO_NICKNAME_HINT,player_name,nome_jogador
+DEMO_BIRTH_DATE,Date of birth (YYYY-MM-DD),Data de nascimento (AAAA-MM-DD)
+DEMO_BIRTH_DATE_HINT,2000-01-31,2000-01-31
+DEMO_LOGIN,Sign in,Entrar
+DEMO_CREATE_ACCOUNT,Create account,Criar conta
+DEMO_PRIVACY_NOTE,Nickname is public. Date of birth stays private on the server.,O nickname é público. A data de nascimento fica privada no servidor.
+DEMO_PUBLIC_ROOMS,Public rooms,Salas públicas
+DEMO_REFRESH_ROOMS,Refresh rooms,Atualizar salas
+DEMO_CREATE_ROOM,Create a room,Criar sala
+DEMO_ROOM_NAME,Room name,Nome da sala
+DEMO_ROOM_NAME_HINT,Forest room,Sala da mata
+DEMO_PLAYER_COUNT,%d players,%d jogadores
+DEMO_PRIVATE_ROOM,Private,Privada
+DEMO_CREATE_AND_JOIN,Create room and join,Criar sala e entrar
+DEMO_FRIENDS_INVITES,Friends and invites,Amigos e convites
+DEMO_FRIEND_NICKNAME,Friend nickname,Nickname do amigo
+DEMO_FRIEND_HINT,friend_name,nome_amigo
+DEMO_ADD_FRIEND,Add friend,Adicionar amigo
+DEMO_INVITE_TO_ROOM,Invite to room,Convidar para sala
+DEMO_REFRESH_FRIENDS,Refresh friends,Atualizar amigos
+DEMO_READY,Ready,Marcar pronto
+DEMO_START_MATCH,Start match (host),Iniciar partida (anfitrião)
+DEMO_BACK_TO_LOBBY,Back to lobby,Voltar ao lobby
+DEMO_ACCEPT_INVITE,Accept invitation,Aceitar convite recebido
+DEMO_INVALID_CREDENTIAL_FIELDS,Enter an email and a password with at least 8 characters.,Informe e-mail e senha com pelo menos 8 caracteres.
+DEMO_INVALID_REGISTRATION_FIELDS,Use a nickname without spaces and a date in YYYY-MM-DD format.,Use nickname sem espaços e data de nascimento AAAA-MM-DD.
+DEMO_CONNECTING,Connecting to the server…,Conectando ao servidor…
+DEMO_CONNECTED,Connected as %s. Invite friends or join a room.,Conectado como %s. Convide amigos ou entre em uma sala.
+DEMO_ROOM_JOINED,In the room. Everyone must be ready before the host starts.,Na sala. Todos precisam marcar pronto antes do anfitrião iniciar.
+DEMO_ROOM_CREATED,Room created. Invite friends and wait for players.,Sala criada. Convide amigos e aguarde os jogadores.
+DEMO_INVITE_REQUIRES_ROOM_FRIEND,Join a room and select a friend first.,Entre em uma sala e selecione um amigo primeiro.
+DEMO_INVITE_SENT,Invitation sent.,Convite enviado.
+DEMO_ROOM_PLAYER_COUNT,%d players in the room. Mark ready to start.,Jogadores na sala: %d. Marque pronto para iniciar.
+DEMO_MATCH_STARTS_IN,Match starts in %.1f s,A partida começa em %.1f s
+DEMO_MATCH_FINISHED,Match finished. Winner: %s,Partida encerrada. Vencedor: %s
+DEMO_DRAW,draw,empate
+DEMO_INVITE_RECEIVED,Invitation from %s to join %s.,Convite de %s para %s.
+DEMO_FRIEND,friend,amigo
+DEMO_ROOM,room,sala
+DEMO_INVITE_ACCEPTED,You joined the invited room.,Você entrou na sala convidada.
+DEMO_MATCH_COUNTDOWN,MATCH STARTS IN %d,PARTIDA EM %d
+DEMO_FIGHTER_HUD,%s  ♥ %d  ⚡ %d  ×%d,%s  ♥ %d  ⚡ %d  ×%d
+DEMO_FIGHTER_TITLE,ABILITY SYSTEM   /   NAKAMA   •   %s%s,ABILITY SYSTEM   /   NAKAMA   •   %s%s
+DEMO_CONTROLS,A/D move   Space jump   F strike   E bow shot,A/D mover   Espaço pular   F golpe   E arco
+DEMO_ARENA_FOREST_RUINS,Forest Ruins,Ruínas da Mata
+DEMO_ARENA_LANTERN_HARBOR,Lantern Harbor,Porto das Lanternas
+DEMO_ARENA_VOLCANIC_FORGE,Volcanic Forge,Forja Vulcânica
+DEMO_ARENA_HANGING_GARDEN,Hanging Garden,Jardim Suspenso
+DEMO_ARENA_CRYSTAL_CRYPT,Crystal Crypt,Cripta de Cristal
+DEMO_ACCEPT_FRIEND,Accept friend request,Aceitar pedido de amizade
+DEMO_FRIEND_ACCEPTED,Friend,Amigo
+DEMO_FRIEND_REQUEST_RECEIVED,Request received,Pedido recebido
+DEMO_FRIEND_REQUEST_SENT,Request sent,Pedido enviado
+DEMO_NO_FRIEND_REQUEST,The selected user has no incoming request.,A pessoa selecionada não enviou um pedido de amizade.
+DEMO_ONLY_FRIENDS_CAN_BE_INVITED,Only accepted friends can be invited.,Só é possível convidar amigos que aceitaram o pedido.
+DEMO_COUNTDOWN_STARTED,Match countdown started!,Contagem regressiva iniciada!
+DEMO_RESULT,Result: %s,Resultado: %s

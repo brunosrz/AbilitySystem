@@ -28,7 +28,7 @@ func _on_new_game_button_pressed() -> void:
 			"reason": "new_game"
 		}
 	)
-	GlobalEvents.scene_push_requested.emit("res://scenes/world.tscn")
+	GlobalEvents.scene_push_requested.emit("res://scenes/ui/online_flow.tscn")
 
 
 func _on_options_button_pressed() -> void:

@@ -1,5 +1,128 @@
-const RUNTIME_VERSION = 1;
+const RUNTIME_VERSION = 2;
 const SERVICE_NAME = "ability-system-demo";
+const MATCH_NAME = "ability_system_demo_match";
+const MATCH_LABEL_PREFIX = "ability-system-demo:";
+const PROFILE_COLLECTION = "demo_private_profile";
+const PROFILE_KEY = "registration";
+const TICK_RATE = 10;
+const MATCH_TICKS = 10 * 60 * TICK_RATE;
+const COUNTDOWN_TICKS = 3 * TICK_RATE;
+const OP_READY = 1;
+const OP_START = 2;
+const OP_INPUT = 3;
+const OP_STATE = 101;
+const OP_NOTICE = 102;
+const OP_INVITE = 103;
+const MAX_USERNAME_LENGTH = 24;
+const MAX_ROOM_NAME_LENGTH = 28;
+const USERNAME_PATTERN = /^[A-Za-z0-9_]{3,24}$/;
+
+type Phase = "lobby" | "countdown" | "playing" | "finished";
+
+type PlayerState = {
+	userId: string;
+	sessionId: string;
+	username: string;
+	ready: boolean;
+	connected: boolean;
+	team: number;
+	x: number;
+	y: number;
+	velocityX: number;
+	velocityY: number;
+	health: number;
+	stamina: number;
+	respawns: number;
+	eliminated: boolean;
+	grounded: boolean;
+	invulnerableTicks: number;
+	lastInputSequence: number;
+	lastAttackTick: number;
+	moveAxis: number;
+	jumpRequested: boolean;
+	attackRequested: string;
+};
+
+type DemoMatchState = {
+	ownerId: string;
+	roomName: string;
+	capacity: number;
+	arenaId: string;
+	private: boolean;
+	phase: Phase;
+	createdAtMs: number;
+	phaseTicks: number;
+	remainingTicks: number;
+	players: {[userId: string]: PlayerState};
+	invitedUserIds: {[userId: string]: boolean};
+	winner: string;
+};
+
+const ROOM_NAME_PATTERN = /^[A-Za-z0-9 _-]{1,28}$/;
+const ARENA_IDS = ["forest_ruins", "lantern_harbor", "volcanic_forge", "hanging_garden", "crystal_crypt"];
+const ARENA_PLATFORMS: {[arenaId: string]: Array<{left: number; right: number; height: number}>} = {
+	forest_ruins: [{left: 300, right: 500, height: -150}, {left: 780, right: 980, height: -205}],
+	lantern_harbor: [{left: 100, right: 310, height: -190}, {left: 650, right: 870, height: -135}],
+	volcanic_forge: [{left: 380, right: 560, height: -125}, {left: 720, right: 910, height: -240}],
+	hanging_garden: [{left: 180, right: 420, height: -220}, {left: 840, right: 1080, height: -180}],
+	crystal_crypt: [{left: 290, right: 500, height: -175}, {left: 720, right: 970, height: -245}],
+};
+
+function requireUser(ctx: nkruntime.Context): string {
+	if (!ctx.userId) {
+		throw new Error("Authentication is required.");
+	}
+	return ctx.userId;
+}
+
+function requireRegisteredProfile(nk: nkruntime.Nakama, userId: string): void {
+	const records = nk.storageRead([{collection: PROFILE_COLLECTION, key: PROFILE_KEY, userId}]);
+	if (records.length === 0) {
+		throw new Error("Complete the private profile before joining a room.");
+	}
+}
+
+function getPlayers(state: DemoMatchState): PlayerState[] {
+	const players: PlayerState[] = [];
+	for (const userId in state.players) {
+		if (Object.prototype.hasOwnProperty.call(state.players, userId)) {
+			players.push(state.players[userId]);
+		}
+	}
+	return players;
+}
+
+function parsePayload(payload: string): {[key: string]: any} {
+	let value: any;
+	try {
+		value = JSON.parse(payload || "{}");
+	} catch (_error) {
+		throw new Error("Request payload must be valid JSON.");
+	}
+	if (!value || typeof value !== "object" || Array.isArray(value)) {
+		throw new Error("Request payload must be an object.");
+	}
+	return value;
+}
+
+function decodeMessage(data: ArrayBuffer): string {
+	const bytes = new Uint8Array(data);
+	let result = "";
+	for (let index = 0; index < bytes.length; index++) {
+		result += String.fromCharCode(bytes[index]);
+	}
+	return result;
+}
+
+function matchLabel(state: DemoMatchState): string {
+	return MATCH_LABEL_PREFIX + JSON.stringify({
+		name: state.roomName,
+		phase: state.phase,
+		capacity: state.capacity,
+		arena: state.arenaId,
+		private: state.private,
+	});
+}
 
 function rpcServerStatus(
 	ctx: nkruntime.Context,
@@ -7,12 +130,462 @@ function rpcServerStatus(
 	_nk: nkruntime.Nakama,
 	_payload: string
 ): string {
-	if (!ctx.userId) {
-		throw new Error("Authentication is required.");
-	}
-	logger.debug("Server status requested by user '%s'.", ctx.userId);
+	requireUser(ctx);
+	logger.debug("Server status requested.");
 	return JSON.stringify({service: SERVICE_NAME, runtimeVersion: RUNTIME_VERSION});
 }
+
+function rpcRegisterProfile(
+	ctx: nkruntime.Context,
+	_logger: nkruntime.Logger,
+	nk: nkruntime.Nakama,
+	payload: string
+): string {
+	const userId = requireUser(ctx);
+	const request = parsePayload(payload);
+	if (typeof ctx.username !== "string" || !USERNAME_PATTERN.test(ctx.username)) {
+		throw new Error("Nickname must contain 3–24 letters, numbers, or underscores.");
+	}
+	const birthDate = typeof request.birthDate === "string" ? request.birthDate : "";
+	if (!/^\d{4}-\d{2}-\d{2}$/.test(birthDate)) {
+		throw new Error("Birth date must use YYYY-MM-DD format.");
+	}
+	const parsedDate = new Date(`${birthDate}T00:00:00.000Z`);
+	if (isNaN(parsedDate.getTime()) || parsedDate.toISOString().slice(0, 10) !== birthDate) {
+		throw new Error("Birth date is not a valid calendar date.");
+	}
+	if (parsedDate.getTime() > Date.now()) {
+		throw new Error("Birth date cannot be in the future.");
+	}
+	nk.storageWrite([
+		{
+			collection: PROFILE_COLLECTION,
+			key: PROFILE_KEY,
+			userId,
+			value: {birthDate},
+			permissionRead: 0,
+			permissionWrite: 0,
+		},
+	]);
+	return JSON.stringify({registered: true});
+}
+
+function rpcCreateRoom(
+	ctx: nkruntime.Context,
+	_logger: nkruntime.Logger,
+	nk: nkruntime.Nakama,
+	payload: string
+): string {
+	const ownerId = requireUser(ctx);
+	requireRegisteredProfile(nk, ownerId);
+	const request = parsePayload(payload);
+	const roomName = typeof request.name === "string" ? request.name.trim() : "";
+	const capacity = Number(request.capacity);
+	const arenaId = typeof request.arenaId === "string" ? request.arenaId : "";
+	if (!ROOM_NAME_PATTERN.test(roomName)) {
+		throw new Error("Room name must be 1–28 letters, numbers, spaces, underscores, or hyphens.");
+	}
+	if ([2, 3, 4].indexOf(capacity) < 0) {
+		throw new Error("Room capacity must be 2, 3, or 4.");
+	}
+	if (ARENA_IDS.indexOf(arenaId) < 0) {
+		throw new Error("Arena selection is invalid.");
+	}
+	const isPrivate = request.private === true;
+	const matchId = nk.matchCreate(MATCH_NAME, {
+		ownerId,
+		roomName,
+		capacity,
+		arenaId,
+		private: isPrivate,
+	});
+	return JSON.stringify({matchId, roomName, capacity, arenaId, private: isPrivate});
+}
+
+function rpcListRooms(
+	ctx: nkruntime.Context,
+	_nkLogger: nkruntime.Logger,
+	nk: nkruntime.Nakama,
+	payload: string
+): string {
+	const userId = requireUser(ctx);
+	requireRegisteredProfile(nk, userId);
+	const request = parsePayload(payload);
+	const capacityFilter = request.capacity == null ? null : Number(request.capacity);
+	if (capacityFilter !== null && [2, 3, 4].indexOf(capacityFilter) < 0) {
+		throw new Error("Room capacity filter must be 2, 3, or 4.");
+	}
+	const matches = nk.matchList(100, true, null, 0, 4, "");
+	const rooms: Array<{matchId: string; name: string; phase: string; capacity: number; players: number; arenaId: string}> = [];
+	for (const match of matches) {
+		if (!match.label || match.label.indexOf(MATCH_LABEL_PREFIX) !== 0) {
+			continue;
+		}
+		let label: any;
+		try {
+			label = JSON.parse(match.label.slice(MATCH_LABEL_PREFIX.length));
+		} catch (_error) {
+			continue;
+		}
+		if (label.phase !== "lobby" || label.private || (capacityFilter !== null && label.capacity !== capacityFilter)) {
+			continue;
+		}
+		rooms.push({
+			matchId: match.matchId,
+			name: label.name,
+			phase: label.phase,
+			capacity: label.capacity,
+			players: match.size,
+			arenaId: label.arena,
+		});
+	}
+	return JSON.stringify({rooms});
+}
+
+function rpcInviteFriend(
+	ctx: nkruntime.Context,
+	_logger: nkruntime.Logger,
+	nk: nkruntime.Nakama,
+	payload: string
+): string {
+	const userId = requireUser(ctx);
+	const request = parsePayload(payload);
+	const matchId = typeof request.matchId === "string" ? request.matchId : "";
+	const friendId = typeof request.friendId === "string" ? request.friendId : "";
+	if (!matchId || !friendId || userId === friendId) {
+		throw new Error("A valid match and another user are required.");
+	}
+	const friendship = nk.friendsList(userId, 100, 0);
+	if (!(friendship.friends || []).some((friend) => friend.user?.userId === friendId && friend.state === 0)) {
+		throw new Error("Invitations are limited to accepted friends.");
+	}
+	const signal = nk.matchSignal(matchId, JSON.stringify({kind: "invite", userId, friendId}));
+	const result = JSON.parse(signal || "{}");
+	if (!result.accepted) {
+		throw new Error("The lobby cannot accept this invitation.");
+	}
+	nk.notificationSend(
+		friendId,
+		"Ability System match invitation",
+		{matchId, inviterId: userId, roomName: result.roomName},
+		OP_INVITE,
+		userId,
+		true
+	);
+	return JSON.stringify({sent: true});
+}
+
+function newPlayer(presence: nkruntime.Presence): PlayerState {
+	return {
+		userId: presence.userId,
+		sessionId: presence.sessionId,
+		username: presence.username.slice(0, MAX_USERNAME_LENGTH),
+		ready: false,
+		connected: true,
+		team: -1,
+		x: 100,
+		y: 0,
+		velocityX: 0,
+		velocityY: 0,
+		health: 100,
+		stamina: 100,
+		respawns: 3,
+		eliminated: false,
+		grounded: true,
+		invulnerableTicks: 0,
+		lastInputSequence: -1,
+		lastAttackTick: -1000,
+		moveAxis: 0,
+		jumpRequested: false,
+		attackRequested: "",
+	};
+}
+
+function broadcastState(dispatcher: nkruntime.MatchDispatcher, state: DemoMatchState): void {
+	const snapshot = {
+		phase: state.phase,
+		arenaId: state.arenaId,
+		remainingTicks: state.remainingTicks,
+		countdownTicks: state.phaseTicks,
+		winner: state.winner,
+		players: getPlayers(state).map((player) => ({
+			userId: player.userId,
+			username: player.username,
+			connected: player.connected,
+			ready: player.ready,
+			team: player.team,
+			x: player.x,
+			y: player.y,
+			health: player.health,
+			stamina: player.stamina,
+			respawns: player.respawns,
+			eliminated: player.eliminated,
+			grounded: player.grounded,
+		})),
+	};
+	dispatcher.broadcastMessage(OP_STATE, JSON.stringify(snapshot), null, null, false);
+}
+
+function finishMatch(dispatcher: nkruntime.MatchDispatcher, state: DemoMatchState, winner: string): void {
+	state.phase = "finished";
+	state.winner = winner;
+	dispatcher.broadcastMessage(OP_NOTICE, JSON.stringify({kind: "finished", winner}));
+	broadcastState(dispatcher, state);
+}
+
+const demoMatch: nkruntime.MatchHandler<DemoMatchState> = {
+	matchInit: (_ctx, _logger, _nk, params) => {
+		const capacity = Number(params.capacity);
+		if ([2, 3, 4].indexOf(capacity) < 0) {
+			throw new Error("Invalid match capacity.");
+		}
+		const state: DemoMatchState = {
+			ownerId: String(params.ownerId || ""),
+			roomName: String(params.roomName || "Room").slice(0, MAX_ROOM_NAME_LENGTH),
+			capacity,
+			arenaId: String(params.arenaId || ARENA_IDS[0]),
+			private: params.private === true,
+			phase: "lobby",
+			createdAtMs: Date.now(),
+			phaseTicks: 0,
+			remainingTicks: MATCH_TICKS,
+			players: {},
+			invitedUserIds: {[String(params.ownerId || "")]: true},
+			winner: "",
+		};
+		return {state, tickRate: TICK_RATE, label: matchLabel(state)};
+	},
+	matchJoinAttempt: (_ctx, _logger, _nk, _dispatcher, _tick, state, presence) => {
+		const returning = Boolean(state.players[presence.userId]);
+		const invited = Boolean(state.invitedUserIds[presence.userId]);
+		const activeCount = getPlayers(state).filter((player) => player.connected).length;
+		const accept = state.phase === "lobby" &&
+			(returning || (!state.private || invited) && activeCount < state.capacity);
+		return {state, accept, rejectMessage: accept ? undefined : "Room is full, private, or no longer accepting players."};
+	},
+	matchJoin: (ctx, _logger, _nk, dispatcher, _tick, state, presences) => {
+		for (const presence of presences) {
+			const previous = state.players[presence.userId];
+			const player = previous || newPlayer(presence);
+			if (!previous) {
+				const spawnIndex = Object.keys(state.players).length;
+				player.x = 160 + spawnIndex * 320;
+			}
+			player.sessionId = presence.sessionId;
+			player.username = presence.username.slice(0, MAX_USERNAME_LENGTH);
+			player.connected = true;
+			state.players[presence.userId] = player;
+		}
+		if (!state.ownerId && ctx.userId) {
+			state.ownerId = ctx.userId;
+		}
+		state.invitedUserIds[state.ownerId] = true;
+		dispatcher.matchLabelUpdate(matchLabel(state));
+		broadcastState(dispatcher, state);
+		return {state};
+	},
+	matchLeave: (_ctx, _logger, _nk, dispatcher, _tick, state, presences) => {
+		for (const presence of presences) {
+			const player = state.players[presence.userId];
+			if (player) {
+				player.connected = false;
+				player.ready = false;
+			}
+		}
+		if (state.phase === "lobby" && getPlayers(state).every((player) => !player.connected)) {
+			state.phase = "finished";
+		}
+		broadcastState(dispatcher, state);
+		return {state};
+	},
+	matchLoop: (_ctx, logger, _nk, dispatcher, tick, state, messages) => {
+		if (state.phase === "finished") {
+			return null;
+		}
+		if (state.phase === "lobby" && Date.now() - state.createdAtMs >= 5 * 60 * 1000) {
+			finishMatch(dispatcher, state, "");
+			dispatcher.matchLabelUpdate(matchLabel(state));
+			return null;
+		}
+		for (const message of messages) {
+			const sender = state.players[message.sender.userId];
+			if (!sender || !sender.connected || message.data.byteLength > 1024) {
+				continue;
+			}
+			let input: any;
+			try {
+				input = JSON.parse(decodeMessage(message.data));
+			} catch (_error) {
+				continue;
+			}
+			if (message.opCode === OP_READY && state.phase === "lobby") {
+				sender.ready = input.ready === true;
+			} else if (message.opCode === OP_START && state.phase === "lobby") {
+				const players = getPlayers(state).filter((player) => player.connected);
+				if (message.sender.userId !== state.ownerId || players.length !== state.capacity || players.some((player) => !player.ready)) {
+					continue;
+				}
+				if (state.capacity === 4) {
+					for (let i = players.length - 1; i > 0; i--) {
+						const j = Math.floor(Math.random() * (i + 1));
+						[players[i], players[j]] = [players[j], players[i]];
+					}
+					players.forEach((player, index) => { player.team = index % 2; });
+				}
+				state.phase = "countdown";
+				state.phaseTicks = COUNTDOWN_TICKS;
+				dispatcher.matchLabelUpdate(matchLabel(state));
+				dispatcher.broadcastMessage(OP_NOTICE, JSON.stringify({kind: "countdown", ticks: COUNTDOWN_TICKS}));
+			} else if (message.opCode === OP_INPUT && state.phase === "playing") {
+				const sequence = Number(input.sequence);
+				const axis = Number(input.axis);
+				if (sequence % 1 !== 0 || !isFinite(sequence) || sequence <= sender.lastInputSequence || !isFinite(axis) || axis < -1 || axis > 1) {
+					continue;
+				}
+			sender.lastInputSequence = sequence;
+			sender.moveAxis = axis;
+			sender.jumpRequested = input.jump === true;
+			if (input.attack === "strike" || input.attack === "arrow") {
+				sender.attackRequested = input.attack;
+			}
+			}
+		}
+
+		if (state.phase === "countdown") {
+			state.phaseTicks -= 1;
+			if (state.phaseTicks <= 0) {
+				state.phase = "playing";
+				state.remainingTicks = MATCH_TICKS;
+				state.phaseTicks = 0;
+				dispatcher.matchLabelUpdate(matchLabel(state));
+				dispatcher.broadcastMessage(OP_NOTICE, JSON.stringify({kind: "started"}));
+			}
+		} else if (state.phase === "playing") {
+			state.remainingTicks -= 1;
+			const players = getPlayers(state).filter((player) => player.connected);
+			for (const player of players) {
+				player.x = Math.max(20, Math.min(1260, player.x + player.moveAxis * 240 / TICK_RATE));
+				if (player.grounded && player.y < 0) {
+					const supported = (ARENA_PLATFORMS[state.arenaId] || []).some(
+						(platform) => player.x >= platform.left && player.x <= platform.right && player.y === platform.height
+					);
+					if (!supported) {
+						player.grounded = false;
+						player.velocityY = 0;
+					}
+				}
+				if (player.jumpRequested && player.grounded) {
+					player.velocityY = -420;
+					player.grounded = false;
+				}
+				player.jumpRequested = false;
+				const previousY = player.y;
+				player.y = Math.min(0, player.y + player.velocityY / TICK_RATE);
+				if (player.velocityY > 0) {
+					for (const platform of ARENA_PLATFORMS[state.arenaId] || []) {
+						if (player.x >= platform.left && player.x <= platform.right && previousY <= platform.height && player.y >= platform.height) {
+							player.y = platform.height;
+							player.grounded = true;
+							break;
+						}
+					}
+				}
+				if (player.y === 0) {
+					player.grounded = true;
+				}
+				player.velocityY = player.grounded ? 0 : player.velocityY + 1100 / TICK_RATE;
+				player.stamina = Math.min(100, player.stamina + 0.35);
+				player.invulnerableTicks = Math.max(0, player.invulnerableTicks - 1);
+				if (!player.attackRequested || tick - player.lastAttackTick < 6) {
+					player.attackRequested = "";
+					continue;
+				}
+				const attackKind = player.attackRequested;
+				player.attackRequested = "";
+				const cost = attackKind === "arrow" ? 25 : 12;
+				if (player.stamina < cost) {
+					continue;
+				}
+				player.stamina -= cost;
+				player.lastAttackTick = tick;
+				dispatcher.broadcastMessage(OP_NOTICE, JSON.stringify({kind: "attack", userId: player.userId, attack: attackKind}));
+				const target = players
+					.filter((candidate) => candidate.userId !== player.userId && !candidate.eliminated && candidate.invulnerableTicks === 0)
+					.filter((candidate) => state.capacity !== 4 || candidate.team !== player.team)
+					.filter((candidate) => Math.abs(candidate.x - player.x) <= (attackKind === "arrow" ? 420 : 90))
+					.filter((candidate) => attackKind === "arrow" || Math.abs(candidate.y - player.y) <= 80)
+					.sort((left, right) => Math.abs(left.x - player.x) - Math.abs(right.x - player.x))[0];
+				if (target) {
+					target.health -= attackKind === "arrow" ? 18 : 12;
+					if (target.health <= 0) {
+						if (target.respawns > 0) {
+							target.respawns -= 1;
+							target.health = 100;
+							target.x = target.team === 1 ? 1120 : 160;
+							target.y = 0;
+						target.grounded = true;
+						target.velocityY = 0;
+							target.invulnerableTicks = 20;
+						} else {
+							target.eliminated = true;
+					}
+					}
+				}
+			}
+			if (state.capacity === 4) {
+				const teamLives = [0, 1].map((team) => players.filter((player) => player.team === team && !player.eliminated).reduce((total, player) => total + player.respawns + 1, 0));
+				if (teamLives[0] === 0 || teamLives[1] === 0) {
+					finishMatch(dispatcher, state, teamLives[0] > 0 ? "team_0" : teamLives[1] > 0 ? "team_1" : "draw");
+				}
+			} else {
+				const standing = players.filter((player) => !player.eliminated);
+				if (standing.length <= 1) {
+					finishMatch(dispatcher, state, standing.length === 1 ? standing[0].userId : "draw");
+				}
+			}
+			if (state.phase === "playing" && state.remainingTicks <= 0) {
+				const remaining = players.map((player) => ({
+					player,
+					lives: player.eliminated ? 0 : player.respawns + 1,
+				}));
+				if (state.capacity === 4) {
+					const a = remaining.filter((item) => item.player.team === 0).reduce((sum, item) => sum + item.lives, 0);
+					const b = remaining.filter((item) => item.player.team === 1).reduce((sum, item) => sum + item.lives, 0);
+					finishMatch(dispatcher, state, a === b ? "draw" : a > b ? "team_0" : "team_1");
+				} else {
+					remaining.sort((left, right) => right.lives - left.lives);
+					finishMatch(dispatcher, state, remaining.length > 1 && remaining[0].lives === remaining[1].lives ? "draw" : remaining[0]?.player.userId || "draw");
+				}
+			}
+		}
+
+		if (tick % 2 === 0) {
+			broadcastState(dispatcher, state);
+		}
+		return {state};
+	},
+	matchTerminate: (_ctx, _logger, _nk, dispatcher, _tick, state) => {
+		state.phase = "finished";
+		dispatcher.broadcastMessage(OP_NOTICE, JSON.stringify({kind: "closed"}));
+		return {state};
+	},
+	matchSignal: (ctx, _logger, _nk, _dispatcher, _tick, state, data) => {
+		const request = parsePayload(data);
+		if (
+			request.kind !== "invite" ||
+			state.phase !== "lobby" ||
+				request.userId !== ctx.userId ||
+			!state.players[request.userId]?.connected ||
+			state.ownerId !== request.userId ||
+			!request.friendId ||
+			Boolean(state.players[request.friendId])
+		) {
+			return {state, data: JSON.stringify({accepted: false})};
+		}
+		state.invitedUserIds[request.friendId] = true;
+		return {state, data: JSON.stringify({accepted: true, roomName: state.roomName})};
+	},
+};
 
 let InitModule: nkruntime.InitModule = function(
 	_ctx: nkruntime.Context,
@@ -21,5 +594,10 @@ let InitModule: nkruntime.InitModule = function(
 	initializer: nkruntime.Initializer
 ): void {
 	initializer.registerRpc("demo_server_status", rpcServerStatus);
-	logger.info("AbilitySystem demo Nakama runtime loaded.");
+	initializer.registerRpc("demo_register_profile", rpcRegisterProfile);
+	initializer.registerRpc("demo_create_room", rpcCreateRoom);
+	initializer.registerRpc("demo_list_rooms", rpcListRooms);
+	initializer.registerRpc("demo_invite_friend", rpcInviteFriend);
+	initializer.registerMatch(MATCH_NAME, demoMatch);
+	logger.info("AbilitySystem authoritative multiplayer runtime loaded.");
 };

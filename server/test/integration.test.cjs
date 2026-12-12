@@ -9,7 +9,7 @@ test("Nakama authenticates a client and loads the AbilitySystem runtime", async 
 	const health = await fetch(`${baseUrl}/healthcheck`);
 	assert.equal(health.ok, true, "Nakama health endpoint should be ready");
 
-	const deviceId = `ability-demo-ci-${process.env.GITHUB_RUN_ID || Date.now()}`;
+	const deviceId = `ability_demo_ci_${process.env.GITHUB_RUN_ID || Date.now()}`;
 	const authResponse = await fetch(`${baseUrl}/v2/account/authenticate/device?create=true&username=${deviceId}`, {
 		method: "POST",
 		headers: {Authorization: basicAuthorization, "Content-Type": "application/json"},
@@ -24,5 +24,33 @@ test("Nakama authenticates a client and loads the AbilitySystem runtime", async 
 		body: "{}",
 	});
 	assert.equal(statusResponse.ok, true, `runtime RPC failed with HTTP ${statusResponse.status}`);
-	assert.deepEqual(await statusResponse.json(), {service: "ability-system-demo", runtimeVersion: 1});
+	assert.deepEqual(await statusResponse.json(), {service: "ability-system-demo", runtimeVersion: 2});
+
+	const profileResponse = await fetch(`${baseUrl}/v2/rpc/demo_register_profile?unwrap=true`, {
+		method: "POST",
+		headers: {Authorization: `Bearer ${session.token}`, "Content-Type": "application/json"},
+		body: JSON.stringify({birthDate: "2000-01-01"}),
+	});
+	assert.equal(profileResponse.ok, true, `profile registration RPC failed with HTTP ${profileResponse.status}`);
+	assert.deepEqual(await profileResponse.json(), {registered: true});
+
+	const roomResponse = await fetch(`${baseUrl}/v2/rpc/demo_create_room?unwrap=true`, {
+		method: "POST",
+		headers: {Authorization: `Bearer ${session.token}`, "Content-Type": "application/json"},
+		body: JSON.stringify({name: "CI Room", capacity: 2, arenaId: "forest_ruins", private: false}),
+	});
+	assert.equal(roomResponse.ok, true, `room creation RPC failed with HTTP ${roomResponse.status}`);
+	const room = await roomResponse.json();
+	assert.equal(room.roomName, "CI Room");
+	assert.equal(room.capacity, 2);
+	assert.equal(typeof room.matchId, "string");
+
+	const roomsResponse = await fetch(`${baseUrl}/v2/rpc/demo_list_rooms?unwrap=true`, {
+		method: "POST",
+		headers: {Authorization: `Bearer ${session.token}`, "Content-Type": "application/json"},
+		body: "{}",
+	});
+	assert.equal(roomsResponse.ok, true, `room listing RPC failed with HTTP ${roomsResponse.status}`);
+	const rooms = await roomsResponse.json();
+	assert.ok(rooms.rooms.some((candidate) => candidate.matchId === room.matchId));
 });

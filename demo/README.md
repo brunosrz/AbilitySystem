@@ -5,33 +5,31 @@ A direção atual é um jogo curto de luta em plataformas com quatro participant
 O jogador pode usar os mesmos assets em quatro personagens coloridos.
 A proposta reúne habilidades, partidas online, arenas, contas e persistência local.
 
-Este README explica o estado do protótipo e aponta a especificação planejada.
+Este README descreve o protótipo online em desenvolvimento.
 O documento de design completo está em [GDD.md](GDD.md).
-O GDD é a fonte do escopo futuro da demo e de seus critérios de aceite.
+O GDD mantém as regras de produto e os critérios de aceite.
 
 ## Estado do protótipo
 
-A branch atual contém a arena 2D inicial com quatro personagens de demonstração.
-Um jogador local seleciona um personagem com as teclas `1`, `2`, `3` e `4`.
-Cada personagem é criado com um `ASComponent` separado.
-Cada personagem recebe um conjunto de atributo de vigor separado.
-Cada personagem tem a habilidade `Quick Strike` criada como recurso `ASAbility`.
-O ataque ativa a animação correspondente quando o Ability System o aceita.
-O HUD demonstra seleção, vigor e o resultado da chamada ao Nakama.
-O Nakama atual autentica um dispositivo e consulta `demo_server_status`.
-Essa chamada confirma a comunicação básica entre cliente e runtime do servidor.
+A branch inclui cadastro e login por email e senha via Nakama.
+O cadastro recebe nickname sem espaços e data de nascimento.
+O runtime valida o nickname e mantém a data em armazenamento privado.
+O cliente permite enviar e aceitar pedidos de amizade.
+O lobby lista salas públicas, cria salas privadas ou públicas e envia convites.
+O match Nakama controla prontidão, início e timeout do lobby.
+O runtime valida movimento, salto, custo de estamina, dano e respawns.
+Partidas de quatro participantes recebem dois times aleatórios.
+Partidas de dois e três participantes são todos-contra-todos.
+Cinco arenas usam cinco PNGs em camadas, com plataformas e colliders.
+O plugin `PersistentSnapshot` grava perfil local e histórico de partidas.
 
-A versão atual ainda não implementa contas por email e senha.
-A data de nascimento ainda não é recolhida nem armazenada.
-A versão atual ainda não implementa lista de amigos nem convites.
-A versão atual ainda não implementa salas públicas ou partidas autoritativas.
-A versão atual ainda não contém as cinco arenas do GDD.
-A demo inclui o plugin local `PersistentSnapshot`, que grava snapshots simples.
-A versão atual ainda não possui a lógica completa de combate e vidas.
-
-Os itens acima são requisitos do projeto futuro, não funcionalidades já entregues.
-Use o GDD para acompanhar decisões de produto e etapas de implementação.
-Não use screenshots ou a cena inicial como evidência de multiplayer funcional.
+Os testes unitários do runtime cobrem registro, perfil privado, salas e times.
+O typecheck TypeScript e os testes locais passam.
+O teste de integração espera um Nakama ativo, mas não foi executado localmente.
+Esta máquina não tem Docker para subir Nakama e PostgreSQL.
+A GDExtension precisa ser compilada antes de abrir a cena de luta.
+Sem a biblioteca nativa, Godot não registra `ASComponent`.
+Não considere o fluxo online validado ponta a ponta até testar Nakama e dois clientes.
 
 A interface oferece somente português brasileiro e inglês.
 As mensagens são selecionadas por chaves na tabela `locale/translations.csv`.
@@ -44,10 +42,9 @@ A versão 4.8 stable foi publicada em 10 de dezembro de 2026.
 A referência de download está no [arquivo oficial do Godot 4.8](https://godotengine.org/download/archive/4.8-stable/).
 O resumo oficial de mudanças está nas [notas de lançamento do Godot 4.8](https://godotengine.org/releases/4.8/).
 
-A branch atual do protótipo ainda precisa migrar sua configuração do projeto,
-seus artefatos GDExtension e seus workflows para o alvo Godot 4.8.
-Até essa migração e a validação dos builds terminarem, não declare a branch
-como executável validado em Godot 4.8.
+O projeto declara Godot 4.8 stable como versão alvo.
+A configuração e os binários GDExtension precisam corresponder à API 4.8.
+Builds nativos e exportações ainda precisam ser validados pelos workflows.
 O repositório Zyris Engine não é o motor alvo deste jogo.
 O GDD registra a migração para o Godot oficial como etapa técnica obrigatória.
 
@@ -72,12 +69,13 @@ Para inicializar submódulos em um clone já existente:
 git submodule update --init --recursive
 ```
 
-Abra `demo/project.godot` no editor Godot da versão usada pelos artefatos atuais.
+Abra `demo/project.godot` no editor Godot 4.8 stable.
 A GDExtension Ability System precisa estar compilada e disponível no addon.
 O SDK Godot do Nakama é mantido no submódulo `demo/vendor/nakama-godot`.
 O caminho `demo/addons/com.heroiclabs.nakama` liga o projeto ao addon do SDK.
 Importe o projeto antes de executá-lo para gerar os dados de importação de assets.
-Use o menu `New Game` para carregar `res://scenes/world.tscn`.
+Use `New Game` para abrir cadastro, login e o lobby Nakama.
+Depois de iniciar a partida, a cena `res://scenes/world.tscn` acompanha o match.
 
 O fluxo de build da demo prepara uma GDExtension antes de importar o projeto.
 Verifique os workflows ativos para saber quais builds de engine foram validados.
@@ -85,60 +83,46 @@ Não copie binários compilados entre versões diferentes do Godot.
 A interface inicial e o sistema de áudio vieram do bootstrap `ui-demo`.
 O protótipo mantém o menu existente enquanto substitui a cena do mundo.
 
-## Controles da cena atual
+## Controles da partida online
 
-| Tecla      | Ação                                               |
-| ---------- | -------------------------------------------------- |
-| `1`        | Seleciona Player 1 no quadrante superior esquerdo. |
-| `2`        | Seleciona Player 2 no quadrante superior direito.  |
-| `3`        | Seleciona Player 3 no quadrante inferior esquerdo. |
-| `4`        | Seleciona Player 4 no quadrante inferior direito.  |
-| `A` ou `D` | Move horizontalmente o personagem selecionado.     |
-| `←` ou `→` | Move horizontalmente o personagem selecionado.     |
-| `Space`    | Salta com o personagem selecionado.                |
-| `F`        | Tenta ativar a habilidade `Quick Strike`.          |
-| `Q`        | Mostra a animação anterior do catálogo.            |
-| `E`        | Mostra a animação seguinte do catálogo.            |
+| Tecla      | Ação                                       |
+| ---------- | ------------------------------------------ |
+| `A` ou `D` | Move o personagem local.                   |
+| `←` ou `→` | Move o personagem local.                   |
+| `Space`    | Salta.                                     |
+| `F`        | Usa o ataque corpo a corpo `Quick Strike`. |
+| `E`        | Dispara uma flecha.                        |
 
-A seleção controla qual personagem responde às entradas locais.
-As teclas de movimento não controlam os quatro personagens simultaneamente.
-A cena atual não envia comandos de movimento para o Nakama.
-A consulta de status não cria nem entra em uma sala.
+O servidor continua sendo a fonte de verdade para posições e resultados.
+O cliente envia comandos de movimento ao match autoritativo.
+O atalho `Q` permanece no protótipo offline de inspeção de animações.
 
-## Integração planejada com Ability System
+## Ability System e combate
 
 O GDD mantém quatro componentes `ASComponent` separados durante a partida.
-Cada jogador terá seus próprios atributos de vida e estamina.
-Cada ação de combate será uma habilidade definida por dados do Ability System.
-As habilidades planeadas incluem arco e flecha, espada, katana e ataques próximos.
-Cada habilidade consumirá estamina e seguirá recarga e regras de ativação.
-O servidor deverá validar custo, cooldown, alcance e estado antes do efeito remoto.
-O cliente poderá prever animação, mas não decidir resultado competitivo sozinho.
-O Ability System continua responsável pela execução local e pelos sinais visuais.
-O runtime TypeScript do Nakama valida as regras autoritativas da partida.
-O runtime do Nakama não executa o binário GDExtension do Godot.
+Cada participante tem vida, estamina e respawns no estado do match server.
+`Quick Strike` e arco e flecha são recursos `ASAbility` no cliente.
+O `ASComponent` valida o custo local e inicia sinais e animações.
+O servidor valida novamente o custo, intervalo e alvo de cada ataque.
+Ataques corpo a corpo exigem proximidade; flechas têm alcance maior.
+O runtime Nakama não executa o binário GDExtension do Godot.
 
-## Integração planejada com Nakama
+## Nakama: conta, lobby e match
 
-O cadastro e o login utilizarão a autenticação por email do Nakama.
-O campo username será o nickname público, sem espaços.
-A conta receberá uma data de nascimento no fluxo de primeiro cadastro.
-A data não deve ser publicada no perfil ou em `user.metadata`.
-O desenho propõe guardar dados pessoais em armazenamento privado controlado pelo servidor.
-A política de idade e retenção da data precisa ser definida antes do lançamento.
+A tela usa autenticação por email do Nakama para cadastro e login.
+O campo username é o nickname público, sem espaços.
+O runtime guarda a data de nascimento em armazenamento privado do usuário.
+A data não é publicada no perfil nem em `user.metadata`.
+A política de idade, retenção e exclusão precisa ser definida antes do lançamento.
 A senha não será armazenada em arquivos locais do jogo.
 A sessão de autenticação será mantida pelo cliente Nakama.
 
-A lista de amigos usará pedidos de amizade do Nakama.
-Um pedido enviado só se torna amizade mútua após ser aceito.
-Convites para uma sala estarão disponíveis para amigos do jogador.
-O menu de sala também permitirá escolher uma sala pública existente.
-A partida usará um match autoritativo para proteger regras e estado.
-O host poderá escolher o tamanho de lobby e o início da partida.
-A lista de partida mostrará arena, modalidade, ocupação e fase do lobby.
-O timeout de lobby será de cinco minutos desde sua criação.
-O início da partida mostrará a contagem regressiva definida no GDD.
-O limite ativo de uma partida será de dez minutos.
+O cliente permite enviar pedidos de amizade, aceitar e listar relações.
+Convites são enviados apenas a amigos aceitos.
+O lobby lista salas públicas e aceita convite privado.
+O host escolhe arena, privacidade e capacidade de 2, 3 ou 4 participantes.
+Todos marcam pronto; somente o host pode iniciar a partida.
+O lobby expira em cinco minutos; a partida encerra após dez minutos.
 
 As partidas de dois e três participantes serão todos-contra-todos.
 As partidas com quatro participantes formarão dois times aleatórios de dois.
@@ -197,18 +181,14 @@ Um snapshot local nunca poderá restaurar uma partida competitiva concluída.
 A conta, lista de amigos e estatísticas online ficarão no serviço de backend.
 A senha e a data de nascimento não serão armazenadas em um save local.
 
-## Arte, arenas e colisão planejadas
+## Arte, arenas e colisão
 
-O GDD especifica cinco arenas com ambientes visuais próprios.
-As imagens de fundo serão assets originais gerados para este projeto.
-Cada arena terá de três a cinco camadas de paralaxe em PNG transparente.
-O número de camadas e a velocidade de deslocamento variam por cenário.
-As camadas de fundo não terão colisão e ficarão atrás do plano jogável.
-Plataformas e estruturas utilizáveis ficarão no mesmo plano de mundo.
-Cada superfície sólida terá collider próprio alinhado à arte.
-Decoração não interativa não poderá bloquear movimento ou ataques.
-O GDD inclui temas, composição e aceite visual de cada arena.
-Os assets ainda não foram gerados nesta mudança documental.
+O projeto contém cinco arenas originais para o protótipo.
+Cada cenário tem céu, fundo distante, plano intermediário, primeiro plano e plataformas PNG.
+As camadas visuais usam `Parallax2D` com velocidades diferentes.
+As plataformas ficam no plano principal e têm colliders no cliente.
+O runtime também replica as alturas de plataforma para simular pousos autoritativos.
+Os temas são floresta em ruínas, porto, forja vulcânica, jardim suspenso e cripta.
 
 ## Catálogo de animações incluído
 
