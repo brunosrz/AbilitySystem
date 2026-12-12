@@ -3,6 +3,9 @@ extends BTAction
 
 @export var melee_range: float = 92.0
 @export var ranged_range: float = 420.0
+@export var jump_height_threshold: float = 105.0
+@export var jump_reaction_chance_per_second: float = 0.35
+@export var jump_cooldown_seconds: float = 1.8
 
 
 func _tick(delta: float) -> Status:
@@ -19,7 +22,18 @@ func _tick(delta: float) -> Status:
 	var inventory: Dictionary = agent.get_meta("demo_inventory", {"sword": true, "bow": false})
 	var direction := signf(horizontal_distance)
 	agent.set_meta("demo_bot_axis", direction)
-	agent.set_meta("demo_bot_jump", target.global_position.y < agent.global_position.y - 45.0 and agent.is_on_floor() and randf() < delta * 1.2)
+	var jump_cooldown := maxf(0.0, float(agent.get_meta("demo_bot_jump_cooldown", 0.0)) - delta)
+	var jump_requested := false
+	if (
+		jump_cooldown <= 0.0
+		and agent.is_on_floor()
+		and target.global_position.y < agent.global_position.y - jump_height_threshold
+	):
+		jump_requested = randf() < delta * jump_reaction_chance_per_second
+		if jump_requested:
+			jump_cooldown = jump_cooldown_seconds
+	agent.set_meta("demo_bot_jump_cooldown", jump_cooldown)
+	agent.set_meta("demo_bot_jump", jump_requested)
 	if vertical_distance < 82.0 and absf(horizontal_distance) <= melee_range and randf() < delta * 0.8:
 		agent.set_meta("demo_bot_attack", "katana" if inventory.get("katana", false) else "strike")
 	elif inventory.get("bow", false) and absf(horizontal_distance) <= ranged_range and randf() < delta * 0.28:

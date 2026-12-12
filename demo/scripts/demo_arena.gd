@@ -862,30 +862,29 @@ func _on_network_notice(notice: Dictionary) -> void:
 func _unhandled_key_input(event: InputEvent) -> void:
 	if not event is InputEventKey or not event.pressed or event.echo:
 		return
-	if online_mode:
-		if event.keycode == KEY_F:
-			_activate_strike()
-		elif event.keycode == KEY_E:
+	if event.is_action_pressed("attack"):
+		_activate_strike()
+		return
+	if event.is_action_pressed("attack_arrow"):
+		if local_mode or online_mode:
 			_activate_arrow()
+		else:
+			_preview_animation(1)
+		return
+	if event.is_action_pressed("attack_katana"):
+		if local_mode:
+			_activate_katana()
+		else:
+			_preview_animation(-1)
+		return
+	if online_mode:
 		return
 	if local_mode:
-		if event.keycode == KEY_F:
-			_activate_strike()
-		elif event.keycode == KEY_E:
-			_activate_arrow()
-		elif event.keycode == KEY_Q:
-			_activate_katana()
 		return
 	if event.keycode >= KEY_1 and event.keycode <= KEY_4:
 		selected_fighter = event.keycode - KEY_1
 		message_label.text = "Selected %s" % FIGHTERS[selected_fighter]["name"]
 		_refresh_hud()
-	elif event.keycode == KEY_F:
-		_activate_strike()
-	elif event.keycode == KEY_E:
-		_preview_animation(1)
-	elif event.keycode == KEY_Q:
-		_preview_animation(-1)
 
 
 func _activate_strike() -> void:
