@@ -15,6 +15,9 @@ on:
       zyris_version:
         required: true
         type: string
+      zyris_revision:
+        required: true
+        type: string
       plugin_version:
         required: true
         type: string
@@ -38,7 +41,7 @@ jobs:
         uses: actions/checkout@v7.0.1
         with:
           repository: ${{ env.ZYRIS_REPO }}
-          ref: ${{ env.ZYRIS_BRANCH }}
+          ref: ${{ inputs.zyris_revision }}
           path: zyris
 
       - name: Install AbilitySystem module sources
@@ -145,6 +148,22 @@ jobs:
             exit 1
           fi
           echo "artifact_path=out/artifact/" >> $GITHUB_ENV
+
+      - name: Record and verify native module artifact provenance
+        shell: bash
+        run: |
+          actual_revision=$(git -C zyris rev-parse HEAD)
+          if [ "$actual_revision" != "${{ inputs.zyris_revision }}" ]; then
+            echo "::error::Zyris checkout does not match the setup job revision"
+            exit 1
+          fi
+          python utility/create_module_manifest.py out/artifact \
+            --platform windows \
+            --architecture "${{ inputs.arch }}" \
+            --target "${{ inputs.target }}" \
+            --module "${{ inputs.module }}" \
+            --zyris-version "${{ inputs.zyris_version }}" \
+            --zyris-revision "${{ inputs.zyris_revision }}"
 
       - name: Binary Sanity Check
         shell: bash
