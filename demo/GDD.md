@@ -24,7 +24,9 @@ A demo contém cinco arenas visualmente distintas com geometria jogável própri
 Nakama controla contas, amizades, convites, salas e regras autoritativas online.
 Godot 4.8 executa as cenas, a interface, a física local e os assets 2D.
 Ability System organiza a ativação, o custo e a apresentação local das habilidades.
-O SaveServer em GDScript guarda preferências e snapshots locais limitados.
+O plugin local `PersistentSnapshot` oferece snapshots simples em GDScript.
+Ele grava slots locais, mantém um backup, verifica checksum e aceita migrações.
+Ele não salva estado completo de cenas nem substitui persistência do Nakama.
 
 ## 3. Princípios de design
 
@@ -48,7 +50,7 @@ Cadastro por email, senha e data de nascimento ainda não está implementado.
 Amizades, convites, salas online e partidas autoritativas ainda não estão implementados.
 As cinco arenas descritas neste GDD ainda não foram construídas.
 Os backgrounds originais em camadas ainda não foram gerados.
-O snapshot e o singleton de save em GDScript ainda não foram implementados.
+O plugin `PersistentSnapshot` já oferece a base local de snapshots em GDScript.
 O combate online, a vida, as equipes e os respawns ainda são requisitos futuros.
 
 A engine definida para desenvolvimento é Godot 4.8 stable oficial.
@@ -356,10 +358,10 @@ Uma fila automática pode ser adicionada depois, se o produto precisar dela.
 
 ## 21. Persistência local em GDScript
 
-A demo criará um `SnapshotResource` próprio derivado de `Resource`.
-O resource proposto contém `schema_version`, `created_at`, `slot_id` e `data`.
-Também pode conter metadados pequenos e uma miniatura opcional.
-Os dados do snapshot serão serializáveis e não conterão nós em execução.
+A demo inclui o resource `Snapshot`, derivado de `Resource`.
+Ele preserva os seis campos do Zyris: `snapshot`, `metadata`, `tag_slots`,
+`thumbnail`, `version` e `checksum`.
+Os dados do snapshot são serializáveis e não contêm nós em execução.
 Objetos persistentes fornecerão estado por um contrato explícito de GDScript.
 Um método de salvar retorna apenas dados aprovados pelo próprio objeto.
 Um método de carregar valida os campos antes de modificar o objeto.
@@ -368,14 +370,14 @@ A primeira versão não recriará nós dinâmicos ausentes automaticamente.
 A primeira versão não apagará filhos órfãos de uma cena carregada.
 Esses limites evitam imitar parcialmente recursos internos do engine.
 
-O autoload `SaveServer` gerenciará caminhos e slots dentro de `user://saves/`.
-A API inicial deverá oferecer salvar, carregar, testar existência e apagar slot.
-O autoload emitirá sinais de início, sucesso, falha e corrupção.
+O autoload `PersistentServer` gerencia caminhos e slots em `user://`.
+A API inicial oferece salvar, carregar, listar, testar existência e apagar slot.
+O autoload emite o resultado de gravação, leitura e exclusão.
 O gravador validará e sanitizará cada nome de slot.
 O dado será escrito primeiro em arquivo temporário.
 Quando a gravação terminar, o arquivo anterior ficará como backup.
-O projeto manterá no máximo dois backups por slot no começo.
-O carregamento verificará versão e checksum antes de aplicar o snapshot.
+O projeto mantém um backup anterior por slot.
+O carregamento verifica versão e checksum antes de retornar o snapshot.
 Um checksum detecta corrupção acidental, mas não impede edição maliciosa.
 O salvamento não será usado para verificar integridade competitiva.
 A gravação local não conterá token de sessão, senha ou data de nascimento.
@@ -387,8 +389,8 @@ Resultados competitivos são gravados no backend após validação da partida.
 Um snapshot local não restaura uma partida online encerrada ou adulterada.
 O save local deve funcionar sem conexão quando guardar apenas opções do cliente.
 O formato de save deve permanecer compatível com futuras migrações.
-A API terá callbacks ou `await` para informar quando a operação terminar.
-A primeira versão usará operações simples e confiáveis antes de buscar paralelismo.
+As operações iniciais são síncronas e retornam resultado diretamente.
+Elas devem ser usadas com payloads pequenos, antes de buscar paralelismo.
 Threading de I/O, compressão e save incremental ficam para etapas futuras.
 
 ## 22. Referência estudada: SaveServer e Snapshot do Zyris
@@ -428,7 +430,9 @@ O GDScript da demo não deve copiar essa divergência nem prometer segurança.
 O checksum local da demo deve ser definido e documentado conscientemente.
 A prioridade é detectar corrupção, não criar proteção anti-cheat local.
 
-O desenho para GDScript reaproveita conceitos, não tenta replicar o engine.
+O plugin `PersistentSnapshot` reaproveita conceitos, não tenta replicar o engine.
+O dicionário principal aceita somente nulos, booleanos, números, strings,
+arrays e dicionários com chaves string. O thumbnail continua sendo um Resource.
 Ele não adiciona propriedades persistentes a `Node` nem altera notificações do engine.
 Ele começa com contratos explícitos de save e load em scripts da demo.
 Respawn dinâmico, limpeza de órfãos e amend por tags não entram no MVP.
@@ -503,8 +507,8 @@ Se não existir backup válido, oferecer reset apenas das preferências locais.
 - [ ] Plataformas e estruturas sólidas ficam no plano de colisão principal.
 - [ ] Colliders correspondem às superfícies físicas da arte.
 - [ ] O save local persiste configurações sem armazenar credenciais.
-- [ ] O Snapshot contém versão e dados aprovados por contratos explícitos.
-- [ ] O SaveServer detecta slot inválido e corrupção sem apagar o backup original.
+- [x] O resource Snapshot contém os seis campos compatíveis com o Zyris.
+- [x] O plugin detecta slot inválido e tenta o backup após corrupção do arquivo principal.
 - [ ] Uma migração de schema transforma um save de versão anterior.
 - [ ] Builds Godot 4.8 são compilados e validados no CI definido para release.
 
@@ -522,7 +526,7 @@ Se não existir backup válido, oferecer reset apenas das preferências locais.
 - Implementar telas de cadastro e login no Godot.
 - Conectar autenticação por email ao Nakama.
 - Validar username e perfil completo no runtime TypeScript.
-- Implementar `SnapshotResource` e o autoload `SaveServer` para preferências.
+- Integrar o plugin `PersistentSnapshot` às preferências explícitas da demo.
 - Criar recuperação de backup e migração de schema da primeira versão.
 
 ### Fase 3 — Social e salas
@@ -591,7 +595,7 @@ A geração das cinco arenas ainda precisa de produção e revisão visual.
 **Respawn:** reaparecimento depois de uma morte, consumindo uma tentativa restante.
 **Snapshot:** resource local versionado com dados aprovados para persistência.
 **Stamina/estamina:** atributo gasto ao ativar habilidades.
-**SaveServer:** autoload GDScript que administra snapshots e slots locais.
+**PersistentServer:** autoload GDScript que administra snapshots e slots locais.
 
 Este documento especifica o resultado desejado para a demo.
 Ele não afirma que as fases futuras já estejam implementadas.

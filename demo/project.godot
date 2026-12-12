@@ -15,6 +15,7 @@ compatibility/default_parent_skeleton_in_mesh_instance_3d=true
 [application]
 
 config/name="Ability System 2D Fighter Demo"
+config/version="0.1.0"
 config/tags=PackedStringArray("2d", "template")
 run/main_scene="uid://bqf02v5eog068"
 config/features=PackedStringArray("4.7", "GL Compatibility")
@@ -31,6 +32,7 @@ GlobalEvents="*res://singletons/scripts/global_events.gd"
 GameManager="*res://singletons/scripts/game_manager.gd"
 DebugConsole="*res://singletons/scenes/debug_console.tscn"
 SoundSys="*uid://c22i8ska6ji7n"
+PersistentServer="*res://addons/PersistentSnapshot/persistent_server.gd"
 
 [display]
 
@@ -46,7 +48,7 @@ window/canvas_textures/default_texture_filter=0
 
 [editor_plugins]
 
-enabled=PackedStringArray("res://addons/sound_system/plugin.cfg")
+enabled=PackedStringArray("res://addons/sound_system/plugin.cfg", "res://addons/PersistentSnapshot/plugin.cfg")
 
 [filesystem]
 
