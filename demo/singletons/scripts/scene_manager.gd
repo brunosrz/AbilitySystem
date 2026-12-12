@@ -61,6 +61,11 @@ func _on_scene_push_requested(path: String):
 func _on_game_state_updated(state_data: Dictionary) -> void:
 	var new_state = state_data.get("new_state", "")
 	var is_paused = state_data.get("is_paused", false)
+	menu_control.mouse_filter = (
+		Control.MOUSE_FILTER_STOP
+		if new_state in ["MENU", "PAUSED", "SETTINGS", "QUIT_CONFIRMATION"]
+		else Control.MOUSE_FILTER_IGNORE
+	)
 
 	main_menu.visible = false
 	pause_menu.visible = false

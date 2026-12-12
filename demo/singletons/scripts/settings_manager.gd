@@ -42,7 +42,7 @@ const DEFAULT_SETTINGS = {
 var settings: Dictionary = {}
 var display_options: Dictionary = {"monitors": []}
 
-@onready var scene_manager: SceneManager = get_node("/root/SceneManager")
+@onready var scene_manager: SceneManager = get_node_or_null("/root/SceneManager") as SceneManager
 
 
 func _ready() -> void:
