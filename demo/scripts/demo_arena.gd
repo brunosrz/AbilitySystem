@@ -9,7 +9,7 @@ const FIGHTERS := [
 ]
 const GRAVITY := 1100.0
 const WALK_SPEED := 190.0
-const JUMP_SPEED := -800.0
+const JUMP_SPEED := -870.0
 const ATTACK_ANIMATION := "punch_jab"
 const DEVICE_ID_PATH := "user://ability_system_nakama_device_id.txt"
 const ARENA_PLATFORM_DATA := {
