@@ -35,6 +35,7 @@
 #include "src/scene/as_component.h"
 #include <godot_cpp/core/class_db.hpp>
 #else
+#include "core/object/class_db.h"
 #include "modules/ability_system/core/as_effect_spec.h"
 #include "modules/ability_system/core/as_tag_spec.h"
 #include "modules/ability_system/resources/as_effect.h"
