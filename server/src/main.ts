@@ -4,9 +4,13 @@ const MATCH_NAME = "ability_system_demo_match";
 const MATCH_LABEL_PREFIX = "ability-system-demo:";
 const PROFILE_COLLECTION = "demo_private_profile";
 const PROFILE_KEY = "registration";
+const PROFILE_ATTEMPTS_KEY = "registration_attempts";
 const TICK_RATE = 10;
 const MATCH_TICKS = 10 * 60 * TICK_RATE;
 const COUNTDOWN_TICKS = 3 * TICK_RATE;
+const REGISTRATION_WINDOW_MS = 15 * 60 * 1000;
+const REGISTRATION_MAX_ATTEMPTS = 5;
+const INVITE_COOLDOWN_MS = 10 * 1000;
 const OP_READY = 1;
 const OP_START = 2;
 const OP_INPUT = 3;
@@ -59,6 +63,7 @@ type DemoMatchState = {
 	remainingTicks: number;
 	players: {[userId: string]: PlayerState};
 	invitedUserIds: {[userId: string]: boolean};
+	lastInviteAtMs: number;
 	winner: string;
 	finishReason: string;
 };
@@ -98,6 +103,9 @@ function getPlayers(state: DemoMatchState): PlayerState[] {
 }
 
 function parsePayload(payload: string): {[key: string]: any} {
+	if (payload.length > 4096) {
+		throw new Error("Request payload is too large.");
+	}
 	let value: any;
 	try {
 		value = JSON.parse(payload || "{}");
@@ -148,6 +156,25 @@ function rpcRegisterProfile(
 ): string {
 	const userId = requireUser(ctx);
 	const request = parsePayload(payload);
+	if (nk.storageRead([{collection: PROFILE_COLLECTION, key: PROFILE_KEY, userId}]).length > 0) {
+		throw new Error("Profile is already complete.");
+	}
+	const now = Date.now();
+	const attemptRecords = nk.storageRead([{collection: PROFILE_COLLECTION, key: PROFILE_ATTEMPTS_KEY, userId}]);
+	const previousAttempts = Array.isArray(attemptRecords[0]?.value?.timestamps) ? attemptRecords[0].value.timestamps : [];
+	const attempts = previousAttempts.filter((timestamp: unknown) => typeof timestamp === "number" && now - timestamp < REGISTRATION_WINDOW_MS);
+	if (attempts.length >= REGISTRATION_MAX_ATTEMPTS) {
+		throw new Error("Too many profile attempts. Try again later.");
+	}
+	attempts.push(now);
+	nk.storageWrite([{
+		collection: PROFILE_COLLECTION,
+		key: PROFILE_ATTEMPTS_KEY,
+		userId,
+		value: {timestamps: attempts},
+		permissionRead: 0,
+		permissionWrite: 0,
+	}]);
 	if (typeof ctx.username !== "string" || !USERNAME_PATTERN.test(ctx.username)) {
 		throw new Error("Nickname must contain 3–24 letters, numbers, or underscores.");
 	}
@@ -161,9 +188,6 @@ function rpcRegisterProfile(
 	}
 	if (parsedDate.getTime() > Date.now()) {
 		throw new Error("Birth date cannot be in the future.");
-	}
-	if (nk.storageRead([{collection: PROFILE_COLLECTION, key: PROFILE_KEY, userId}]).length > 0) {
-		throw new Error("Profile is already complete.");
 	}
 	nk.storageWrite([
 		{
@@ -294,7 +318,13 @@ function rpcInviteFriend(
 	nk.notificationSend(
 		friendId,
 		"Ability System match invitation",
-		{matchId, inviterId: userId, roomName: result.roomName},
+		{
+			matchId,
+			inviterId: userId,
+			inviterName: ctx.username || "Player",
+			roomName: result.roomName,
+			remainingLobbySeconds: result.remainingLobbySeconds,
+		},
 		OP_INVITE,
 		userId,
 		true
@@ -392,6 +422,7 @@ const demoMatch: nkruntime.MatchHandler<DemoMatchState> = {
 			remainingTicks: MATCH_TICKS,
 			players: {},
 			invitedUserIds: {[String(params.ownerId || "")]: true},
+			lastInviteAtMs: 0,
 			winner: "",
 			finishReason: "",
 		};
@@ -670,8 +701,19 @@ const demoMatch: nkruntime.MatchHandler<DemoMatchState> = {
 		) {
 			return {state, data: JSON.stringify({accepted: false})};
 		}
+		if (Date.now() - state.lastInviteAtMs < INVITE_COOLDOWN_MS) {
+			return {state, data: JSON.stringify({accepted: false})};
+		}
+		state.lastInviteAtMs = Date.now();
 		state.invitedUserIds[request.friendId] = true;
-		return {state, data: JSON.stringify({accepted: true, roomName: state.roomName})};
+		return {
+			state,
+			data: JSON.stringify({
+				accepted: true,
+				roomName: state.roomName,
+				remainingLobbySeconds: Math.max(0, Math.ceil((5 * 60 * 1000 - (Date.now() - state.createdAtMs)) / 1000)),
+			}),
+		};
 	},
 };
 

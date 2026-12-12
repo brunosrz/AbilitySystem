@@ -539,7 +539,11 @@ func _on_invite_received(invite: Dictionary) -> void:
 	var decline_button := match_panel.get_node("DeclineInviteButton") as Button
 	accept_button.visible = not pending_invite_id.is_empty()
 	decline_button.visible = not pending_invite_id.is_empty()
-	status_label.text = tr("DEMO_INVITE_RECEIVED") % [invite.get("inviter", tr("DEMO_FRIEND")), invite.get("roomName", tr("DEMO_ROOM"))]
+	status_label.text = tr("DEMO_INVITE_RECEIVED") % [
+		invite.get("inviter", tr("DEMO_FRIEND")),
+		invite.get("roomName", tr("DEMO_ROOM")),
+		invite.get("remainingLobbySeconds", 0),
+	]
 	_set_view("match")
 
 

@@ -181,7 +181,7 @@ func _on_notification(_notification: Variant) -> void:
 		return
 	var payload: Variant = JSON.parse_string(_notification.content)
 	if payload is Dictionary:
-		payload["inviter"] = _notification.sender_id
+		payload["inviter"] = payload.get("inviterName", _notification.sender_id)
 		invite_received.emit(payload)
 
 

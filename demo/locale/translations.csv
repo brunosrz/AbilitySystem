@@ -284,7 +284,7 @@ DEMO_ROOM_PLAYER_COUNT,%d players in the room. Mark ready to start.,Jogadores na
 DEMO_MATCH_STARTS_IN,Match starts in %.1f s,A partida começa em %.1f s
 DEMO_MATCH_FINISHED,Match finished. Winner: %s,Partida encerrada. Vencedor: %s
 DEMO_DRAW,draw,empate
-DEMO_INVITE_RECEIVED,Invitation from %s to join %s.,Convite de %s para %s.
+DEMO_INVITE_RECEIVED,Invitation from %s to join %s — %d seconds left.,Convite de %s para %s — restam %d segundos.
 DEMO_FRIEND,friend,amigo
 DEMO_ROOM,room,sala
 DEMO_INVITE_ACCEPTED,You joined the invited room.,Você entrou na sala convidada.
