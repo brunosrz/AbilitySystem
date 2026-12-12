@@ -9,6 +9,6 @@
     "noUnusedLocals": true,
     "noUnusedParameters": false,
     "skipLibCheck": true,
-    "lib": ["es5", "es2015.promise", "dom"]
+    "lib": ["es2019", "dom"]
   }
 }

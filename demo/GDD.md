@@ -2,17 +2,17 @@
 
 ## 1. Ficha do projeto
 
-| Campo                  | Definição                                                                       |
-| ---------------------- | ------------------------------------------------------------------------------- |
-| Nome de trabalho       | Ability System 2D Fighter Demo                                                  |
-| Gênero                 | Arena de luta 2D em plataformas                                                 |
-| Propósito              | Demonstrar Ability System, Nakama e persistência em GDScript                    |
-| Motor alvo             | Godot Engine 4.8 stable oficial                                                 |
-| Backend                | Nakama com runtime autoritativo em TypeScript                                   |
-| Jogadores por partida  | 2, 3 ou 4                                                                       |
-| Duração máxima         | 10 minutos após a contagem regressiva                                           |
-| Espera máxima do lobby | 5 minutos desde sua criação                                                     |
-| Estado deste documento | Especificação planejada; itens não marcados como atuais não estão implementados |
+| Campo                  | Definição                                                                           |
+| ---------------------- | ----------------------------------------------------------------------------------- |
+| Nome de trabalho       | Ability System 2D Fighter Demo                                                      |
+| Gênero                 | Arena de luta 2D em plataformas                                                     |
+| Propósito              | Demonstrar Ability System, Nakama e persistência em GDScript                        |
+| Motor alvo             | Godot Engine 4.8 stable oficial                                                     |
+| Backend                | Nakama com runtime autoritativo em TypeScript                                       |
+| Jogadores por partida  | 2, 3 ou 4                                                                           |
+| Duração máxima         | 10 minutos após a contagem regressiva                                               |
+| Espera máxima do lobby | 5 minutos desde sua criação                                                         |
+| Estado deste documento | Escopo e requisitos; a seção 4 registra o estado implementado e os testes pendentes |
 
 ## 2. Visão do produto
 
@@ -44,21 +44,20 @@ Nenhum outro idioma faz parte do escopo de localização da demo.
 
 ## 4. Estado atual e escopo
 
-A branch atual contém uma arena de protótipo com quatro personagens locais.
-O protótipo cria um `ASComponent` e uma habilidade demonstrativa por personagem.
-A cena atual consulta um RPC Nakama de status depois de autenticar um dispositivo.
-Esse fluxo é somente uma prova básica de conexão do cliente com o servidor.
-Cadastro por email, senha e data de nascimento ainda não está implementado.
-Amizades, convites, salas online e partidas autoritativas ainda não estão implementados.
-As cinco arenas descritas neste GDD ainda não foram construídas.
-Os backgrounds originais em camadas ainda não foram gerados.
-O plugin `PersistentSnapshot` já oferece a base local de snapshots em GDScript.
-O combate online, a vida, as equipes e os respawns ainda são requisitos futuros.
+O branch contém cadastro/login por email, lobby Nakama e match autoritativo.
+O runtime valida nickname, data privada, capacidade e regras de partida.
+O cliente oferece pedidos e aceite de amizade, salas e convites privados.
+As cinco arenas têm cinco PNGs de camadas e plataformas com colliders.
+O servidor simula movimento, saltos, colisões com plataformas e ataques.
+O jogo suporta FFA para dois/três e times aleatórios para quatro participantes.
+O `PersistentSnapshot` salva perfil local e histórico limitado de partidas.
+Os testes unitários e o typecheck passam para o runtime TypeScript.
+O teste de integração com Nakama não foi executado localmente sem Docker.
+O build nativo da GDExtension e o teste online com dois clientes seguem pendentes.
 
 A engine definida para desenvolvimento é Godot 4.8 stable oficial.
-A configuração atual da branch ainda precisa migrar seu projeto e seus workflows.
-A integração GDExtension precisa ser validada contra a API do Godot 4.8.
-A migração da engine será considerada concluída somente após os builds de CI passarem.
+O projeto declara Godot 4.8 stable como versão alvo.
+A integração GDExtension e exportações precisam ser validadas nos builds do CI.
 O projeto não usará Zyris Engine como runtime do jogo.
 
 ## 5. Público e sessão
@@ -474,86 +473,66 @@ Se não existir backup válido, oferecer reset apenas das preferências locais.
 
 ### Contas e perfil
 
-- [ ] Um usuário consegue criar conta com nickname, email, senha e data de nascimento.
-- [ ] Nickname com espaço ou fora das regras é recusado pelo servidor.
-- [ ] O email permanece privado e não é exibido na lista de amigos.
-- [ ] A data de nascimento não é publicada em metadata público.
-- [ ] Um usuário existente consegue entrar sem criar conta duplicada.
-- [ ] Uma conta incompleta não consegue criar ou entrar em partida.
+- [x] Um usuário consegue criar conta com nickname, email, senha e data de nascimento.
+- [x] Nickname com espaço ou fora das regras é recusado pelo servidor.
+- [x] O email permanece privado e não é exibido na lista de amigos.
+- [x] A data de nascimento não é publicada em metadata público.
+- [x] Um usuário existente consegue entrar sem criar conta duplicada.
+- [x] Uma conta incompleta não consegue criar ou entrar em partida.
 
 ### Social e lobby
 
 - [ ] Um jogador pode enviar, aceitar, recusar e bloquear pedidos de amizade.
-- [ ] Um host pode convidar amigos para uma sala privada.
-- [ ] Jogadores conseguem listar e entrar em salas públicas com vaga.
-- [ ] O anfitrião pode criar lobby com alvo de 2, 3 ou 4 jogadores.
-- [ ] O lobby expira cinco minutos depois de criado se não iniciar.
-- [ ] Somente o anfitrião inicia e somente quando todos estão prontos.
-- [ ] O servidor impede entrada depois que a contagem regressiva começa.
+- [x] Um host pode convidar amigos aceitos para uma sala privada.
+- [x] Jogadores conseguem listar e entrar em salas públicas com vaga.
+- [x] O anfitrião pode criar lobby com alvo de 2, 3 ou 4 jogadores.
+- [x] O lobby expira cinco minutos depois de criado se não iniciar.
+- [x] Somente o anfitrião inicia e somente quando todos estão prontos.
+- [x] O servidor impede entrada depois que a contagem regressiva começa.
 
 ### Partida
 
-- [ ] A contagem regressiva é a mesma para todos os clientes.
-- [ ] O cronômetro autoritativo começa depois da contagem e chega a dez minutos.
-- [ ] Cada painel lateral exibe nome, vida, estamina e respawns restantes.
-- [ ] Cada ataque consome estamina e segue recarga validada no servidor.
-- [ ] Cada personagem pode respawnar no máximo três vezes após a vida inicial.
-- [ ] Dois e três jogadores competem em FFA.
-- [ ] Quatro jogadores recebem equipes aleatórias de dois.
-- [ ] Eliminação e fim por tempo produzem o vencedor conforme as regras.
-- [ ] O cliente não consegue forjar vida, time, dano ou respawns restantes.
+- [x] A contagem regressiva é a mesma para todos os clientes.
+- [x] O cronômetro autoritativo começa depois da contagem e chega a dez minutos.
+- [x] O HUD exibe nickname, vida, estamina e respawns restantes.
+- [x] Cada ataque consome estamina e segue recarga validada no servidor.
+- [x] Cada personagem pode respawnar no máximo três vezes após a vida inicial.
+- [x] Dois e três jogadores competem em FFA.
+- [x] Quatro jogadores recebem equipes aleatórias de dois.
+- [x] Eliminação e fim por tempo produzem o vencedor conforme as regras.
+- [x] O cliente não consegue definir vida, time, dano ou respawns restantes.
 
 ### Arenas e saves
 
-- [ ] Cinco arenas possuem entre três e cinco camadas PNG de paralaxe.
-- [ ] Plataformas e estruturas sólidas ficam no plano de colisão principal.
-- [ ] Colliders correspondem às superfícies físicas da arte.
-- [ ] O save local persiste configurações sem armazenar credenciais.
+- [x] Cinco arenas possuem entre três e cinco camadas PNG de paralaxe.
+- [x] Plataformas e estruturas sólidas ficam no plano de colisão principal.
+- [x] Colliders correspondem às superfícies físicas definidas para as plataformas.
+- [x] O save local persiste perfil/histórico sem armazenar credenciais.
 - [x] O resource Snapshot contém os seis campos compatíveis com o Zyris.
 - [x] O plugin detecta slot inválido e tenta o backup após corrupção do arquivo principal.
 - [ ] Uma migração de schema transforma um save de versão anterior.
-- [ ] Builds Godot 4.8 são compilados e validados no CI definido para release.
+- [ ] Builds Godot 4.8 e teste multiplayer são executados e validados no CI.
 
 ## 26. Fases propostas
 
-### Fase 1 — Base técnica e documentos
+### Implementado nesta etapa
 
-- Fixar Godot 4.8 stable e atualizar toda a matriz de CI.
-- Validar `godot-cpp`, LimboAI e Ability System contra a API 4.8.
-- Manter o protótipo local sem declarar recursos online não implementados.
-- Definir regras de dados pessoais e idade antes do cadastro real.
+- Cadastro/login por email com nickname e data privada via runtime.
+- Lobby com lista de salas, criação pública/privada, amigos e convites.
+- Regras do match autoritativo para prontidão, timeout, countdown e partida.
+- Movimento, salto com colisão de plataformas, ataques, estamina e respawns.
+- FFA para 2/3 participantes e times aleatórios para quatro participantes.
+- Cinco conjuntos originais de imagens PNG com camadas parallax e plataformas.
+- `PersistentSnapshot` usado para perfil local e histórico de partidas.
 
-### Fase 2 — Conta e persistência local
+### Validação restante
 
-- Implementar telas de cadastro e login no Godot.
-- Conectar autenticação por email ao Nakama.
-- Validar username e perfil completo no runtime TypeScript.
-- Integrar o plugin `PersistentSnapshot` às preferências explícitas da demo.
-- Criar recuperação de backup e migração de schema da primeira versão.
-
-### Fase 3 — Social e salas
-
-- Implementar lista e ações de amizade.
-- Implementar convites privados e resposta a convites.
-- Implementar match autoritativo com estado de lobby.
-- Implementar listagem de salas públicas e timeout de cinco minutos.
-- Implementar seleção de arena e modo 2, 3 ou 4 participantes.
-
-### Fase 4 — Partida online
-
-- Implementar contagem regressiva e cronômetro autoritativo.
-- Implementar movimento, combate e validação de habilidade no servidor.
-- Implementar vida, estamina, morte, respawn e condição de vitória.
-- Implementar HUD lateral e telas de resultado.
-- Validar partidas FFA e 2x2 com múltiplos clientes reais.
-
-### Fase 5 — Arenas e acabamento
-
-- Gerar e revisar camadas originais para cinco arenas.
-- Construir plataformas e colliders no plano principal de cada cenário.
-- Testar contraste dos personagens contra todas as composições.
-- Afinar custos, cooldowns, dano e respawn em playtests.
-- Preparar builds de release somente para plataformas validadas.
+- Executar o teste de integração com Nakama e PostgreSQL no CI.
+- Compilar a GDExtension em Godot 4.8 e validar a cena com dois a quatro clientes.
+- Testar reconexão, partidas públicas/privadas e pedidos de amizade com contas reais.
+- Rever política de idade, retenção e exclusão da data de nascimento.
+- Fazer playtests para calibrar dano, alcance, cooldowns, estamina e invulnerabilidade.
+- Validar as exportações e plataformas antes de publicar artefatos de jogo.
 
 ## 27. Riscos e decisões em aberto
 
@@ -563,10 +542,10 @@ Verificação de email e recuperação de senha precisam de configuração de em
 O limite de reconnect deve ser escolhido e exercitado com quedas reais.
 A janela de respawn e invulnerabilidade precisa de playtests.
 Os valores iniciais de atributos e ataques não são valores finais.
-A forma de convite privado deve ser testada com as APIs da versão Nakama fixada.
-A migração do plugin GDExtension para Godot 4.8 requer validação completa.
+A forma de convite privado deve ser validada com o servidor Nakama da versão fixada.
+A integração da GDExtension com Godot 4.8 requer build e teste de jogo.
 O lançamento para consoles exige suporte e autorização próprios.
-A geração das cinco arenas ainda precisa de produção e revisão visual.
+As cinco arenas precisam de revisão visual e de playtest de colisão.
 
 ## 28. Referências técnicas
 

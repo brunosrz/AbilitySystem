@@ -33,6 +33,7 @@ GameManager="*res://singletons/scripts/game_manager.gd"
 DebugConsole="*res://singletons/scenes/debug_console.tscn"
 SoundSys="*res://addons/sound_system/scenes/sound_sys.tscn"
 PersistentServer="*res://addons/PersistentSnapshot/persistent_server.gd"
+DemoOnline="*res://singletons/scripts/demo_online.gd"
 
 [display]
 
