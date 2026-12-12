@@ -89,10 +89,12 @@ shape = SubResource("FloorShape")
 position = Vector2(277, 380)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Platform1" unique_id=200257789]
+one_way_collision = true
 shape = SubResource("PlatformShape1")
 
 [node name="Platform2" type="StaticBody2D" parent="." unique_id=1737293790]
 position = Vector2(1037, 380)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Platform2" unique_id=2067620023]
+one_way_collision = true
 shape = SubResource("PlatformShape2")

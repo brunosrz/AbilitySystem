@@ -8,7 +8,7 @@ signal collected(weapon_id: String, player_index: int)
 
 var _age := 0.0
 var _glow: Polygon2D
-var _icon: Label
+var _icon: Sprite2D
 var _velocity_y := 0.0
 var _landed := false
 
@@ -19,15 +19,13 @@ func _ready() -> void:
 	body_entered.connect(_on_body_entered)
 	_glow = Polygon2D.new()
 	_glow.polygon = PackedVector2Array([Vector2(0, -24), Vector2(18, 0), Vector2(0, 24), Vector2(-18, 0)])
-	_glow.color = Color("f7bd58")
+	_glow.color = Color(0.12, 0.16, 0.2, 0.65)
 	add_child(_glow)
-	_icon = Label.new()
-	_icon.text = "BOW" if weapon_id == "bow" else "KATANA"
-	_icon.position = Vector2(-30, -9)
-	_icon.size = Vector2(60, 18)
-	_icon.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_icon.add_theme_font_size_override("font_size", 10)
-	_icon.add_theme_color_override("font_color", Color("302e2a"))
+	_icon = Sprite2D.new()
+	_icon.texture = load("res://assets/weapons/bow.png" if weapon_id == "bow" else "res://assets/weapons/katana.png")
+	var texture_size := _icon.texture.get_size()
+	_icon.scale = Vector2.ONE * (42.0 / maxf(texture_size.x, texture_size.y))
+	_icon.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	add_child(_icon)
 	var collision := CollisionShape2D.new()
 	var shape := CircleShape2D.new()

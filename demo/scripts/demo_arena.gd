@@ -2,14 +2,14 @@ extends Node2D
 
 const ANIMATION_CATALOG_PATH := "res://assets/sprites/player/animations.json"
 const FIGHTERS := [
-	{"name": "Player 1", "color": Color(0.65, 0.88, 1.0), "start": Vector2(160, 450), "bounds": Vector2(48, 1232), "floor": 485},
-	{"name": "Player 2", "color": Color(1.0, 0.67, 0.63), "start": Vector2(1120, 450), "bounds": Vector2(48, 1232), "floor": 485},
-	{"name": "Player 3", "color": Color(0.72, 1.0, 0.69), "start": Vector2(340, 450), "bounds": Vector2(48, 1232), "floor": 485},
-	{"name": "Player 4", "color": Color(1.0, 0.87, 0.58), "start": Vector2(940, 450), "bounds": Vector2(48, 1232), "floor": 485},
+	{"name": "Player 1", "color": Color("48c9ff"), "start": Vector2(160, 450), "bounds": Vector2(48, 1232), "floor": 485},
+	{"name": "Player 2", "color": Color("ff6262"), "start": Vector2(1120, 450), "bounds": Vector2(48, 1232), "floor": 485},
+	{"name": "Player 3", "color": Color("82e65c"), "start": Vector2(340, 450), "bounds": Vector2(48, 1232), "floor": 485},
+	{"name": "Player 4", "color": Color("ffc947"), "start": Vector2(940, 450), "bounds": Vector2(48, 1232), "floor": 485},
 ]
 const GRAVITY := 1100.0
 const WALK_SPEED := 190.0
-const JUMP_SPEED := -670.0
+const JUMP_SPEED := -800.0
 const ATTACK_ANIMATION := "punch_jab"
 const DEVICE_ID_PATH := "user://ability_system_nakama_device_id.txt"
 const ARENA_PLATFORM_DATA := {

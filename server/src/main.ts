@@ -632,7 +632,7 @@ const matchLoop = function(_ctx: nkruntime.Context, logger: nkruntime.Logger, _n
 					}
 				}
 				if (player.jumpRequested && player.grounded) {
-					player.velocityY = -420;
+					player.velocityY = -800;
 					player.grounded = false;
 				}
 				player.jumpRequested = false;
