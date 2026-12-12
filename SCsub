@@ -15,14 +15,18 @@ sources += Glob("*.cpp")
 sources += Glob("core/*.cpp")
 sources += Glob("resources/*.cpp")
 sources += Glob("scene/*.cpp")
-sources += Glob("editor/*.cpp")
 sources += Glob("bridge/*.cpp")
-sources += Glob("compat/*.cpp")
+compat_sources = Glob("compat/*.cpp")
+sources += [source for source in compat_sources if source.name != "as_project_settings_compat.cpp"]
+
+# Editor sources depend on editor-only headers and are not part of export templates.
+if env.editor_build:
+    sources += Glob("editor/*.cpp")
+    sources += Glob("compat/as_project_settings_compat.cpp")
 
 module_env.Append(CPPPATH=[
     "#modules/ability_system/compat/godot",
     "#modules/limboai",
-    "#modules/ability_system",
     "#", # To allow including core/...
 ])
 
