@@ -65,7 +65,7 @@ func _ready() -> void:
 
 func _build_interface() -> void:
 	var background := ColorRect.new()
-	background.color = Color("211827")
+	background.color = Color("101a26")
 	background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(background)
 	var center := CenterContainer.new()
@@ -75,8 +75,8 @@ func _build_interface() -> void:
 	card_panel.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	card_panel.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	var card_style := StyleBoxFlat.new()
-	card_style.bg_color = Color("302239")
-	card_style.border_color = Color("b7814e")
+	card_style.bg_color = Color("1b2a3a")
+	card_style.border_color = Color("7896b0")
 	card_style.set_border_width_all(2)
 	card_style.set_corner_radius_all(18)
 	card_style.content_margin_left = 24
@@ -106,13 +106,13 @@ func _build_interface() -> void:
 	title.text = tr("DEMO_ONLINE_TITLE")
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title.add_theme_font_size_override("font_size", 26)
-	title.add_theme_color_override("font_color", Color("f2d49d"))
+	title.add_theme_color_override("font_color", Color("dceaf5"))
 	root_column.add_child(title)
 	status_label = Label.new()
 	status_label.text = tr("DEMO_ONLINE_WELCOME")
 	status_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	status_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	status_label.add_theme_color_override("font_color", Color("e2d4bd"))
+	status_label.add_theme_color_override("font_color", Color("b8c9d8"))
 	root_column.add_child(status_label)
 	_build_home_form()
 	_build_singleplayer_form()
@@ -141,21 +141,21 @@ func _update_card_size() -> void:
 
 func _create_ui_theme() -> Theme:
 	var theme := Theme.new()
-	theme.set_color("font_color", "Label", Color("f3e5cf"))
-	theme.set_color("font_color", "Button", Color("fff4df"))
-	theme.set_color("font_hover_color", "Button", Color("fffaf1"))
-	theme.set_color("font_pressed_color", "Button", Color("fffaf1"))
-	theme.set_color("font_disabled_color", "Button", Color("a99b8b"))
-	theme.set_color("font_color", "LineEdit", Color("fff4df"))
-	theme.set_color("font_placeholder_color", "LineEdit", Color("bfb0a1"))
-	theme.set_color("font_color", "OptionButton", Color("fff4df"))
-	theme.set_color("font_hover_color", "OptionButton", Color("fffaf1"))
+	theme.set_color("font_color", "Label", Color("e5edf4"))
+	theme.set_color("font_color", "Button", Color("f1f6fb"))
+	theme.set_color("font_hover_color", "Button", Color("ffffff"))
+	theme.set_color("font_pressed_color", "Button", Color("ffffff"))
+	theme.set_color("font_disabled_color", "Button", Color("91a3b3"))
+	theme.set_color("font_color", "LineEdit", Color("f1f6fb"))
+	theme.set_color("font_placeholder_color", "LineEdit", Color("9fb1c1"))
+	theme.set_color("font_color", "OptionButton", Color("f1f6fb"))
+	theme.set_color("font_hover_color", "OptionButton", Color("ffffff"))
 	theme.set_font_size("font_size", "Button", 17)
 	theme.set_font_size("font_size", "LineEdit", 16)
 	theme.set_font_size("font_size", "OptionButton", 15)
 	var button_normal := StyleBoxFlat.new()
-	button_normal.bg_color = Color("624653")
-	button_normal.border_color = Color("bd8755")
+	button_normal.bg_color = Color("30465b")
+	button_normal.border_color = Color("7292ae")
 	button_normal.set_border_width_all(1)
 	button_normal.set_corner_radius_all(10)
 	button_normal.content_margin_left = 16
@@ -163,13 +163,13 @@ func _create_ui_theme() -> Theme:
 	button_normal.content_margin_top = 10
 	button_normal.content_margin_bottom = 10
 	var button_hover := button_normal.duplicate() as StyleBoxFlat
-	button_hover.bg_color = Color("765464")
-	button_hover.border_color = Color("e1ae6d")
+	button_hover.bg_color = Color("3f5b74")
+	button_hover.border_color = Color("a8c9e4")
 	var button_pressed := button_normal.duplicate() as StyleBoxFlat
-	button_pressed.bg_color = Color("493444")
+	button_pressed.bg_color = Color("24384b")
 	var button_disabled := button_normal.duplicate() as StyleBoxFlat
-	button_disabled.bg_color = Color("433640")
-	button_disabled.border_color = Color("594b53")
+	button_disabled.bg_color = Color("293542")
+	button_disabled.border_color = Color("48596a")
 	for style_entry in [
 		["normal", button_normal],
 		["hover", button_hover],
@@ -180,8 +180,8 @@ func _create_ui_theme() -> Theme:
 		theme.set_stylebox(style_entry[0], "Button", style_entry[1])
 		theme.set_stylebox(style_entry[0], "OptionButton", style_entry[1])
 	var field_style := StyleBoxFlat.new()
-	field_style.bg_color = Color("211b25")
-	field_style.border_color = Color("8a6a65")
+	field_style.bg_color = Color("111d29")
+	field_style.border_color = Color("586f84")
 	field_style.set_border_width_all(1)
 	field_style.set_corner_radius_all(8)
 	field_style.content_margin_left = 12
@@ -189,7 +189,7 @@ func _create_ui_theme() -> Theme:
 	field_style.content_margin_top = 8
 	field_style.content_margin_bottom = 8
 	var field_focus := field_style.duplicate() as StyleBoxFlat
-	field_focus.border_color = Color("e1ae6d")
+	field_focus.border_color = Color("8fc8f0")
 	theme.set_stylebox("normal", "LineEdit", field_style)
 	theme.set_stylebox("focus", "LineEdit", field_focus)
 	return theme
@@ -199,7 +199,10 @@ func _apply_browser_control_layout() -> void:
 	for control in _get_all_controls(root_column):
 		if control is Button:
 			control.custom_minimum_size.y = maxf(control.custom_minimum_size.y, 44.0)
-			control.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			control.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+			control.custom_minimum_size.x = minf(
+				280.0, maxf(200.0, get_viewport_rect().size.x - 64.0)
+			)
 		elif control is LineEdit:
 			control.custom_minimum_size.y = 46.0
 			control.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -484,7 +487,7 @@ func _line_edit(parent: Node, label_key: String, placeholder_key: String) -> Lin
 	parent.add_child(field_group)
 	var field_label := Label.new()
 	field_label.text = tr(label_key)
-	field_label.add_theme_color_override("font_color", Color("e4c99e"))
+	field_label.add_theme_color_override("font_color", Color("b8cad9"))
 	field_group.add_child(field_label)
 	var field := LineEdit.new()
 	field.placeholder_text = tr(placeholder_key)

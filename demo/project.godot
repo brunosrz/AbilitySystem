@@ -8,13 +8,18 @@
 
 config_version=5
 
+[ability_system]
+
+common/name_tags=PackedStringArray("Ability.Demo.BowShot", "Ability.Demo.KatanaCrescent", "Ability.Demo.QuickStrike", "Cue.Demo.Bow", "Cue.Demo.Katana", "Cue.Demo.Melee", "Effect.Demo.Damage", "Effect.Demo.Damage.Arrow", "Effect.Demo.Damage.Katana", "Health", "Stamina")
+common/event_tags=PackedStringArray("Event.Demo.Attack.Melee", "Event.Demo.Attack.Ranged")
+
 [animation]
 
 compatibility/default_parent_skeleton_in_mesh_instance_3d=true
 
 [application]
 
-config/name="Ability System 2D Fighter Demo"
+config/name="Ability System: Arena Fighter"
 config/version="0.1.0"
 config/tags=PackedStringArray("2d", "template")
 run/main_scene="uid://bqf02v5eog068"
@@ -40,11 +45,12 @@ DemoOnline="*res://singletons/scripts/demo_online.gd"
 window/size/viewport_width=1280
 window/size/viewport_height=720
 window/size/initial_position_type=4
+window/size/window_width_override=1280
+window/size/window_height_override=720
+window/stretch/mode="canvas_items"
 window/vsync/vsync_mode=2
 window/hdr_2d=false
 window/use_hidden_project_data_directory=true
-window/name="BodyLess"
-window/version="0.5"
 window/canvas_textures/default_texture_filter=0
 
 [editor_plugins]

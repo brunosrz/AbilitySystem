@@ -1,6 +1,6 @@
 [gd_scene load_steps=3 format=3 uid="uid://dsy6387fxkhk"]
 
-[ext_resource type="Script" uid="uid://cnpe2d578stvk" path="res://singletons/scripts/debug_console.gd" id="1"]
+[ext_resource type="Script" uid="uid://cq0sw3703xr5h" path="res://singletons/scripts/debug_console.gd" id="1"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_g1xkc"]
 bg_color = Color(0, 0, 0, 0.698039)

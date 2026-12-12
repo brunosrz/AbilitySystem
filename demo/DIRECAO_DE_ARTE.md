@@ -33,16 +33,16 @@ A direção precisa funcionar em telas de navegador, em tamanhos reduzidos e em 
 
 ## Paleta
 
-| Uso               | Família de cores                                          |
-| ----------------- | --------------------------------------------------------- |
-| Sombras profundas | ameixa, berinjela, marrom-vinho e carvão quente           |
-| Luz ambiente      | âmbar, mel, cobre e creme dourado                         |
-| Pedra             | ardósia azulada, cinza quente e violeta acinzentado       |
-| Madeira           | castanho-avermelhado, terracota e nogueira                |
-| Vegetação         | oliva, musgo, sálvia e verde profundo                     |
-| Água e céu        | azul-petróleo, azul acinzentado e turquesa apagado        |
-| Acentos de equipe | coral, azul-claro, verde folha e ouro                     |
-| Interface         | ameixa escura, pergaminho claro, ouro envelhecido e coral |
+| Uso               | Família de cores                                   |
+| ----------------- | -------------------------------------------------- |
+| Sombras profundas | carvão azulado, azul-marinho e grafite frio        |
+| Luz ambiente      | creme, âmbar e cobre usados em pequenos pontos     |
+| Pedra             | ardósia azulada, cinza frio e calcário             |
+| Madeira           | madeira envelhecida em castanho frio e cinza       |
+| Vegetação         | sálvia, verde-azulado e musgo                      |
+| Água e céu        | azul-petróleo, azul acinzentado e turquesa apagado |
+| Acentos de equipe | coral, azul-claro, verde folha e ouro              |
+| Interface         | azul-marinho, ardósia, cinza claro e azul-celeste  |
 
 As cores de equipe devem diferenciar jogadores sem alterar a cor-base pintada do cenário.
 
@@ -90,6 +90,15 @@ O primeiro plano usa detalhes e sombras de borda sem criar falsas plataformas.
 
 As cinco arenas devem ter clima, silhueta, iluminação e cores secundárias diferentes.
 
+Cada arena usa três PNGs independentes para o fundo: céu e paisagem distante, estruturas
+intermediárias e moldura de primeiro plano. As imagens são ilustrações pintadas, não
+formas geométricas de composição. As camadas mantêm o centro da luta livre de detalhes.
+
+O arquivo `platforms.png` contém arte de plataformas separada do fundo. A cena usa
+`AtlasTexture` para posicionar os trechos visuais e corpos `StaticBody2D` com formas de
+colisão explícitas na mesma altura das superfícies pintadas. Elementos sem colisão nunca
+devem parecer uma superfície de jogo.
+
 ### Ruínas da Mata
 
 Usar pedra antiga coberta por musgo, raízes, copa de árvores e luz quente filtrada.
@@ -124,11 +133,44 @@ As plataformas sugerem terraços construídos e passarelas suspensas.
 
 ### Cripta de Cristal
 
-Usar pedra azulada, cristais translúcidos e reflexos violeta discretos.
+Usar pedra azulada, cristais translúcidos e reflexos ciano discretos.
 
 As formas cristalinas devem apontar para a arena sem imitar plataformas sólidas.
 
 O centro da luta precisa manter contraste entre personagem, cenário e interface.
+
+### Plano de jogo e colisão
+
+As cinco arenas compartilham um piso largo e duas plataformas elevadas, mas variam a
+altura e o tema das plataformas laterais. O piso tem um `RectangleShape2D` contínuo;
+cada plataforma elevada tem uma forma retangular estreita na face superior pintada.
+O cenário distante e as molduras decorativas usam camadas `Parallax2D`, sem colisão.
+
+| Arena               | Plataforma esquerda | Plataforma direita  | Identidade da superfície         |
+| ------------------- | ------------------- | ------------------- | -------------------------------- |
+| Ruínas da Mata      | baixa               | um pouco mais baixa | laje antiga e ponte com raízes   |
+| Porto das Lanternas | nivelada            | nivelada            | doca de madeira e pedra          |
+| Forja Vulcânica     | nivelada            | nivelada            | basalto reforçado com metal      |
+| Jardim Suspenso     | alta                | baixa               | terraço de pedra e raízes        |
+| Cripta de Cristal   | baixa               | alta                | prateleira de calcário e cristal |
+
+Os pontos de reaparecimento ficam no piso principal, fora dos limites das bordas e
+distantes o suficiente para evitar sobreposição entre quatro personagens. Os itens
+caem sobre uma superfície física; a arte do fundo não determina a altura de coleta.
+
+### Revisão dos arquivos de arena
+
+- `sky.png` é o plano opaco de céu e paisagem distante.
+- `far.png` contém estruturas de meio-distância em PNG com transparência.
+- `middle.png` contém os detalhes próximos de cenário em PNG com transparência.
+- `platforms.png` é uma folha de superfícies pintadas, separada dos planos de fundo.
+- `*.tscn` define offsets de parallax, atlas de plataformas e colisões jogáveis.
+
+Os arquivos `foreground.png` temporários foram removidos quando suas funções passaram
+para `middle.png`; não mantenha cópias antigas dos placeholders junto dos novos assets.
+O panorama base e as duas camadas transparentes devem ter o mesmo enquadramento de
+1280×720 após o fator de escala da cena. Ao substituir um PNG, atualize a cena e confira
+o alinhamento com o topo das colisões.
 
 ## Personagens
 
@@ -169,7 +211,7 @@ O centro da luta precisa manter contraste entre personagem, cenário e interface
 
 ### Cartões e botões
 
-- Cartões usam superfícies de ameixa escura com borda quente discreta.
+- Cartões usam superfícies de azul-marinho e ardósia com borda azul-celeste discreta.
 - O texto principal usa creme claro e o texto auxiliar usa cinza quente.
 - A ação primária recebe fundo de âmbar ou coral e texto escuro de alto contraste.
 - A ação secundária usa fundo escuro e contorno claro.
@@ -237,11 +279,11 @@ Antes de publicar novos assets, registrar fonte, licença, arquivos e alteraçõ
 
 ## Prompt-base para novas ilustrações
 
-Ilustração digital de fantasia para um jogo de luta 2D, pintada à mão com guache e lápis de cor sobre papel granulado. Mostrar uma arena de plataforma com planos bem separados, silhuetas pintadas de pedra, madeira e vegetação, luz quente localizada e sombras ameixa. Composição horizontal ampla, área de combate central desimpedida, plataformas legíveis e cenário com profundidade atmosférica. Contorno orgânico desenhado, pinceladas sutis, materiais táteis e acabamento de livro ilustrado. Sem texto, sem letras, sem logotipo, sem marca d'água, sem fotorrealismo, sem render 3D plástico, sem vetor plano, sem neon, sem excesso de partículas e sem formas geométricas simples como arte final. O plano de jogo deve ser separado do fundo e permitir recorte em camadas transparentes.
+Ilustração digital de fantasia para um jogo de luta 2D, pintada à mão com guache e lápis de cor sobre papel granulado. Mostrar uma arena de plataforma com planos bem separados, silhuetas pintadas de pedra, madeira e vegetação, luz quente localizada e sombras azul-marinho e grafite. Composição horizontal ampla, área de combate central desimpedida, plataformas legíveis e cenário com profundidade atmosférica. Contorno orgânico desenhado, pinceladas sutis, materiais táteis e acabamento de livro ilustrado. Sem texto, sem letras, sem logotipo, sem marca d'água, sem fotorrealismo, sem render 3D plástico, sem vetor plano, sem neon, sem excesso de partículas e sem formas geométricas simples como arte final. O plano de jogo deve ser separado do fundo e permitir recorte em camadas transparentes.
 
 ## Prompt-base para interface ilustrada
 
-Elementos de interface de fantasia pintados à mão para um jogo de luta 2D, com painéis de ameixa escura, bordas de metal dourado envelhecido, pequenos detalhes de couro e papel, textura discreta de guache e contorno orgânico. Formas limpas, contraste forte e áreas internas simples para receber texto real do jogo. Sem texto desenhado, sem letras aleatórias, sem logotipo, sem marca d'água, sem brilho neon e sem reduzir a legibilidade.
+Elementos de interface de fantasia pintados à mão para um jogo de luta 2D, com painéis azul-marinho e ardósia, bordas cinza-azuladas, pequenos detalhes de couro e papel, textura discreta de guache e contorno orgânico. Formas limpas, contraste forte e áreas internas simples para receber texto real do jogo. Sem texto desenhado, sem letras aleatórias, sem logotipo, sem marca d'água, sem brilho neon e sem reduzir a legibilidade.
 
 ## Estado atual
 

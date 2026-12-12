@@ -149,6 +149,29 @@ Em 2x2, vence o último time restante ou aquele com menos mortes somadas;
 empates usam respawns restantes.
 Os critérios de empate estão detalhados no GDD.
 
+## Deploy do Nakama na AWS
+
+O workflow `.github/workflows/nakama-server.yml` testa o runtime TypeScript e a imagem
+Docker em pull requests. O deploy de produção roda depois do merge quando as mudanças
+atingem `server/`, `demo/`, `deps.env` ou o próprio workflow na branch `main`/`master`.
+Também pode ser iniciado manualmente com `workflow_dispatch` na branch de produção.
+
+O job de deploy espera os testes do runtime, a compilação do container e a integração
+Nakama/PostgreSQL. Ele publica uma imagem imutável no ECR e envia a atualização à EC2
+por AWS Systems Manager. O workflow usa OIDC e não requer chave AWS estática no GitHub.
+
+Configure no ambiente GitHub `production`:
+
+- Secret `AWS_DEPLOY_ROLE_ARN`: role IAM confiável para OIDC do repositório.
+- Variable `AWS_REGION`: região onde ficam ECR e a instância, por exemplo `us-east-2`.
+- Variable `AWS_ECR_REPOSITORY`: nome do repositório de imagens do Nakama.
+- Variable `AWS_EC2_INSTANCE_ID`: instância EC2 gerenciada pelo SSM.
+
+A instância precisa estar online no Systems Manager, ter acesso ao ECR e conter
+`/opt/ability-system-nakama/deploy-instance.sh` e sua configuração de produção. Os
+valores desses secrets e variables não devem ser registrados no repositório. Execuções
+de pull request validam build e testes, mas não alteram o servidor de produção.
+
 ## Plugin PersistentSnapshot
 
 O plugin da demo está em `addons/PersistentSnapshot/`.

@@ -2,22 +2,22 @@ extends Node2D
 
 const ANIMATION_CATALOG_PATH := "res://assets/sprites/player/animations.json"
 const FIGHTERS := [
-	{"name": "Player 1", "color": Color(0.65, 0.88, 1.0), "start": Vector2(340, 320), "bounds": Vector2(95, 625), "floor": 350},
-	{"name": "Player 2", "color": Color(1.0, 0.67, 0.63), "start": Vector2(940, 320), "bounds": Vector2(655, 1185), "floor": 350},
-	{"name": "Player 3", "color": Color(0.72, 1.0, 0.69), "start": Vector2(340, 620), "bounds": Vector2(95, 625), "floor": 650},
-	{"name": "Player 4", "color": Color(1.0, 0.87, 0.58), "start": Vector2(940, 620), "bounds": Vector2(655, 1185), "floor": 650},
+	{"name": "Player 1", "color": Color(0.65, 0.88, 1.0), "start": Vector2(160, 450), "bounds": Vector2(48, 1232), "floor": 485},
+	{"name": "Player 2", "color": Color(1.0, 0.67, 0.63), "start": Vector2(1120, 450), "bounds": Vector2(48, 1232), "floor": 485},
+	{"name": "Player 3", "color": Color(0.72, 1.0, 0.69), "start": Vector2(340, 450), "bounds": Vector2(48, 1232), "floor": 485},
+	{"name": "Player 4", "color": Color(1.0, 0.87, 0.58), "start": Vector2(940, 450), "bounds": Vector2(48, 1232), "floor": 485},
 ]
 const GRAVITY := 1100.0
 const WALK_SPEED := 190.0
-const JUMP_SPEED := -420.0
+const JUMP_SPEED := -670.0
 const ATTACK_ANIMATION := "punch_jab"
 const DEVICE_ID_PATH := "user://ability_system_nakama_device_id.txt"
 const ARENA_PLATFORM_DATA := {
-	"forest_ruins": [[300, 500, 450], [780, 980, 395]],
-	"lantern_harbor": [[100, 310, 410], [650, 870, 465]],
-	"volcanic_forge": [[380, 560, 475], [720, 910, 360]],
-	"hanging_garden": [[180, 420, 380], [840, 1080, 420]],
-	"crystal_crypt": [[290, 500, 425], [720, 970, 355]],
+	"forest_ruins": [[95, 545, 300], [735, 1185, 315]],
+	"lantern_harbor": [[0, 600, 320], [680, 1280, 320]],
+	"volcanic_forge": [[120, 570, 330], [710, 1160, 330]],
+	"hanging_garden": [[100, 570, 280], [710, 1180, 315]],
+	"crystal_crypt": [[120, 570, 310], [710, 1160, 295]],
 }
 const PLAYER_SCENE := preload("res://scenes/actors/player_fighter.tscn")
 const PICKUP_SCENE := preload("res://scenes/actors/weapon_pickup.tscn")
@@ -103,23 +103,45 @@ func _build_arena() -> void:
 	var arena_id := str(DemoOnline.local_arena_id if local_mode else DemoOnline.latest_state.get("arenaId", "forest_ruins"))
 	if not ARENA_SCENES.has(arena_id):
 		arena_id = "forest_ruins"
-	var arena: Node2D = ARENA_SCENES[arena_id].instantiate()
+	var arena_slot := get_node_or_null("ArenaSlot") as Node2D
+	if arena_slot == null:
+		arena_slot = Node2D.new()
+		arena_slot.name = "ArenaSlot"
+		add_child(arena_slot)
+	var scene: PackedScene = ARENA_SCENES[arena_id]
+	var arena: Node2D = arena_slot.get_child(0) as Node2D if arena_slot.get_child_count() > 0 else null
+	if arena != null and arena.scene_file_path == scene.resource_path:
+		return
+	if arena != null:
+		arena_slot.remove_child(arena)
+		arena.queue_free()
+	arena = scene.instantiate() as Node2D
 	arena.name = "Arena_%s" % arena_id
-	add_child(arena)
+	arena_slot.add_child(arena)
 
 
 func _build_fighters() -> void:
 	var shared_frames := _create_sprite_frames()
+	var fighter_container := get_node_or_null("Fighters") as Node2D
+	if fighter_container == null:
+		fighter_container = Node2D.new()
+		fighter_container.name = "Fighters"
+		add_child(fighter_container)
 	for fighter_index in range(FIGHTERS.size()):
 		var data: Dictionary = FIGHTERS[fighter_index]
-		var body := PLAYER_SCENE.instantiate() as CharacterBody2D
+		var body := fighter_container.get_node_or_null("Fighter%d" % (fighter_index + 1)) as CharacterBody2D
+		if body == null:
+			body = PLAYER_SCENE.instantiate() as CharacterBody2D
+			body.name = "Fighter%d" % (fighter_index + 1)
+			fighter_container.add_child(body)
 		body.name = "Fighter%d" % (fighter_index + 1)
-		body.position = data["start"]
+		if body.position == Vector2.ZERO:
+			body.position = data["start"]
 		body.set_meta("demo_player_index", fighter_index)
 		body.set_meta("demo_inventory", {"sword": true, "bow": false, "katana": false})
 		body.add_to_group("demo_fighters")
-		add_child(body)
 		var sprite := body.get_node("CharacterSprite") as AnimatedSprite2D
+		body.get_node("EditorPreview").hide()
 		sprite.sprite_frames = shared_frames
 		sprite.modulate = data["color"]
 		sprite.scale = Vector2(2.0, 2.0)
@@ -214,6 +236,9 @@ func _build_fighters() -> void:
 			var bt_player := BTPlayer.new()
 			bt_player.name = "LimboAIBot"
 			bt_player.behavior_tree = BOT_BEHAVIOR.duplicate(true)
+			bt_player.agent_node = NodePath("..")
+			bt_player.set_scene_root_hint(self)
+			bt_player.active = fighter_index < DemoOnline.local_capacity
 			body.add_child(bt_player)
 
 		fighters.append(
@@ -283,8 +308,11 @@ func _start_local_match() -> void:
 		fighter.team = team if fighter_count == 4 else -1
 		var team_slot := int(team_positions.get(team, 0))
 		team_positions[team] = team_slot + 1
-		var spawn_x := 285.0 + team_slot * 95.0 if team == 0 else 900.0 + team_slot * 95.0
-		body.position = Vector2(spawn_x, 285.0 + team_slot * 38.0)
+		if fighter_count == 4:
+			body.position = Vector2(250.0 + team_slot * 120.0, 450.0) if team == 0 else Vector2(910.0 + team_slot * 120.0, 450.0)
+		else:
+			var free_for_all_spawns: Array[Vector2] = [Vector2(220, 450), Vector2(1060, 450), Vector2(420, 450), Vector2(860, 450)]
+			body.position = free_for_all_spawns[index]
 		fighter.network_target = body.position
 		fighter.name_label.text = DemoOnline.local_player_name if index == 0 else "Bot %d" % index
 		fighter.name_label.add_theme_color_override(
@@ -324,7 +352,7 @@ func choose_bot_target(bot: CharacterBody2D) -> CharacterBody2D:
 
 func find_drop_height(world_x: float, _from_y: float) -> float:
 	var arena_id := str(DemoOnline.local_arena_id if local_mode else DemoOnline.latest_state.get("arenaId", "forest_ruins"))
-	var landing_height := 600.0
+	var landing_height := 485.0
 	for platform: Array in ARENA_PLATFORM_DATA.get(arena_id, []):
 		if world_x >= float(platform[0]) and world_x <= float(platform[1]):
 			var platform_top := float(platform[2])
@@ -380,7 +408,7 @@ func _build_hud() -> void:
 	column.add_child(hint_label)
 	nakama_label = Label.new()
 	nakama_label.text = "Nakama: connecting to demo server…"
-	nakama_label.add_theme_color_override("font_color", Color("91d4c2"))
+	nakama_label.add_theme_color_override("font_color", Color("8fc8b2"))
 	column.add_child(nakama_label)
 	message_label = Label.new()
 	message_label.position = Vector2(18, 114)
@@ -399,8 +427,8 @@ func _build_hud() -> void:
 		fighter_panel.position = Vector2(18 if index in [0, 2] else 1012, 162 if index < 2 else 260)
 		fighter_panel.custom_minimum_size = Vector2(250, 92)
 		var panel_style := StyleBoxFlat.new()
-		panel_style.bg_color = Color(0.11, 0.09, 0.13, 0.84)
-		panel_style.border_color = Color("a7805c")
+		panel_style.bg_color = Color(0.07, 0.11, 0.16, 0.9)
+		panel_style.border_color = Color("6b839a")
 		panel_style.set_border_width_all(1)
 		panel_style.set_corner_radius_all(10)
 		panel_style.content_margin_left = 12
@@ -414,7 +442,7 @@ func _build_hud() -> void:
 		fighter_panel.add_child(stats_column)
 		var player_label := Label.new()
 		player_label.add_theme_font_size_override("font_size", 14)
-		player_label.add_theme_color_override("font_color", Color("f5e7d2"))
+		player_label.add_theme_color_override("font_color", Color("e5edf4"))
 		stats_column.add_child(player_label)
 		player_hud_labels.append(player_label)
 		var health_bar := ProgressBar.new()
@@ -952,7 +980,7 @@ func _register_local_death(fighter: Dictionary) -> void:
 		fighter.health = 100.0
 		fighter.attributes.set_attribute_base_value("Health", 100.0)
 		var side_x := 300.0 if fighter.team == 0 else 980.0
-		fighter.body.position = Vector2(side_x, 285.0)
+		fighter.body.position = Vector2(side_x, 450.0)
 		fighter.body.velocity = Vector2.ZERO
 		fighter.is_attacking = false
 		fighter.is_previewing = false
