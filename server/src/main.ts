@@ -7,6 +7,11 @@ const PROFILE_KEY = "registration";
 const PROFILE_ATTEMPTS_KEY = "registration_attempts";
 const SNAPSHOT_COLLECTION = "demo_persistent_snapshot";
 const TICK_RATE = 10;
+const MAX_HEALTH = 60;
+const ATTACK_RULES: {[key: string]: {damage: number; cost: number; range: number; knockdownTicks: number; cooldownTicks: number}} = {
+	strike: {damage: 12, cost: 12, range: 90, knockdownTicks: 7, cooldownTicks: 9},
+	arrow: {damage: 18, cost: 25, range: 420, knockdownTicks: 8, cooldownTicks: 10},
+};
 const MATCH_TICKS = 10 * 60 * TICK_RATE;
 const COUNTDOWN_TICKS = 3 * TICK_RATE;
 const REGISTRATION_WINDOW_MS = 15 * 60 * 1000;
@@ -45,6 +50,8 @@ type PlayerState = {
 	eliminated: boolean;
 	grounded: boolean;
 	invulnerableTicks: number;
+	knockdownTicks: number;
+	nextAttackTick: number;
 	lastInputSequence: number;
 	lastAttackTick: number;
 	moveAxis: number;
@@ -392,13 +399,15 @@ function newPlayer(presence: nkruntime.Presence): PlayerState {
 		y: 0,
 		velocityX: 0,
 		velocityY: 0,
-		health: 100,
+		health: MAX_HEALTH,
 		stamina: 100,
 		deaths: 0,
 		respawns: 3,
 		eliminated: false,
 		grounded: true,
 		invulnerableTicks: 0,
+		knockdownTicks: 0,
+		nextAttackTick: 0,
 		lastInputSequence: -1,
 		lastAttackTick: -1000,
 		moveAxis: 0,
@@ -432,6 +441,7 @@ function broadcastState(dispatcher: nkruntime.MatchDispatcher, state: DemoMatchS
 			respawns: player.respawns,
 			eliminated: player.eliminated,
 			grounded: player.grounded,
+			knockdownTicks: player.knockdownTicks,
 		})),
 	};
 	dispatcher.broadcastMessage(OP_STATE, JSON.stringify(snapshot), null, null, false);
@@ -621,7 +631,13 @@ const matchLoop = function(_ctx: nkruntime.Context, logger: nkruntime.Logger, _n
 			state.remainingTicks -= 1;
 			const players = getPlayers(state).filter((player) => player.connected);
 			for (const player of players) {
-				player.x = Math.max(20, Math.min(1260, player.x + player.moveAxis * 240 / TICK_RATE));
+				player.knockdownTicks = Math.max(0, player.knockdownTicks - 1);
+			}
+			for (const player of players) {
+				const incapacitated = player.eliminated || player.knockdownTicks > 0;
+				if (!incapacitated) {
+					player.x = Math.max(20, Math.min(1260, player.x + player.moveAxis * 240 / TICK_RATE));
+				}
 				if (player.grounded && player.y < 0) {
 					const supported = (ARENA_PLATFORMS[state.arenaId] || []).some(
 						(platform) => player.x >= platform.left && player.x <= platform.right && player.y === platform.height
@@ -631,7 +647,7 @@ const matchLoop = function(_ctx: nkruntime.Context, logger: nkruntime.Logger, _n
 						player.velocityY = 0;
 					}
 				}
-				if (player.jumpRequested && player.grounded) {
+				if (!incapacitated && player.jumpRequested && player.grounded) {
 					player.velocityY = -870;
 					player.grounded = false;
 				}
@@ -653,32 +669,39 @@ const matchLoop = function(_ctx: nkruntime.Context, logger: nkruntime.Logger, _n
 				player.velocityY = player.grounded ? 0 : player.velocityY + 1100 / TICK_RATE;
 				player.stamina = Math.min(100, player.stamina + 0.35);
 				player.invulnerableTicks = Math.max(0, player.invulnerableTicks - 1);
-				if (!player.attackRequested || tick - player.lastAttackTick < 6) {
+				if (incapacitated || !player.attackRequested || tick < player.nextAttackTick) {
 					player.attackRequested = "";
 					continue;
 				}
 				const attackKind = player.attackRequested;
 				player.attackRequested = "";
-				const cost = attackKind === "arrow" ? 25 : 12;
-				if (player.stamina < cost) {
+				const rule = ATTACK_RULES[attackKind];
+				if (!rule || player.stamina < rule.cost) {
 					continue;
 				}
-				player.stamina -= cost;
+				player.stamina -= rule.cost;
 				player.lastAttackTick = tick;
+				player.nextAttackTick = tick + rule.cooldownTicks;
 				dispatcher.broadcastMessage(OP_NOTICE, JSON.stringify({kind: "attack", userId: player.userId, attack: attackKind}));
 				const target = players
-					.filter((candidate) => candidate.userId !== player.userId && !candidate.eliminated && candidate.invulnerableTicks === 0)
+					.filter((candidate) => candidate.userId !== player.userId && !candidate.eliminated && candidate.invulnerableTicks === 0 && candidate.knockdownTicks === 0)
 					.filter((candidate) => state.capacity !== 4 || candidate.team !== player.team)
-					.filter((candidate) => Math.abs(candidate.x - player.x) <= (attackKind === "arrow" ? 420 : 90))
+					.filter((candidate) => Math.abs(candidate.x - player.x) <= rule.range)
 					.filter((candidate) => attackKind === "arrow" || Math.abs(candidate.y - player.y) <= 80)
 					.sort((left, right) => Math.abs(left.x - player.x) - Math.abs(right.x - player.x))[0];
 				if (target) {
-					target.health -= attackKind === "arrow" ? 18 : 12;
+					target.health -= rule.damage;
+					target.knockdownTicks = rule.knockdownTicks;
+					target.moveAxis = 0;
+					target.attackRequested = "";
+					target.jumpRequested = false;
+					dispatcher.broadcastMessage(OP_NOTICE, JSON.stringify({kind: "hit", userId: target.userId, attackerId: player.userId, attack: attackKind, knockdownTicks: rule.knockdownTicks}));
 					if (target.health <= 0) {
 						target.deaths += 1;
 						if (target.respawns > 0) {
 							target.respawns -= 1;
-							target.health = 100;
+							target.health = MAX_HEALTH;
+							target.knockdownTicks = 0;
 							target.x = target.team === 1 ? 1120 : 160;
 							target.y = 0;
 						target.grounded = true;
