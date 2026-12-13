@@ -7,5 +7,5 @@ animation_name = "bow_draw_walk"
 
 [resource]
 ability_name = "BowDrawWalk"
-ability_tag = &"Ability.Demo.Animation.BowDrawWalk"
+ability_tag = &"Ability.Bow.AimWalk"
 cues = Array[ASCue]([SubResource("AnimationCue")])

@@ -7,5 +7,5 @@ animation_name = "wall_land_left"
 
 [resource]
 ability_name = "WallLandLeft"
-ability_tag = &"Ability.Demo.Animation.WallLandLeft"
+ability_tag = &"Ability.Fist.WallLandLeft"
 cues = Array[ASCue]([SubResource("AnimationCue")])

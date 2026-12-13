@@ -10,8 +10,8 @@ config_version=5
 
 [ability_system]
 
-common/name_tags=PackedStringArray("Ability.Demo.BowShot", "Ability.Demo.KatanaCrescent", "Ability.Demo.QuickStrike", "Cue.Demo.Bow", "Cue.Demo.Katana", "Cue.Demo.Melee", "Effect.Demo.Damage", "Effect.Demo.Damage.Arrow", "Effect.Demo.Damage.Katana", "Health", "Stamina")
-common/event_tags=PackedStringArray("Event.Demo.Attack.Melee", "Event.Demo.Attack.Ranged")
+common/name_tags=PackedStringArray("Ability.Axe.Attack", "Ability.Axe.Chop", "Ability.Bow.AimWalk", "Ability.Bow.Attack", "Ability.Bow.CrouchAttack", "Ability.Bow.CrouchIdle", "Ability.Bow.Idle", "Ability.Bow.Shot", "Ability.Interaction.Pull", "Ability.Interaction.Push", "Ability.Interaction.PushIdle", "Ability.Katana.AirAttack", "Ability.Katana.Attack", "Ability.Katana.Combo", "Ability.Katana.Crescent", "Ability.Katana.Idle", "Ability.Katana.Run", "Ability.Katana.RunAttack", "Ability.Katana.Walk", "Ability.Fist.ClimbBack", "Ability.Fist.ClimbSide", "Ability.Fist.ClimbSideLegacy", "Ability.Fist.CrouchIdle", "Ability.Fist.CrouchWalk", "Ability.Fist.Dash", "Ability.Fist.Idle", "Ability.Fist.Jump", "Ability.Fist.JumpAlternate", "Ability.Fist.JumpLeft", "Ability.Fist.Land", "Ability.Fist.LedgeClimb", "Ability.Fist.RollQuick", "Ability.Fist.RollSlow", "Ability.Fist.Run", "Ability.Fist.Slide", "Ability.Fist.Walk", "Ability.Fist.WallLand", "Ability.Fist.WallLandLeft", "Ability.Fist.WallSlide", "Ability.Fist.WallSlideLeft", "Ability.Pickaxe.Attack", "Ability.Pickaxe.Mine", "Ability.Pistol.Attack", "Ability.Pistol.RunAim", "Ability.Pistol.RunShoot", "Ability.State.Death", "Ability.Fist.Hurt", "Ability.Sword.Attack", "Ability.Sword.Idle", "Ability.Sword.Run", "Ability.Sword.Stab", "Ability.Fist.AirSpin", "Ability.Fist.Cross", "Ability.Fist.Jab", "Ability.Fist.Punch", "Ability.Fist.QuickStrike", "Cue.Bow.Shot", "Cue.Katana.Attack", "Cue.Unarmed.Melee", "Effect.Damage.Arrow", "Effect.Damage.Axe", "Effect.Damage.Katana", "Effect.Damage.Pickaxe", "Effect.Damage.Pistol", "Effect.Damage.Sword", "Effect.Damage.Unarmed", "Health", "Stamina")
+common/event_tags=PackedStringArray("Event.Attack.Melee", "Event.Attack.Ranged")
 
 [animation]
 

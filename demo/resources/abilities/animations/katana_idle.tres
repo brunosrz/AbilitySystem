@@ -7,5 +7,5 @@ animation_name = "katana_idle"
 
 [resource]
 ability_name = "KatanaIdle"
-ability_tag = &"Ability.Demo.Animation.KatanaIdle"
+ability_tag = &"Ability.Katana.Idle"
 cues = Array[ASCue]([SubResource("AnimationCue")])

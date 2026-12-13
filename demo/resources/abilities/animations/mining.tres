@@ -7,5 +7,5 @@ animation_name = "mining"
 
 [resource]
 ability_name = "Mining"
-ability_tag = &"Ability.Demo.Animation.Mining"
+ability_tag = &"Ability.Pickaxe.Mine"
 cues = Array[ASCue]([SubResource("AnimationCue")])

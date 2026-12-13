@@ -7,5 +7,5 @@ animation_name = "sword_attack"
 
 [resource]
 ability_name = "SwordAttack"
-ability_tag = &"Ability.Demo.Animation.SwordAttack"
+ability_tag = &"Ability.Sword.Attack"
 cues = Array[ASCue]([SubResource("AnimationCue")])

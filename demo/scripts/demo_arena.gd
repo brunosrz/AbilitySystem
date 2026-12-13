@@ -193,26 +193,26 @@ func _build_fighters() -> void:
 		ability_component.add_attribute_set(attribute_set)
 		var strike: Variant = ClassDB.instantiate("ASAbility")
 		strike.ability_name = "Quick Strike"
-		strike.ability_tag = StringName("Ability.Demo.QuickStrike")
+		strike.ability_tag = StringName("Ability.Fist.QuickStrike")
 		strike.cooldown_duration = 0.75
 		strike.add_cost("Stamina", 12.0)
-		strike.events_on_activate = [StringName("Event.Demo.Attack.Melee")]
+		strike.events_on_activate = [StringName("Event.Attack.Melee")]
 		var strike_cue: Variant = ClassDB.instantiate("ASCueAnimation")
 		strike_cue.cue_name = "Melee Swing"
-		strike_cue.cue_tag = StringName("Cue.Demo.Melee")
+		strike_cue.cue_tag = StringName("Cue.Unarmed.Melee")
 		strike_cue.node_name = StringName("CharacterSprite")
 		strike_cue.animation_name = "punch_jab"
 		strike.cues = [strike_cue]
 		ability_component.unlock_ability_by_resource(strike)
 		var arrow: Variant = ClassDB.instantiate("ASAbility")
 		arrow.ability_name = "Bow Shot"
-		arrow.ability_tag = StringName("Ability.Demo.BowShot")
+		arrow.ability_tag = StringName("Ability.Bow.Shot")
 		arrow.cooldown_duration = 1.0
 		arrow.add_cost("Stamina", 25.0)
-		arrow.events_on_activate = [StringName("Event.Demo.Attack.Ranged")]
+		arrow.events_on_activate = [StringName("Event.Attack.Ranged")]
 		var arrow_cue: Variant = ClassDB.instantiate("ASCueAnimation")
 		arrow_cue.cue_name = "Bow Release"
-		arrow_cue.cue_tag = StringName("Cue.Demo.Bow")
+		arrow_cue.cue_tag = StringName("Cue.Bow.Shot")
 		arrow_cue.node_name = StringName("CharacterSprite")
 		arrow_cue.animation_name = "bow_draw_shoot"
 		arrow.cues = [arrow_cue]
@@ -220,7 +220,7 @@ func _build_fighters() -> void:
 			ability_component.unlock_ability_by_resource(arrow)
 		var katana: Variant = ClassDB.instantiate("ASAbility")
 		katana.ability_name = "Katana Crescent"
-		katana.ability_tag = StringName("Ability.Demo.KatanaCrescent")
+		katana.ability_tag = StringName("Ability.Katana.Crescent")
 		katana.cooldown_duration = 1.15
 		katana.add_cost("Stamina", 18.0)
 		ability_component.register_node(StringName("CharacterSprite"), sprite)
@@ -228,22 +228,22 @@ func _build_fighters() -> void:
 			ability_component.unlock_ability_by_resource(animation_abilities[animation_name])
 		var katana_cue: Variant = ClassDB.instantiate("ASCueAnimation")
 		katana_cue.cue_name = "Katana Crescent"
-		katana_cue.cue_tag = StringName("Cue.Demo.Katana")
+		katana_cue.cue_tag = StringName("Cue.Katana.Attack")
 		katana_cue.node_name = StringName("CharacterSprite")
 		katana_cue.animation_name = "katana_attack_sheathe"
 		katana.cues = [katana_cue]
 		var damage_effect: Variant = ClassDB.instantiate("ASEffect")
 		damage_effect.effect_name = "Arena Strike Damage"
-		damage_effect.effect_tag = StringName("Effect.Demo.Damage")
+		damage_effect.effect_tag = StringName("Effect.Damage.Unarmed")
 		damage_effect.duration_policy = 0
 		damage_effect.add_modifier(StringName("Health"), 0, -12.0)
 		var arrow_damage: Variant = ClassDB.instantiate("ASEffect")
 		arrow_damage.effect_name = "Bow Shot Damage"
-		arrow_damage.effect_tag = StringName("Effect.Demo.Damage.Arrow")
+		arrow_damage.effect_tag = StringName("Effect.Damage.Arrow")
 		arrow_damage.add_modifier(StringName("Health"), 0, -18.0)
 		var katana_damage: Variant = ClassDB.instantiate("ASEffect")
 		katana_damage.effect_name = "Katana Damage"
-		katana_damage.effect_tag = StringName("Effect.Demo.Damage.Katana")
+		katana_damage.effect_tag = StringName("Effect.Damage.Katana")
 		katana_damage.add_modifier(StringName("Health"), 0, -20.0)
 		ability_component.ability_activated.connect(_on_ability_activated.bind(fighter_index))
 		ability_component.ability_failed.connect(_on_ability_failed.bind(fighter_index))
@@ -666,12 +666,12 @@ func _on_weapon_collected(item: DemoItemDefinition, fighter_index: int) -> void:
 	elif weapon_id != "arrow":
 		var ability: Variant = ClassDB.instantiate("ASAbility")
 		ability.ability_name = item.display_name
-		ability.ability_tag = StringName("Ability.Demo." + weapon_id.capitalize())
+		ability.ability_tag = StringName("Ability." + weapon_id.capitalize() + ".Attack")
 		ability.cooldown_duration = item.cooldown
 		ability.add_cost("Stamina", item.stamina_cost)
 		var effect: Variant = ClassDB.instantiate("ASEffect")
 		effect.effect_name = item.display_name + " Damage"
-		effect.effect_tag = StringName("Effect.Demo.Damage." + weapon_id.capitalize())
+		effect.effect_tag = StringName("Effect.Damage." + weapon_id.capitalize())
 		effect.add_modifier(StringName("Health"), 0, -item.damage)
 		fighter.item_abilities[weapon_id] = ability
 		fighter.item_effects[weapon_id] = effect

@@ -7,5 +7,5 @@ animation_name = "death"
 
 [resource]
 ability_name = "Death"
-ability_tag = &"Ability.Demo.Animation.Death"
+ability_tag = &"Ability.State.Death"
 cues = Array[ASCue]([SubResource("AnimationCue")])

@@ -7,5 +7,5 @@ animation_name = "wall_slide"
 
 [resource]
 ability_name = "WallSlide"
-ability_tag = &"Ability.Demo.Animation.WallSlide"
+ability_tag = &"Ability.Fist.WallSlide"
 cues = Array[ASCue]([SubResource("AnimationCue")])

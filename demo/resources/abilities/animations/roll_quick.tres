@@ -7,5 +7,5 @@ animation_name = "roll_quick"
 
 [resource]
 ability_name = "RollQuick"
-ability_tag = &"Ability.Demo.Animation.RollQuick"
+ability_tag = &"Ability.Fist.RollQuick"
 cues = Array[ASCue]([SubResource("AnimationCue")])

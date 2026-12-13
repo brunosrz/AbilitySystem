@@ -7,5 +7,5 @@ animation_name = "climb_side"
 
 [resource]
 ability_name = "ClimbSide"
-ability_tag = &"Ability.Demo.Animation.ClimbSide"
+ability_tag = &"Ability.Fist.ClimbSide"
 cues = Array[ASCue]([SubResource("AnimationCue")])
