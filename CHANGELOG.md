@@ -2,6 +2,14 @@
 
 Todas as mudanças relevantes do AbilitySystem são registradas neste arquivo.
 
+## [0.1.2](https://github.com/brunosrz/AbilitySystem/compare/v0.1.1...v0.1.2) (2026-12-13)
+
+
+### Bug Fixes
+
+* **ci:** auto-amend Release Please formatting ([#44](https://github.com/brunosrz/AbilitySystem/issues/44)) ([34d5bc4](https://github.com/brunosrz/AbilitySystem/commit/34d5bc462d49db5eda5c41cb34b431d58d69765f))
+* **ci:** publish release assets before creating tag ([#41](https://github.com/brunosrz/AbilitySystem/issues/41)) ([c9304d5](https://github.com/brunosrz/AbilitySystem/commit/c9304d59efc4de14fd0a08487e8a387c007554c2))
+
 ## [0.1.1](https://github.com/brunosrz/AbilitySystem/compare/v0.1.0...v0.1.1) (2026-12-13)
 
 ### Bug Fixes
