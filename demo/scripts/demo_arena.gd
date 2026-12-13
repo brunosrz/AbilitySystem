@@ -155,113 +155,33 @@ func _build_fighters() -> void:
 		add_child(fighter_container)
 	for fighter_index in range(FIGHTERS.size()):
 		var data: Dictionary = FIGHTERS[fighter_index]
-		var body := fighter_container.get_node_or_null("Fighter%d" % (fighter_index + 1)) as CharacterBody2D
+		var body := fighter_container.get_node_or_null("Fighter%d" % (fighter_index + 1)) as DemoPlayerFighter
 		if body == null:
-			body = PLAYER_SCENE.instantiate() as CharacterBody2D
+			body = PLAYER_SCENE.instantiate() as DemoPlayerFighter
 			body.name = "Fighter%d" % (fighter_index + 1)
 			fighter_container.add_child(body)
 		body.name = "Fighter%d" % (fighter_index + 1)
 		if body.position == Vector2.ZERO:
 			body.position = data["start"]
-		body.set_meta("demo_player_index", fighter_index)
-		body.set_meta("demo_inventory", {"bow": false, "katana": false})
-		body.add_to_group("demo_fighters")
-		var sprite := body.get_node("CharacterSprite") as AnimatedSprite2D
-		sprite.modulate = data["color"]
-		sprite.scale = Vector2(2.0, 2.0)
-		sprite_animation_offset(sprite)
-		sprite.animation_finished.connect(_on_animation_finished.bind(fighter_index))
-		sprite.frame_changed.connect(_on_attack_frame_changed.bind(fighter_index))
-		var name_label := body.get_node("Nameplate") as Label
 		var display_name := str(data["name"])
 		if local_mode:
 			display_name = GameManager.local_player_name if fighter_index == 0 else "Bot %d" % fighter_index
-		name_label.text = display_name
-		name_label.add_theme_font_override("font", preload("res://assets/fonts/sourcesans.otf"))
-		name_label.add_theme_font_size_override("font_size", 22)
-		name_label.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.95))
-		name_label.add_theme_constant_override("outline_size", 3)
-		name_label.add_theme_color_override("font_color", data["color"])
-		name_label.add_theme_color_override("font_shadow_color", Color(0.02, 0.04, 0.07, 0.9))
-		name_label.add_theme_constant_override("shadow_offset_x", 2)
-		name_label.add_theme_constant_override("shadow_offset_y", 2)
-
-		var ability_component: Variant = ClassDB.instantiate("ASComponent")
-		if ability_component == null:
-			push_error("AbilitySystem GDExtension did not register ASComponent.")
-			continue
-		ability_component.name = "AbilitySystem"
-		body.add_child(ability_component)
-		var attribute_set: Variant = ClassDB.instantiate("ASAttributeSet")
-		var health: Variant = ClassDB.instantiate("ASAttribute")
-		health.attribute_name = "Health"
-		health.min_value = 0.0
-		health.max_value = MAX_HEALTH
-		health.base_value = MAX_HEALTH
-		attribute_set.add_attribute_definition(health)
-		var stamina: Variant = ClassDB.instantiate("ASAttribute")
-		stamina.attribute_name = "Stamina"
-		stamina.min_value = 0.0
-		stamina.max_value = 100.0
-		stamina.base_value = 100.0
-		attribute_set.add_attribute_definition(stamina)
-		ability_component.add_attribute_set(attribute_set)
-		var strike: Variant = ClassDB.instantiate("ASAbility")
-		strike.ability_name = "Quick Strike"
-		strike.ability_tag = StringName("Ability.Fist.QuickStrike")
-		strike.cooldown_duration = FIST_ITEM.cooldown
-		strike.add_cost("Stamina", FIST_ITEM.stamina_cost)
-		strike.events_on_activate = [StringName("Event.Attack.Melee")]
-		var strike_cue: Variant = ClassDB.instantiate("ASCueAnimation")
-		strike_cue.cue_name = "Melee Swing"
-		strike_cue.cue_tag = StringName("Cue.Unarmed.Melee")
-		strike_cue.node_name = StringName("CharacterSprite")
-		strike_cue.animation_name = "punch_jab"
-		strike.cues = [strike_cue]
-		ability_component.unlock_ability_by_resource(strike)
-		var arrow: Variant = ClassDB.instantiate("ASAbility")
-		arrow.ability_name = "Bow Shot"
-		arrow.ability_tag = StringName("Ability.Bow.Shot")
-		arrow.cooldown_duration = DROP_ITEMS[2].cooldown
-		arrow.add_cost("Stamina", DROP_ITEMS[2].stamina_cost)
-		arrow.events_on_activate = [StringName("Event.Attack.Ranged")]
-		var arrow_cue: Variant = ClassDB.instantiate("ASCueAnimation")
-		arrow_cue.cue_name = "Bow Release"
-		arrow_cue.cue_tag = StringName("Cue.Bow.Shot")
-		arrow_cue.node_name = StringName("CharacterSprite")
-		arrow_cue.animation_name = "bow_draw_shoot"
-		arrow.cues = [arrow_cue]
-		if not local_mode:
-			ability_component.unlock_ability_by_resource(arrow)
-		var katana: Variant = ClassDB.instantiate("ASAbility")
-		katana.ability_name = "Katana Crescent"
-		katana.ability_tag = StringName("Ability.Katana.Crescent")
-		katana.cooldown_duration = DROP_ITEMS[1].cooldown
-		katana.add_cost("Stamina", DROP_ITEMS[1].stamina_cost)
-		ability_component.register_node(StringName("CharacterSprite"), sprite)
-		for animation_name in animation_names:
-			ability_component.unlock_ability_by_resource(animation_abilities[animation_name])
-		var katana_cue: Variant = ClassDB.instantiate("ASCueAnimation")
-		katana_cue.cue_name = "Katana Crescent"
-		katana_cue.cue_tag = StringName("Cue.Katana.Attack")
-		katana_cue.node_name = StringName("CharacterSprite")
-		katana_cue.animation_name = "katana_attack_sheathe"
-		katana.cues = [katana_cue]
-		var damage_effect: Variant = ClassDB.instantiate("ASEffect")
-		damage_effect.effect_name = "Arena Strike Damage"
-		damage_effect.effect_tag = StringName("Effect.Damage.Unarmed")
-		damage_effect.duration_policy = 0
-		damage_effect.add_modifier(StringName("Health"), 0, -12.0)
-		var arrow_damage: Variant = ClassDB.instantiate("ASEffect")
-		arrow_damage.effect_name = "Bow Shot Damage"
-		arrow_damage.effect_tag = StringName("Effect.Damage.Arrow")
-		arrow_damage.add_modifier(StringName("Health"), 0, -18.0)
-		var katana_damage: Variant = ClassDB.instantiate("ASEffect")
-		katana_damage.effect_name = "Katana Damage"
-		katana_damage.effect_tag = StringName("Effect.Damage.Katana")
-		katana_damage.add_modifier(StringName("Health"), 0, -20.0)
-		ability_component.ability_activated.connect(_on_ability_activated.bind(fighter_index))
-		ability_component.ability_failed.connect(_on_ability_failed.bind(fighter_index))
+		body.configure_fighter(fighter_index, display_name, data["color"], local_mode, animation_names, animation_abilities)
+		var sprite := body.sprite
+		sprite_animation_offset(sprite)
+		body.animation_finished.connect(_on_animation_finished.bind(fighter_index))
+		body.attack_frame_changed.connect(_on_attack_frame_changed.bind(fighter_index))
+		var name_label: Label = body.nameplate
+		var ability_component: ASComponent = body.ability_component
+		var attribute_set: ASAttributeSet = body.attribute_set
+		var strike: ASAbility = body.strike_ability
+		var arrow: ASAbility = body.arrow_ability
+		var katana: ASAbility = body.katana_ability
+		var damage_effect: ASEffect = body.strike_damage
+		var arrow_damage: ASEffect = body.arrow_damage
+		var katana_damage: ASEffect = body.katana_damage
+		body.ability_activated.connect(_on_ability_activated.bind(fighter_index))
+		body.ability_failed.connect(_on_ability_failed.bind(fighter_index))
 		if local_mode and fighter_index > 0:
 			var bt_player := BTPlayer.new()
 			bt_player.name = "LimboAIBot"
@@ -337,7 +257,7 @@ func _start_local_match() -> void:
 	var team_positions := {0: 0, 1: 0}
 	for index in range(fighters.size()):
 		var fighter: Dictionary = fighters[index]
-		var body: CharacterBody2D = fighter.body
+		var body: DemoPlayerFighter = fighter.body
 		body.visible = index < fighter_count
 		var collision := body.get_node("CollisionShape2D") as CollisionShape2D
 		collision.set_deferred("disabled", index >= fighter_count)
@@ -616,39 +536,19 @@ func _physics_process(delta: float) -> void:
 		return
 	for fighter_index in range(fighters.size()):
 		var fighter: Dictionary = fighters[fighter_index]
-		var body: CharacterBody2D = fighter["body"]
-		if not body.is_on_floor():
-			body.velocity.y += GRAVITY * delta
-		if fighter_index == selected_fighter and not fighter["is_attacking"]:
-			var direction := Input.get_axis("move_left", "move_right")
-			body.velocity.x = direction * WALK_SPEED
-			if direction != 0.0:
-				fighter["is_previewing"] = false
-				fighter["sprite"].flip_h = direction < 0.0
-			if Input.is_action_just_pressed("jump") and body.is_on_floor():
-				fighter["is_previewing"] = false
-				body.velocity.y = JUMP_SPEED
-				_play_animation(fighter_index, "jump")
-			elif absf(direction) > 0.1:
-				_play_animation(fighter_index, "run")
-			elif body.is_on_floor() and not fighter["is_previewing"]:
-				_play_animation(fighter_index, "idle")
-		else:
-			body.velocity.x = move_toward(body.velocity.x, 0.0, WALK_SPEED * 5.0 * delta)
-		body.move_and_slide()
+		var body: DemoPlayerFighter = fighter["body"]
+		var direction: float = Input.get_axis("move_left", "move_right") if fighter_index == selected_fighter and not fighter["is_attacking"] else 0.0
+		var jump: bool = fighter_index == selected_fighter and not fighter["is_attacking"] and Input.is_action_just_pressed("jump")
 		var bounds: Vector2 = fighter["bounds"]
-		body.position.x = clampf(body.position.x, bounds.x, bounds.y)
+		if direction != 0.0:
+			fighter["is_previewing"] = false
+			body.sprite.flip_h = direction < 0.0
+		body.update_demo_motion(delta, direction, jump, false, fighter["is_attacking"], fighter["is_previewing"], fighter["equipped_item"], bounds.x, bounds.y, animation_catalog)
 		if body.is_on_floor() and body.position.y > float(fighter["floor"]) - 8.0 and not fighter["is_attacking"]:
 			if fighter["last_animation"] == "jump" or fighter["last_animation"] == "jump_new":
 				fighter["is_previewing"] = true
 				_play_animation(fighter_index, "land")
-		var attributes: Variant = fighter["attributes"]
-		fighter["regen_time"] = float(fighter["regen_time"]) + delta
-		if float(fighter["regen_time"]) >= 1.0:
-			fighter["regen_time"] = 0.0
-			var current_stamina := float(attributes.get_attribute_value("Stamina"))
-			if current_stamina < 100.0:
-				attributes.set_attribute_base_value("Stamina", minf(100.0, current_stamina + 8.0))
+		body.regenerate_stamina(delta, 1.0, 8.0)
 
 
 func _physics_process_singleplayer(delta: float) -> void:
@@ -709,43 +609,8 @@ func _physics_process_singleplayer(delta: float) -> void:
 			var aim_direction := _aim_direction(fighter_index)
 			if absf(aim_direction.x) > 0.01:
 				fighter.sprite.flip_h = aim_direction.x < 0.0
-		var speed_factor := 0.5 if crouching or fighter.is_attacking else 1.0
-		body.velocity.x = axis * WALK_SPEED * speed_factor
-		if jump and body.is_on_floor():
-			body.velocity.y = JUMP_SPEED
-			if not fighter.is_attacking:
-				_play_animation(fighter_index, "jump")
-		if not body.is_on_floor():
-			body.velocity.y += GRAVITY * delta
-		body.move_and_slide()
-		body.position.x = clampf(body.position.x, 48.0, 1232.0)
-		if body.is_on_floor() and not fighter.is_attacking:
-			var equipped: DemoItemDefinition = fighter.equipped_item
-			if crouching:
-				_play_animation(fighter_index, "crouch_walk" if absf(axis) > 0.1 else "bow_crouch_idle" if equipped != null and equipped.id == &"bow" else "crouch_idle")
-			elif absf(axis) > 0.1:
-				var move_animation := "run"
-				if equipped != null:
-					if equipped.id == &"katana":
-						move_animation = "katana_run"
-					elif equipped.id == &"sword":
-						move_animation = "sword_run"
-					elif equipped.id == &"bow":
-						move_animation = "bow_draw_walk"
-					elif equipped.id == &"pistol":
-						move_animation = "running_aiming"
-				_play_animation(fighter_index, move_animation)
-			elif not fighter.is_previewing:
-				var idle_animation := "idle"
-				if equipped != null and equipped.id in [&"katana", &"sword", &"bow"]:
-					idle_animation = str(equipped.id) + "_idle"
-				_play_animation(fighter_index, idle_animation)
-		fighter.regen_time = float(fighter.regen_time) + delta
-		if float(fighter.regen_time) >= 0.7:
-			fighter.regen_time = 0.0
-			var stamina_value := float(fighter.attributes.get_attribute_value("Stamina"))
-			if stamina_value < 100.0:
-				fighter.attributes.set_attribute_base_value("Stamina", minf(100.0, stamina_value + 7.0))
+		body.update_demo_motion(delta, axis, jump, crouching, fighter.is_attacking, fighter.is_previewing, fighter.equipped_item, 48.0, 1232.0, animation_catalog)
+		body.regenerate_stamina(delta, 0.7, 7.0)
 	_update_local_camera(delta)
 	var elapsed_seconds := int(maxf(0.0, local_elapsed))
 	match_status_label.text = "%02d:%02d" % [elapsed_seconds / 60, elapsed_seconds % 60]
@@ -1392,16 +1257,10 @@ func _preview_animation(direction: int) -> void:
 func _play_animation(fighter_index: int, animation_name: String) -> void:
 	if fighter_index >= fighters.size():
 		return
-	var sprite: AnimatedSprite2D = fighters[fighter_index]["sprite"]
-	if not sprite.sprite_frames.has_animation(animation_name):
+	var body: DemoPlayerFighter = fighters[fighter_index]["body"]
+	if not body.sprite.sprite_frames.has_animation(animation_name):
 		return
-	if sprite.animation == animation_name and sprite.is_playing():
-		return
-	for entry: Dictionary in animation_catalog:
-		if entry["name"] == animation_name:
-			sprite.position.y = 22.0 - float(entry["frame_height"])
-			break
-	sprite.play(animation_name)
+	body.play_demo_animation(animation_name, animation_catalog)
 	fighters[fighter_index]["last_animation"] = animation_name
 
 

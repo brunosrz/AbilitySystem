@@ -1,7 +1,8 @@
 [gd_scene format=3 uid="uid://2yk4mhmvogby"]
 
-[ext_resource type="SpriteFrames" path="res://resources/player_sprite_frames.tres" id="1_frames"]
+[ext_resource type="SpriteFrames" uid="uid://b8a6kyf2wbe8i" path="res://resources/player_sprite_frames.tres" id="1_frames"]
 [ext_resource type="Script" uid="uid://whgp4gxrfs1o" path="res://scripts/gameplay/attack_delivery.gd" id="2_hitbox"]
+[ext_resource type="Script" uid="uid://berassaubletn" path="res://scripts/gameplay/player_fighter.gd" id="3_player"]
 
 [sub_resource type="RectangleShape2D" id="HitboxFistShape"]
 size = Vector2(24, 24)
@@ -33,6 +34,9 @@ height = 64.0
 [node name="PlayerFighter" type="CharacterBody2D" unique_id=1306572405]
 collision_layer = 2
 floor_snap_length = 8.0
+script = ExtResource("3_player")
+
+[node name="ASComponent" type="ASComponent" parent="." unique_id=861007324]
 
 [node name="Hitboxes" type="Node2D" parent="." unique_id=1442114124]
 

@@ -33,11 +33,6 @@ func _ready() -> void:
 	_icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	add_child(_icon)
 	_update_display()
-	var collision := CollisionShape2D.new()
-	var shape := CircleShape2D.new()
-	shape.radius = 30.0
-	collision.shape = shape
-	add_child(collision)
 
 
 func _update_display() -> void:
