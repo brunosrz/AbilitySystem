@@ -12,6 +12,15 @@ func _run() -> void:
 	await get_tree().process_frame
 	await get_tree().process_frame
 	var world := get_node("../GameViewportContainer/GameViewport/World")
+	await get_tree().process_frame
+	var floor_shape: CollisionShape2D = world.get_node("ArenaSlot/Arena_forest_ruins/Floor/CollisionShape2D")
+	var floor_top := floor_shape.to_global(floor_shape.shape.get_rect().position).y
+	for index in range(2):
+		var fighter: Dictionary = world.fighters[index]
+		var body_shape: CollisionShape2D = fighter.body.get_node("CollisionShape2D")
+		var bottom := body_shape.to_global(Vector2(0, body_shape.shape.get_rect().end.y)).y
+		assert(absf(floor_top - bottom) < 1.0, "Fighter started above the floor")
+		assert(fighter.sprite.flip_h == (fighter.body.global_position.x > 640), "Fighter must face the center")
 	await get_tree().create_timer(4.5).timeout
 	var hint := world.get_node_or_null("DemoHUD/ControlsHint")
 	assert(hint != null, "Controls hint did not appear when the match started")

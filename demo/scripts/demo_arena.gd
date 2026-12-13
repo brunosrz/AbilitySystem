@@ -346,6 +346,8 @@ func _start_local_match() -> void:
 		else:
 			var free_for_all_spawns: Array[Vector2] = [Vector2(220, 450), Vector2(1060, 450), Vector2(420, 450), Vector2(860, 450)]
 			body.position = free_for_all_spawns[index]
+		_place_fighter_on_floor(body)
+		fighter.sprite.flip_h = body.global_position.x > to_global(Vector2(640.0, 0)).x
 		fighter.network_target = body.position
 		fighter.name_label.text = DemoOnline.local_player_name if index == 0 else "Bot %d" % index
 		fighter.name_label.add_theme_color_override(
@@ -356,6 +358,20 @@ func _start_local_match() -> void:
 	match_status_label.text = tr("DEMO_MATCH_COUNTDOWN") % 3
 	message_label.text = tr("DEMO_LOCAL_DROP_HINT")
 	selected_fighter = 0
+	_refresh_local_hud()
+
+
+func _place_fighter_on_floor(body: CharacterBody2D) -> void:
+	var floor_collision := get_node_or_null("ArenaSlot/%s/Floor/CollisionShape2D" % get_node("ArenaSlot").get_child(0).name) as CollisionShape2D
+	var body_collision := body.get_node("CollisionShape2D") as CollisionShape2D
+	if floor_collision == null or floor_collision.shape == null or body_collision.shape == null:
+		push_warning("Cannot place fighter: missing floor or character collision shape")
+		return
+	var floor_top := floor_collision.to_global(floor_collision.shape.get_rect().position).y
+	var body_rect := body_collision.shape.get_rect()
+	var body_bottom := body_collision.to_global(Vector2(0.0, body_rect.end.y)).y - body.global_position.y
+	body.global_position.y = floor_top - body_bottom - 0.5
+	body.velocity = Vector2.ZERO
 
 
 func choose_bot_target(bot: CharacterBody2D) -> CharacterBody2D:
