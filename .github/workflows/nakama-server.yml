@@ -222,11 +222,17 @@ jobs:
         env:
           REGISTRY: ${{ steps.ecr.outputs.registry }}
         run: |
-          npm --prefix server ci --ignore-scripts
-          npm --prefix server run build
           image="$REGISTRY/$ECR_REPOSITORY:${GITHUB_SHA}"
-          docker build --file server/Dockerfile --tag "$image" server
-          docker push "$image"
+          if aws ecr describe-images \
+            --repository-name "$ECR_REPOSITORY" \
+            --image-ids "imageTag=${GITHUB_SHA}" >/dev/null 2>&1; then
+            echo "Reusing immutable runtime image $image"
+          else
+            npm --prefix server ci --ignore-scripts
+            npm --prefix server run build
+            docker build --file server/Dockerfile --tag "$image" server
+            docker push "$image"
+          fi
           echo "IMAGE_URI=$image" >> "$GITHUB_ENV"
 
       - name: Deploy image through AWS Systems Manager
