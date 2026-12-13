@@ -16,10 +16,6 @@ Parameters:
     Type: String
     Default: t3.small
     AllowedValues: [t3.micro, t3.small, t3.medium]
-  GitHubBranch:
-    Type: String
-    Default: master
-    Description: Repository branch used to fetch the deployment helper on first boot.
   EcrRepositoryName:
     Type: String
     Default: ability-system-nakama
@@ -130,7 +126,7 @@ Resources:
         HttpEndpoint: enabled
         HttpTokens: required
       UserData:
-        Fn::Base64: !Sub |
+        Fn::Base64: |
           #!/bin/bash
           set -euo pipefail
           dnf install -y docker awscli-2
@@ -142,10 +138,6 @@ Resources:
           echo 'cf2713394ca63900da5d00e0be12045634cea93a504e1ab2f2ae24eed7f2d359  /usr/local/lib/docker/cli-plugins/docker-compose' | sha256sum --check
           chmod 755 /usr/local/lib/docker/cli-plugins/docker-compose
           mkdir -p /opt/ability-system-nakama
-          curl --fail --silent --show-error --location \
-            https://raw.githubusercontent.com/brunosrz/AbilitySystem/${GitHubBranch}/server/deploy/deploy-instance.sh \
-            --output /opt/ability-system-nakama/deploy-instance.sh
-          chmod 700 /opt/ability-system-nakama/deploy-instance.sh
           chmod 755 /opt/ability-system-nakama
       Tags:
         - Key: Name

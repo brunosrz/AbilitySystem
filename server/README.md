@@ -372,6 +372,10 @@ The IAM trust policy restricts the production deploy path to this repository's
 branches intended to deploy; the workflow itself deploys server changes pushed
 to any branch.
 Keep the production role permissions limited to the one ECR repository and EC2 instance.
+For a manual terminal-triggered deploy through the same GitHub OIDC role, use
+`gh workflow run nakama-server.yml --repo brunosrz/AbilitySystem --ref nakama-demo`,
+then watch its run with
+`gh run watch "$(gh run list --repo brunosrz/AbilitySystem --workflow nakama-server.yml --branch nakama-demo --limit 1 --json databaseId --jq '.[0].databaseId')" --repo brunosrz/AbilitySystem --exit-status`.
 
 ## Deployment lifecycle
 
@@ -381,9 +385,10 @@ It builds the container from `heroiclabs/nakama:3.42.0`.
 It tags the image with the workflow commit SHA.
 ECR rejects overwriting an existing image tag.
 The workflow sends one SSM command to the configured EC2 instance.
-The instance logs in to ECR with its temporary instance-role credentials.
+The instance logs in to ECR with its instance-role credentials.
 It reads the database password from Parameter Store.
-It downloads the Compose file from the same source commit as the image.
+The runtime image contains the Compose file, Caddyfile, and deployment script;
+the SSM bootstrap extracts those files from the exact immutable image being deployed.
 Docker Compose updates Nakama while preserving PostgreSQL and Caddy volumes.
 The workflow waits for the SSM command and fails if deployment reports an error.
 
@@ -399,14 +404,19 @@ Keep infrastructure changes in this repository so that they can be reviewed.
 The manual path builds and pushes the same immutable runtime image, then uses
 SSM to run the same EC2 bootstrap and deployment scripts used by GitHub Actions.
 It requires Podman, AWS CLI, `jq`, npm, and credentials with access to the
-configured ECR repository and EC2 SSM command. The commit must already be pushed
-to GitHub because the EC2 host downloads the deployment scripts from that SHA.
+configured ECR repository and EC2 SSM command. The image carries the deployment
+assets, so the EC2 host does not fetch private repository files from GitHub.
 
 ```bash
 cd /path/to/AbilitySystem
 AWS_PROFILE=ability-system AWS_REGION=us-east-2 \
   server/deploy/deploy-aws.sh
 ```
+
+This direct path requires the local AWS principal to be allowed to call
+`ssm:SendCommand` on the configured instance. If the project's AWS controls
+deny that API, use the GitHub CLI dispatch command above; it deploys through the
+GitHub OIDC role without granting the local profile additional permissions.
 
 Optional flags can override the region, ECR repository, or instance ID; the
 matching environment variables are documented by `server/deploy/deploy-aws.sh

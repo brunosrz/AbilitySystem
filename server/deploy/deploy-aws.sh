@@ -37,7 +37,7 @@ while (($#)); do
   esac
 done
 
-for command in aws base64 curl jq npm podman tar; do
+for command in aws jq npm podman; do
   command -v "$command" >/dev/null || { echo "Required command not found: $command" >&2; exit 127; }
 done
 
@@ -60,11 +60,10 @@ npm --prefix server ci --ignore-scripts
 npm --prefix server run build
 aws ecr get-login-password "${aws_args[@]}" \
   | podman login --username AWS --password-stdin "$registry"
-podman build --platform linux/amd64 --file server/Dockerfile --tag "$image_uri" server
+podman build --format docker --platform linux/amd64 --file server/Dockerfile --tag "$image_uri" server
 podman push "$image_uri"
 
-deployment_bundle="$(tar --create --gzip --directory "$script_dir" deploy-instance.sh docker-compose.aws.yml Caddyfile | base64 --wrap=0)"
-remote_script="$(printf 'export AWS_REGION=%q\nexport IMAGE_URI=%q\nexport GIT_SHA=%q\nexport DEPLOY_BUNDLE_BASE64=%q\n' "$region" "$image_uri" "$git_sha" "$deployment_bundle")$(cat "$script_dir/bootstrap-instance.sh")"
+remote_script="$(printf 'export AWS_REGION=%q\nexport IMAGE_URI=%q\nexport GIT_SHA=%q\n' "$region" "$image_uri" "$git_sha")$(cat "$script_dir/bootstrap-instance.sh")"
 parameters="$(jq -cn --arg script "$remote_script" '{commands: [$script]}')"
 command_id="$(aws ssm send-command \
   "${aws_args[@]}" \
