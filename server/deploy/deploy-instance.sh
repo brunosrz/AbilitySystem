@@ -26,6 +26,9 @@ chmod 600 "$app_dir/.env"
 curl --fail --silent --show-error --location \
   "https://raw.githubusercontent.com/brunosrz/AbilitySystem/${git_sha}/server/deploy/docker-compose.aws.yml" \
   --output "$app_dir/compose.yml"
+curl --fail --silent --show-error --location \
+  "https://raw.githubusercontent.com/brunosrz/AbilitySystem/${git_sha}/server/deploy/Caddyfile" \
+  --output "$app_dir/Caddyfile"
 cd "$app_dir"
 docker compose --env-file .env -f compose.yml pull
 docker compose --env-file .env -f compose.yml up -d --remove-orphans
