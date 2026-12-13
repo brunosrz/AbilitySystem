@@ -72,20 +72,20 @@ var network_projectiles: Dictionary = {}
 
 func _ready() -> void:
 	randomize()
-	online_mode = not DemoOnline.match_id.is_empty()
-	local_mode = DemoOnline.local_mode
+	online_mode = not GameManager.match_id.is_empty()
+	local_mode = GameManager.local_mode
 	_load_animation_catalog()
 	_build_arena()
 	_build_fighters()
 	_build_camera()
 	_build_hud()
 	if online_mode:
-		DemoOnline.match_state_received.connect(_on_network_state)
-		DemoOnline.match_notice_received.connect(_on_network_notice)
+		GameManager.match_state_received.connect(_on_network_state)
+		GameManager.match_notice_received.connect(_on_network_notice)
 		for fighter: Dictionary in fighters:
 			fighter["body"].visible = false
-		if not DemoOnline.latest_state.is_empty():
-			_on_network_state(DemoOnline.latest_state)
+		if not GameManager.latest_state.is_empty():
+			_on_network_state(GameManager.latest_state)
 	elif local_mode:
 		_start_local_match()
 	else:
@@ -121,7 +121,7 @@ func _load_animation_catalog() -> void:
 
 
 func _build_arena() -> void:
-	var arena_id := str(DemoOnline.local_arena_id if local_mode else DemoOnline.latest_state.get("arenaId", "forest_ruins"))
+	var arena_id := str(GameManager.local_arena_id if local_mode else GameManager.latest_state.get("arenaId", "forest_ruins"))
 	if not ARENA_SCENES.has(arena_id):
 		arena_id = "forest_ruins"
 	var arena_slot := get_node_or_null("ArenaSlot") as Node2D
@@ -172,7 +172,7 @@ func _build_fighters() -> void:
 		var name_label := body.get_node("Nameplate") as Label
 		var display_name := str(data["name"])
 		if local_mode:
-			display_name = DemoOnline.local_player_name if fighter_index == 0 else "Bot %d" % fighter_index
+			display_name = GameManager.local_player_name if fighter_index == 0 else "Bot %d" % fighter_index
 		name_label.text = display_name
 		name_label.add_theme_font_size_override("font_size", 18)
 		name_label.add_theme_color_override("font_color", data["color"])
@@ -262,7 +262,7 @@ func _build_fighters() -> void:
 			bt_player.behavior_tree = BOT_BEHAVIOR.duplicate(true)
 			bt_player.agent_node = NodePath("..")
 			bt_player.set_scene_root_hint(self)
-			bt_player.active = fighter_index < DemoOnline.local_capacity
+			bt_player.active = fighter_index < GameManager.local_capacity
 			body.add_child(bt_player)
 
 		fighters.append(
@@ -278,7 +278,7 @@ func _build_fighters() -> void:
 				"damage_effect": damage_effect,
 				"arrow_damage": arrow_damage,
 				"katana_damage": katana_damage,
-				"team": (0 if fighter_index % 2 == 0 else 1) if local_mode and DemoOnline.local_capacity == 4 else -1,
+				"team": (0 if fighter_index % 2 == 0 else 1) if local_mode and GameManager.local_capacity == 4 else -1,
 				"inventory": {"bow": false, "katana": false},
 				"items": {},
 				"item_abilities": {},
@@ -325,7 +325,7 @@ func _start_local_match() -> void:
 	local_countdown = 3.0
 	local_match_started = false
 	match_finished = false
-	var fighter_count := DemoOnline.local_capacity
+	var fighter_count := GameManager.local_capacity
 	var randomized_teams: Array[int] = [0, 0, 1, 1]
 	randomized_teams.shuffle()
 	var team_positions := {0: 0, 1: 0}
@@ -349,7 +349,7 @@ func _start_local_match() -> void:
 		_place_fighter_on_floor(body)
 		fighter.sprite.flip_h = body.global_position.x > to_global(Vector2(640.0, 0)).x
 		fighter.network_target = body.position
-		fighter.name_label.text = DemoOnline.local_player_name if index == 0 else "Bot %d" % index
+		fighter.name_label.text = GameManager.local_player_name if index == 0 else "Bot %d" % index
 		fighter.name_label.add_theme_color_override(
 			"font_color", Color("c7d0d2") if team == 0 else Color("e1b9ae") if fighter_count == 4 else Color("e7d5b8")
 		)
@@ -381,11 +381,11 @@ func choose_bot_target(bot: CharacterBody2D) -> CharacterBody2D:
 	var bot_data: Dictionary = fighters[bot_index]
 	var closest: CharacterBody2D
 	var closest_distance := INF
-	for index in range(mini(DemoOnline.local_capacity, fighters.size())):
+	for index in range(mini(GameManager.local_capacity, fighters.size())):
 		if index == bot_index:
 			continue
 		var candidate: Dictionary = fighters[index]
-		if candidate.eliminated or (DemoOnline.local_capacity == 4 and candidate.team == bot_data.team):
+		if candidate.eliminated or (GameManager.local_capacity == 4 and candidate.team == bot_data.team):
 			continue
 		var candidate_body: CharacterBody2D = candidate.body
 		var distance := bot.global_position.distance_to(candidate_body.global_position)
@@ -396,7 +396,7 @@ func choose_bot_target(bot: CharacterBody2D) -> CharacterBody2D:
 
 
 func find_drop_height(world_x: float, _from_y: float) -> float:
-	var arena_id := str(DemoOnline.local_arena_id if local_mode else DemoOnline.latest_state.get("arenaId", "forest_ruins"))
+	var arena_id := str(GameManager.local_arena_id if local_mode else GameManager.latest_state.get("arenaId", "forest_ruins"))
 	var landing_height := 485.0
 	for platform: Array in ARENA_PLATFORM_DATA.get(arena_id, []):
 		if world_x >= float(platform[0]) and world_x <= float(platform[1]):
@@ -581,7 +581,7 @@ func _physics_process_singleplayer(delta: float) -> void:
 	if local_elapsed >= next_drop_at:
 		_spawn_weapon_drop()
 		next_drop_at += randf_range(12.0, 18.0)
-	for fighter_index in range(DemoOnline.local_capacity):
+	for fighter_index in range(GameManager.local_capacity):
 		var fighter: Dictionary = fighters[fighter_index]
 		if fighter.eliminated:
 			continue
@@ -662,7 +662,7 @@ func _update_local_camera(delta: float) -> void:
 	var max_x := -INF
 	var min_y := INF
 	var max_y := -INF
-	for index in range(DemoOnline.local_capacity):
+	for index in range(GameManager.local_capacity):
 		var fighter: Dictionary = fighters[index]
 		if fighter.eliminated:
 			continue
@@ -724,17 +724,17 @@ func _on_weapon_collected(item: DemoItemDefinition, fighter_index: int) -> void:
 
 func _check_local_victory() -> void:
 	var living_teams := {}
-	for index in range(DemoOnline.local_capacity):
+	for index in range(GameManager.local_capacity):
 		var fighter: Dictionary = fighters[index]
 		if not fighter.eliminated:
-			living_teams[fighter.team if DemoOnline.local_capacity == 4 else index] = true
-	if DemoOnline.local_capacity == 2 and living_teams.size() <= 1:
+			living_teams[fighter.team if GameManager.local_capacity == 4 else index] = true
+	if GameManager.local_capacity == 2 and living_teams.size() <= 1:
 		_finish_singleplayer_match()
-	elif DemoOnline.local_capacity == 4:
+	elif GameManager.local_capacity == 4:
 		var living_team_count := 0
 		for team in [0, 1]:
 			var team_alive := false
-			for index in range(DemoOnline.local_capacity):
+			for index in range(GameManager.local_capacity):
 				if fighters[index].team == team and not fighters[index].eliminated:
 					team_alive = true
 			if team_alive:
@@ -748,7 +748,7 @@ func _finish_singleplayer_match() -> void:
 		return
 	match_finished = true
 	var winner := "draw"
-	if DemoOnline.local_capacity == 2:
+	if GameManager.local_capacity == 2:
 		var local: Dictionary = fighters[0]
 		var bot: Dictionary = fighters[1]
 		if local.eliminated != bot.eliminated:
@@ -759,7 +759,7 @@ func _finish_singleplayer_match() -> void:
 		var player_team: int = int(fighters[0]["team"])
 		var player_team_alive := false
 		var bot_team_alive := false
-		for fighter_index in range(DemoOnline.local_capacity):
+		for fighter_index in range(GameManager.local_capacity):
 			var fighter: Dictionary = fighters[fighter_index]
 			if not fighter.eliminated:
 				if fighter.team == player_team:
@@ -771,7 +771,7 @@ func _finish_singleplayer_match() -> void:
 	else:
 		var team_deaths := [0, 0]
 		var team_lives := [0, 0]
-		for fighter_index in range(DemoOnline.local_capacity):
+		for fighter_index in range(GameManager.local_capacity):
 			var fighter: Dictionary = fighters[fighter_index]
 			team_deaths[fighter.team] += int(fighter.deaths)
 			team_lives[fighter.team] += int(fighter.respawns) + (0 if fighter.eliminated else 1)
@@ -783,25 +783,25 @@ func _finish_singleplayer_match() -> void:
 			winner = "player_team" if team_lives[player_team] > team_lives[opponent_team] else "bot_team"
 	var player_won := winner == "player" or winner == "player_team"
 	var result_lines: PackedStringArray = [tr("DEMO_MATCH_RESULT") % tr("DEMO_VICTORY" if player_won else "DEMO_DEFEAT" if winner != "draw" else "DEMO_DRAW")]
-	for fighter_index in range(DemoOnline.local_capacity):
+	for fighter_index in range(GameManager.local_capacity):
 		var fighter: Dictionary = fighters[fighter_index]
 		result_lines.append(tr("DEMO_RESULT_PLAYER") % [fighter.name_label.text, fighter.deaths, fighter.respawns])
 	result_label.text = "\n".join(result_lines)
 	result_panel.visible = true
-	DemoOnline.record_singleplayer_result({
+	GameManager.record_singleplayer_result({
 		"winner": winner,
 		"won": player_won,
-		"arena": DemoOnline.local_arena_id,
+		"arena": GameManager.local_arena_id,
 		"duration_seconds": mini(600, int(local_elapsed)),
 		"deaths": fighters[0].deaths,
 		"respawns": fighters[0].respawns,
 		"played_at": Time.get_datetime_string_from_system(true),
-		"mode": "1v1" if DemoOnline.local_capacity == 2 else "2v2",
+		"mode": "1v1" if GameManager.local_capacity == 2 else "2v2",
 	})
 
 
 func _refresh_local_hud() -> void:
-	for index in range(mini(DemoOnline.local_capacity, fighters.size())):
+	for index in range(mini(GameManager.local_capacity, fighters.size())):
 		var fighter: Dictionary = fighters[index]
 		var team_name := tr("DEMO_TEAM_ONE") if fighter.team == 0 else tr("DEMO_TEAM_TWO") if fighter.team == 1 else ""
 		var inventory_names := PackedStringArray(["Punhos"])
@@ -811,7 +811,7 @@ func _refresh_local_hud() -> void:
 		player_hud_labels[index].text = tr("DEMO_LOCAL_FIGHTER_HUD") % [team_name, fighter.name_label.text, fighter.health, fighter.attributes.get_attribute_value("Stamina"), fighter.respawns, ", ".join(inventory_names)]
 		player_health_bars[index].value = fighter.attributes.get_attribute_value("Health")
 		player_stamina_bars[index].value = fighter.attributes.get_attribute_value("Stamina")
-	for index in range(DemoOnline.local_capacity, player_hud_labels.size()):
+	for index in range(GameManager.local_capacity, player_hud_labels.size()):
 		player_hud_labels[index].get_parent().get_parent().visible = false
 
 
@@ -824,12 +824,12 @@ func _physics_process_online(delta: float) -> void:
 		input_send_elapsed = 0.0
 		var jump := online_jump_pending
 		online_jump_pending = false
-		await DemoOnline.send_input(axis, jump)
+		await GameManager.send_input(axis, jump)
 	for fighter: Dictionary in fighters:
 		var body: CharacterBody2D = fighter["body"]
 		if body.visible:
 			body.position = body.position.lerp(fighter["network_target"], minf(delta * 12.0, 1.0))
-			if fighter["network_data"].get("userId") == DemoOnline.session.user_id:
+			if fighter["network_data"].get("userId") == GameManager.session.user_id:
 				arena_camera.position = arena_camera.position.lerp(body.position, minf(delta * 8.0, 1.0))
 
 
@@ -837,7 +837,7 @@ func _on_network_state(state: Dictionary) -> void:
 	if state.get("phase") == "playing":
 		_show_controls_hint()
 	var players: Array = state.get("players", [])
-	var local_user_id := str(DemoOnline.session.user_id) if DemoOnline.session != null else ""
+	var local_user_id := str(GameManager.session.user_id) if GameManager.session != null else ""
 	if state.get("phase") == "finished":
 		var result_lines: PackedStringArray = [tr("DEMO_MATCH_RESULT") % _winner_name(state)]
 		for player: Dictionary in players:
@@ -912,10 +912,10 @@ func _winner_name(state: Dictionary) -> String:
 
 
 func _return_to_lobby() -> void:
-	DemoOnline.returning_from_singleplayer = DemoOnline.local_mode
-	await DemoOnline.leave_room()
-	DemoOnline.latest_state = {}
-	DemoOnline.local_mode = false
+	GameManager.returning_from_singleplayer = GameManager.local_mode
+	await GameManager.leave_room()
+	GameManager.latest_state = {}
+	GameManager.local_mode = false
 	GlobalEvents.scene_pop_requested.emit()
 
 
@@ -1092,7 +1092,7 @@ func _activate_strike() -> void:
 	if online_mode:
 		var fighter: Dictionary = fighters[selected_fighter]
 		if fighter["component"].try_activate_ability_by_resource(fighter["strike"]):
-			await DemoOnline.send_input(Input.get_axis("move_left", "move_right"), false, "strike", _aim_direction(selected_fighter))
+			await GameManager.send_input(Input.get_axis("move_left", "move_right"), false, "strike", _aim_direction(selected_fighter))
 		return
 	_activate_fighter_attack(selected_fighter, "strike")
 
@@ -1142,9 +1142,13 @@ func _create_melee_deliveries(fighter_index: int) -> void:
 		if item.id not in [&"bow", &"pistol"]:
 			items.append(item)
 	for item: DemoItemDefinition in items:
-		var hitbox: Area2D = ATTACK_DELIVERY_SCRIPT.new()
-		hitbox.name = "Delivery_" + str(item.id)
-		fighter.body.add_child(hitbox)
+		var hitbox: Area2D
+		if item.id == &"fist":
+			hitbox = fighter.body.get_node("Hitbox")
+		else:
+			hitbox = ATTACK_DELIVERY_SCRIPT.new()
+			hitbox.name = "Delivery_" + str(item.id)
+			fighter.body.add_child(hitbox)
 		hitbox.configure(fighter_index, fighter.component, _attack_package(item), item.attack_range, false, Vector2.RIGHT, self)
 		hitbox.hit.connect(_on_delivery_hit)
 		fighter.hitboxes[str(item.id)] = hitbox
@@ -1157,7 +1161,7 @@ func can_receive_delivery(attacker_index: int, target_body: Node2D) -> bool:
 	if target_index == attacker_index or target_index < 0 or target_index >= fighters.size():
 		return false
 	var target: Dictionary = fighters[target_index]
-	if target.eliminated or (DemoOnline.local_capacity == 4 and target.team == fighters[attacker_index].team):
+	if target.eliminated or (GameManager.local_capacity == 4 and target.team == fighters[attacker_index].team):
 		return false
 	if Time.get_ticks_msec() < int(target.knockdown_until):
 		return false

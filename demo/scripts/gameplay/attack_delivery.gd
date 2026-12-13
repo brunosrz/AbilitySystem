@@ -16,20 +16,27 @@ func configure(owner_index: int, owner_component: ASComponent, payload: ASPackag
 	arena = world
 	direction = facing.normalized() if not facing.is_zero_approx() else Vector2.RIGHT
 	collision_layer = 0
-	collision_mask = 3
+	collision_mask = 4
+	monitorable = false
 	monitoring = false
-	var collision := CollisionShape2D.new()
+	var collision := get_node_or_null("CollisionShape2D") as CollisionShape2D
+	if collision == null:
+		collision = CollisionShape2D.new()
+		collision.name = "CollisionShape2D"
+		add_child(collision)
 	var shape := RectangleShape2D.new()
 	shape.size = Vector2(18.0 if projectile else reach, 28.0 if projectile else 84.0)
 	collision.shape = shape
 	if not projectile:
-		collision.position.x = reach * 0.5
-	add_child(collision)
-	delivery = ASDelivery.new()
+		collision.position = Vector2(reach * 0.5, -21.0)
+	delivery = get_node_or_null("Delivery") as ASDelivery
+	if delivery == null:
+		delivery = ASDelivery.new()
+		delivery.name = "Delivery"
+		add_child(delivery)
 	delivery.package = payload
 	delivery.source_component = owner_component
 	delivery.one_shot = projectile
-	add_child(delivery)
 	if projectile:
 		speed = 650.0
 		remaining_distance = reach
@@ -48,8 +55,11 @@ func _physics_process(delta: float) -> void:
 		return
 	if speed > 0.0:
 		position += direction * speed * delta
-	for body in get_overlapping_bodies():
-		if _hit_ids.has(body.get_instance_id()) or not arena.can_receive_delivery(attacker_index, body):
+	for hurtbox in get_overlapping_areas():
+		if not hurtbox.is_in_group("fighter_hurtbox"):
+			continue
+		var body := hurtbox.get_parent() as Node2D
+		if body == null or _hit_ids.has(body.get_instance_id()) or not arena.can_receive_delivery(attacker_index, body):
 			continue
 		_hit_ids[body.get_instance_id()] = true
 		delivery.deliver(body)

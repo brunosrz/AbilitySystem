@@ -6,7 +6,7 @@ func _ready() -> void:
 
 
 func _run() -> void:
-	DemoOnline.configure_singleplayer(2, "forest_ruins", "Smoke")
+	GameManager.configure_singleplayer(2, "forest_ruins", "Smoke")
 	GlobalEvents.game_state_updated.emit({"new_state": "PLAYING", "is_paused": false})
 	GlobalEvents.scene_push_requested.emit("res://scenes/world.tscn")
 	await get_tree().process_frame
@@ -35,6 +35,27 @@ func _run() -> void:
 	assert(not InputMap.has_action("attack_arrow") and not InputMap.has_action("attack_katana"), "Attacks must share one input")
 	assert(InputMap.action_get_events("jump").any(func(event: InputEvent) -> bool: return event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_RIGHT), "Right mouse jump is missing")
 	bt_player.active = false
+	var attacker: Dictionary = world.fighters[0]
+	var target: Dictionary = world.fighters[1]
+	assert(attacker.body.has_node("Hitbox/Delivery") and target.body.has_node("Hurtbox/CollisionShape2D"), "Character lacks hitbox or hurtbox")
+	attacker.body.position = Vector2(400, 510)
+	target.body.position = Vector2(460, 510)
+	target.knockdown_until = 0
+	target.attributes.set_attribute_base_value("Health", 60.0)
+	await get_tree().physics_frame
+	attacker.hitboxes["fist"].trigger(0.25)
+	await get_tree().create_timer(0.2).timeout
+	assert(is_equal_approx(target.attributes.get_attribute_value("Health"), 48.0), "Melee delivery did not hit the hurtbox exactly once")
+	target.knockdown_until = 0
+	target.attributes.set_attribute_base_value("Health", 60.0)
+	var shot := preload("res://scripts/gameplay/attack_delivery.gd").new()
+	world.add_child(shot)
+	shot.global_position = attacker.body.global_position + Vector2(0, -21)
+	shot.configure(0, attacker.component, world._attack_package(preload("res://resources/items/arrow.tres")), 420.0, true, Vector2.RIGHT, world)
+	shot.hit.connect(world._on_delivery_hit)
+	shot.trigger()
+	await get_tree().create_timer(0.2).timeout
+	assert(target.attributes.get_attribute_value("Health") <= 42.0, "Projectile delivery did not hit the hurtbox")
 	world._on_weapon_collected(preload("res://resources/items/bow.tres"), 0)
 	var scroll := InputEventMouseButton.new()
 	scroll.button_index = MOUSE_BUTTON_WHEEL_UP

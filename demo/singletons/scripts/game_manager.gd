@@ -1,4 +1,4 @@
-extends Node
+extends "res://singletons/scripts/game_session.gd"
 
 enum GameState { MENU, PLAYING, PAUSED, SETTINGS, QUIT_CONFIRMATION }
 

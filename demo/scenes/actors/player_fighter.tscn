@@ -1,34 +1,43 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene format=3 uid="uid://2yk4mhmvogby"]
 
-[ext_resource type="Texture2D" path="res://assets/sprites/player/idle.png" id="1_idle"]
+[ext_resource type="Script" path="res://scripts/gameplay/attack_delivery.gd" id="2_hitbox"]
 
-[sub_resource type="AtlasTexture" id="EditorIdleFrame"]
-atlas = ExtResource("1_idle")
-region = Rect2(0, 0, 48, 48)
+[ext_resource type="Texture2D" uid="uid://dd3slkfleijw7" path="res://assets/sprites/player/idle.png" id="1_idle"]
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_player"]
 radius = 12.0
 height = 64.0
 
-[node name="PlayerFighter" type="CharacterBody2D"]
+[sub_resource type="RectangleShape2D" id="HitboxShape"]
+size = Vector2(90, 84)
+
+[sub_resource type="CapsuleShape2D" id="HurtboxShape"]
+radius = 12.0
+height = 64.0
+
+[sub_resource type="AtlasTexture" id="EditorIdleFrame"]
+atlas = ExtResource("1_idle")
+region = Rect2(0, 0, 48, 48)
+
+[node name="PlayerFighter" type="CharacterBody2D" unique_id=1306572405]
 collision_layer = 2
-collision_mask = 1
 floor_snap_length = 8.0
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=435464158]
+position = Vector2(0, -21)
 shape = SubResource("CapsuleShape2D_player")
 
-[node name="CharacterSprite" type="AnimatedSprite2D" parent="."]
-position = Vector2(0, -26)
+[node name="CharacterSprite" type="AnimatedSprite2D" parent="." unique_id=203822563]
 texture_filter = 1
-
-[node name="EditorPreview" type="Sprite2D" parent="."]
 position = Vector2(0, -26)
-texture = SubResource("EditorIdleFrame")
+
+[node name="EditorPreview" type="Sprite2D" parent="." unique_id=1561755616]
+texture_filter = 1
+position = Vector2(0, -26)
 scale = Vector2(2, 2)
-texture_filter = 1
+texture = SubResource("EditorIdleFrame")
 
-[node name="Nameplate" type="Label" parent="."]
+[node name="Nameplate" type="Label" parent="." unique_id=1116129138]
 offset_left = -65.0
 offset_top = -122.0
 offset_right = 65.0
@@ -36,5 +45,27 @@ offset_bottom = -94.0
 theme_override_font_sizes/font_size = 17
 horizontal_alignment = 1
 
-[node name="WeaponSocket" type="Marker2D" parent="."]
+[node name="WeaponSocket" type="Marker2D" parent="." unique_id=1850565102]
 position = Vector2(14, -24)
+
+[node name="Hitbox" type="Area2D" parent="."]
+collision_layer = 0
+collision_mask = 4
+monitoring = false
+monitorable = false
+script = ExtResource("2_hitbox")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hitbox"]
+position = Vector2(45, -21)
+shape = SubResource("HitboxShape")
+
+[node name="Delivery" type="ASDelivery" parent="Hitbox"]
+
+[node name="Hurtbox" type="Area2D" parent="." groups=["fighter_hurtbox"]]
+collision_layer = 4
+collision_mask = 0
+monitoring = false
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hurtbox"]
+position = Vector2(0, -21)
+shape = SubResource("HurtboxShape")

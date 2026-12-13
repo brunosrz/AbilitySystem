@@ -27,8 +27,8 @@ func _on_scene_push_requested(path: String):
 	if path.is_empty():
 		printerr("SceneManager: Recebido pedido para carregar cena com caminho vazio.")
 		return
-	var requested_view := DemoOnline.requested_view
-	DemoOnline.requested_view = ""
+	var requested_view := GameManager.requested_view
+	GameManager.requested_view = ""
 
 	for i in range(_scene_stack.size()):
 		var existing_scene = _scene_stack[i]

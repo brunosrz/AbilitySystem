@@ -58,18 +58,18 @@ func set_initial_view(view_name: String) -> void:
 func _ready() -> void:
 	_build_interface()
 	get_viewport().size_changed.connect(_on_viewport_size_changed)
-	DemoOnline.match_state_received.connect(_on_match_state)
-	DemoOnline.match_notice_received.connect(_on_match_notice)
-	DemoOnline.invite_received.connect(_on_invite_received)
-	DemoOnline.friends_presence_changed.connect(_on_friends_presence_changed)
+	GameManager.match_state_received.connect(_on_match_state)
+	GameManager.match_notice_received.connect(_on_match_notice)
+	GameManager.invite_received.connect(_on_invite_received)
+	GameManager.friends_presence_changed.connect(_on_friends_presence_changed)
 	GlobalEvents.scene_updated.connect(_on_scene_updated)
 	var first_view := initial_view
 	if first_view.is_empty():
-		first_view = "profile" if DemoOnline.session != null else "singleplayer"
-	if DemoOnline.session != null:
-		status_label.text = tr("DEMO_CONNECTED") % DemoOnline.username
+		first_view = "profile" if GameManager.session != null else "singleplayer"
+	if GameManager.session != null:
+		status_label.text = tr("DEMO_CONNECTED") % GameManager.username
 	_set_view(first_view)
-	if DemoOnline.session != null and first_view == "lobby":
+	if GameManager.session != null and first_view == "lobby":
 		await _refresh_rooms()
 		await _refresh_friends()
 	elif first_view == "profile":
@@ -394,7 +394,7 @@ func _build_match_form() -> void:
 	start_button.text = tr("DEMO_START_MATCH")
 	start_button.disabled = true
 	start_button.visible = false
-	start_button.pressed.connect(func() -> void: await DemoOnline.send_room_command(DemoOnline.OP_START, {}))
+	start_button.pressed.connect(func() -> void: await GameManager.send_room_command(GameManager.OP_START, {}))
 	match_panel.add_child(start_button)
 	var host_actions := VBoxContainer.new()
 	match_panel.add_child(host_actions)
@@ -471,8 +471,8 @@ func _set_view(view_name: String) -> void:
 
 func open_view(view_name: String) -> void:
 	_set_view(view_name)
-	if view_name == "lobby" and DemoOnline.session != null:
-		status_label.text = tr("DEMO_CONNECTED") % DemoOnline.username
+	if view_name == "lobby" and GameManager.session != null:
+		status_label.text = tr("DEMO_CONNECTED") % GameManager.username
 		_refresh_rooms()
 		_refresh_friends()
 	elif view_name == "profile":
@@ -482,7 +482,7 @@ func open_view(view_name: String) -> void:
 func _refresh_profile() -> void:
 	if profile_name_label == null:
 		return
-	profile_name_label.text = DemoOnline.username
+	profile_name_label.text = GameManager.username
 	var saved: Snapshot = PersistentServer.load_snapshot("match_history")
 	var history: Dictionary = saved.snapshot if saved != null else {}
 	profile_record_label.text = tr("DEMO_ACCOUNT_RECORD") % [
@@ -504,14 +504,14 @@ func _return_to_main_menu() -> void:
 
 func _on_profile_multiplayer_pressed() -> void:
 	_set_view("lobby")
-	status_label.text = tr("DEMO_CONNECTED") % DemoOnline.username
+	status_label.text = tr("DEMO_CONNECTED") % GameManager.username
 	await _refresh_rooms()
 	await _refresh_friends()
 
 
 func _on_singleplayer_continue() -> void:
 	var arena: Dictionary = ARENAS[singleplayer_arena.get_selected_id()]
-	DemoOnline.configure_singleplayer(
+	GameManager.configure_singleplayer(
 		singleplayer_capacity.get_selected_id(), arena.id, singleplayer_name.text
 	)
 	GlobalEvents.scene_push_requested.emit("res://scenes/world.tscn")
@@ -556,7 +556,7 @@ func _authenticate(create: bool) -> void:
 	status_label.text = tr("DEMO_CONNECTING")
 	continue_button.disabled = true
 	signup_toggle.disabled = true
-	var error_message: String = await DemoOnline.authenticate(
+	var error_message: String = await GameManager.authenticate(
 		email_field.text, password_field.text, nickname_field.text, birth_date_field.text, create
 	)
 	continue_button.disabled = false
@@ -564,17 +564,17 @@ func _authenticate(create: bool) -> void:
 	if not error_message.is_empty():
 		status_label.text = error_message
 		return
-	status_label.text = tr("DEMO_CONNECTED") % DemoOnline.username
+	status_label.text = tr("DEMO_CONNECTED") % GameManager.username
 	_set_view("profile")
 	_refresh_profile()
 
 
 func _refresh_rooms() -> void:
-	if DemoOnline.session == null:
+	if GameManager.session == null:
 		return
 	var selected_arena := arena_filter.get_selected_id()
 	var arena_id := str(ARENAS[selected_arena].id) if selected_arena >= 0 else ""
-	var result := await DemoOnline.list_rooms(capacity_filter.get_selected_id(), arena_id)
+	var result := await GameManager.list_rooms(capacity_filter.get_selected_id(), arena_id)
 	room_list.clear()
 	for room: Dictionary in result.get("rooms", []):
 		var item_index := room_list.add_item("%s  •  %d/%d  •  %s" % [room.name, room.players, room.capacity, room.arenaId])
@@ -585,7 +585,7 @@ func _refresh_rooms() -> void:
 
 func _on_room_selected(index: int) -> void:
 	var match_id: String = room_list.get_item_metadata(index)
-	var error_message: String = await DemoOnline.join_room(match_id)
+	var error_message: String = await GameManager.join_room(match_id)
 	if error_message.is_empty():
 		_set_view("match")
 		status_label.text = tr("DEMO_ROOM_JOINED")
@@ -595,7 +595,7 @@ func _on_room_selected(index: int) -> void:
 
 func _on_create_room_pressed() -> void:
 	var arena: Dictionary = ARENAS[arena_select.get_selected_id()]
-	var error_message: String = await DemoOnline.create_room(
+	var error_message: String = await GameManager.create_room(
 		room_name_field.text.strip_edges(), capacity_select.get_item_id(capacity_select.selected), arena.id, private_check.button_pressed
 	)
 	if error_message.is_empty():
@@ -606,16 +606,16 @@ func _on_create_room_pressed() -> void:
 
 
 func _on_add_friend_pressed() -> void:
-	status_label.text = await DemoOnline.add_friend(friend_name_field.text)
+	status_label.text = await GameManager.add_friend(friend_name_field.text)
 	await _refresh_friends()
 
 
 func _refresh_friends() -> void:
 	friends_select.clear()
-	for friend: Variant in await DemoOnline.list_friends():
+	for friend: Variant in await GameManager.list_friends():
 		if friend.user != null:
 			var relationship := "DEMO_FRIEND_ACCEPTED" if friend.state == 0 else "DEMO_FRIEND_REQUEST_RECEIVED" if friend.state == 2 else "DEMO_FRIEND_REQUEST_SENT"
-			var presence := tr("DEMO_ONLINE") if DemoOnline.is_friend_online(str(friend.user.id)) else tr("DEMO_OFFLINE")
+			var presence := tr("DEMO_ONLINE") if GameManager.is_friend_online(str(friend.user.id)) else tr("DEMO_OFFLINE")
 			var detail := presence if friend.state == 0 else tr(relationship)
 			friends_select.add_item("%s  •  %s" % [friend.user.username, detail], friends_select.item_count)
 			friends_select.set_item_metadata(friends_select.item_count - 1, {"id": friend.user.id, "state": friend.state, "username": friend.user.username})
@@ -629,7 +629,7 @@ func _on_friends_presence_changed() -> void:
 		if friend_data.get("state") != 0:
 			continue
 		var friend_id := str(friend_data.get("id", ""))
-		var presence := tr("DEMO_ONLINE") if DemoOnline.is_friend_online(friend_id) else tr("DEMO_OFFLINE")
+		var presence := tr("DEMO_ONLINE") if GameManager.is_friend_online(friend_id) else tr("DEMO_OFFLINE")
 		friends_select.set_item_text(item_index, "%s  •  %s" % [friend_data.get("username", tr("DEMO_FRIEND")), presence])
 
 
@@ -640,7 +640,7 @@ func _on_accept_friend_pressed() -> void:
 	if friend_data.get("state") != 2:
 		status_label.text = tr("DEMO_NO_FRIEND_REQUEST")
 		return
-	status_label.text = await DemoOnline.accept_friend(str(friend_data.get("id", "")))
+	status_label.text = await GameManager.accept_friend(str(friend_data.get("id", "")))
 	await _refresh_friends()
 
 
@@ -650,9 +650,9 @@ func _on_reject_friend_pressed() -> void:
 	var friend_data: Dictionary = friends_select.get_item_metadata(friends_select.selected)
 	var friend_id := str(friend_data.get("id", ""))
 	if friend_data.get("state") == 2:
-		status_label.text = await DemoOnline.reject_friend_request(friend_id)
+		status_label.text = await GameManager.reject_friend_request(friend_id)
 	elif friend_data.get("state") == 0:
-		status_label.text = await DemoOnline.remove_friend(friend_id)
+		status_label.text = await GameManager.remove_friend(friend_id)
 	else:
 		status_label.text = tr("DEMO_NO_FRIEND_REQUEST")
 	await _refresh_friends()
@@ -662,12 +662,12 @@ func _on_block_friend_pressed() -> void:
 	if friends_select.selected < 0:
 		return
 	var friend_data: Dictionary = friends_select.get_item_metadata(friends_select.selected)
-	status_label.text = await DemoOnline.block_friend(str(friend_data.get("id", "")))
+	status_label.text = await GameManager.block_friend(str(friend_data.get("id", "")))
 	await _refresh_friends()
 
 
 func _on_invite_pressed() -> void:
-	if friends_select.item_count == 0 or friends_select.selected < 0 or DemoOnline.match_id.is_empty():
+	if friends_select.item_count == 0 or friends_select.selected < 0 or GameManager.match_id.is_empty():
 		status_label.text = tr("DEMO_INVITE_REQUIRES_ROOM_FRIEND")
 		return
 	var friend_data: Dictionary = friends_select.get_item_metadata(friends_select.selected)
@@ -675,13 +675,13 @@ func _on_invite_pressed() -> void:
 		status_label.text = tr("DEMO_ONLY_FRIENDS_CAN_BE_INVITED")
 		return
 	var friend_id := str(friend_data.get("id", ""))
-	var error_message := await DemoOnline.invite_friend(friend_id)
+	var error_message := await GameManager.invite_friend(friend_id)
 	status_label.text = tr("DEMO_INVITE_SENT") if error_message.is_empty() else error_message
 
 
 func _on_match_state(state: Dictionary) -> void:
 	var phase := str(state.get("phase", ""))
-	DemoOnline.latest_state = state
+	GameManager.latest_state = state
 	if phase == "lobby":
 		_set_view("match")
 		await _update_lobby(state)
@@ -706,24 +706,24 @@ func _on_match_state(state: Dictionary) -> void:
 				status_label.text = tr("DEMO_EMPTY_LOBBY_CLOSED")
 			else:
 				status_label.text = tr("DEMO_MATCH_FINISHED") % _winner_name(state)
-			await DemoOnline.leave_room()
-			DemoOnline.match_id = ""
-			DemoOnline.latest_state = {}
+			await GameManager.leave_room()
+			GameManager.match_id = ""
+			GameManager.latest_state = {}
 			await _refresh_rooms()
 
 
 func _on_scene_updated(scene_data: Dictionary) -> void:
 	if str(scene_data.get("path", "")) != "res://scenes/ui/online_flow.tscn":
 		return
-	if DemoOnline.returning_from_singleplayer:
-		DemoOnline.returning_from_singleplayer = false
+	if GameManager.returning_from_singleplayer:
+		GameManager.returning_from_singleplayer = false
 		_set_view("singleplayer")
 		return
 	if not match_result_waiting_for_return:
 		return
 	match_result_waiting_for_return = false
 	_set_view("lobby")
-	DemoOnline.latest_state = {}
+	GameManager.latest_state = {}
 	await _refresh_rooms()
 
 
@@ -738,7 +738,7 @@ func _update_lobby(state: Dictionary) -> void:
 	var players: Array = state.get("players", [])
 	var capacity := int(state.get("capacity", players.size()))
 	var owner_id := str(state.get("ownerId", ""))
-	var is_owner := DemoOnline.session != null and owner_id == str(DemoOnline.session.user_id)
+	var is_owner := GameManager.session != null and owner_id == str(GameManager.session.user_id)
 	var local_ready := false
 	var ready_count := 0
 	var names: PackedStringArray = []
@@ -748,11 +748,11 @@ func _update_lobby(state: Dictionary) -> void:
 			ready_count += 1
 		var player_name := str(player.get("username", tr("DEMO_FRIEND")))
 		names.append("%s  •  %s" % [player_name, tr("DEMO_READY") if is_player_ready else tr("DEMO_NOT_READY")])
-		if DemoOnline.session != null and str(player.get("userId", "")) == str(DemoOnline.session.user_id):
+		if GameManager.session != null and str(player.get("userId", "")) == str(GameManager.session.user_id):
 			local_ready = is_player_ready
 			if not player.get("connected", true):
-				await DemoOnline.leave_room()
-				DemoOnline.latest_state = {}
+				await GameManager.leave_room()
+				GameManager.latest_state = {}
 				_set_view("lobby")
 				status_label.text = tr("DEMO_REMOVED_FROM_ROOM")
 				await _refresh_rooms()
@@ -786,24 +786,24 @@ func _update_lobby(state: Dictionary) -> void:
 
 
 func _on_ready_pressed() -> void:
-	var current_state := DemoOnline.latest_state
-	var local_id := str(DemoOnline.session.user_id) if DemoOnline.session != null else ""
+	var current_state := GameManager.latest_state
+	var local_id := str(GameManager.session.user_id) if GameManager.session != null else ""
 	var currently_ready := false
 	for player: Dictionary in current_state.get("players", []):
 		if str(player.get("userId", "")) == local_id:
 			currently_ready = player.get("ready", false)
 			break
-	await DemoOnline.send_room_command(DemoOnline.OP_READY, {"ready": not currently_ready})
+	await GameManager.send_room_command(GameManager.OP_READY, {"ready": not currently_ready})
 
 
 func _on_kick_pressed() -> void:
 	if kick_select.selected < 0:
 		return
-	await DemoOnline.send_room_command(DemoOnline.OP_KICK, {"userId": kick_select.get_item_metadata(kick_select.selected)})
+	await GameManager.send_room_command(GameManager.OP_KICK, {"userId": kick_select.get_item_metadata(kick_select.selected)})
 
 
 func _on_cancel_room_pressed() -> void:
-	await DemoOnline.send_room_command(DemoOnline.OP_CANCEL, {})
+	await GameManager.send_room_command(GameManager.OP_CANCEL, {})
 
 
 func _winner_name(state: Dictionary) -> String:
@@ -821,8 +821,8 @@ func _winner_name(state: Dictionary) -> String:
 
 
 func _on_back_to_lobby() -> void:
-	await DemoOnline.leave_room()
-	DemoOnline.latest_state = {}
+	await GameManager.leave_room()
+	GameManager.latest_state = {}
 	_set_view("lobby")
 	await _refresh_rooms()
 
@@ -842,7 +842,7 @@ func _on_invite_received(invite: Dictionary) -> void:
 
 
 func _on_accept_invite_pressed() -> void:
-	var error_message: String = await DemoOnline.join_room(pending_invite_id)
+	var error_message: String = await GameManager.join_room(pending_invite_id)
 	if error_message.is_empty():
 		pending_invite_id = ""
 		_set_view("match")

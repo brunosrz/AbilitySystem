@@ -13,13 +13,13 @@ func _ready() -> void:
 	for button in [singleplayer_button, multiplayer_button, account_button, options_button, exit_button]:
 		button.mouse_entered.connect(_on_button_mouse_entered)
 	GlobalEvents.game_state_updated.connect(_on_game_state_updated)
-	DemoOnline.connection_changed.connect(_on_connection_changed)
+	GameManager.connection_changed.connect(_on_connection_changed)
 	_refresh_account_button()
 
 
 func _exit_tree() -> void:
 	GlobalEvents.game_state_updated.disconnect(_on_game_state_updated)
-	DemoOnline.connection_changed.disconnect(_on_connection_changed)
+	GameManager.connection_changed.disconnect(_on_connection_changed)
 
 
 func _on_singleplayer_button_pressed() -> void:
@@ -27,16 +27,16 @@ func _on_singleplayer_button_pressed() -> void:
 
 
 func _on_multiplayer_button_pressed() -> void:
-	_open_flow("lobby" if DemoOnline.session != null else "auth")
+	_open_flow("lobby" if GameManager.session != null else "auth")
 
 
 func _on_account_button_pressed() -> void:
-	_open_flow("profile" if DemoOnline.session != null else "auth")
+	_open_flow("profile" if GameManager.session != null else "auth")
 
 
 func _open_flow(view_name: String) -> void:
 	SoundSys.play_sfx_requested.emit("ui_click", "SFX")
-	DemoOnline.requested_view = view_name
+	GameManager.requested_view = view_name
 	GlobalEvents.request_game_state_change.emit(
 		{
 			"new_state": GameManager.GameState.keys()[GameManager.GameState.PLAYING],
@@ -75,7 +75,7 @@ func _on_connection_changed(_connected: bool) -> void:
 
 
 func _refresh_account_button() -> void:
-	account_button.text = tr("DEMO_PROFILE") if DemoOnline.session != null else tr("DEMO_ACCOUNT")
+	account_button.text = tr("DEMO_PROFILE") if GameManager.session != null else tr("DEMO_ACCOUNT")
 
 
 func _on_game_state_updated(state_data: Dictionary) -> void:
