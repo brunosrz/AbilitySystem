@@ -238,8 +238,35 @@ test("match counts deaths and spends one respawn on each successful revival", ()
 	state = handler.matchLoop({}, logger, {}, dispatcher, 1, state, []).state;
 	assert.equal(state.players.target.deaths, 1);
 	assert.equal(state.players.target.respawns, 2);
-	assert.equal(state.players.target.health, 100);
+	assert.equal(state.players.target.health, 60);
 	assert.equal(state.players.target.eliminated, false);
+});
+
+test("knockdown blocks actions and additional damage until recovery", () => {
+	const {matches} = createHarness();
+	const handler = matches.get("ability_system_demo_match");
+	const logger = {debug() {}, info() {}, warn() {}, error() {}};
+	const dispatcher = {broadcastMessage() {}, matchLabelUpdate() {}};
+	const presences = ["attacker", "target"].map((userId) => ({userId, sessionId: `session-${userId}`, username: userId}));
+	let state = handler.matchInit({userId: "attacker"}, logger, {}, {
+		ownerId: "attacker", roomName: "Duel", capacity: 2, arenaId: "forest_ruins", private: false,
+	}).state;
+	state = handler.matchJoin({userId: "attacker"}, logger, {}, dispatcher, 0, state, presences).state;
+	state.phase = "playing";
+	state.players.target.x = state.players.attacker.x + 40;
+	state.players.attacker.attackRequested = "strike";
+	state = handler.matchLoop({}, logger, {}, dispatcher, 1, state, []).state;
+	assert.equal(state.players.target.health, 48);
+	assert.equal(state.players.target.knockdownTicks, 7);
+	state.players.target.moveAxis = 1;
+	state.players.target.attackRequested = "strike";
+	state.players.attacker.attackRequested = "strike";
+	const targetX = state.players.target.x;
+	state = handler.matchLoop({}, logger, {}, dispatcher, 2, state, []).state;
+	assert.equal(state.players.target.x, targetX);
+	assert.equal(state.players.target.health, 48);
+	assert.equal(state.players.attacker.health, 60);
+	assert.equal(state.players.target.attackRequested, "");
 });
 
 test("host can remove a player and cancel a lobby, while leaving transfers ownership", () => {

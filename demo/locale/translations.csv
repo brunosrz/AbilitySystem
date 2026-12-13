@@ -313,6 +313,9 @@ DEMO_FRIEND,friend,amigo
 DEMO_ROOM,room,sala
 DEMO_INVITE_ACCEPTED,You joined the invited room.,Você entrou na sala convidada.
 DEMO_MATCH_COUNTDOWN,MATCH STARTS IN %d,PARTIDA EM %d
+DEMO_CONTROLS_COMMON,Move: %s / %s   •   Jump: %s   •   Attack: %s,Mover: %s / %s   •   Pular: %s   •   Atacar: %s
+DEMO_CONTROLS_LOCAL,Crouch: %s   •   Bow: %s   •   Katana: %s   •   Equip: 1–7,Agachar: %s   •   Arco: %s   •   Katana: %s   •   Equipar: 1–7
+DEMO_CONTROLS_ONLINE,Bow: %s,Arco: %s
 DEMO_FIGHTER_HUD,%s  ♥ %d  ⚡ %d  ×%d,%s  ♥ %d  ⚡ %d  ×%d
 DEMO_ARENA_FOREST_RUINS,Forest Ruins,Ruínas da Mata
 DEMO_ARENA_LANTERN_HARBOR,Lantern Harbor,Porto das Lanternas
@@ -358,3 +361,5 @@ DEMO_PROFILE,Profile,Perfil
 DEMO_PROFILE_TITLE,Player profile,Perfil do jogador
 DEMO_GO_TO_MULTIPLAYER,Open multiplayer,Lobby multiplayer
 DEMO_ACCOUNT_RECORD,Matches: %d  •  Wins: %d  •  Losses: %d  •  Draws: %d,Partidas: %d  •  Vitórias: %d  •  Derrotas: %d  •  Empates: %d
+
+DEMO_ABILITY_USED,%s used %s,%s usou %s

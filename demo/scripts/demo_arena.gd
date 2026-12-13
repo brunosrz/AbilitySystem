@@ -63,6 +63,7 @@ var local_countdown := 3.0
 var local_match_started := false
 var next_drop_at := 7.0
 var match_finished := false
+var controls_hint_shown := false
 
 
 func _ready() -> void:
@@ -551,6 +552,7 @@ func _physics_process_singleplayer(delta: float) -> void:
 		if local_countdown <= 0.0:
 			local_match_started = true
 			message_label.text = tr("DEMO_LOCAL_DROP_HINT")
+			_show_controls_hint()
 		return
 	local_elapsed += delta
 	if local_elapsed >= 600.0:
@@ -809,6 +811,8 @@ func _physics_process_online(delta: float) -> void:
 
 
 func _on_network_state(state: Dictionary) -> void:
+	if state.get("phase") == "playing":
+		_show_controls_hint()
 	var players: Array = state.get("players", [])
 	var local_user_id := str(DemoOnline.session.user_id) if DemoOnline.session != null else ""
 	if state.get("phase") == "finished":
@@ -900,6 +904,48 @@ func _on_network_notice(notice: Dictionary) -> void:
 				var attack_animation := "bow_draw_shoot" if notice.get("attack") == "arrow" else ATTACK_ANIMATION
 				_play_animation(fighter_index, attack_animation)
 				break
+
+
+func _action_key(action: StringName) -> String:
+	for event: InputEvent in InputMap.action_get_events(action):
+		if event is InputEventKey:
+			return event.as_text_physical_keycode()
+	return str(action)
+
+
+func _show_controls_hint() -> void:
+	if controls_hint_shown:
+		return
+	controls_hint_shown = true
+	var panel := PanelContainer.new()
+	panel.name = "ControlsHint"
+	panel.position = Vector2(360, 72)
+	panel.custom_minimum_size = Vector2(560, 0)
+	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0.08, 0.08, 0.09, 0.92)
+	style.set_corner_radius_all(8)
+	style.content_margin_left = 14
+	style.content_margin_right = 14
+	style.content_margin_top = 10
+	style.content_margin_bottom = 10
+	panel.add_theme_stylebox_override("panel", style)
+	var label := Label.new()
+	label.name = "Label"
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	label.add_theme_font_size_override("font_size", 16)
+	label.text = tr("DEMO_CONTROLS_COMMON") % [_action_key(&"move_left"), _action_key(&"move_right"), _action_key(&"jump"), _action_key(&"attack")]
+	if local_mode:
+		label.text += "\n" + tr("DEMO_CONTROLS_LOCAL") % [_action_key(&"move_down"), _action_key(&"attack_arrow"), _action_key(&"attack_katana")]
+	else:
+		label.text += "\n" + tr("DEMO_CONTROLS_ONLINE") % _action_key(&"attack_arrow")
+	panel.add_child(label)
+	get_node("DemoHUD").add_child(panel)
+	var tween := create_tween()
+	tween.tween_interval(7.0)
+	tween.tween_property(panel, "modulate:a", 0.0, 0.5)
+	tween.tween_callback(panel.queue_free)
 
 
 func _unhandled_key_input(event: InputEvent) -> void:

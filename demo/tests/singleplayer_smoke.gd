@@ -13,6 +13,9 @@ func _run() -> void:
 	await get_tree().process_frame
 	var world := get_node("../GameViewportContainer/GameViewport/World")
 	await get_tree().create_timer(4.5).timeout
+	var hint := world.get_node_or_null("DemoHUD/ControlsHint")
+	assert(hint != null, "Controls hint did not appear when the match started")
+	assert(not hint.get_node("Label").text.contains("DEMO_CONTROLS"), "Controls hint translation was not loaded")
 	var bot: CharacterBody2D = world.get_node("Fighters/Fighter2")
 	var bt_player: BTPlayer = bot.get_node("LimboAIBot")
 	assert(bt_player.get_bt_instance() != null, "LimboAI did not instantiate its behavior tree")
@@ -26,5 +29,7 @@ func _run() -> void:
 		assert(arena.get_node("Floor/CollisionShape2D").shape != null, "%s has no floor collision" % arena_name)
 		assert(arena.get_node("Platform1/CollisionShape2D").shape != null, "%s has no platform collision" % arena_name)
 		arena.free()
-	print("Singleplayer smoke passed: scene, Ability System, LimboAI and five collision-backed arenas")
+	await get_tree().create_timer(7.0).timeout
+	assert(world.get_node_or_null("DemoHUD/ControlsHint") == null, "Controls hint did not disappear")
+	print("Singleplayer smoke passed: controls hint, scene, Ability System, LimboAI and five collision-backed arenas")
 	get_tree().quit(0)
