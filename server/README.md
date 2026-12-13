@@ -50,8 +50,8 @@ GDExtension; a successful import is not a substitute for a live multi-client
 match test.
 
 The server image combines the official Nakama Server image with the compiled runtime bundle.
-PostgreSQL stores Nakama's database data in a Docker volume.
-Local development uses Docker Compose and binds the HTTP and console ports to loopback.
+PostgreSQL stores Nakama's database data in a container volume.
+Local development uses Compose and binds the HTTP and console ports to loopback.
 The AWS example runs Nakama, PostgreSQL, and Caddy on one EC2 instance.
 Caddy terminates HTTPS and proxies REST and WebSocket traffic to Nakama.
 GitHub Actions can deploy an immutable image through ECR and Systems Manager.
@@ -84,7 +84,7 @@ The AWS deployment is opt-in and requires infrastructure and GitHub Environment 
 | -------------------------------- | ------------------ | ---------------------------------------------- |
 | Nakama Server                    | `3.42.0`           | Runtime host and REST/WebSocket service.       |
 | Nakama Common TypeScript runtime | `1.49.0`           | Types used when compiling `src/main.ts`.       |
-| TypeScript                       | `5.9.3`            | Runtime bundle compiler.                       |
+| TypeScript                       | `6.0.3`            | Runtime bundle compiler.                       |
 | Node.js                          | `22`               | Local and CI build environment.                |
 | PostgreSQL                       | `16.16-alpine3.25` | Nakama database container.                     |
 | Caddy                            | `2.11.9-alpine`    | HTTPS reverse proxy in the AWS example.        |
@@ -100,7 +100,7 @@ The C++ plugin dependencies are also submodules at the repository root.
 
 Install Node.js 22 or a compatible newer Node.js release.
 Install npm with Node.js; the lockfile is written for npm.
-Install Docker Engine and the Docker Compose plugin.
+Install Podman with `podman-compose`, or Docker Engine with the Compose plugin.
 Use Git with submodule support from the repository root.
 Network access is needed to download npm dependencies and container images.
 
@@ -117,6 +117,10 @@ Enter this directory and install the locked dependencies:
 cd server
 npm ci
 ```
+
+The Nakama TypeScript declarations are vendored under `nakama-runtime/`
+from the pinned upstream `nakama-common` commit. This avoids requiring npm to
+fetch Git repositories during installation.
 
 The TypeScript runtime outputs `build/index.js` when it is compiled.
 The build output is generated and should not be committed.
@@ -145,17 +149,19 @@ Build the TypeScript bundle and run the unit tests:
 npm test
 ```
 
-Start PostgreSQL and Nakama from this directory:
+Start PostgreSQL and Nakama locally from this directory. This uses `docker-compose.yml`; the AWS-specific file under `deploy/` reads production settings from AWS Systems Manager and is not a local development Compose file.
 
 ```sh
-docker compose up --build -d
+podman-compose up --build -d
 ```
+
+If you use Docker instead of Podman, run `docker compose up --build -d`.
 
 Check the health endpoint and container state:
 
 ```sh
 curl --fail http://127.0.0.1:7350/healthcheck
-docker compose ps
+podman-compose ps
 ```
 
 The console is bound to `127.0.0.1:7351` by default.
@@ -165,20 +171,20 @@ The local database data is stored in the named `postgres_data` volume.
 To view runtime or database logs, run:
 
 ```sh
-docker compose logs --tail=100 nakama
-docker compose logs --tail=100 postgres
+podman-compose logs --tail=100 nakama
+podman-compose logs --tail=100 postgres
 ```
 
-Stop the containers while preserving the local database with:
+Stop the containers while preserving the local database with Podman:
 
 ```sh
-docker compose down
+podman-compose down
 ```
 
 Delete the local database volume only when you intend to erase local data:
 
 ```sh
-docker compose down -v
+podman-compose down -v
 ```
 
 The integration test starts a disposable stack in GitHub Actions.

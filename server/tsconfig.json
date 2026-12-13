@@ -2,8 +2,11 @@
   "files": ["./src/main.ts"],
   "compilerOptions": {
     "target": "es5",
+    "rootDir": "./src",
     "typeRoots": ["./node_modules"],
+    "types": ["nakama-runtime"],
     "outFile": "./build/index.js",
+    "ignoreDeprecations": "6.0",
     "strict": true,
     "noImplicitReturns": true,
     "noUnusedLocals": true,

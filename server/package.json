@@ -10,7 +10,7 @@
     "test:integration": "node --test test/integration.test.cjs"
   },
   "devDependencies": {
-    "nakama-runtime": "git+https://github.com/heroiclabs/nakama-common.git#v1.49.0",
-    "typescript": "5.9.3"
+    "nakama-runtime": "file:nakama-runtime",
+    "typescript": "6.0.3"
   }
 }
