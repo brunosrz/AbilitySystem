@@ -8,6 +8,7 @@ const FIGHTERS := [
 	{"name": "Player 4", "color": Color("ffc947"), "start": Vector2(940, 450), "bounds": Vector2(48, 1232), "floor": 485},
 ]
 const GRAVITY := 1100.0
+const MAX_HEALTH := 60.0
 const WALK_SPEED := 190.0
 const JUMP_SPEED := -870.0
 const ATTACK_ANIMATION := "punch_jab"
@@ -184,8 +185,8 @@ func _build_fighters() -> void:
 		var health: Variant = ClassDB.instantiate("ASAttribute")
 		health.attribute_name = "Health"
 		health.min_value = 0.0
-		health.max_value = 100.0
-		health.base_value = 100.0
+		health.max_value = MAX_HEALTH
+		health.base_value = MAX_HEALTH
 		attribute_set.add_attribute_definition(health)
 		var stamina: Variant = ClassDB.instantiate("ASAttribute")
 		stamina.attribute_name = "Stamina"
@@ -278,7 +279,8 @@ func _build_fighters() -> void:
 				"item_abilities": {},
 				"item_effects": {},
 				"equipped_item": null,
-				"health": 100.0,
+				"health": MAX_HEALTH,
+				"knockdown_until": 0,
 				"deaths": 0,
 				"respawns": 3,
 				"eliminated": false,
@@ -454,7 +456,7 @@ func _build_hud() -> void:
 		player_hud_labels.append(player_label)
 		var health_bar := ProgressBar.new()
 		health_bar.min_value = 0.0
-		health_bar.max_value = 100.0
+		health_bar.max_value = MAX_HEALTH
 		health_bar.show_percentage = false
 		health_bar.custom_minimum_size.y = 12
 		var health_fill := StyleBoxFlat.new()
@@ -566,6 +568,12 @@ func _physics_process_singleplayer(delta: float) -> void:
 			_register_local_death(fighter)
 			continue
 		var body: CharacterBody2D = fighter.body
+		if Time.get_ticks_msec() < int(fighter.knockdown_until):
+			body.velocity.x = move_toward(body.velocity.x, 0.0, 500.0 * delta)
+			if not body.is_on_floor():
+				body.velocity.y += GRAVITY * delta
+			body.move_and_slide()
+			continue
 		var axis := 0.0
 		var jump := false
 		var crouching := false
@@ -980,6 +988,8 @@ func _activate_fighter_attack(fighter_index: int, attack_kind: String) -> void:
 	if fighter_index < 0 or fighter_index >= fighters.size():
 		return
 	var fighter: Dictionary = fighters[fighter_index]
+	if fighter.eliminated or Time.get_ticks_msec() < int(fighter.knockdown_until):
+		return
 	var resource: Variant = fighter.strike if attack_kind == "strike" else fighter.arrow if attack_kind == "arrow" else fighter.katana if attack_kind == "katana" else fighter.item_abilities.get(attack_kind)
 	if resource == null:
 		return
@@ -1034,6 +1044,8 @@ func can_receive_delivery(attacker_index: int, target_body: Node2D) -> bool:
 	var target: Dictionary = fighters[target_index]
 	if target.eliminated or (DemoOnline.local_capacity == 4 and target.team == fighters[attacker_index].team):
 		return false
+	if Time.get_ticks_msec() < int(target.knockdown_until):
+		return false
 	return Time.get_ticks_msec() >= int(target_body.get_meta("demo_invulnerable_until", 0))
 
 
@@ -1045,6 +1057,15 @@ func _on_delivery_hit(target_body: Node2D, _attacker_index: int) -> void:
 	target.health = maxf(0.0, float(target.attributes.get_attribute_value("Health")))
 	if target.health <= 0.0:
 		_register_local_death(target)
+	else:
+		var attacker: Dictionary = fighters[_attacker_index]
+		var attack_kind: String = attacker.active_attack
+		var duration := 0.75 if attack_kind == "arrow" else 0.9 if attack_kind == "katana" else 0.65
+		target.knockdown_until = Time.get_ticks_msec() + int(duration * 1000.0)
+		target.is_attacking = false
+		target.active_attack = ""
+		target.body.velocity.x = -180.0 if attacker.sprite.flip_h else 180.0
+		_play_animation(target_index, "hurt")
 	message_label.text = tr("DEMO_HIT_CONFIRMED") % target.name_label.text
 
 
@@ -1087,8 +1108,9 @@ func _register_local_death(fighter: Dictionary) -> void:
 	fighter.component.remove_effect_by_tag(&"Effect.Damage.Bleeding")
 	if fighter.respawns > 0:
 		fighter.respawns -= 1
-		fighter.health = 100.0
-		fighter.attributes.set_attribute_base_value("Health", 100.0)
+		fighter.health = MAX_HEALTH
+		fighter.attributes.set_attribute_base_value("Health", MAX_HEALTH)
+		fighter.knockdown_until = 0
 		var side_x := 300.0 if fighter.team == 0 else 980.0
 		fighter.body.position = Vector2(side_x, 450.0)
 		fighter.body.velocity = Vector2.ZERO
