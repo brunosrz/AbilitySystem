@@ -112,7 +112,6 @@ CMakeUserPresets.json
 node_modules/
 *.so
 build/
-/server/build/
 .env
 *.translation
 /server/vendor

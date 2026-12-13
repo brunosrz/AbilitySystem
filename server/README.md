@@ -74,6 +74,8 @@ The AWS deployment is opt-in and requires infrastructure and GitHub Environment 
 - `deploy/ec2.yaml` provisions the EC2 host and its instance profile.
 - `deploy/github-oidc.yaml` provisions ECR and a GitHub Actions role.
 - `deploy/deploy-instance.sh` updates containers on the EC2 host.
+- `deploy/bootstrap-instance.sh` bootstraps the EC2 host for both CI and manual deploys.
+- `deploy/deploy-aws.sh` builds with Podman, pushes to ECR, and starts an SSM deployment from a local terminal.
 - `deploy/.env.example` lists GitHub Environment configuration values.
 - The repository workflow `https://github.com/brunosrz/AbilitySystem/blob/master/.github/workflows/nakama-server.yml` validates and deploys the server.
 - The repository workflow `https://github.com/brunosrz/AbilitySystem/blob/master/.github/workflows/arena-fighter-release.yml` builds release archives.
@@ -391,6 +393,27 @@ It does not write the database password to command output.
 A rollback requires running a reviewed commit or image tag deliberately.
 Do not edit server Compose files only on the EC2 host.
 Keep infrastructure changes in this repository so that they can be reviewed.
+
+### Manual AWS deployment with Podman
+
+The manual path builds and pushes the same immutable runtime image, then uses
+SSM to run the same EC2 bootstrap and deployment scripts used by GitHub Actions.
+It requires Podman, AWS CLI, `jq`, npm, and credentials with access to the
+configured ECR repository and EC2 SSM command. The commit must already be pushed
+to GitHub because the EC2 host downloads the deployment scripts from that SHA.
+
+```bash
+cd /path/to/AbilitySystem
+AWS_PROFILE=ability-system AWS_REGION=us-east-2 \
+  server/deploy/deploy-aws.sh
+```
+
+Optional flags can override the region, ECR repository, or instance ID; the
+matching environment variables are documented by `server/deploy/deploy-aws.sh
+--help`. The script checks that the active AWS project is account
+`278451796741`, builds with `podman`, pushes to ECR, starts the SSM command, and
+waits for its final status. It fails visibly on an AWS, image-build, or remote
+deployment error.
 
 ## GitHub Release assets
 
