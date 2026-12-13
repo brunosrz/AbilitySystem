@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-image_uri="${1:?usage: deploy-instance.sh IMAGE_URI GIT_SHA}"
-git_sha="${2:?usage: deploy-instance.sh IMAGE_URI GIT_SHA}"
+image_uri="${1:?usage: deploy-instance.sh IMAGE_URI DEPLOYMENT_ASSETS_DIR}"
+assets_dir="${2:?usage: deploy-instance.sh IMAGE_URI DEPLOYMENT_ASSETS_DIR}"
 app_dir="/opt/ability-system-nakama"
 parameter_prefix="/ability-system/nakama"
 aws_region="${AWS_REGION:?AWS_REGION is required}"
@@ -21,16 +21,8 @@ printf 'NAKAMA_DOMAIN=%s\n' "$domain" >> "$app_dir/.env"
 printf 'NAKAMA_IMAGE=%s\n' "$image_uri" >> "$app_dir/.env"
 chmod 600 "$app_dir/.env"
 
-config_tmp_dir="$(mktemp -d)"
-trap 'rm -rf -- "$config_tmp_dir"' EXIT
-curl --fail --silent --show-error --location \
-  "https://raw.githubusercontent.com/brunosrz/AbilitySystem/${git_sha}/server/deploy/docker-compose.aws.yml" \
-  --output "$config_tmp_dir/compose.yml"
-curl --fail --silent --show-error --location \
-  "https://raw.githubusercontent.com/brunosrz/AbilitySystem/${git_sha}/server/deploy/Caddyfile" \
-  --output "$config_tmp_dir/Caddyfile"
-test -s "$config_tmp_dir/compose.yml" || { echo "Downloaded Compose file is empty" >&2; exit 1; }
-test -s "$config_tmp_dir/Caddyfile" || { echo "Downloaded Caddyfile is empty" >&2; exit 1; }
+test -s "$assets_dir/docker-compose.aws.yml" || { echo "Deployment Compose file is missing or empty" >&2; exit 1; }
+test -s "$assets_dir/Caddyfile" || { echo "Deployment Caddyfile is missing or empty" >&2; exit 1; }
 
 install_config_file() {
   local source="$1"
@@ -46,8 +38,8 @@ install_config_file() {
   fi
 }
 
-install_config_file "$config_tmp_dir/compose.yml" "$app_dir/compose.yml"
-install_config_file "$config_tmp_dir/Caddyfile" "$app_dir/Caddyfile"
+install_config_file "$assets_dir/docker-compose.aws.yml" "$app_dir/compose.yml"
+install_config_file "$assets_dir/Caddyfile" "$app_dir/Caddyfile"
 cd "$app_dir"
 docker compose --env-file .env -f compose.yml pull
 docker compose --env-file .env -f compose.yml up -d --remove-orphans

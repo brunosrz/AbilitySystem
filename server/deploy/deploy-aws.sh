@@ -37,16 +37,9 @@ while (($#)); do
   esac
 done
 
-for command in aws curl jq npm podman; do
+for command in aws base64 curl jq npm podman tar; do
   command -v "$command" >/dev/null || { echo "Required command not found: $command" >&2; exit 127; }
 done
-
-curl --fail --silent --show-error --location \
-  "https://raw.githubusercontent.com/brunosrz/AbilitySystem/$(git rev-parse HEAD)/server/deploy/deploy-instance.sh" \
-  --output /dev/null || {
-    echo "Push this commit to GitHub before deploying; the EC2 host downloads its deployment scripts from that commit." >&2
-    exit 1
-  }
 
 aws_args=(--region "$region")
 if [[ -n "${AWS_PROFILE:-}" ]]; then
@@ -70,7 +63,8 @@ aws ecr get-login-password "${aws_args[@]}" \
 podman build --platform linux/amd64 --file server/Dockerfile --tag "$image_uri" server
 podman push "$image_uri"
 
-remote_script="$(printf 'export AWS_REGION=%q\nexport IMAGE_URI=%q\nexport GIT_SHA=%q\n' "$region" "$image_uri" "$git_sha")$(cat "$script_dir/bootstrap-instance.sh")"
+deployment_bundle="$(tar --create --gzip --directory "$script_dir" deploy-instance.sh docker-compose.aws.yml Caddyfile | base64 --wrap=0)"
+remote_script="$(printf 'export AWS_REGION=%q\nexport IMAGE_URI=%q\nexport GIT_SHA=%q\nexport DEPLOY_BUNDLE_BASE64=%q\n' "$region" "$image_uri" "$git_sha" "$deployment_bundle")$(cat "$script_dir/bootstrap-instance.sh")"
 parameters="$(jq -cn --arg script "$remote_script" '{commands: [$script]}')"
 command_id="$(aws ssm send-command \
   "${aws_args[@]}" \
