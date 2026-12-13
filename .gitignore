@@ -109,3 +109,6 @@ CMakeUserPresets.json
 /demo/vendor/nakama-godot
 node_modules/
 *.so
+*.translation
+.env
+build/
