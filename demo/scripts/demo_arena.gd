@@ -22,7 +22,7 @@ const ARENA_PLATFORM_DATA := {
 }
 const PLAYER_SCENE := preload("res://scenes/actors/player_fighter.tscn")
 const PICKUP_SCENE := preload("res://scenes/actors/weapon_pickup.tscn")
-const ATTACK_DELIVERY_SCRIPT := preload("res://scripts/gameplay/attack_delivery.gd")
+const ATTACK_PROJECTILE_SCENE := preload("res://scenes/actors/attack_projectile.tscn")
 const FIST_ITEM := preload("res://resources/items/fist.tres")
 const DROP_ITEMS := [
 	preload("res://resources/items/sword.tres"),
@@ -1101,11 +1101,13 @@ func _activate_fighter_attack(fighter_index: int, attack_kind: String) -> void:
 	if fighter_index < 0 or fighter_index >= fighters.size():
 		return
 	var fighter: Dictionary = fighters[fighter_index]
-	if fighter.eliminated or Time.get_ticks_msec() < int(fighter.knockdown_until):
+	if fighter.eliminated or fighter.is_attacking or Time.get_ticks_msec() < int(fighter.knockdown_until):
 		return
 	var resource: Variant = fighter.strike if attack_kind == "strike" else fighter.arrow if attack_kind == "arrow" else fighter.katana if attack_kind == "katana" else fighter.item_abilities.get(attack_kind)
 	if resource == null:
 		return
+	for active_hitbox: Area2D in fighter.hitboxes.values():
+		active_hitbox.deactivate()
 	fighter.attack_direction = _aim_direction(fighter_index)
 	fighter.sprite.flip_h = fighter.attack_direction.x < 0.0
 	fighter.pending_attack = attack_kind
@@ -1138,17 +1140,9 @@ func _attack_package(item: DemoItemDefinition) -> ASPackage:
 func _create_melee_deliveries(fighter_index: int) -> void:
 	var fighter: Dictionary = fighters[fighter_index]
 	var items: Array = [FIST_ITEM]
-	for item in DROP_ITEMS:
-		if item.id not in [&"bow", &"pistol"]:
-			items.append(item)
+	items.append_array(DROP_ITEMS)
 	for item: DemoItemDefinition in items:
-		var hitbox: Area2D
-		if item.id == &"fist":
-			hitbox = fighter.body.get_node("Hitbox")
-		else:
-			hitbox = ATTACK_DELIVERY_SCRIPT.new()
-			hitbox.name = "Delivery_" + str(item.id)
-			fighter.body.add_child(hitbox)
+		var hitbox: Area2D = fighter.body.get_node("Hitboxes/" + str(item.id).capitalize())
 		hitbox.configure(fighter_index, fighter.component, _attack_package(item), item.attack_range, false, Vector2.RIGHT, self)
 		hitbox.hit.connect(_on_delivery_hit)
 		fighter.hitboxes[str(item.id)] = hitbox
@@ -1203,7 +1197,7 @@ func _on_attack_frame_changed(fighter_index: int) -> void:
 	fighter.attack_delivered = true
 	var facing := -1.0 if sprite.flip_h else 1.0
 	if attack_kind in ["arrow", "pistol"]:
-		var projectile: Area2D = ATTACK_DELIVERY_SCRIPT.new()
+		var projectile: Area2D = ATTACK_PROJECTILE_SCENE.instantiate()
 		add_child(projectile)
 		var direction: Vector2 = fighter.get("attack_direction", Vector2.RIGHT)
 		projectile.global_position = fighter.body.global_position + Vector2(0, -15) + direction * 25.0

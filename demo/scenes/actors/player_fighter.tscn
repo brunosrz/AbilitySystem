@@ -8,8 +8,27 @@
 radius = 12.0
 height = 64.0
 
-[sub_resource type="RectangleShape2D" id="HitboxShape"]
-size = Vector2(90, 84)
+
+[sub_resource type="RectangleShape2D" id="HitboxFistShape"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="HitboxSwordShape"]
+size = Vector2(46, 40)
+
+[sub_resource type="RectangleShape2D" id="HitboxKatanaShape"]
+size = Vector2(52, 38)
+
+[sub_resource type="RectangleShape2D" id="HitboxPickaxeShape"]
+size = Vector2(40, 42)
+
+[sub_resource type="RectangleShape2D" id="HitboxAxeShape"]
+size = Vector2(42, 42)
+
+[sub_resource type="RectangleShape2D" id="HitboxBowShape"]
+size = Vector2(20, 20)
+
+[sub_resource type="RectangleShape2D" id="HitboxPistolShape"]
+size = Vector2(20, 20)
 
 [sub_resource type="CapsuleShape2D" id="HurtboxShape"]
 radius = 12.0
@@ -48,18 +67,98 @@ horizontal_alignment = 1
 [node name="WeaponSocket" type="Marker2D" parent="." unique_id=1850565102]
 position = Vector2(14, -24)
 
-[node name="Hitbox" type="Area2D" parent="."]
+[node name="Hitboxes" type="Node2D" parent="."]
+
+[node name="Fist" type="Area2D" parent="Hitboxes"]
 collision_layer = 0
 collision_mask = 4
 monitoring = false
 monitorable = false
 script = ExtResource("2_hitbox")
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Hitbox"]
-position = Vector2(45, -21)
-shape = SubResource("HitboxShape")
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hitboxes/Fist"]
+position = Vector2(25, -28)
+shape = SubResource("HitboxFistShape")
 
-[node name="Delivery" type="ASDelivery" parent="Hitbox"]
+[node name="Delivery" type="ASDelivery" parent="Hitboxes/Fist"]
+
+[node name="Sword" type="Area2D" parent="Hitboxes"]
+collision_layer = 0
+collision_mask = 4
+monitoring = false
+monitorable = false
+script = ExtResource("2_hitbox")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hitboxes/Sword"]
+position = Vector2(35, -34)
+shape = SubResource("HitboxSwordShape")
+
+[node name="Delivery" type="ASDelivery" parent="Hitboxes/Sword"]
+
+[node name="Katana" type="Area2D" parent="Hitboxes"]
+collision_layer = 0
+collision_mask = 4
+monitoring = false
+monitorable = false
+script = ExtResource("2_hitbox")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hitboxes/Katana"]
+position = Vector2(38, -32)
+shape = SubResource("HitboxKatanaShape")
+
+[node name="Delivery" type="ASDelivery" parent="Hitboxes/Katana"]
+
+[node name="Pickaxe" type="Area2D" parent="Hitboxes"]
+collision_layer = 0
+collision_mask = 4
+monitoring = false
+monitorable = false
+script = ExtResource("2_hitbox")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hitboxes/Pickaxe"]
+position = Vector2(32, -35)
+shape = SubResource("HitboxPickaxeShape")
+
+[node name="Delivery" type="ASDelivery" parent="Hitboxes/Pickaxe"]
+
+[node name="Axe" type="Area2D" parent="Hitboxes"]
+collision_layer = 0
+collision_mask = 4
+monitoring = false
+monitorable = false
+script = ExtResource("2_hitbox")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hitboxes/Axe"]
+position = Vector2(33, -35)
+shape = SubResource("HitboxAxeShape")
+
+[node name="Delivery" type="ASDelivery" parent="Hitboxes/Axe"]
+
+[node name="Bow" type="Area2D" parent="Hitboxes"]
+collision_layer = 0
+collision_mask = 4
+monitoring = false
+monitorable = false
+script = ExtResource("2_hitbox")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hitboxes/Bow"]
+position = Vector2(23, -28)
+shape = SubResource("HitboxBowShape")
+
+[node name="Delivery" type="ASDelivery" parent="Hitboxes/Bow"]
+
+[node name="Pistol" type="Area2D" parent="Hitboxes"]
+collision_layer = 0
+collision_mask = 4
+monitoring = false
+monitorable = false
+script = ExtResource("2_hitbox")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hitboxes/Pistol"]
+position = Vector2(23, -28)
+shape = SubResource("HitboxPistolShape")
+
+[node name="Delivery" type="ASDelivery" parent="Hitboxes/Pistol"]
 
 [node name="Hurtbox" type="Area2D" parent="." groups=["fighter_hurtbox"]]
 collision_layer = 4

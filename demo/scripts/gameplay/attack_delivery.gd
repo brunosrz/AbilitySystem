@@ -24,11 +24,12 @@ func configure(owner_index: int, owner_component: ASComponent, payload: ASPackag
 		collision = CollisionShape2D.new()
 		collision.name = "CollisionShape2D"
 		add_child(collision)
-	var shape := RectangleShape2D.new()
-	shape.size = Vector2(18.0 if projectile else reach, 28.0 if projectile else 84.0)
-	collision.shape = shape
-	if not projectile:
-		collision.position = Vector2(reach * 0.5, -21.0)
+	if collision.shape == null:
+		var shape := RectangleShape2D.new()
+		shape.size = Vector2(18.0, 12.0) if projectile else Vector2(reach, 24.0)
+		collision.shape = shape
+		if not projectile:
+			collision.position = Vector2(reach * 0.5, -28.0)
 	delivery = get_node_or_null("Delivery") as ASDelivery
 	if delivery == null:
 		delivery = ASDelivery.new()
@@ -48,10 +49,18 @@ func trigger(duration: float = 0.15) -> void:
 	monitoring = true
 
 
+func deactivate() -> void:
+	if delivery != null:
+		delivery.deactivate()
+	monitoring = false
+
+
 func _physics_process(delta: float) -> void:
 	if delivery == null or not delivery.is_delivery_valid():
 		if speed > 0.0:
 			queue_free()
+		elif monitoring:
+			monitoring = false
 		return
 	if speed > 0.0:
 		position += direction * speed * delta

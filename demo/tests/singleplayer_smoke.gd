@@ -39,18 +39,27 @@ func _run() -> void:
 	bt_player.active = false
 	var attacker: Dictionary = world.fighters[0]
 	var target: Dictionary = world.fighters[1]
-	assert(attacker.body.has_node("Hitbox/Delivery") and target.body.has_node("Hurtbox/CollisionShape2D"), "Character lacks hitbox or hurtbox")
+	assert(attacker.body.has_node("Hitboxes/Fist/Delivery") and target.body.has_node("Hurtbox/CollisionShape2D"), "Character lacks hitbox or hurtbox")
+	for weapon in ["Fist", "Sword", "Katana", "Pickaxe", "Axe", "Bow", "Pistol"]:
+		assert(attacker.body.has_node("Hitboxes/%s/Delivery" % weapon), "%s hitbox or delivery missing" % weapon)
+	var fist_shape: RectangleShape2D = attacker.body.get_node("Hitboxes/Fist/CollisionShape2D").shape
+	assert(fist_shape.size == Vector2(24, 24), "Runtime must preserve the editor hitbox")
 	attacker.body.position = Vector2(400, 510)
-	target.body.position = Vector2(460, 510)
+	target.body.position = Vector2(490, 510)
 	target.knockdown_until = 0
 	target.attributes.set_attribute_base_value("Health", 60.0)
+	await get_tree().physics_frame
+	attacker.hitboxes["fist"].trigger(0.15)
+	await get_tree().create_timer(0.2).timeout
+	assert(is_equal_approx(target.attributes.get_attribute_value("Health"), 60.0), "Fist hit beyond its visible range")
+	target.body.position = Vector2(435, 510)
 	await get_tree().physics_frame
 	attacker.hitboxes["fist"].trigger(0.25)
 	await get_tree().create_timer(0.2).timeout
 	assert(is_equal_approx(target.attributes.get_attribute_value("Health"), 48.0), "Melee delivery did not hit the hurtbox exactly once")
 	target.knockdown_until = 0
 	target.attributes.set_attribute_base_value("Health", 60.0)
-	var shot := preload("res://scripts/gameplay/attack_delivery.gd").new()
+	var shot := preload("res://scenes/actors/attack_projectile.tscn").instantiate()
 	world.add_child(shot)
 	shot.global_position = attacker.body.global_position + Vector2(0, -21)
 	shot.configure(0, attacker.component, world._attack_package(preload("res://resources/items/arrow.tres")), 420.0, true, Vector2.RIGHT, world)
@@ -77,7 +86,7 @@ func _run() -> void:
 	var inaccurate: Vector2 = world._bot_aim_direction(Vector2.ZERO, Vector2(100, 0), 0.0, 1.0)
 	assert(exact.is_equal_approx(Vector2.RIGHT), "A 50 percent roll must aim exactly")
 	assert(inaccurate.y > 0.0 and inaccurate.angle() <= TAU * 0.01001, "Bot error must be bounded")
-	var projectile := preload("res://scripts/gameplay/attack_delivery.gd").new()
+	var projectile := preload("res://scenes/actors/attack_projectile.tscn").instantiate()
 	world.add_child(projectile)
 	projectile.position = Vector2(100, 100)
 	var diagonal := Vector2(1, -1).normalized()
