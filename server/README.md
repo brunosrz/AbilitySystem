@@ -232,7 +232,7 @@ The smoke import catches project and script errors with the Linux GDExtension.
 Unit tests cover authoritative server rules, but CI does not yet run multiple
 Godot clients through a full online match.
 
-The deploy job runs after a push to `main` or `master`.
+The deploy job runs after a push that changes files under `server/`, on any branch.
 It can also be started manually from GitHub Actions on `main` or `master` only.
 Pull request jobs do not receive AWS deployment credentials.
 The job uses GitHub's OIDC token to assume a short-lived AWS role.
@@ -359,7 +359,10 @@ Do not add static `AWS_ACCESS_KEY_ID` or `AWS_SECRET_ACCESS_KEY` secrets.
 
 The workflow validates all four values before requesting an OIDC role session.
 An empty or incorrect value causes the deployment job to stop before deployment.
-The environment and IAM trust policy both restrict the production deploy path.
+The IAM trust policy restricts the production deploy path to this repository's
+`production` environment. Configure that GitHub environment to allow only the
+branches intended to deploy; the workflow itself deploys server changes pushed
+to any branch.
 Keep the production role permissions limited to the one ECR repository and EC2 instance.
 
 ## Deployment lifecycle

@@ -66,6 +66,13 @@ import/blender/enabled=false
 
 theme/custom="res://resources/theme.tres"
 
+[nakama]
+
+host="gameserver.brunosrz.com"
+port=443
+scheme="https"
+server_key="defaultkey"
+
 [input]
 
 aim_left={

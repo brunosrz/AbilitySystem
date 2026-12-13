@@ -8,9 +8,6 @@ on:
       - "deps.env"
       - ".github/workflows/nakama-server.yml"
   push:
-    branches:
-      - main
-      - master
     paths:
       - "server/**"
       - "demo/**"
@@ -22,6 +19,38 @@ permissions:
   contents: read
 
 jobs:
+  detect-server-changes:
+    name: 🔎 Detect Server Changes
+    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-24.04
+    outputs:
+      changed: ${{ steps.paths.outputs.changed }}
+    steps:
+      - name: Checkout commit range
+        uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Check whether server files changed
+        id: paths
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          if [[ "$GITHUB_EVENT_NAME" == "workflow_dispatch" ]]; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if [[ "$BEFORE" =~ ^0+$ ]]; then
+            changed_files="$(git diff-tree --no-commit-id --name-only -r "$GITHUB_SHA")"
+          else
+            changed_files="$(git diff --name-only "$BEFORE" "$GITHUB_SHA")"
+          fi
+          if grep -q '^server/' <<< "$changed_files"; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          fi
+
   runtime-tests:
     name: 🧪 Runtime TypeScript
     runs-on: ubuntu-24.04
@@ -152,9 +181,10 @@ jobs:
   deploy-aws:
     name: ☁️ Deploy Nakama to AWS EC2
     if: >-
-      (github.event_name == 'push' || github.event_name == 'workflow_dispatch') &&
-      (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master')
-    needs: [runtime-tests, container-build, integration-tests]
+      (github.event_name == 'push' && needs.detect-server-changes.outputs.changed == 'true') ||
+      (github.event_name == 'workflow_dispatch' &&
+      (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master'))
+    needs: [detect-server-changes, runtime-tests, container-build, integration-tests]
     runs-on: ubuntu-24.04
     environment: production
     permissions:

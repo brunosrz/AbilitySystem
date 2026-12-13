@@ -168,18 +168,18 @@ func authenticate(email: String, password: String, nickname: String, birth_date:
 		return str(session.get_exception())
 	username = str(session.username)
 	if create:
-		var profile_result: Variant = await client.rpc_async(session, PROFILE_RPC, {"birthDate": birth_date})
+		var profile_result: Variant = await _rpc_async(PROFILE_RPC, {"birthDate": birth_date})
 		if profile_result.is_exception():
 			return str(profile_result.get_exception())
 	else:
-		var profile_status: Variant = await client.rpc_async(session, PROFILE_STATUS_RPC, {})
+		var profile_status: Variant = await _rpc_async(PROFILE_STATUS_RPC, {})
 		if profile_status.is_exception():
 			return str(profile_status.get_exception())
 		var profile_payload: Variant = JSON.parse_string(profile_status.payload)
 		if not profile_payload is Dictionary or not profile_payload.get("registered", false):
 			if birth_date.strip_edges().is_empty():
 				return tr("DEMO_PROFILE_SETUP_REQUIRED")
-			var profile_result: Variant = await client.rpc_async(session, PROFILE_RPC, {"birthDate": birth_date})
+			var profile_result: Variant = await _rpc_async(PROFILE_RPC, {"birthDate": birth_date})
 			if profile_result.is_exception():
 				return str(profile_result.get_exception())
 	PersistentServer.save_snapshot("player_profile", {"username": username})
@@ -207,8 +207,12 @@ func configure_singleplayer(capacity: int, arena_id: String, player_name: String
 	latest_state = {}
 
 
+func _rpc_async(rpc_id: String, payload: Dictionary) -> Variant:
+	return await client.rpc_async(session, rpc_id, JSON.stringify(payload))
+
+
 func list_rooms(capacity: int = 0, arena_id: String = "") -> Dictionary:
-	var result: Variant = await client.rpc_async(session, ROOM_LIST_RPC, {
+	var result: Variant = await _rpc_async(ROOM_LIST_RPC, {
 		"capacity": capacity if capacity > 0 else null,
 		"arenaId": arena_id if not arena_id.is_empty() else null,
 	})
@@ -219,7 +223,7 @@ func list_rooms(capacity: int = 0, arena_id: String = "") -> Dictionary:
 
 
 func create_room(room_name: String, capacity: int, arena_id: String, private_room: bool) -> String:
-	var result: Variant = await client.rpc_async(session, ROOM_CREATE_RPC, {
+	var result: Variant = await _rpc_async(ROOM_CREATE_RPC, {
 		"name": room_name, "capacity": capacity, "arenaId": arena_id, "private": private_room,
 	})
 	if result.is_exception():
@@ -268,7 +272,7 @@ func send_input(axis: float, jump: bool, attack: String = "", aim: Vector2 = Vec
 
 
 func invite_friend(friend_id: String) -> String:
-	var result: Variant = await client.rpc_async(session, INVITE_RPC, {"matchId": match_id, "friendId": friend_id.strip_edges()})
+	var result: Variant = await _rpc_async(INVITE_RPC, {"matchId": match_id, "friendId": friend_id.strip_edges()})
 	return str(result.get_exception()) if result.is_exception() else ""
 
 
@@ -431,7 +435,7 @@ func _save_snapshot_to_cloud(slot: String) -> void:
 		},
 		"slot": slot,
 	}
-	var response: Variant = await client.rpc_async(session, SNAPSHOT_SAVE_RPC, payload)
+	var response: Variant = await _rpc_async(SNAPSHOT_SAVE_RPC, payload)
 	if response.is_exception():
 		push_warning("Nakama snapshot sync failed: %s" % response.get_exception())
 
@@ -439,7 +443,7 @@ func _save_snapshot_to_cloud(slot: String) -> void:
 func _sync_match_history_from_cloud() -> void:
 	if session == null or client == null:
 		return
-	var response: Variant = await client.rpc_async(session, SNAPSHOT_LOAD_RPC, {"slot": "match_history"})
+	var response: Variant = await _rpc_async(SNAPSHOT_LOAD_RPC, {"slot": "match_history"})
 	if response.is_exception():
 		return
 	var parsed: Variant = JSON.parse_string(response.payload)

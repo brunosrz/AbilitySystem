@@ -1452,7 +1452,7 @@ func _connect_to_nakama_async() -> void:
 		push_warning("Nakama is offline at %s://%s:%d." % [scheme, host, port])
 		message_label.text = "Start the Nakama demo server to play online."
 		return
-	var rpc_result: Variant = await client.rpc_async(session, "demo_server_status", {})
+	var rpc_result: Variant = await client.rpc_async(session, "demo_server_status", JSON.stringify({}))
 	if rpc_result.is_exception():
 		push_warning("Nakama authenticated, but demo_server_status RPC failed.")
 		return
