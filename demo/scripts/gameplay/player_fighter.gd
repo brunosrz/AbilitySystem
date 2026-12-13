@@ -1,4 +1,4 @@
-class_name DemoPlayerFighter
+class_name PlayerFighter
 extends CharacterBody2D
 
 signal ability_activated(spec: Object)
@@ -39,9 +39,9 @@ func configure_fighter(
 	animation_names: Array[String],
 	animation_abilities: Dictionary
 ) -> void:
-	set_meta("demo_player_index", fighter_index)
-	set_meta("demo_inventory", {"bow": false, "katana": false})
-	add_to_group("demo_fighters")
+	set_meta("fighter_index", fighter_index)
+	set_meta("inventory", {"bow": false, "katana": false})
+	add_to_group("fighters")
 	sprite.modulate = color
 	sprite.scale = Vector2(2.0, 2.0)
 	nameplate.text = display_name
@@ -93,7 +93,7 @@ func configure_fighter(
 func _make_ability(
 	ability_name: String,
 	tag: StringName,
-	item: DemoItemDefinition,
+	item: FighterItemDefinition,
 	event_tag: StringName,
 	cue_name: String,
 	cue_tag: StringName,
@@ -131,7 +131,7 @@ func _on_component_ability_failed(ability_name: StringName, reason: String) -> v
 	ability_failed.emit(ability_name, reason)
 
 
-func play_demo_animation(animation_name: String, animation_catalog: Array[Dictionary]) -> void:
+func play_animation(animation_name: String, animation_catalog: Array[Dictionary]) -> void:
 	if not sprite.sprite_frames.has_animation(animation_name):
 		return
 	if sprite.animation == animation_name and sprite.is_playing():
@@ -144,14 +144,14 @@ func play_demo_animation(animation_name: String, animation_catalog: Array[Dictio
 	last_animation = animation_name
 
 
-func update_demo_motion(
+func update_motion(
 	delta: float,
 	axis: float,
 	jump_requested: bool,
 	crouching: bool,
 	attacking: bool,
 	previewing: bool,
-	equipped_item: DemoItemDefinition,
+	equipped_item: FighterItemDefinition,
 	minimum_x: float,
 	maximum_x: float,
 	animation_catalog: Array[Dictionary]
@@ -161,14 +161,14 @@ func update_demo_motion(
 	if jump_requested and is_on_floor():
 		velocity.y = JUMP_SPEED
 		if not attacking:
-			play_demo_animation("jump", animation_catalog)
+			play_animation("jump", animation_catalog)
 	if not is_on_floor():
 		velocity.y += GRAVITY * delta
 	move_and_slide()
 	position.x = clampf(position.x, minimum_x, maximum_x)
 	if is_on_floor() and not attacking:
 		if crouching:
-			play_demo_animation("crouch_walk" if absf(axis) > 0.1 else "bow_crouch_idle" if equipped_item != null and equipped_item.id == &"bow" else "crouch_idle", animation_catalog)
+			play_animation("crouch_walk" if absf(axis) > 0.1 else "bow_crouch_idle" if equipped_item != null and equipped_item.id == &"bow" else "crouch_idle", animation_catalog)
 		elif absf(axis) > 0.1:
 			var move_animation := "run"
 			if equipped_item != null:
@@ -180,12 +180,12 @@ func update_demo_motion(
 					move_animation = "bow_draw_walk"
 				elif equipped_item.id == &"pistol":
 					move_animation = "running_aiming"
-			play_demo_animation(move_animation, animation_catalog)
+			play_animation(move_animation, animation_catalog)
 		elif not previewing:
 			var idle_animation := "idle"
 			if equipped_item != null and equipped_item.id in [&"katana", &"sword", &"bow"]:
 				idle_animation = str(equipped_item.id) + "_idle"
-			play_demo_animation(idle_animation, animation_catalog)
+			play_animation(idle_animation, animation_catalog)
 
 
 func regenerate_stamina(delta: float, interval: float, amount: float) -> void:

@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="DemoItemDefinition" load_steps=3 format=3]
+[gd_resource type="Resource" script_class="FighterItemDefinition" load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://scripts/gameplay/item_definition.gd" id="1"]
 [ext_resource type="Texture2D" path="res://assets/weapons/arrow_pixel.png" id="2"]

@@ -1,4 +1,4 @@
-name: 🎮 Build and publish demo release assets
+name: 🎮 Build and publish Arena Fighter assets
 
 on:
   release:
@@ -11,7 +11,7 @@ on:
         type: string
 
 concurrency:
-  group: demo-release-${{ github.event.release.tag_name || inputs.release_tag }}
+  group: arena-fighter-release-${{ github.event.release.tag_name || inputs.release_tag }}
   cancel-in-progress: false
 
 permissions:
@@ -38,7 +38,7 @@ jobs:
       plugin-version: ${{ github.event.release.tag_name || inputs.release_tag }}
 
   package-release:
-    name: 📦 Export demo and server package
+    name: 📦 Export Arena Fighter and server package
     needs: [linux-extension, windows-extension, macos-extension]
     runs-on: ubuntu-24.04
     steps:
@@ -79,20 +79,20 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          godot_archive="Godot_v${DEMO_GODOT_VERSION_FOR_EXPORT}_linux.x86_64.zip"
-          templates_archive="Godot_v${DEMO_GODOT_VERSION_FOR_EXPORT}_export_templates.tpz"
-          release_url="${GODOT_RELEASES_URL}/${DEMO_GODOT_VERSION}-${DEMO_GODOT_STATUS}"
+          godot_archive="Godot_v${GAME_GODOT_VERSION_FOR_EXPORT}_linux.x86_64.zip"
+          templates_archive="Godot_v${GAME_GODOT_VERSION_FOR_EXPORT}_export_templates.tpz"
+          release_url="${GODOT_RELEASES_URL}/${GAME_GODOT_VERSION}-${GAME_GODOT_STATUS}"
           curl --fail --silent --show-error --location "${release_url}/${godot_archive}" --output godot.zip
           curl --fail --silent --show-error --location "${release_url}/${templates_archive}" --output export_templates.tpz
           unzip -q godot.zip
-          mv "Godot_v${GODOT_VERSION_FOR_EXPORT}_linux.x86_64" godot.x86_64
+          mv "Godot_v${GAME_GODOT_VERSION_FOR_EXPORT}_linux.x86_64" godot.x86_64
           chmod +x godot.x86_64
-          template_dir="$HOME/.local/share/godot/export_templates/${DEMO_GODOT_VERSION}.${DEMO_GODOT_STATUS}"
+          template_dir="$HOME/.local/share/godot/export_templates/${GAME_GODOT_VERSION}.${GAME_GODOT_STATUS}"
           mkdir -p "$template_dir" "$RUNNER_TEMP/godot-export-templates"
           unzip -q export_templates.tpz -d "$RUNNER_TEMP/godot-export-templates"
           find "$RUNNER_TEMP/godot-export-templates" -type f -exec cp {} "$template_dir/" \;
 
-      - name: Import demo project
+      - name: Import game project
         run: ./godot.x86_64 --headless --editor --path demo --quit
 
       - name: Export Linux, Windows, and macOS clients
@@ -100,9 +100,9 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p "$GITHUB_WORKSPACE/dist"
-          ./godot.x86_64 --headless --path demo --export-release "Linux" "$GITHUB_WORKSPACE/dist/AbilitySystem-demo-${RELEASE_TAG}-linux-x86_64"
-          ./godot.x86_64 --headless --path demo --export-release "Windows Desktop" "$GITHUB_WORKSPACE/dist/AbilitySystem-demo-${RELEASE_TAG}-windows-x86_64.exe"
-          ./godot.x86_64 --headless --path demo --export-release "macOS" "$GITHUB_WORKSPACE/dist/AbilitySystem-demo-${RELEASE_TAG}-macos-universal.zip"
+          ./godot.x86_64 --headless --path demo --export-release "Linux" "$GITHUB_WORKSPACE/dist/ArenaFighter-${RELEASE_TAG}-linux-x86_64"
+          ./godot.x86_64 --headless --path demo --export-release "Windows Desktop" "$GITHUB_WORKSPACE/dist/ArenaFighter-${RELEASE_TAG}-windows-x86_64.exe"
+          ./godot.x86_64 --headless --path demo --export-release "macOS" "$GITHUB_WORKSPACE/dist/ArenaFighter-${RELEASE_TAG}-macos-universal.zip"
         env:
           RELEASE_TAG: ${{ steps.release.outputs.tag }}
 
@@ -125,4 +125,4 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           RELEASE_TAG: ${{ steps.release.outputs.tag }}
         run: |
-          gh release upload "$RELEASE_TAG" dist/AbilitySystem-demo-"$RELEASE_TAG"-* dist/ability-system-nakama-server-"$RELEASE_TAG".zip --clobber
+          gh release upload "$RELEASE_TAG" dist/ArenaFighter-"$RELEASE_TAG"-* dist/ability-system-nakama-server-"$RELEASE_TAG".zip --clobber

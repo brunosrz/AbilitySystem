@@ -155,9 +155,9 @@ func _build_fighters() -> void:
 		add_child(fighter_container)
 	for fighter_index in range(FIGHTERS.size()):
 		var data: Dictionary = FIGHTERS[fighter_index]
-		var body := fighter_container.get_node_or_null("Fighter%d" % (fighter_index + 1)) as DemoPlayerFighter
+		var body := fighter_container.get_node_or_null("Fighter%d" % (fighter_index + 1)) as PlayerFighter
 		if body == null:
-			body = PLAYER_SCENE.instantiate() as DemoPlayerFighter
+			body = PLAYER_SCENE.instantiate() as PlayerFighter
 			body.name = "Fighter%d" % (fighter_index + 1)
 			fighter_container.add_child(body)
 		body.name = "Fighter%d" % (fighter_index + 1)
@@ -257,7 +257,7 @@ func _start_local_match() -> void:
 	var team_positions := {0: 0, 1: 0}
 	for index in range(fighters.size()):
 		var fighter: Dictionary = fighters[index]
-		var body: DemoPlayerFighter = fighter.body
+		var body: PlayerFighter = fighter.body
 		body.visible = index < fighter_count
 		var collision := body.get_node("CollisionShape2D") as CollisionShape2D
 		collision.set_deferred("disabled", index >= fighter_count)
@@ -280,9 +280,9 @@ func _start_local_match() -> void:
 			"font_color", Color("50d8ff") if team == 0 else Color("ff827d")
 		)
 		if index > 0:
-			body.set_meta("demo_inventory", fighter.inventory)
-	match_status_label.text = tr("DEMO_MATCH_COUNTDOWN") % 3
-	message_label.text = tr("DEMO_LOCAL_DROP_HINT")
+			body.set_meta("inventory", fighter.inventory)
+	match_status_label.text = tr("GAME_MATCH_COUNTDOWN") % 3
+	message_label.text = tr("GAME_LOCAL_DROP_HINT")
 	selected_fighter = 0
 	_refresh_local_hud()
 
@@ -301,7 +301,7 @@ func _place_fighter_on_floor(body: CharacterBody2D) -> void:
 
 
 func choose_bot_target(bot: CharacterBody2D) -> CharacterBody2D:
-	var bot_index := int(bot.get_meta("demo_player_index", -1))
+	var bot_index := int(bot.get_meta("fighter_index", -1))
 	if bot_index < 0 or bot_index >= fighters.size():
 		return null
 	var bot_data: Dictionary = fighters[bot_index]
@@ -339,11 +339,11 @@ func sprite_animation_offset(sprite: AnimatedSprite2D) -> void:
 func _build_hud() -> void:
 	inventory_selected_style = _inventory_slot_style(true)
 	inventory_normal_style = _inventory_slot_style(false)
-	for item: DemoItemDefinition in [FIST_ITEM] + DROP_ITEMS:
+	for item: FighterItemDefinition in [FIST_ITEM] + DROP_ITEMS:
 		var icon_path := "res://assets/weapons/grayscale/" + item.icon.resource_path.get_file()
 		grayscale_weapon_icons[str(item.id)] = load(icon_path)
 	var canvas := CanvasLayer.new()
-	canvas.name = "DemoHUD"
+	canvas.name = "MatchHUD"
 	add_child(canvas)
 	message_label = Label.new()
 	message_label.position = Vector2(40, 660)
@@ -418,7 +418,7 @@ func _build_hud() -> void:
 		inventory_row.add_theme_constant_override("separation", 3)
 		stats_column.add_child(inventory_row)
 		var slots: Array = []
-		for item: DemoItemDefinition in [FIST_ITEM] + DROP_ITEMS:
+		for item: FighterItemDefinition in [FIST_ITEM] + DROP_ITEMS:
 			var frame := PanelContainer.new()
 			frame.custom_minimum_size = Vector2(27, 27)
 			frame.tooltip_text = item.display_name
@@ -459,7 +459,7 @@ func _update_fighter_hud(index: int, name_text: String, health: float, stamina: 
 	player_stamina_texts[index].text = "✦ %d / 100" % roundi(stamina)
 	var items: Array = [FIST_ITEM] + DROP_ITEMS
 	for item_index in range(items.size()):
-		var item: DemoItemDefinition = items[item_index]
+		var item: FighterItemDefinition = items[item_index]
 		var item_id := str(item.id)
 		var selected := item_id == equipped_id
 		var owned: bool = item_id == "fist" or bool(inventory.get(item_id, false))
@@ -494,7 +494,7 @@ func _build_result_overlay(canvas: CanvasLayer) -> void:
 	result_label.add_theme_font_size_override("font_size", 24)
 	result_column.add_child(result_label)
 	var return_button := Button.new()
-	return_button.text = tr("DEMO_RETURN_TO_LOBBY")
+	return_button.text = tr("GAME_RETURN_TO_LOBBY")
 	return_button.pressed.connect(_return_to_lobby)
 	result_column.add_child(return_button)
 
@@ -536,14 +536,14 @@ func _physics_process(delta: float) -> void:
 		return
 	for fighter_index in range(fighters.size()):
 		var fighter: Dictionary = fighters[fighter_index]
-		var body: DemoPlayerFighter = fighter["body"]
+		var body: PlayerFighter = fighter["body"]
 		var direction: float = Input.get_axis("move_left", "move_right") if fighter_index == selected_fighter and not fighter["is_attacking"] else 0.0
 		var jump: bool = fighter_index == selected_fighter and not fighter["is_attacking"] and Input.is_action_just_pressed("jump")
 		var bounds: Vector2 = fighter["bounds"]
 		if direction != 0.0:
 			fighter["is_previewing"] = false
 			body.sprite.flip_h = direction < 0.0
-		body.update_demo_motion(delta, direction, jump, false, fighter["is_attacking"], fighter["is_previewing"], fighter["equipped_item"], bounds.x, bounds.y, animation_catalog)
+		body.update_motion(delta, direction, jump, false, fighter["is_attacking"], fighter["is_previewing"], fighter["equipped_item"], bounds.x, bounds.y, animation_catalog)
 		if body.is_on_floor() and body.position.y > float(fighter["floor"]) - 8.0 and not fighter["is_attacking"]:
 			if fighter["last_animation"] == "jump" or fighter["last_animation"] == "jump_new":
 				fighter["is_previewing"] = true
@@ -556,10 +556,10 @@ func _physics_process_singleplayer(delta: float) -> void:
 		return
 	if not local_match_started:
 		local_countdown = maxf(0.0, local_countdown - delta)
-		match_status_label.text = tr("DEMO_MATCH_COUNTDOWN") % ceili(local_countdown)
+		match_status_label.text = tr("GAME_MATCH_COUNTDOWN") % ceili(local_countdown)
 		if local_countdown <= 0.0:
 			local_match_started = true
-			message_label.text = tr("DEMO_LOCAL_DROP_HINT")
+			message_label.text = tr("GAME_LOCAL_DROP_HINT")
 			_show_controls_hint()
 		return
 	local_elapsed += delta
@@ -596,20 +596,20 @@ func _physics_process_singleplayer(delta: float) -> void:
 				if not fighter.is_attacking and fighter.equipped_item == null:
 					fighter.sprite.flip_h = axis < 0.0
 		else:
-			axis = float(body.get_meta("demo_bot_axis", 0.0))
+			axis = float(body.get_meta("bot_axis", 0.0))
 			if absf(axis) > 0.01 and not fighter.is_attacking:
 				fighter.sprite.flip_h = axis < 0.0
-			jump = bool(body.get_meta("demo_bot_jump", false))
-			body.set_meta("demo_bot_jump", false)
-			var bot_attack := str(body.get_meta("demo_bot_attack", ""))
+			jump = bool(body.get_meta("bot_jump", false))
+			body.set_meta("bot_jump", false)
+			var bot_attack := str(body.get_meta("bot_attack", ""))
 			if not bot_attack.is_empty():
-				body.set_meta("demo_bot_attack", "")
+				body.set_meta("bot_attack", "")
 				_activate_fighter_attack(fighter_index, bot_attack)
 		if fighter_index == selected_fighter and fighter.equipped_item != null and not fighter.is_attacking:
 			var aim_direction := _aim_direction(fighter_index)
 			if absf(aim_direction.x) > 0.01:
 				fighter.sprite.flip_h = aim_direction.x < 0.0
-		body.update_demo_motion(delta, axis, jump, crouching, fighter.is_attacking, fighter.is_previewing, fighter.equipped_item, 48.0, 1232.0, animation_catalog)
+		body.update_motion(delta, axis, jump, crouching, fighter.is_attacking, fighter.is_previewing, fighter.equipped_item, 48.0, 1232.0, animation_catalog)
 		body.regenerate_stamina(delta, 0.7, 7.0)
 	_update_local_camera(delta)
 	var elapsed_seconds := int(maxf(0.0, local_elapsed))
@@ -647,10 +647,10 @@ func _spawn_weapon_drop() -> void:
 	item.item = DROP_ITEMS.pick_random()
 	item.collected.connect(_on_weapon_collected)
 	add_child(item)
-	message_label.text = tr("DEMO_WEAPON_DROP") % item.item.display_name
+	message_label.text = tr("GAME_WEAPON_DROP") % item.item.display_name
 
 
-func _on_weapon_collected(item: DemoItemDefinition, fighter_index: int) -> void:
+func _on_weapon_collected(item: FighterItemDefinition, fighter_index: int) -> void:
 	if fighter_index < 0 or fighter_index >= fighters.size():
 		fighter_index = 0
 	var fighter: Dictionary = fighters[fighter_index]
@@ -660,8 +660,8 @@ func _on_weapon_collected(item: DemoItemDefinition, fighter_index: int) -> void:
 	fighter.inventory[weapon_id] = true
 	fighter.items[weapon_id] = item
 	fighter.equipped_item = item
-	fighter.body.set_meta("demo_equipped_weapon", weapon_id)
-	fighter.body.set_meta("demo_inventory", fighter.inventory)
+	fighter.body.set_meta("equipped_weapon", weapon_id)
+	fighter.body.set_meta("inventory", fighter.inventory)
 	if weapon_id == "bow":
 		fighter.component.unlock_ability_by_resource(fighter.arrow)
 	elif weapon_id == "katana":
@@ -679,7 +679,7 @@ func _on_weapon_collected(item: DemoItemDefinition, fighter_index: int) -> void:
 		fighter.item_abilities[weapon_id] = ability
 		fighter.item_effects[weapon_id] = effect
 		fighter.component.unlock_ability_by_resource(ability)
-	message_label.text = tr("DEMO_WEAPON_COLLECTED") % item.display_name
+	message_label.text = tr("GAME_WEAPON_COLLECTED") % item.display_name
 	_refresh_local_hud()
 
 
@@ -743,10 +743,10 @@ func _finish_singleplayer_match() -> void:
 		elif team_lives[player_team] != team_lives[opponent_team]:
 			winner = "player_team" if team_lives[player_team] > team_lives[opponent_team] else "bot_team"
 	var player_won := winner == "player" or winner == "player_team"
-	var result_lines: PackedStringArray = [tr("DEMO_MATCH_RESULT") % tr("DEMO_VICTORY" if player_won else "DEMO_DEFEAT" if winner != "draw" else "DEMO_DRAW")]
+	var result_lines: PackedStringArray = [tr("GAME_MATCH_RESULT") % tr("GAME_VICTORY" if player_won else "GAME_DEFEAT" if winner != "draw" else "GAME_DRAW")]
 	for fighter_index in range(GameManager.local_capacity):
 		var fighter: Dictionary = fighters[fighter_index]
-		result_lines.append(tr("DEMO_RESULT_PLAYER") % [fighter.name_label.text, fighter.deaths, fighter.respawns])
+		result_lines.append(tr("GAME_RESULT_PLAYER") % [fighter.name_label.text, fighter.deaths, fighter.respawns])
 	result_label.text = "\n".join(result_lines)
 	result_panel.visible = true
 	GameManager.record_singleplayer_result({
@@ -765,9 +765,9 @@ func _refresh_local_hud() -> void:
 	var teams: Array[int] = []
 	for index in range(mini(GameManager.local_capacity, fighters.size())):
 		var fighter: Dictionary = fighters[index]
-		var team_name := tr("DEMO_TEAM_ONE") if fighter.team == 0 else tr("DEMO_TEAM_TWO") if fighter.team == 1 else ""
+		var team_name := tr("GAME_TEAM_ONE") if fighter.team == 0 else tr("GAME_TEAM_TWO") if fighter.team == 1 else ""
 		var display_name: String = fighter.name_label.text if team_name.is_empty() else team_name + " • " + fighter.name_label.text
-		var equipped: DemoItemDefinition = fighter.equipped_item
+		var equipped: FighterItemDefinition = fighter.equipped_item
 		var equipped_id := str(equipped.id) if equipped != null else "fist"
 		var side := int(fighter.team) if fighter.team in [0, 1] else index % 2
 		teams.append(side)
@@ -805,10 +805,10 @@ func _on_network_state(state: Dictionary) -> void:
 	var players: Array = state.get("players", [])
 	var local_user_id := str(GameManager.session.user_id) if GameManager.session != null else ""
 	if state.get("phase") == "finished":
-		var result_lines: PackedStringArray = [tr("DEMO_MATCH_RESULT") % _winner_name(state)]
+		var result_lines: PackedStringArray = [tr("GAME_MATCH_RESULT") % _winner_name(state)]
 		for player: Dictionary in players:
 			result_lines.append(
-				tr("DEMO_RESULT_PLAYER") % [
+				tr("GAME_RESULT_PLAYER") % [
 					player.get("username", "Player"), player.get("deaths", 0), player.get("respawns", 0)
 				]
 			)
@@ -829,7 +829,7 @@ func _on_network_state(state: Dictionary) -> void:
 		var player_name := str(player.get("username", "Player %d" % (fighter_index + 1)))
 		var team := int(player.get("team", -1))
 		if team >= 0:
-			var team_name := tr("DEMO_TEAM_ONE") if team == 0 else tr("DEMO_TEAM_TWO")
+			var team_name := tr("GAME_TEAM_ONE") if team == 0 else tr("GAME_TEAM_TWO")
 			fighter["name_label"].text = "%s  •  %s" % [team_name, player_name]
 			fighter["name_label"].add_theme_color_override("font_color", Color("50d8ff") if team == 0 else Color("ff827d"))
 		else:
@@ -862,7 +862,7 @@ func _on_network_state(state: Dictionary) -> void:
 	var elapsed_seconds := maxi(0, GameManager.MATCH_DURATION_SECONDS - seconds_left)
 	if state.get("phase") == "countdown":
 		var count := ceili(float(state.get("countdownTicks", 0)) / 10.0)
-		match_status_label.text = "%s\n%02d:%02d" % [tr("DEMO_MATCH_COUNTDOWN") % count, 0, 0]
+		match_status_label.text = "%s\n%02d:%02d" % [tr("GAME_MATCH_COUNTDOWN") % count, 0, 0]
 	else:
 		match_status_label.text = "%02d:%02d" % [elapsed_seconds / 60, elapsed_seconds % 60]
 
@@ -870,19 +870,19 @@ func _on_network_state(state: Dictionary) -> void:
 func _winner_name(state: Dictionary) -> String:
 	var winner := str(state.get("winner", ""))
 	if winner == "team_0":
-		return tr("DEMO_TEAM_ONE")
+		return tr("GAME_TEAM_ONE")
 	if winner == "team_1":
-		return tr("DEMO_TEAM_TWO")
+		return tr("GAME_TEAM_TWO")
 	if winner.is_empty() or winner == "draw":
-		return tr("DEMO_DRAW")
+		return tr("GAME_DRAW")
 	for player: Dictionary in state.get("players", []):
 		if str(player.get("userId", "")) == winner:
 			return str(player.get("username", winner))
 	return winner
 
 
-func _item_definition(item_id: String) -> DemoItemDefinition:
-	for item: DemoItemDefinition in DROP_ITEMS:
+func _item_definition(item_id: String) -> FighterItemDefinition:
+	for item: FighterItemDefinition in DROP_ITEMS:
 		if str(item.id) == item_id:
 			return item
 	return null
@@ -968,15 +968,15 @@ func _show_controls_hint() -> void:
 	label.add_theme_font_override("font", preload("res://assets/fonts/sourcesans.otf"))
 	label.add_theme_font_size_override("font_size", 17)
 	label.add_theme_constant_override("line_spacing", 4)
-	label.text = tr("DEMO_CONTROLS_COMMON") % [_action_key(&"move_left"), _action_key(&"move_right"), _action_key(&"jump"), _action_key(&"attack")]
+	label.text = tr("GAME_CONTROLS_COMMON") % [_action_key(&"move_left"), _action_key(&"move_right"), _action_key(&"jump"), _action_key(&"attack")]
 	label.text = label.text.replace("   •   ", "\n")
 	if local_mode:
-		var local_hint := tr("DEMO_CONTROLS_LOCAL") % [_action_key(&"move_down"), _action_key(&"equip_previous"), _action_key(&"equip_next")]
+		var local_hint := tr("GAME_CONTROLS_LOCAL") % [_action_key(&"move_down"), _action_key(&"equip_previous"), _action_key(&"equip_next")]
 		label.text += "\n" + local_hint.replace("   •   ", "\n")
-	var gamepad_hint := tr("DEMO_CONTROLS_GAMEPAD").replace(" • RB", "\nRB").replace(" • A/LB", "\nA/LB")
+	var gamepad_hint := tr("GAME_CONTROLS_GAMEPAD").replace(" • RB", "\nRB").replace(" • A/LB", "\nA/LB")
 	label.text += "\n\n" + gamepad_hint
 	panel.add_child(label)
-	get_node("DemoHUD").add_child(panel)
+	get_node("MatchHUD").add_child(panel)
 	var tween := create_tween()
 	tween.tween_interval(7.0)
 	tween.tween_property(panel, "modulate:a", 0.0, 0.5)
@@ -1010,7 +1010,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			return
 	if local_mode and (event.is_action_pressed("equip_next") or event.is_action_pressed("equip_previous")):
 		var step := 1 if event.is_action_pressed("equip_next") else -1
-		var current: DemoItemDefinition = fighters[selected_fighter].equipped_item
+		var current: FighterItemDefinition = fighters[selected_fighter].equipped_item
 		var current_slot := 0 if current == null else DROP_ITEMS.find(current) + 1
 		for offset in range(1, 8):
 			var slot := posmod(current_slot + step * offset, 7)
@@ -1025,13 +1025,13 @@ func _equip_slot(slot: int) -> void:
 	if local_mode:
 		if slot == 0:
 			fighters[selected_fighter].equipped_item = null
-			fighters[selected_fighter].body.set_meta("demo_equipped_weapon", "fist")
+			fighters[selected_fighter].body.set_meta("equipped_weapon", "fist")
 			message_label.text = "Punhos"
 		elif slot <= DROP_ITEMS.size():
-			var selected: DemoItemDefinition = DROP_ITEMS[slot - 1]
+			var selected: FighterItemDefinition = DROP_ITEMS[slot - 1]
 			if fighters[selected_fighter].inventory.get(str(selected.id), false):
 				fighters[selected_fighter].equipped_item = selected
-				fighters[selected_fighter].body.set_meta("demo_equipped_weapon", str(selected.id))
+				fighters[selected_fighter].body.set_meta("equipped_weapon", str(selected.id))
 				message_label.text = selected.display_name
 	elif slot < fighters.size():
 		selected_fighter = slot
@@ -1053,7 +1053,7 @@ func _aim_direction(fighter_index: int) -> Vector2:
 	var fighter: Dictionary = fighters[fighter_index]
 	var origin: Vector2 = fighter.body.global_position + Vector2(0, -15)
 	if local_mode and fighter_index != selected_fighter:
-		var target: Variant = fighter.body.get_meta("demo_bot_target", null)
+		var target: Variant = fighter.body.get_meta("bot_target", null)
 		if is_instance_valid(target):
 			return _bot_aim_direction(origin, target.global_position + Vector2(0, -15), randf(), -1.0 if randf() < 0.5 else 1.0)
 		return Vector2.LEFT if fighter.sprite.flip_h else Vector2.RIGHT
@@ -1071,7 +1071,7 @@ func _activate_strike() -> void:
 	if local_mode and not local_match_started:
 		return
 	if local_mode and fighters[selected_fighter].equipped_item != null:
-		var equipped: DemoItemDefinition = fighters[selected_fighter].equipped_item
+		var equipped: FighterItemDefinition = fighters[selected_fighter].equipped_item
 		_activate_fighter_attack(selected_fighter, "arrow" if equipped.id == &"bow" else str(equipped.id))
 		return
 	if online_mode:
@@ -1099,10 +1099,10 @@ func _activate_fighter_attack(fighter_index: int, attack_kind: String) -> void:
 	if not fighter.component.try_activate_ability_by_resource(resource):
 		fighter.pending_attack = ""
 		if fighter_index == 0:
-			message_label.text = tr("DEMO_ABILITY_UNAVAILABLE")
+			message_label.text = tr("GAME_ABILITY_UNAVAILABLE")
 
 
-func _attack_package(item: DemoItemDefinition) -> ASPackage:
+func _attack_package(item: FighterItemDefinition) -> ASPackage:
 	var payload := ASPackage.new()
 	var damage := ASEffect.new()
 	damage.effect_name = item.display_name + " Damage"
@@ -1126,7 +1126,7 @@ func _create_melee_deliveries(fighter_index: int) -> void:
 	var fighter: Dictionary = fighters[fighter_index]
 	var items: Array = [FIST_ITEM]
 	items.append_array(DROP_ITEMS)
-	for item: DemoItemDefinition in items:
+	for item: FighterItemDefinition in items:
 		var hitbox: Area2D = fighter.body.get_node("Hitboxes/" + str(item.id).capitalize())
 		hitbox.configure(fighter_index, fighter.component, _attack_package(item), item.attack_range, false, Vector2.RIGHT, self)
 		hitbox.hit.connect(_on_delivery_hit)
@@ -1134,9 +1134,9 @@ func _create_melee_deliveries(fighter_index: int) -> void:
 
 
 func can_receive_delivery(attacker_index: int, target_body: Node2D) -> bool:
-	if not target_body.has_meta("demo_player_index"):
+	if not target_body.has_meta("fighter_index"):
 		return false
-	var target_index := int(target_body.get_meta("demo_player_index"))
+	var target_index := int(target_body.get_meta("fighter_index"))
 	if target_index == attacker_index or target_index < 0 or target_index >= fighters.size():
 		return false
 	var target: Dictionary = fighters[target_index]
@@ -1144,11 +1144,11 @@ func can_receive_delivery(attacker_index: int, target_body: Node2D) -> bool:
 		return false
 	if Time.get_ticks_msec() < int(target.knockdown_until):
 		return false
-	return Time.get_ticks_msec() >= int(target_body.get_meta("demo_invulnerable_until", 0))
+	return Time.get_ticks_msec() >= int(target_body.get_meta("invulnerable_until", 0))
 
 
 func _on_delivery_hit(target_body: Node2D, _attacker_index: int) -> void:
-	var target_index := int(target_body.get_meta("demo_player_index", -1))
+	var target_index := int(target_body.get_meta("fighter_index", -1))
 	if target_index < 0 or target_index >= fighters.size():
 		return
 	var target: Dictionary = fighters[target_index]
@@ -1163,11 +1163,11 @@ func _on_delivery_hit(target_body: Node2D, _attacker_index: int) -> void:
 		target.is_attacking = false
 		target.active_attack = ""
 		if target_index != selected_fighter:
-			target.body.set_meta("demo_bot_retreat", 1.4)
-			target.body.set_meta("demo_bot_next_engage", Time.get_ticks_msec() + 2900)
+			target.body.set_meta("bot_retreat", 1.4)
+			target.body.set_meta("bot_next_engage", Time.get_ticks_msec() + 2900)
 		target.body.velocity.x = -180.0 if attacker.sprite.flip_h else 180.0
 		_play_animation(target_index, "hurt")
-	message_label.text = tr("DEMO_HIT_CONFIRMED") % target.name_label.text
+	message_label.text = tr("GAME_HIT_CONFIRMED") % target.name_label.text
 
 
 func _on_attack_frame_changed(fighter_index: int) -> void:
@@ -1179,7 +1179,7 @@ func _on_attack_frame_changed(fighter_index: int) -> void:
 	var sprite: AnimatedSprite2D = fighter.sprite
 	var frames := sprite.sprite_frames.get_frame_count(sprite.animation)
 	var attack_kind: String = fighter.active_attack
-	var item: DemoItemDefinition = FIST_ITEM if attack_kind == "strike" else fighter.items.get("bow" if attack_kind == "arrow" else attack_kind)
+	var item: FighterItemDefinition = FIST_ITEM if attack_kind == "strike" else fighter.items.get("bow" if attack_kind == "arrow" else attack_kind)
 	if item == null or sprite.frame < maxi(1, floori(frames * item.impact_frame_fraction)):
 		return
 	fighter.attack_delivered = true
@@ -1189,7 +1189,7 @@ func _on_attack_frame_changed(fighter_index: int) -> void:
 		add_child(projectile)
 		var direction: Vector2 = fighter.get("attack_direction", Vector2.RIGHT)
 		projectile.global_position = fighter.body.global_position + Vector2(0, -15) + direction * 25.0
-		var projectile_item: DemoItemDefinition = preload("res://resources/items/arrow.tres") if attack_kind == "arrow" else item
+		var projectile_item: FighterItemDefinition = preload("res://resources/items/arrow.tres") if attack_kind == "arrow" else item
 		projectile.configure(fighter_index, fighter.component, _attack_package(projectile_item), item.attack_range, true, direction, self)
 		projectile.hit.connect(_on_delivery_hit)
 		if attack_kind == "arrow":
@@ -1227,13 +1227,13 @@ func _register_local_death(fighter: Dictionary) -> void:
 		fighter.is_attacking = false
 		fighter.is_previewing = false
 		fighter.body.visible = true
-		fighter.body.set_meta("demo_invulnerable_until", Time.get_ticks_msec() + 1600)
-		message_label.text = tr("DEMO_PLAYER_RESPAWNED") % [fighter.name_label.text, fighter.respawns]
+		fighter.body.set_meta("invulnerable_until", Time.get_ticks_msec() + 1600)
+		message_label.text = tr("GAME_PLAYER_RESPAWNED") % [fighter.name_label.text, fighter.respawns]
 	else:
 		fighter.eliminated = true
 		fighter.body.visible = false
 		(fighter.body.get_node("CollisionShape2D") as CollisionShape2D).set_deferred("disabled", true)
-		message_label.text = tr("DEMO_PLAYER_ELIMINATED") % fighter.name_label.text
+		message_label.text = tr("GAME_PLAYER_ELIMINATED") % fighter.name_label.text
 		return
 	(fighter.body.get_node("CollisionShape2D") as CollisionShape2D).set_deferred("disabled", false)
 
@@ -1249,7 +1249,7 @@ func _preview_animation(direction: int) -> void:
 		fighter.last_animation = animation_name
 	else:
 		fighter.is_previewing = false
-		message_label.text = tr("DEMO_ABILITY_UNAVAILABLE")
+		message_label.text = tr("GAME_ABILITY_UNAVAILABLE")
 		return
 	message_label.text = "Animation %d/%d: %s" % [preview_animation_index + 1, animation_names.size(), animation_names[preview_animation_index]]
 
@@ -1257,10 +1257,10 @@ func _preview_animation(direction: int) -> void:
 func _play_animation(fighter_index: int, animation_name: String) -> void:
 	if fighter_index >= fighters.size():
 		return
-	var body: DemoPlayerFighter = fighters[fighter_index]["body"]
+	var body: PlayerFighter = fighters[fighter_index]["body"]
 	if not body.sprite.sprite_frames.has_animation(animation_name):
 		return
-	body.play_demo_animation(animation_name, animation_catalog)
+	body.play_animation(animation_name, animation_catalog)
 	fighters[fighter_index]["last_animation"] = animation_name
 
 
@@ -1285,10 +1285,10 @@ func _on_ability_activated(_spec: Object, fighter_index: int) -> void:
 	fighters[fighter_index].pending_attack = ""
 	fighters[fighter_index].active_attack = attack_kind
 	fighters[fighter_index].attack_delivered = false
-	var selected_item: DemoItemDefinition = fighters[fighter_index].items.get("bow" if attack_kind == "arrow" else attack_kind)
+	var selected_item: FighterItemDefinition = fighters[fighter_index].items.get("bow" if attack_kind == "arrow" else attack_kind)
 	var animation := str(selected_item.animation) if selected_item != null else ATTACK_ANIMATION
 	_play_animation(fighter_index, animation)
-	message_label.text = tr("DEMO_ABILITY_USED") % [fighters[fighter_index].name_label.text, attack_kind]
+	message_label.text = tr("GAME_ABILITY_USED") % [fighters[fighter_index].name_label.text, attack_kind]
 
 
 func _on_ability_failed(ability_name: StringName, reason: String, fighter_index: int) -> void:
@@ -1309,11 +1309,11 @@ func _connect_to_nakama_async() -> void:
 	var session: Variant = await client.authenticate_device_async(_get_device_id(), "AbilitySystem Player", true)
 	if session.is_exception():
 		push_warning("Nakama is offline at %s://%s:%d." % [scheme, host, port])
-		message_label.text = "Start the Nakama demo server to play online."
+		message_label.text = "Start the Nakama game server to play online."
 		return
-	var rpc_result: Variant = await client.rpc_async(session, "demo_server_status", JSON.stringify({}))
+	var rpc_result: Variant = await client.rpc_async(session, "game_server_status", JSON.stringify({}))
 	if rpc_result.is_exception():
-		push_warning("Nakama authenticated, but demo_server_status RPC failed.")
+		push_warning("Nakama authenticated, but game_server_status RPC failed.")
 		return
 
 

@@ -174,7 +174,7 @@ UI_INVENTORY_TITLE,Inventory,Inventário
 UI_INVENTORY_USE_BUTTON,Use,Usar
 UI_LANGUAGE,Language,Idioma
 UI_LANGUAGE_OPTIONS,Language Options,Opções de Idioma
-UI_MAIN_MENU_TITLE,Bruno's Template,Template do Bruno
+UI_MAIN_MENU_TITLE,Arena Fighter,Arena Fighter
 UI_MASTER_VOLUME,Master,Geral
 UI_MAX_FRAME_RATE,Max FPS,FPS Máximo
 UI_MONITOR,Monitor,Monitor
@@ -239,129 +239,129 @@ ui.pause_menu.options_tooltip,"Adjusts game settings, such as video, audio, and 
 ui.pause_menu.resume_game_tooltip,Resumes the current game.,Retoma o jogo atual.
 UI_LANGUAGE_ENGLISH,English,Inglês
 UI_LANGUAGE_PORTUGUESE,Português (Brasil),Português (Brasil)
-DEMO_ONLINE_TITLE,ABILITY SYSTEM  •  NAKAMA,ABILITY SYSTEM  •  NAKAMA
-DEMO_ONLINE_WELCOME,Sign in or create an account to play online.,Entre ou crie sua conta para jogar online.
-DEMO_HOME_COPY,Choose a local match or connect to the Nakama community.,Escolha uma partida local ou conecte-se à comunidade Nakama.
-DEMO_SINGLEPLAYER,Singleplayer,Um jogador
-DEMO_PLAY_ONLINE,Play online,Jogar online
-DEMO_MATCH_RECORD,Matches: %d  •  wins: %d,Partidas: %d  •  vitórias: %d
-DEMO_LOCAL_PLAYER_NAME,Player name,Nome do jogador
-DEMO_LOCAL_PLAYER_HINT,Optional name shown above your fighter,Nome opcional exibido acima do lutador
-DEMO_MODE_1V1,1 vs 1 — you and one bot,1 contra 1 — você e um bot
-DEMO_MODE_2V2,2 vs 2 — you and three bots,2 contra 2 — você e três bots
-DEMO_CONTINUE,Continue,Continuar
-DEMO_BACK,Back,Voltar
-DEMO_HAVE_ACCOUNT,I already have an account,Já tenho uma conta
-DEMO_LOCAL_MATCH,Local match • %s,Partida local • %s
-DEMO_LOCAL_DROP_HINT,Watch for weapon drops and collect them to unlock attacks.,Fique atento às armas que caem e colete-as para desbloquear ataques.
-DEMO_WEAPON_SWORD,Sword,Espada
-DEMO_WEAPON_BOW,Bow,Arco
-DEMO_WEAPON_KATANA,Katana,Katana
-DEMO_WEAPON_DROP,%s fell into the arena!,%s caiu na arena!
-DEMO_WEAPON_COLLECTED,%s added to your inventory.,%s foi adicionada ao seu inventário.
-DEMO_WEAPON_REQUIRED,Collect the %s weapon first.,Colete a arma %s primeiro.
-DEMO_ABILITY_UNAVAILABLE,Not enough stamina or the ability is cooling down.,Fôlego insuficiente ou habilidade em recarga.
-DEMO_HIT_CONFIRMED,Hit %s!,Acertou %s!
-DEMO_PLAYER_RESPAWNED,%s respawned • %d lives left,%s reapareceu • restam %d vidas
-DEMO_PLAYER_ELIMINATED,%s is out of the match.,%s foi eliminado da partida.
-DEMO_LOCAL_FIGHTER_HUD,%s  •  %s   ♥ %0.0f   ✦ %0.0f   ↻ %d   ⚔ %s,%s  •  %s   ♥ %0.0f   ✦ %0.0f   ↻ %d   ⚔ %s
-DEMO_VICTORY,Victory,Vitória
-DEMO_DEFEAT,Defeat,Derrota
-DEMO_EMAIL,Email,E-mail
-DEMO_EMAIL_HINT,player@example.com,jogador@exemplo.com
-DEMO_PASSWORD,Password,Senha
-DEMO_PASSWORD_HINT,At least 8 characters,Pelo menos 8 caracteres
-DEMO_NICKNAME,Nickname (no spaces),Nickname (sem espaços)
-DEMO_NICKNAME_HINT,player_name,nome_jogador
-DEMO_BIRTH_DATE,Date of birth (YYYY-MM-DD),Data de nascimento (AAAA-MM-DD)
-DEMO_BIRTH_DATE_HINT,2000-01-31,2000-01-31
-DEMO_LOGIN,Sign in,Entrar
-DEMO_CREATE_ACCOUNT,Create account,Criar conta
-DEMO_PRIVACY_NOTE,Nickname is public. Date of birth stays private on the server.,O nickname é público. A data de nascimento fica privada no servidor.
-DEMO_PUBLIC_ROOMS,Public rooms,Salas públicas
-DEMO_REFRESH_ROOMS,Refresh rooms,Atualizar salas
-DEMO_CREATE_ROOM,Create a room,Criar sala
-DEMO_ROOM_NAME,Room name,Nome da sala
-DEMO_ROOM_NAME_HINT,Forest room,Sala da mata
-DEMO_PLAYER_COUNT,%d players,%d jogadores
-DEMO_PRIVATE_ROOM,Private,Privada
-DEMO_CREATE_AND_JOIN,Create room and join,Criar sala e entrar
-DEMO_FRIENDS_INVITES,Friends and invites,Amigos e convites
-DEMO_FRIEND_NICKNAME,Friend nickname,Nickname do amigo
-DEMO_FRIEND_HINT,friend_name,nome_amigo
-DEMO_ADD_FRIEND,Add friend,Adicionar amigo
-DEMO_INVITE_TO_ROOM,Invite to room,Convidar para sala
-DEMO_REFRESH_FRIENDS,Refresh friends,Atualizar amigos
-DEMO_READY,Ready,Marcar pronto
-DEMO_START_MATCH,Start match (host),Iniciar partida (anfitrião)
-DEMO_BACK_TO_LOBBY,Back to lobby,Voltar ao lobby
-DEMO_ACCEPT_INVITE,Accept invitation,Aceitar convite recebido
-DEMO_INVALID_CREDENTIAL_FIELDS,Enter an email and a password with at least 8 characters.,Informe e-mail e senha com pelo menos 8 caracteres.
-DEMO_INVALID_REGISTRATION_FIELDS,Use a nickname without spaces and a date in YYYY-MM-DD format.,Use nickname sem espaços e data de nascimento AAAA-MM-DD.
-DEMO_CONNECTING,Connecting to the server…,Conectando ao servidor…
-DEMO_CONNECTED,Connected as %s. Invite friends or join a room.,Conectado como %s. Convide amigos ou entre em uma sala.
-DEMO_ROOM_JOINED,In the room. Everyone must be ready before the host starts.,Na sala. Todos precisam marcar pronto antes do anfitrião iniciar.
-DEMO_ROOM_CREATED,Room created. Invite friends and wait for players.,Sala criada. Convide amigos e aguarde os jogadores.
-DEMO_INVITE_REQUIRES_ROOM_FRIEND,Join a room and select a friend first.,Entre em uma sala e selecione um amigo primeiro.
-DEMO_INVITE_SENT,Invitation sent.,Convite enviado.
-DEMO_ROOM_PLAYER_COUNT,%d players in the room. Mark ready to start.,Jogadores na sala: %d. Marque pronto para iniciar.
-DEMO_MATCH_STARTS_IN,Match starts in %.1f s,A partida começa em %.1f s
-DEMO_MATCH_FINISHED,Match finished. Winner: %s,Partida encerrada. Vencedor: %s
-DEMO_DRAW,draw,empate
-DEMO_INVITE_RECEIVED,Invitation from %s to join %s — %d seconds left.,Convite de %s para %s — restam %d segundos.
-DEMO_FRIEND,friend,amigo
-DEMO_ROOM,room,sala
-DEMO_INVITE_ACCEPTED,You joined the invited room.,Você entrou na sala convidada.
-DEMO_MATCH_COUNTDOWN,MATCH STARTS IN %d,PARTIDA EM %d
-DEMO_CONTROLS_COMMON,Move: %s / %s   •   Jump: right mouse / %s   •   Attack: left mouse / %s,Mover: %s / %s   •   Pular: mouse direito / %s   •   Atacar: mouse esquerdo / %s
-DEMO_CONTROLS_LOCAL,Crouch: %s   •   Change weapon: scroll / %s / %s / 1–7,Agachar: %s   •   Trocar arma: scroll / %s / %s / 1–7
-DEMO_CONTROLS_ONLINE,Bow: right mouse / %s,Arco: mouse direito / %s
-DEMO_FIGHTER_HUD,%s  ♥ %d  ⚡ %d  ×%d,%s  ♥ %d  ⚡ %d  ×%d
-DEMO_ARENA_FOREST_RUINS,Forest Ruins,Ruínas da Mata
-DEMO_ARENA_LANTERN_HARBOR,Lantern Harbor,Porto das Lanternas
-DEMO_ARENA_VOLCANIC_FORGE,Volcanic Forge,Forja Vulcânica
-DEMO_ARENA_HANGING_GARDEN,Hanging Garden,Jardim Suspenso
-DEMO_ARENA_CRYSTAL_CRYPT,Crystal Crypt,Cripta de Cristal
-DEMO_ACCEPT_FRIEND,Accept friend request,Aceitar pedido de amizade
-DEMO_FRIEND_ACCEPTED,Friend,Amigo
-DEMO_FRIEND_REQUEST_RECEIVED,Request received,Pedido recebido
-DEMO_FRIEND_REQUEST_SENT,Request sent,Pedido enviado
-DEMO_NO_FRIEND_REQUEST,The selected user has no incoming request.,A pessoa selecionada não enviou um pedido de amizade.
-DEMO_ONLY_FRIENDS_CAN_BE_INVITED,Only accepted friends can be invited.,Só é possível convidar amigos que aceitaram o pedido.
-DEMO_COUNTDOWN_STARTED,Match countdown started!,Contagem regressiva iniciada!
-DEMO_RESULT,Result: %s,Resultado: %s
-DEMO_FILTER_ANY,Any capacity,Qualquer quantidade
-DEMO_FILTER_ANY_ARENA,Any arena,Qualquer arena
-DEMO_REJECT_FRIEND,Reject / remove,Recusar / remover
-DEMO_BLOCK_FRIEND,Block user,Bloquear usuário
-DEMO_UNREADY,Cancel ready,Desmarcar pronto
-DEMO_NOT_READY,Not ready,Não está pronto
-DEMO_LOBBY_ROOM_STATUS,%s  •  %s  •  %d/%d players,%s  •  %s  •  %d/%d jogadores
-DEMO_WAITING_FOR_PLAYERS,%d open seats,%d vagas disponíveis
-DEMO_DECLINE_INVITE,Decline invitation,Recusar convite
-DEMO_INVITE_DECLINED,Invitation declined.,Convite recusado.
-DEMO_TEAM_ONE,Team 1,Time 1
-DEMO_TEAM_TWO,Team 2,Time 2
-DEMO_MATCH_RESULT,Match result — %s,Resultado da partida — %s
-DEMO_RETURN_TO_LOBBY,Return to lobby,Voltar ao lobby
-DEMO_PROFILE_SETUP_REQUIRED,This account needs a birth date to complete its private profile. Enter it and sign in again.,Esta conta precisa de uma data de nascimento para concluir o perfil privado. Informe-a e entre novamente.
-DEMO_RESULT_PLAYER,%s — deaths: %d — respawns left: %d,%s — mortes: %d — respawns restantes: %d
-DEMO_REMOVE_PLAYER,Remove selected player,Remover jogador selecionado
-DEMO_CANCEL_ROOM,Cancel room,Cancelar sala
-DEMO_LOBBY_EXPIRED,The lobby expired after five minutes.,O lobby expirou após cinco minutos.
-DEMO_ROOM_CANCELLED,The host cancelled the room.,O anfitrião cancelou a sala.
-DEMO_EMPTY_LOBBY_CLOSED,The room closed because no players remained.,A sala foi encerrada porque não havia jogadores.
-DEMO_REMOVED_FROM_ROOM,The host removed you from the room.,O anfitrião removeu você da sala.
-DEMO_ONLINE,Online,Online
-DEMO_OFFLINE,Offline,Offline
-DEMO_GAME_TITLE,Arena Fighter,Arena Fighter
-DEMO_MENU_SUBTITLE,Choose a mode or manage your account,Escolha um modo ou acesse sua conta
-DEMO_ACCOUNT,Account,Conta
-DEMO_PROFILE,Profile,Perfil
-DEMO_PROFILE_TITLE,Player profile,Perfil do jogador
-DEMO_GO_TO_MULTIPLAYER,Open multiplayer,Lobby multiplayer
-DEMO_ACCOUNT_RECORD,Matches: %d  •  Wins: %d  •  Losses: %d  •  Draws: %d,Partidas: %d  •  Vitórias: %d  •  Derrotas: %d  •  Empates: %d
+GAME_ONLINE_TITLE,ABILITY SYSTEM  •  NAKAMA,ABILITY SYSTEM  •  NAKAMA
+GAME_ONLINE_WELCOME,Sign in or create an account to play online.,Entre ou crie sua conta para jogar online.
+GAME_HOME_COPY,Choose a local match or connect to the Nakama community.,Escolha uma partida local ou conecte-se à comunidade Nakama.
+GAME_SINGLEPLAYER,Singleplayer,Um jogador
+GAME_PLAY_ONLINE,Play online,Jogar online
+GAME_MATCH_RECORD,Matches: %d  •  wins: %d,Partidas: %d  •  vitórias: %d
+GAME_LOCAL_PLAYER_NAME,Player name,Nome do jogador
+GAME_LOCAL_PLAYER_HINT,Optional name shown above your fighter,Nome opcional exibido acima do lutador
+GAME_MODE_1V1,1 vs 1 — you and one bot,1 contra 1 — você e um bot
+GAME_MODE_2V2,2 vs 2 — you and three bots,2 contra 2 — você e três bots
+GAME_CONTINUE,Continue,Continuar
+GAME_BACK,Back,Voltar
+GAME_HAVE_ACCOUNT,I already have an account,Já tenho uma conta
+GAME_LOCAL_MATCH,Local match • %s,Partida local • %s
+GAME_LOCAL_DROP_HINT,Watch for weapon drops and collect them to unlock attacks.,Fique atento às armas que caem e colete-as para desbloquear ataques.
+GAME_WEAPON_SWORD,Sword,Espada
+GAME_WEAPON_BOW,Bow,Arco
+GAME_WEAPON_KATANA,Katana,Katana
+GAME_WEAPON_DROP,%s fell into the arena!,%s caiu na arena!
+GAME_WEAPON_COLLECTED,%s added to your inventory.,%s foi adicionada ao seu inventário.
+GAME_WEAPON_REQUIRED,Collect the %s weapon first.,Colete a arma %s primeiro.
+GAME_ABILITY_UNAVAILABLE,Not enough stamina or the ability is cooling down.,Fôlego insuficiente ou habilidade em recarga.
+GAME_HIT_CONFIRMED,Hit %s!,Acertou %s!
+GAME_PLAYER_RESPAWNED,%s respawned • %d lives left,%s reapareceu • restam %d vidas
+GAME_PLAYER_ELIMINATED,%s is out of the match.,%s foi eliminado da partida.
+GAME_LOCAL_FIGHTER_HUD,%s  •  %s   ♥ %0.0f   ✦ %0.0f   ↻ %d   ⚔ %s,%s  •  %s   ♥ %0.0f   ✦ %0.0f   ↻ %d   ⚔ %s
+GAME_VICTORY,Victory,Vitória
+GAME_DEFEAT,Defeat,Derrota
+GAME_EMAIL,Email,E-mail
+GAME_EMAIL_HINT,player@example.com,jogador@exemplo.com
+GAME_PASSWORD,Password,Senha
+GAME_PASSWORD_HINT,At least 8 characters,Pelo menos 8 caracteres
+GAME_NICKNAME,Nickname (no spaces),Nickname (sem espaços)
+GAME_NICKNAME_HINT,player_name,nome_jogador
+GAME_BIRTH_DATE,Date of birth (YYYY-MM-DD),Data de nascimento (AAAA-MM-DD)
+GAME_BIRTH_DATE_HINT,2000-01-31,2000-01-31
+GAME_LOGIN,Sign in,Entrar
+GAME_CREATE_ACCOUNT,Create account,Criar conta
+GAME_PRIVACY_NOTE,Nickname is public. Date of birth stays private on the server.,O nickname é público. A data de nascimento fica privada no servidor.
+GAME_PUBLIC_ROOMS,Public rooms,Salas públicas
+GAME_REFRESH_ROOMS,Refresh rooms,Atualizar salas
+GAME_CREATE_ROOM,Create a room,Criar sala
+GAME_ROOM_NAME,Room name,Nome da sala
+GAME_ROOM_NAME_HINT,Forest room,Sala da mata
+GAME_PLAYER_COUNT,%d players,%d jogadores
+GAME_PRIVATE_ROOM,Private,Privada
+GAME_CREATE_AND_JOIN,Create room and join,Criar sala e entrar
+GAME_FRIENDS_INVITES,Friends and invites,Amigos e convites
+GAME_FRIEND_NICKNAME,Friend nickname,Nickname do amigo
+GAME_FRIEND_HINT,friend_name,nome_amigo
+GAME_ADD_FRIEND,Add friend,Adicionar amigo
+GAME_INVITE_TO_ROOM,Invite to room,Convidar para sala
+GAME_REFRESH_FRIENDS,Refresh friends,Atualizar amigos
+GAME_READY,Ready,Marcar pronto
+GAME_START_MATCH,Start match (host),Iniciar partida (anfitrião)
+GAME_BACK_TO_LOBBY,Back to lobby,Voltar ao lobby
+GAME_ACCEPT_INVITE,Accept invitation,Aceitar convite recebido
+GAME_INVALID_CREDENTIAL_FIELDS,Enter an email and a password with at least 8 characters.,Informe e-mail e senha com pelo menos 8 caracteres.
+GAME_INVALID_REGISTRATION_FIELDS,Use a nickname without spaces and a date in YYYY-MM-DD format.,Use nickname sem espaços e data de nascimento AAAA-MM-DD.
+GAME_CONNECTING,Connecting to the server…,Conectando ao servidor…
+GAME_CONNECTED,Connected as %s. Invite friends or join a room.,Conectado como %s. Convide amigos ou entre em uma sala.
+GAME_ROOM_JOINED,In the room. Everyone must be ready before the host starts.,Na sala. Todos precisam marcar pronto antes do anfitrião iniciar.
+GAME_ROOM_CREATED,Room created. Invite friends and wait for players.,Sala criada. Convide amigos e aguarde os jogadores.
+GAME_INVITE_REQUIRES_ROOM_FRIEND,Join a room and select a friend first.,Entre em uma sala e selecione um amigo primeiro.
+GAME_INVITE_SENT,Invitation sent.,Convite enviado.
+GAME_ROOM_PLAYER_COUNT,%d players in the room. Mark ready to start.,Jogadores na sala: %d. Marque pronto para iniciar.
+GAME_MATCH_STARTS_IN,Match starts in %.1f s,A partida começa em %.1f s
+GAME_MATCH_FINISHED,Match finished. Winner: %s,Partida encerrada. Vencedor: %s
+GAME_DRAW,draw,empate
+GAME_INVITE_RECEIVED,Invitation from %s to join %s — %d seconds left.,Convite de %s para %s — restam %d segundos.
+GAME_FRIEND,friend,amigo
+GAME_ROOM,room,sala
+GAME_INVITE_ACCEPTED,You joined the invited room.,Você entrou na sala convidada.
+GAME_MATCH_COUNTDOWN,MATCH STARTS IN %d,PARTIDA EM %d
+GAME_CONTROLS_COMMON,Move: %s / %s   •   Jump: right mouse / %s   •   Attack: left mouse / %s,Mover: %s / %s   •   Pular: mouse direito / %s   •   Atacar: mouse esquerdo / %s
+GAME_CONTROLS_LOCAL,Crouch: %s   •   Change weapon: scroll / %s / %s / 1–7,Agachar: %s   •   Trocar arma: scroll / %s / %s / 1–7
+GAME_CONTROLS_ONLINE,Bow: right mouse / %s,Arco: mouse direito / %s
+GAME_FIGHTER_HUD,%s  ♥ %d  ⚡ %d  ×%d,%s  ♥ %d  ⚡ %d  ×%d
+GAME_ARENA_FOREST_RUINS,Forest Ruins,Ruínas da Mata
+GAME_ARENA_LANTERN_HARBOR,Lantern Harbor,Porto das Lanternas
+GAME_ARENA_VOLCANIC_FORGE,Volcanic Forge,Forja Vulcânica
+GAME_ARENA_HANGING_GARDEN,Hanging Garden,Jardim Suspenso
+GAME_ARENA_CRYSTAL_CRYPT,Crystal Crypt,Cripta de Cristal
+GAME_ACCEPT_FRIEND,Accept friend request,Aceitar pedido de amizade
+GAME_FRIEND_ACCEPTED,Friend,Amigo
+GAME_FRIEND_REQUEST_RECEIVED,Request received,Pedido recebido
+GAME_FRIEND_REQUEST_SENT,Request sent,Pedido enviado
+GAME_NO_FRIEND_REQUEST,The selected user has no incoming request.,A pessoa selecionada não enviou um pedido de amizade.
+GAME_ONLY_FRIENDS_CAN_BE_INVITED,Only accepted friends can be invited.,Só é possível convidar amigos que aceitaram o pedido.
+GAME_COUNTDOWN_STARTED,Match countdown started!,Contagem regressiva iniciada!
+GAME_RESULT,Result: %s,Resultado: %s
+GAME_FILTER_ANY,Any capacity,Qualquer quantidade
+GAME_FILTER_ANY_ARENA,Any arena,Qualquer arena
+GAME_REJECT_FRIEND,Reject / remove,Recusar / remover
+GAME_BLOCK_FRIEND,Block user,Bloquear usuário
+GAME_UNREADY,Cancel ready,Desmarcar pronto
+GAME_NOT_READY,Not ready,Não está pronto
+GAME_LOBBY_ROOM_STATUS,%s  •  %s  •  %d/%d players,%s  •  %s  •  %d/%d jogadores
+GAME_WAITING_FOR_PLAYERS,%d open seats,%d vagas disponíveis
+GAME_DECLINE_INVITE,Decline invitation,Recusar convite
+GAME_INVITE_DECLINED,Invitation declined.,Convite recusado.
+GAME_TEAM_ONE,Team 1,Time 1
+GAME_TEAM_TWO,Team 2,Time 2
+GAME_MATCH_RESULT,Match result — %s,Resultado da partida — %s
+GAME_RETURN_TO_LOBBY,Return to lobby,Voltar ao lobby
+GAME_PROFILE_SETUP_REQUIRED,This account needs a birth date to complete its private profile. Enter it and sign in again.,Esta conta precisa de uma data de nascimento para concluir o perfil privado. Informe-a e entre novamente.
+GAME_RESULT_PLAYER,%s — deaths: %d — respawns left: %d,%s — mortes: %d — respawns restantes: %d
+GAME_REMOVE_PLAYER,Remove selected player,Remover jogador selecionado
+GAME_CANCEL_ROOM,Cancel room,Cancelar sala
+GAME_LOBBY_EXPIRED,The lobby expired after five minutes.,O lobby expirou após cinco minutos.
+GAME_ROOM_CANCELLED,The host cancelled the room.,O anfitrião cancelou a sala.
+GAME_EMPTY_LOBBY_CLOSED,The room closed because no players remained.,A sala foi encerrada porque não havia jogadores.
+GAME_REMOVED_FROM_ROOM,The host removed you from the room.,O anfitrião removeu você da sala.
+GAME_ONLINE,Online,Online
+GAME_OFFLINE,Offline,Offline
+GAME_TITLE,Arena Fighter,Arena Fighter
+GAME_MENU_SUBTITLE,Choose a mode or manage your account,Escolha um modo ou acesse sua conta
+GAME_ACCOUNT,Account,Conta
+GAME_PROFILE,Profile,Perfil
+GAME_PROFILE_TITLE,Player profile,Perfil do jogador
+GAME_GO_TO_MULTIPLAYER,Open multiplayer,Lobby multiplayer
+GAME_ACCOUNT_RECORD,Matches: %d  •  Wins: %d  •  Losses: %d  •  Draws: %d,Partidas: %d  •  Vitórias: %d  •  Derrotas: %d  •  Empates: %d
 
-DEMO_ABILITY_USED,%s used %s,%s usou %s
+GAME_ABILITY_USED,%s used %s,%s usou %s
 
-DEMO_CONTROLS_GAMEPAD,Controller: left stick moves • right stick aims • RB attacks • A/LB jump • B/Y change weapon,Controle: analógico esquerdo move • direito mira • RB ataca • A/LB pula • B/Y troca arma
+GAME_CONTROLS_GAMEPAD,Controller: left stick moves • right stick aims • RB attacks • A/LB jump • B/Y change weapon,Controle: analógico esquerdo move • direito mira • RB ataca • A/LB pula • B/Y troca arma

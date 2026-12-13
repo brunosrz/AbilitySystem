@@ -1,10 +1,10 @@
-# Direção de arte da demo Ability System
+# Direção de arte de Arena Fighter
 
 ## Objetivo
 
-Este documento define a linguagem visual da demo de luta 2D para que personagens, arenas, interface e materiais pareçam pertencer ao mesmo jogo.
+Este documento define a linguagem visual do jogo de luta 2D para que personagens, arenas, interface e materiais pareçam pertencer ao mesmo jogo.
 
-A demo deve parecer uma pequena aventura de fantasia ilustrada, com combate legível e personagens expressivos.
+O jogo deve parecer uma pequena aventura de fantasia ilustrada, com combate legível e personagens expressivos.
 
 O acabamento busca pintura digital de guache e lápis de cor, com textura de papel sutil e contornos desenhados à mão.
 
@@ -174,7 +174,7 @@ o alinhamento com o topo das colisões.
 
 ## Personagens
 
-- Usar o mesmo conjunto de sprites para os lutadores da demo.
+- Usar o mesmo conjunto de sprites para os lutadores do jogo.
 - Diferenciar equipes com modulate suave, nome e marca visual na interface.
 - Posicionar o nome acima da cabeça sem cobrir animações de salto.
 - Usar os quadros reais das animações compradas e manter suas proporções.
@@ -254,8 +254,8 @@ Os ícones de equipamentos e itens usam pixel art em uma tela de **128 × 128 pi
 
 ## Som
 
-- A demo mantém efeitos curtos de interface.
-- A demo não inclui música até que uma trilha original seja produzida.
+- O jogo mantém efeitos curtos de interface.
+- O jogo não inclui música até que uma trilha original seja produzida.
 - Efeitos de interface começam em volume moderado.
 - Feedback sonoro nunca substitui mensagens visuais de confirmação ou erro.
 
@@ -263,7 +263,7 @@ Os ícones de equipamentos e itens usam pixel art em uma tela de **128 × 128 pi
 
 - Não gerar texto, logotipos ou marcas d'água dentro de imagens de cenário.
 - Não adicionar conteúdo visual que imite marcas ou personagens de terceiros.
-- Assets livres precisam ter origem e licença registradas junto à demo.
+- Assets livres precisam ter origem e licença registradas junto ao jogo.
 - Assets comprados devem seguir os termos de licença da compra.
 - Imagens geradas devem ser revisadas quanto a artefatos e consistência entre camadas.
 - Camadas parallax precisam alinhar horizonte e iluminação.

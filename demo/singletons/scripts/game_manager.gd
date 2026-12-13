@@ -7,13 +7,13 @@ signal connection_changed(connected: bool)
 signal invite_received(invite: Dictionary)
 signal friends_presence_changed
 
-const ROOM_CREATE_RPC := "demo_create_room"
-const ROOM_LIST_RPC := "demo_list_rooms"
-const PROFILE_RPC := "demo_register_profile"
-const PROFILE_STATUS_RPC := "demo_profile_status"
-const SNAPSHOT_SAVE_RPC := "demo_save_snapshot"
-const SNAPSHOT_LOAD_RPC := "demo_load_snapshot"
-const INVITE_RPC := "demo_invite_friend"
+const ROOM_CREATE_RPC := "game_create_room"
+const ROOM_LIST_RPC := "game_list_rooms"
+const PROFILE_RPC := "game_register_profile"
+const PROFILE_STATUS_RPC := "game_profile_status"
+const SNAPSHOT_SAVE_RPC := "game_save_snapshot"
+const SNAPSHOT_LOAD_RPC := "game_load_snapshot"
+const INVITE_RPC := "game_invite_friend"
 const MATCH_DURATION_SECONDS := 10 * 60
 const OP_READY := 1
 const OP_START := 2
@@ -178,7 +178,7 @@ func authenticate(email: String, password: String, nickname: String, birth_date:
 		var profile_payload: Variant = JSON.parse_string(profile_status.payload)
 		if not profile_payload is Dictionary or not profile_payload.get("registered", false):
 			if birth_date.strip_edges().is_empty():
-				return tr("DEMO_PROFILE_SETUP_REQUIRED")
+				return tr("GAME_PROFILE_SETUP_REQUIRED")
 			var profile_result: Variant = await _rpc_async(PROFILE_RPC, {"birthDate": birth_date})
 			if profile_result.is_exception():
 				return str(profile_result.get_exception())

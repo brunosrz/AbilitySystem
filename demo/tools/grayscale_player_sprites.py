@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Convert the demo's player sprites to grayscale while preserving alpha.
+"""Convert Arena Fighter's player sprites to grayscale while preserving alpha.
 
 Run with: uv run --with pillow python demo/tools/grayscale_player_sprites.py
 """
@@ -18,13 +18,13 @@ except ImportError:
     )
 
 
-DEMO_DIR = Path(__file__).resolve().parents[1]
-SOURCE_DIR = DEMO_DIR / "assets" / "sprites" / "player"
+GAME_DIR = Path(__file__).resolve().parents[1]
+SOURCE_DIR = GAME_DIR / "assets" / "sprites" / "player"
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(
-        description="Generate grayscale demo assets with their original alpha."
+        description="Generate grayscale game assets with their original alpha."
     )
     parser.add_argument(
         "--weapons",
@@ -32,7 +32,7 @@ def main() -> int:
         help="Create separate grayscale weapon icons without modifying the originals.",
     )
     args = parser.parse_args()
-    source = (DEMO_DIR / "assets" / "weapons" if args.weapons else SOURCE_DIR).resolve()
+    source = (GAME_DIR / "assets" / "weapons" if args.weapons else SOURCE_DIR).resolve()
     output = source / "grayscale" if args.weapons else source
     output.mkdir(parents=True, exist_ok=True)
     sprites = sorted(source.glob("*.png"))

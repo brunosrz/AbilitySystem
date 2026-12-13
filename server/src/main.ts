@@ -1,11 +1,11 @@
 const RUNTIME_VERSION = 2;
-const SERVICE_NAME = "ability-system-demo";
-const MATCH_NAME = "ability_system_demo_match";
-const MATCH_LABEL_PREFIX = "ability-system-demo:";
-const PROFILE_COLLECTION = "demo_private_profile";
+const SERVICE_NAME = "arena-fighter";
+const MATCH_NAME = "arena_fighter_match";
+const MATCH_LABEL_PREFIX = "arena-fighter:";
+const PROFILE_COLLECTION = "player_profiles";
 const PROFILE_KEY = "registration";
 const PROFILE_ATTEMPTS_KEY = "registration_attempts";
-const SNAPSHOT_COLLECTION = "demo_persistent_snapshot";
+const SNAPSHOT_COLLECTION = "persistent_snapshots";
 const TICK_RATE = 10;
 const MAX_HEALTH = 60;
 const ATTACK_RULES: {[key: string]: {damage: number; cost: number; range: number; knockdownTicks: number; cooldownTicks: number; durationTicks: number}} = {
@@ -64,7 +64,7 @@ type PlayerState = {
 
 type Projectile = {id: number; ownerId: string; x: number; y: number; dx: number; dy: number; remaining: number};
 
-type DemoMatchState = {
+type MatchState = {
 	ownerId: string;
 	roomName: string;
 	capacity: number;
@@ -107,7 +107,7 @@ function requireRegisteredProfile(nk: nkruntime.Nakama, userId: string): void {
 	}
 }
 
-function getPlayers(state: DemoMatchState): PlayerState[] {
+function getPlayers(state: MatchState): PlayerState[] {
 	const players: PlayerState[] = [];
 	for (const userId in state.players) {
 		if (Object.prototype.hasOwnProperty.call(state.players, userId)) {
@@ -142,7 +142,7 @@ function decodeMessage(data: ArrayBuffer): string {
 	return result;
 }
 
-function matchLabel(state: DemoMatchState): string {
+function matchLabel(state: MatchState): string {
 	return MATCH_LABEL_PREFIX + JSON.stringify({
 		name: state.roomName,
 		phase: state.phase,
@@ -426,7 +426,7 @@ function newPlayer(presence: nkruntime.Presence): PlayerState {
 	};
 }
 
-function broadcastState(dispatcher: nkruntime.MatchDispatcher, state: DemoMatchState): void {
+function broadcastState(dispatcher: nkruntime.MatchDispatcher, state: MatchState): void {
 	const snapshot = {
 		phase: state.phase,
 		finishReason: state.finishReason,
@@ -459,7 +459,7 @@ function broadcastState(dispatcher: nkruntime.MatchDispatcher, state: DemoMatchS
 
 function finishMatch(
 	dispatcher: nkruntime.MatchDispatcher,
-	state: DemoMatchState,
+	state: MatchState,
 	winner: string,
 	reason: string = "elimination"
 ): void {
@@ -502,7 +502,7 @@ const matchInit = function(_ctx: nkruntime.Context, _logger: nkruntime.Logger, _
 		if ([2, 3, 4].indexOf(capacity) < 0) {
 			throw new Error("Invalid match capacity.");
 		}
-		const state: DemoMatchState = {
+		const state: MatchState = {
 			ownerId: String(params.ownerId || ""),
 			roomName: String(params.roomName || "Room").slice(0, MAX_ROOM_NAME_LENGTH),
 			capacity,
@@ -523,7 +523,7 @@ const matchInit = function(_ctx: nkruntime.Context, _logger: nkruntime.Logger, _
 		return {state, tickRate: TICK_RATE, label: matchLabel(state)};
 	};
 
-const matchJoinAttempt = function(_ctx: nkruntime.Context, _logger: nkruntime.Logger, nk: nkruntime.Nakama, _dispatcher: nkruntime.MatchDispatcher, _tick: number, state: DemoMatchState, presence: nkruntime.Presence, _metadata: {[key: string]: any}) {
+const matchJoinAttempt = function(_ctx: nkruntime.Context, _logger: nkruntime.Logger, nk: nkruntime.Nakama, _dispatcher: nkruntime.MatchDispatcher, _tick: number, state: MatchState, presence: nkruntime.Presence, _metadata: {[key: string]: any}) {
 		try {
 			requireRegisteredProfile(nk, presence.userId);
 		} catch (_error) {
@@ -537,7 +537,7 @@ const matchJoinAttempt = function(_ctx: nkruntime.Context, _logger: nkruntime.Lo
 		return {state, accept, rejectMessage: accept ? undefined : "Room is full, private, or no longer accepting players."};
 	};
 
-const matchJoin = function(ctx: nkruntime.Context, _logger: nkruntime.Logger, _nk: nkruntime.Nakama, dispatcher: nkruntime.MatchDispatcher, _tick: number, state: DemoMatchState, presences: nkruntime.Presence[]) {
+const matchJoin = function(ctx: nkruntime.Context, _logger: nkruntime.Logger, _nk: nkruntime.Nakama, dispatcher: nkruntime.MatchDispatcher, _tick: number, state: MatchState, presences: nkruntime.Presence[]) {
 		for (const presence of presences) {
 			const previous = state.players[presence.userId];
 			const player = previous || newPlayer(presence);
@@ -560,7 +560,7 @@ const matchJoin = function(ctx: nkruntime.Context, _logger: nkruntime.Logger, _n
 		return {state};
 	};
 
-const matchLeave = function(_ctx: nkruntime.Context, _logger: nkruntime.Logger, _nk: nkruntime.Nakama, dispatcher: nkruntime.MatchDispatcher, _tick: number, state: DemoMatchState, presences: nkruntime.Presence[]) {
+const matchLeave = function(_ctx: nkruntime.Context, _logger: nkruntime.Logger, _nk: nkruntime.Nakama, dispatcher: nkruntime.MatchDispatcher, _tick: number, state: MatchState, presences: nkruntime.Presence[]) {
 		for (const presence of presences) {
 			const player = state.players[presence.userId];
 			if (player) {
@@ -584,7 +584,7 @@ const matchLeave = function(_ctx: nkruntime.Context, _logger: nkruntime.Logger, 
 		return {state};
 	};
 
-const matchLoop = function(_ctx: nkruntime.Context, logger: nkruntime.Logger, _nk: nkruntime.Nakama, dispatcher: nkruntime.MatchDispatcher, tick: number, state: DemoMatchState, messages: nkruntime.MatchMessage[]) {
+const matchLoop = function(_ctx: nkruntime.Context, logger: nkruntime.Logger, _nk: nkruntime.Nakama, dispatcher: nkruntime.MatchDispatcher, tick: number, state: MatchState, messages: nkruntime.MatchMessage[]) {
 		if (state.phase === "finished") {
 			return null;
 		}
@@ -824,14 +824,14 @@ const matchLoop = function(_ctx: nkruntime.Context, logger: nkruntime.Logger, _n
 		return {state};
 	};
 
-const matchTerminate = function(_ctx: nkruntime.Context, _logger: nkruntime.Logger, _nk: nkruntime.Nakama, dispatcher: nkruntime.MatchDispatcher, _tick: number, state: DemoMatchState, _graceSeconds: number) {
+const matchTerminate = function(_ctx: nkruntime.Context, _logger: nkruntime.Logger, _nk: nkruntime.Nakama, dispatcher: nkruntime.MatchDispatcher, _tick: number, state: MatchState, _graceSeconds: number) {
 		state.phase = "finished";
 		state.finishReason = "terminated";
 		dispatcher.broadcastMessage(OP_NOTICE, JSON.stringify({kind: "closed"}));
 		return {state};
 	};
 
-const matchSignal = function(ctx: nkruntime.Context, _logger: nkruntime.Logger, _nk: nkruntime.Nakama, _dispatcher: nkruntime.MatchDispatcher, _tick: number, state: DemoMatchState, data: string) {
+const matchSignal = function(ctx: nkruntime.Context, _logger: nkruntime.Logger, _nk: nkruntime.Nakama, _dispatcher: nkruntime.MatchDispatcher, _tick: number, state: MatchState, data: string) {
 		const request = parsePayload(data);
 		if (
 			request.kind !== "invite" ||
@@ -859,7 +859,7 @@ const matchSignal = function(ctx: nkruntime.Context, _logger: nkruntime.Logger, 
 		};
 	};
 
-const demoMatch: nkruntime.MatchHandler<DemoMatchState> = {
+const arenaMatch: nkruntime.MatchHandler<MatchState> = {
 	matchInit,
 	matchJoinAttempt,
 	matchJoin,
@@ -875,14 +875,14 @@ let InitModule: nkruntime.InitModule = function(
 	_nk: nkruntime.Nakama,
 	initializer: nkruntime.Initializer
 ): void {
-	initializer.registerRpc("demo_server_status", rpcServerStatus);
-	initializer.registerRpc("demo_register_profile", rpcRegisterProfile);
-	initializer.registerRpc("demo_profile_status", rpcProfileStatus);
-	initializer.registerRpc("demo_save_snapshot", rpcSaveSnapshot);
-	initializer.registerRpc("demo_load_snapshot", rpcLoadSnapshot);
-	initializer.registerRpc("demo_create_room", rpcCreateRoom);
-	initializer.registerRpc("demo_list_rooms", rpcListRooms);
-	initializer.registerRpc("demo_invite_friend", rpcInviteFriend);
-	initializer.registerMatch(MATCH_NAME, demoMatch);
+	initializer.registerRpc("game_server_status", rpcServerStatus);
+	initializer.registerRpc("game_register_profile", rpcRegisterProfile);
+	initializer.registerRpc("game_profile_status", rpcProfileStatus);
+	initializer.registerRpc("game_save_snapshot", rpcSaveSnapshot);
+	initializer.registerRpc("game_load_snapshot", rpcLoadSnapshot);
+	initializer.registerRpc("game_create_room", rpcCreateRoom);
+	initializer.registerRpc("game_list_rooms", rpcListRooms);
+	initializer.registerRpc("game_invite_friend", rpcInviteFriend);
+	initializer.registerMatch(MATCH_NAME, arenaMatch);
 	logger.info("AbilitySystem authoritative multiplayer runtime loaded.");
 };

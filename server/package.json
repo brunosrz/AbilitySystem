@@ -1,8 +1,8 @@
 {
-  "name": "ability-system-nakama-demo-server",
+  "name": "ability-system-arena-fighter-server",
   "version": "0.1.0",
   "private": true,
-  "description": "Authoritative Nakama TypeScript runtime for the AbilitySystem multiplayer demo.",
+  "description": "Authoritative Nakama TypeScript runtime for the Arena Fighter multiplayer game.",
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "typecheck": "tsc --noEmit -p tsconfig.json",

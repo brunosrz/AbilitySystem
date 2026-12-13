@@ -29,14 +29,14 @@ alignment = 1
 custom_minimum_size = Vector2(0, 56)
 layout_mode = 2
 theme_override_font_sizes/font_size = 42
-text = "DEMO_GAME_TITLE"
+text = "GAME_TITLE"
 horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="SubtitleLabel" type="Label" parent="CenterContainer/MenuColumn"]
 custom_minimum_size = Vector2(0, 36)
 layout_mode = 2
-text = "DEMO_MENU_SUBTITLE"
+text = "GAME_MENU_SUBTITLE"
 horizontal_alignment = 1
 vertical_alignment = 1
 
@@ -50,17 +50,17 @@ alignment = 1
 [node name="SingleplayerButton" type="Button" parent="CenterContainer/MenuColumn/MainButtons"]
 custom_minimum_size = Vector2(360, 54)
 layout_mode = 2
-text = "DEMO_SINGLEPLAYER"
+text = "GAME_SINGLEPLAYER"
 
 [node name="MultiplayerButton" type="Button" parent="CenterContainer/MenuColumn/MainButtons"]
 custom_minimum_size = Vector2(360, 54)
 layout_mode = 2
-text = "DEMO_PLAY_ONLINE"
+text = "GAME_PLAY_ONLINE"
 
 [node name="AccountButton" type="Button" parent="CenterContainer/MenuColumn/MainButtons"]
 custom_minimum_size = Vector2(360, 54)
 layout_mode = 2
-text = "DEMO_ACCOUNT"
+text = "GAME_ACCOUNT"
 
 [node name="OptionsButton" type="Button" parent="CenterContainer/MenuColumn/MainButtons"]
 custom_minimum_size = Vector2(360, 54)

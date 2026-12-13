@@ -1,10 +1,10 @@
-# GDD — Demo multiplayer do Ability System
+# GDD — Arena Fighter
 
 ## 1. Ficha do projeto
 
 | Campo                  | Definição                                                                           |
 | ---------------------- | ----------------------------------------------------------------------------------- |
-| Nome de trabalho       | Ability System 2D Fighter Demo                                                      |
+| Nome de trabalho       | Arena Fighter                                                                       |
 | Gênero                 | Arena de luta 2D em plataformas                                                     |
 | Propósito              | Demonstrar Ability System, Nakama e persistência em GDScript                        |
 | Motor alvo             | Godot Engine 4.8 stable oficial                                                     |
@@ -16,11 +16,11 @@
 
 ## 2. Visão do produto
 
-A demo é uma pequena luta online que apresenta as capacidades do Ability System.
-Ela deve ser fácil de entender em uma partida curta e demonstrável.
+O jogo é uma pequena luta online que apresenta as capacidades do Ability System.
+A partida deve ser fácil de entender e apresentar em poucos minutos.
 O jogador cria uma conta, encontra amigos, escolhe uma sala e entra na arena.
 Cada participante controla um personagem com ataques, vida, estamina e respawns.
-A demo contém cinco arenas visualmente distintas com geometria jogável própria.
+O jogo contém cinco arenas visualmente distintas com geometria jogável própria.
 Nakama controla contas, amizades, convites, salas e regras autoritativas online.
 Godot 4.8 executa as cenas, a interface, a física local e os assets 2D.
 Ability System organiza a ativação, o custo e a apresentação local das habilidades.
@@ -30,7 +30,7 @@ Ele não salva estado completo de cenas nem substitui persistência do Nakama.
 
 ## 3. Princípios de design
 
-A demo prioriza uma partida curta e legível em vez de muitas mecânicas.
+O jogo prioriza uma partida curta e legível em vez de muitas mecânicas.
 Cada recurso visual deve ajudar a explicar o Ability System ou o multiplayer.
 Toda regra competitiva deve ser validada pelo servidor Nakama.
 O cliente pode mostrar animações imediatamente, mas não decide o resultado final.
@@ -40,7 +40,7 @@ O sistema local de save não substitui a persistência oficial do backend.
 Os dados pessoais não são expostos em nomes, placares ou metadados públicos.
 O GDD diferencia parâmetros provisórios de requisitos fixos do pedido.
 O protótipo oferece interface em português brasileiro e inglês por chaves.
-Nenhum outro idioma faz parte do escopo de localização da demo.
+Nenhum outro idioma faz parte do escopo de localização do jogo.
 
 ## 4. Estado atual e escopo
 
@@ -80,7 +80,7 @@ O projeto não deve anunciar console antes de validar as exportações e a autor
 A Fundação Godot anunciou a doação da tecnologia de portabilidade da W4 Games.
 O comunicado descreve uma fase de transição e lançamento de ferramentas em 2027.
 O acesso às ferramentas depende de autorização do fabricante do console.
-Esse anúncio não significa que esta demo já pode exportar ou publicar em consoles.
+Esse anúncio não significa que este jogo já pode exportar ou publicar em consoles.
 O caminho de console deve permanecer como possibilidade futura e decisão separada.
 
 ## 7. Loop principal
@@ -362,7 +362,7 @@ Uma fila automática pode ser adicionada depois, se o produto precisar dela.
 
 ## 21. Persistência local em GDScript
 
-A demo inclui o resource `Snapshot`, derivado de `Resource`.
+O jogo inclui o resource `Snapshot`, derivado de `Resource`.
 Ele preserva os seis campos do Zyris: `snapshot`, `metadata`, `tag_slots`,
 `thumbnail`, `version` e `checksum`.
 Os dados do snapshot são serializáveis e não contêm nós em execução.
@@ -430,15 +430,15 @@ O código sanitiza nomes de slot para reduzir risco de path traversal.
 Existe uma diferença entre documentação e código sobre o algoritmo de checksum.
 O XML de `Snapshot` descreve SHA-256 como checksum.
 A função `_calculate_checksum` atual em `save_server.cpp` calcula MD5.
-O GDScript da demo não deve copiar essa divergência nem prometer segurança.
-O checksum local da demo deve ser definido e documentado conscientemente.
+O GDScript do jogo não deve copiar essa divergência nem prometer segurança.
+O checksum local do jogo deve ser definido e documentado conscientemente.
 A prioridade é detectar corrupção, não criar proteção anti-cheat local.
 
 O plugin `PersistentSnapshot` reaproveita conceitos, não tenta replicar o engine.
 O dicionário principal aceita somente nulos, booleanos, números, strings,
 arrays e dicionários com chaves string. O thumbnail continua sendo um Resource.
 Ele não adiciona propriedades persistentes a `Node` nem altera notificações do engine.
-Ele começa com contratos explícitos de save e load em scripts da demo.
+Ele começa com contratos explícitos de save e load em scripts do jogo.
 Respawn dinâmico, limpeza de órfãos e amend por tags não entram no MVP.
 Criptografia local só será considerada com estratégia de chaves adequada.
 Partidas competitivas usam estado autoritativo do Nakama, não o save local.
@@ -583,5 +583,5 @@ As cinco arenas precisam de revisão visual e de playtest de colisão.
 **Stamina/estamina:** atributo gasto ao ativar habilidades.
 **PersistentServer:** autoload GDScript que administra snapshots e slots locais.
 
-Este documento especifica o resultado desejado para a demo.
+Este documento especifica o resultado desejado para o jogo.
 Ele não afirma que as fases futuras já estejam implementadas.

@@ -1,6 +1,6 @@
-# Demo local e multiplayer do Ability System
+# Arena Fighter — jogo local e multiplayer
 
-Este projeto é uma arena de demonstração 2D para Ability System e Nakama.
+Arena Fighter é um jogo de luta 2D em arenas, integrado ao Ability System e ao Nakama.
 A direção atual é um jogo curto de luta em plataformas com quatro participantes.
 O jogador pode usar os mesmos assets em quatro personagens coloridos.
 A proposta reúne habilidades, partidas online, arenas, contas e persistência local.
@@ -48,7 +48,7 @@ Outros idiomas não são incluídos no importador, nas opções ou nas configura
 
 ## Motor alvo
 
-O alvo definido para a demo é o Godot Engine 4.8 stable oficial.
+O alvo definido para o jogo é o Godot Engine 4.8 stable oficial.
 A versão 4.8 stable foi publicada em 10 de dezembro de 2026.
 A referência de download está no [arquivo oficial do Godot 4.8](https://godotengine.org/download/archive/4.8-stable/).
 O resumo oficial de mudanças está nas [notas de lançamento do Godot 4.8](https://godotengine.org/releases/4.8/).
@@ -62,7 +62,7 @@ O GDD registra a migração para o Godot oficial como etapa técnica obrigatóri
 A Fundação Godot recebeu da W4 Games tecnologia de portabilidade para consoles.
 O comunicado oficial descreve uma fase de transição e lançamento previsto para 2027.
 O acesso será destinado a desenvolvedores autorizados pelos fabricantes de console.
-Isso não confirma suporte pronto, autorização ou publicação desta demo em consoles.
+Isso não confirma suporte pronto, autorização ou publicação deste jogo em consoles.
 O plano inicial continua focado em builds de desktop que o CI validar.
 Veja o [comunicado da Godot Foundation e W4 Games](https://godotengine.org/article/godot-foundation-receives-donation-of-console-porting-technology-from-w4-games/).
 
@@ -90,7 +90,7 @@ No modo online, faça cadastro ou login antes de abrir o lobby Nakama.
 A cena `res://scenes/world.tscn` carrega o mapa escolhido e instancia os lutadores.
 O botão de resultado retorna à seleção local ou ao lobby online pela pilha de cenas.
 
-O fluxo de build da demo prepara uma GDExtension antes de importar o projeto.
+O fluxo de build do jogo prepara uma GDExtension antes de importar o projeto.
 Verifique os workflows ativos para saber quais builds de engine foram validados.
 Não copie binários compilados entre versões diferentes do Godot.
 A interface inicial e o sistema de áudio vieram do bootstrap `ui-demo`.
@@ -174,7 +174,7 @@ de pull request validam build e testes, mas não alteram o servidor de produçã
 
 ## Plugin PersistentSnapshot
 
-O plugin da demo está em `addons/PersistentSnapshot/`.
+O plugin do jogo está em `addons/PersistentSnapshot/`.
 O projeto ativa o plugin `PersistentSnapshot` e registra `PersistentServer`.
 O resource `Snapshot` expõe os seis campos do sistema do Zyris:
 `snapshot`, `metadata`, `tag_slots`, `thumbnail`, `version` e `checksum`.
@@ -194,7 +194,7 @@ além de arrays e dicionários com chaves string contendo esses mesmos tipos.
 Referências a objetos, Nodes e Callables não são aceitas no dicionário principal.
 O campo separado `thumbnail` aceita um `Resource` salvo com o resource Snapshot.
 
-Exemplo de uso no código da demo:
+Exemplo de uso no código do jogo:
 
 ```gdscript
 var result := PersistentServer.save_snapshot(
@@ -213,10 +213,10 @@ As APIs principais são `save_snapshot`, `load_snapshot`, `delete_snapshot`,
 As operações da versão inicial são síncronas e devem gravar payloads pequenos.
 Não use o plugin para dados pessoais, senhas, tokens ou datas de nascimento.
 Não use o snapshot local como fonte oficial do resultado de uma partida.
-O histórico local da demo guarda arena, duração, resultado, mortes e respawns restantes,
+O histórico local do jogo guarda arena, duração, resultado, mortes e respawns restantes,
 sem email, data de nascimento, senha ou token. No modo online, o Nakama mantém cópia
-privada do mesmo resource serializado por meio dos RPCs `demo_save_snapshot` e
-`demo_load_snapshot`. O modo local não cria sessão e não faz chamadas de rede.
+privada do mesmo resource serializado por meio dos RPCs `game_save_snapshot` e
+`game_load_snapshot`. O modo local não cria sessão e não faz chamadas de rede.
 
 O `SaveServer` e o `Snapshot` do Zyris servem de referência de arquitetura,
 não de código a copiar. O plugin não replica sua thread, serialização de toda
@@ -241,7 +241,7 @@ Os temas são floresta em ruínas, porto, forja vulcânica, jardim suspenso e cr
 
 As animações vêm do pacote de personagem comprado pelo mantenedor.
 O catálogo de folhas atual está em `assets/sprites/player/animations.json`.
-A demo contém 51 folhas de animação do personagem e 413 quadros.
+O jogo contém 51 folhas de animação do personagem e 413 quadros.
 Os tilesets básicos copiados estão em `assets/tiles/`.
 A lista abaixo espelha os nomes normalizados do catálogo.
 
@@ -301,10 +301,10 @@ A lista abaixo espelha os nomes normalizados do catálogo.
 
 ## Música e efeitos sonoros
 
-O pacote de música foi removido da demo e não há bus nem controle de música na interface.
+O pacote de música foi removido do jogo e não há bus nem controle de música na interface.
 Os efeitos de interface continuam disponíveis pelo autoload `SoundSys`.
 O volume geral começa em 50%; o slider de efeitos controla o bus `SFX` separadamente.
-A próxima trilha será composta para esta demo e não reaproveitará a biblioteca anterior.
+A próxima trilha será composta para este jogo e não reaproveitará a biblioteca anterior.
 
 ## Créditos e referências
 

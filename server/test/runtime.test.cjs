@@ -24,19 +24,19 @@ function createHarness() {
 test("runtime registers account, room, social, status, and authoritative-match handlers", () => {
 	const {handlers, matches} = createHarness();
 	assert.deepEqual([...handlers.keys()], [
-		"demo_server_status",
-		"demo_register_profile",
-		"demo_profile_status",
-		"demo_save_snapshot",
-		"demo_load_snapshot",
-		"demo_create_room",
-		"demo_list_rooms",
-		"demo_invite_friend",
+		"game_server_status",
+		"game_register_profile",
+		"game_profile_status",
+		"game_save_snapshot",
+		"game_load_snapshot",
+		"game_create_room",
+		"game_list_rooms",
+		"game_invite_friend",
 	]);
-	assert.deepEqual([...matches.keys()], ["ability_system_demo_match"]);
-	assert.throws(() => handlers.get("demo_server_status")({userId: ""}, {}, {}, "{}"));
-	const result = JSON.parse(handlers.get("demo_server_status")({userId: "test-user"}, {debug() {}}, {}, "{}"));
-	assert.deepEqual(result, {service: "ability-system-demo", runtimeVersion: 2});
+	assert.deepEqual([...matches.keys()], ["arena_fighter_match"]);
+	assert.throws(() => handlers.get("game_server_status")({userId: ""}, {}, {}, "{}"));
+	const result = JSON.parse(handlers.get("game_server_status")({userId: "test-user"}, {debug() {}}, {}, "{}"));
+	assert.deepEqual(result, {service: "arena-fighter", runtimeVersion: 2});
 });
 
 test("profile registration validates the date and stores it privately", () => {
@@ -53,7 +53,7 @@ test("profile registration validates the date and stores it privately", () => {
 		},
 	};
 	const context = {userId: "test-user", username: "test_user"};
-	const register = handlers.get("demo_register_profile");
+	const register = handlers.get("game_register_profile");
 	assert.throws(() => register(context, {}, nk, JSON.stringify({birthDate: "2035-01-01"})));
 	const result = JSON.parse(register(context, {}, nk, JSON.stringify({birthDate: "2001-09-24"})));
 	assert.deepEqual(result, {registered: true});
@@ -62,9 +62,9 @@ test("profile registration validates the date and stores it privately", () => {
 	assert.equal(registration.permissionRead, 0);
 	assert.equal(registration.permissionWrite, 0);
 	assert.throws(() => register(context, {}, nk, JSON.stringify({birthDate: "2002-01-01"})), /already complete/);
-	const status = JSON.parse(handlers.get("demo_profile_status")(context, {}, nk, "{}"));
+	const status = JSON.parse(handlers.get("game_profile_status")(context, {}, nk, "{}"));
 	assert.deepEqual(status, {registered: true});
-	assert.deepEqual(JSON.parse(handlers.get("demo_profile_status")({userId: "new-user"}, {}, {storageRead: () => []}, "{}")), {registered: false});
+	assert.deepEqual(JSON.parse(handlers.get("game_profile_status")({userId: "new-user"}, {}, {storageRead: () => []}, "{}")), {registered: false});
 });
 
 test("profile registration rejects oversized payloads and rate-limits invalid attempts", () => {
@@ -80,7 +80,7 @@ test("profile registration rejects oversized payloads and rate-limits invalid at
 			}
 		},
 	};
-	const register = handlers.get("demo_register_profile");
+	const register = handlers.get("game_register_profile");
 	const context = {userId: "test-user", username: "test_user"};
 	assert.throws(() => register(context, {}, nk, "x".repeat(4097)), /too large/);
 	for (let attempt = 0; attempt < 5; attempt++) {
@@ -96,7 +96,7 @@ test("room creation validates capacity and creates the requested authoritative m
 		storageRead: () => [{value: {birthDate: "2001-09-24"}}],
 		matchCreate: (...args) => { calls.push(args); return "match-id"; },
 	};
-	const create = handlers.get("demo_create_room");
+	const create = handlers.get("game_create_room");
 	assert.throws(() => create({userId: "owner"}, {}, {storageRead: () => []}, JSON.stringify({name: "Test", capacity: 2, arenaId: "forest_ruins"})));
 	assert.throws(() => create({userId: "owner"}, {}, nk, JSON.stringify({name: "Test", capacity: 5, arenaId: "forest_ruins"})));
 	const result = JSON.parse(create(
@@ -104,14 +104,14 @@ test("room creation validates capacity and creates the requested authoritative m
 		JSON.stringify({name: "Night Match", capacity: 4, arenaId: "crystal_crypt", private: true})
 	));
 	assert.equal(result.matchId, "match-id");
-	assert.deepEqual(JSON.parse(JSON.stringify(calls[0])), ["ability_system_demo_match", {
+	assert.deepEqual(JSON.parse(JSON.stringify(calls[0])), ["arena_fighter_match", {
 		ownerId: "owner", roomName: "Night Match", capacity: 4, arenaId: "crystal_crypt", private: true,
 	}]);
 });
 
 test("room listing exposes only open public lobbies for registered profiles", () => {
 	const {handlers} = createHarness();
-	const prefix = "ability-system-demo:";
+	const prefix = "arena-fighter:";
 	const nk = {
 		storageRead: () => [{value: {birthDate: "2001-09-24"}}],
 		matchList: () => [
@@ -120,7 +120,7 @@ test("room listing exposes only open public lobbies for registered profiles", ()
 			{matchId: "playing-id", size: 2, label: prefix + JSON.stringify({name: "Playing", phase: "playing", capacity: 2, arena: "forest_ruins", private: false})},
 		],
 	};
-	const list = handlers.get("demo_list_rooms");
+	const list = handlers.get("game_list_rooms");
 	assert.throws(() => list({userId: "unregistered"}, {}, {storageRead: () => []}, "{}"));
 	const result = JSON.parse(list({userId: "registered"}, {}, nk, "{}"));
 	assert.deepEqual(JSON.parse(JSON.stringify(result.rooms)), [{
@@ -139,7 +139,7 @@ test("friend invitations require an accepted friend and notify the recipient", (
 		matchSignal: (_matchId, _data) => JSON.stringify({accepted: true, roomName: "Duel", remainingLobbySeconds: 42}),
 		notificationSend: (...args) => notifications.push(args),
 	};
-	const invite = handlers.get("demo_invite_friend");
+	const invite = handlers.get("game_invite_friend");
 	const context = {userId: "host-id", username: "host_name"};
 	const payload = JSON.stringify({matchId: "match-id", friendId: "friend-id"});
 	assert.deepEqual(JSON.parse(invite(context, {}, nk, payload)), {sent: true});
@@ -153,7 +153,7 @@ test("friend invitations require an accepted friend and notify the recipient", (
 
 test("match entry requires a completed private profile before checking room capacity", () => {
 	const {matches} = createHarness();
-	const handler = matches.get("ability_system_demo_match");
+	const handler = matches.get("arena_fighter_match");
 	const logger = {debug() {}, info() {}, warn() {}, error() {}};
 	const state = handler.matchInit({userId: "host"}, logger, {}, {
 		ownerId: "host", roomName: "Invite only", capacity: 2, arenaId: "forest_ruins", private: true,
@@ -171,7 +171,7 @@ test("match entry requires a completed private profile before checking room capa
 
 test("lobby invitations enforce a per-room cooldown", () => {
 	const {matches} = createHarness();
-	const handler = matches.get("ability_system_demo_match");
+	const handler = matches.get("arena_fighter_match");
 	const logger = {debug() {}, info() {}, warn() {}, error() {}};
 	const presence = {userId: "host", sessionId: "host-session", username: "host", node: "node-a"};
 	const state = handler.matchInit({userId: "host"}, logger, {}, {
@@ -189,7 +189,7 @@ test("lobby invitations enforce a per-room cooldown", () => {
 
 test("match assigns random teams for four players and starts only after everyone is ready", () => {
 	const {matches} = createHarness();
-	const handler = matches.get("ability_system_demo_match");
+	const handler = matches.get("arena_fighter_match");
 	const ctx = {userId: "player-1"};
 	const logger = {debug() {}, info() {}, warn() {}, error() {}};
 	const nk = {};
@@ -223,7 +223,7 @@ test("match assigns random teams for four players and starts only after everyone
 
 test("match counts deaths and spends one respawn on each successful revival", () => {
 	const {matches} = createHarness();
-	const handler = matches.get("ability_system_demo_match");
+	const handler = matches.get("arena_fighter_match");
 	const logger = {debug() {}, info() {}, warn() {}, error() {}};
 	const dispatcher = {broadcastMessage() {}, matchLabelUpdate() {}};
 	const presences = ["attacker", "target"].map((userId) => ({userId, sessionId: `session-${userId}`, username: userId}));
@@ -244,7 +244,7 @@ test("match counts deaths and spends one respawn on each successful revival", ()
 
 test("knockdown blocks actions and additional damage until recovery", () => {
 	const {matches} = createHarness();
-	const handler = matches.get("ability_system_demo_match");
+	const handler = matches.get("arena_fighter_match");
 	const logger = {debug() {}, info() {}, warn() {}, error() {}};
 	const dispatcher = {broadcastMessage() {}, matchLabelUpdate() {}};
 	const presences = ["attacker", "target"].map((userId) => ({userId, sessionId: `session-${userId}`, username: userId}));
@@ -271,7 +271,7 @@ test("knockdown blocks actions and additional damage until recovery", () => {
 
 test("host can remove a player and cancel a lobby, while leaving transfers ownership", () => {
 	const {matches} = createHarness();
-	const handler = matches.get("ability_system_demo_match");
+	const handler = matches.get("arena_fighter_match");
 	const logger = {debug() {}, info() {}, warn() {}, error() {}};
 	const presences = ["host", "guest"].map((userId) => ({
 		userId, sessionId: `session-${userId}`, username: userId, node: "node-a",
@@ -310,7 +310,7 @@ test("host can remove a player and cancel a lobby, while leaving transfers owner
 
 test("lobby timeout and final disconnects publish explicit finish reasons", () => {
 	const {matches} = createHarness();
-	const handler = matches.get("ability_system_demo_match");
+	const handler = matches.get("arena_fighter_match");
 	const logger = {debug() {}, info() {}, warn() {}, error() {}};
 	const state = handler.matchInit({userId: "host"}, logger, {}, {
 		ownerId: "host", roomName: "Lobby", capacity: 2, arenaId: "forest_ruins", private: false,
@@ -332,7 +332,7 @@ test("lobby timeout and final disconnects publish explicit finish reasons", () =
 
 test("time limit resolves FFA by fewest deaths and teams by fewest deaths", () => {
 	const {matches} = createHarness();
-	const handler = matches.get("ability_system_demo_match");
+	const handler = matches.get("arena_fighter_match");
 	const logger = {debug() {}, info() {}, warn() {}, error() {}};
 	const dispatcher = {broadcastMessage() {}, matchLabelUpdate() {}};
 	const duelPresences = ["low-deaths", "high-deaths"].map((userId) => ({
@@ -367,7 +367,7 @@ test("time limit resolves FFA by fewest deaths and teams by fewest deaths", () =
 
 test("arrow damage follows the submitted aim direction", () => {
 	const {matches} = createHarness();
-	const handler = matches.get("ability_system_demo_match");
+	const handler = matches.get("arena_fighter_match");
 	const logger = {debug() {}, info() {}, warn() {}, error() {}};
 	const dispatcher = {broadcastMessage() {}, matchLabelUpdate() {}};
 	const presences = ["attacker", "target"].map((userId) => ({userId, sessionId: `session-${userId}`, username: userId}));
@@ -390,7 +390,7 @@ test("arrow damage follows the submitted aim direction", () => {
 
 test("moving during an attack is half speed until the attack ends", () => {
 	const {matches} = createHarness();
-	const handler = matches.get("ability_system_demo_match");
+	const handler = matches.get("arena_fighter_match");
 	const logger = {debug() {}, info() {}, warn() {}, error() {}};
 	const dispatcher = {broadcastMessage() {}, matchLabelUpdate() {}};
 	const presences = ["attacker", "target"].map((userId) => ({userId, sessionId: `session-${userId}`, username: userId}));

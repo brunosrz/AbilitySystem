@@ -1,8 +1,8 @@
 extends Area2D
 
-signal collected(item: DemoItemDefinition, player_index: int)
+signal collected(item: FighterItemDefinition, player_index: int)
 
-@export var item: DemoItemDefinition:
+@export var item: FighterItemDefinition:
 	set(value):
 		if item == value:
 			return
@@ -62,9 +62,9 @@ func _process(delta: float) -> void:
 
 
 func _on_body_entered(body: Node2D) -> void:
-	if not body is CharacterBody2D or not body.has_meta("demo_player_index"):
+	if not body is CharacterBody2D or not body.has_meta("fighter_index"):
 		return
 	if item == null:
 		return
-	collected.emit(item, int(body.get_meta("demo_player_index", 0)))
+	collected.emit(item, int(body.get_meta("fighter_index", 0)))
 	queue_free()

@@ -19,9 +19,9 @@ compatibility/default_parent_skeleton_in_mesh_instance_3d=true
 
 [application]
 
-config/name="Ability System: Arena Fighter"
+config/name="Arena Fighter"
 config/version="0.1.0"
-config/tags=PackedStringArray("2d", "template")
+config/tags=PackedStringArray("2d", "game")
 run/main_scene="uid://bqf02v5eog068"
 config/features=PackedStringArray("4.8", "GL Compatibility")
 

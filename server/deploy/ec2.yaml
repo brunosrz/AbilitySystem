@@ -1,5 +1,5 @@
 AWSTemplateFormatVersion: "2010-09-09"
-Description: AbilitySystem demo Nakama host on Amazon Linux 2023 with SSM, ECR pull, and encrypted EBS.
+Description: Arena Fighter Nakama host on Amazon Linux 2023 with SSM, ECR pull, and encrypted EBS.
 
 Parameters:
   VpcId:
@@ -170,5 +170,5 @@ Outputs:
     Description: Stable Elastic IP; create an A record for NakamaDomain pointing here.
     Value: !Ref NakamaElasticIp
   NakamaEndpoint:
-    Description: Configure this endpoint in the Godot demo.
+    Description: Configure this endpoint in Arena Fighter.
     Value: !Sub https://${NakamaDomain}

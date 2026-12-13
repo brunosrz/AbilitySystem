@@ -7,7 +7,7 @@ func _ready() -> void:
 
 func _run() -> void:
 	assert(GameManager.has_signal("match_state_received") and GameManager.has_method("authenticate"), "GameManager lost online session features")
-	assert(get_node_or_null("/root/DemoOnline") == null, "DemoOnline must not be an autoload")
+	assert(get_node_or_null("/root/OnlineFlow") == null, "OnlineFlow must not be an autoload")
 	var fighter_scene := preload("res://scenes/actors/player_fighter.tscn").instantiate()
 	var scene_frames: SpriteFrames = fighter_scene.get_node("CharacterSprite").sprite_frames
 	assert(scene_frames != null, "Character scene has no SpriteFrames")
@@ -52,16 +52,16 @@ func _run() -> void:
 	world.local_elapsed = 1.5
 	world._update_message_position()
 	assert(world.message_label.position.y >= 590.0, "Messages must be below the arena")
-	var hint := world.get_node_or_null("DemoHUD/ControlsHint")
+	var hint := world.get_node_or_null("MatchHUD/ControlsHint")
 	assert(hint != null, "Controls hint did not appear when the match started")
-	assert(not hint.get_node("Label").text.contains("DEMO_CONTROLS"), "Controls hint translation was not loaded")
+	assert(not hint.get_node("Label").text.contains("GAME_CONTROLS"), "Controls hint translation was not loaded")
 	assert(world.player_health_texts[0].get_parent() == world.player_health_bars[0], "Health text must be inside its progress bar")
 	assert(world.player_stamina_texts[0].get_parent() == world.player_stamina_bars[0], "Stamina text must be inside its progress bar")
 	assert(world.player_inventory_slots[0].size() == 7, "HUD must show all inventory weapons")
 	var bot: CharacterBody2D = world.get_node("Fighters/Fighter2")
 	var bt_player: BTPlayer = bot.get_node("LimboAIBot")
 	assert(bt_player.get_bt_instance() != null, "LimboAI did not instantiate its behavior tree")
-	assert(bot.has_meta("demo_bot_axis"), "LimboAI task did not write bot movement")
+	assert(bot.has_meta("bot_axis"), "LimboAI task did not write bot movement")
 	assert(bot.position.distance_to(Vector2(1060, 450)) > 10.0, "Bot remained stationary after countdown")
 	assert(InputMap.action_get_events("attack").any(func(event: InputEvent) -> bool: return event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT), "Left mouse attack is missing")
 	assert(InputMap.action_get_events("aim_right").any(func(event: InputEvent) -> bool: return event is InputEventJoypadMotion), "Gamepad aim is missing")
@@ -73,14 +73,14 @@ func _run() -> void:
 	bot.position = Vector2(530, 510)
 	target.knockdown_until = 0
 	target.is_attacking = false
-	bot.set_meta("demo_bot_retreat", 0.0)
-	bot.set_meta("demo_bot_next_engage", 0)
+	bot.set_meta("bot_retreat", 0.0)
+	bot.set_meta("bot_next_engage", 0)
 	var start_bot_x := bot.position.x
 	await get_tree().create_timer(0.12).timeout
 	assert(bot.position.x > start_bot_x + 5.0, "LimboAI bot failed to retreat during the match")
 	bt_player.active = false
-	bot.set_meta("demo_bot_axis", 1.0)
-	bot.set_meta("demo_bot_attack", "")
+	bot.set_meta("bot_axis", 1.0)
+	bot.set_meta("bot_attack", "")
 	target.knockdown_until = 0
 	target.is_attacking = true
 	world._physics_process_singleplayer(0.001)
@@ -95,7 +95,7 @@ func _run() -> void:
 	assert(is_equal_approx(attacker.body.velocity.x, 95.0), "Attacking player should move at half speed")
 	Input.action_release("move_right")
 	attacker.is_attacking = false
-	bot.set_meta("demo_bot_axis", 0.0)
+	bot.set_meta("bot_axis", 0.0)
 	assert(attacker.body.has_node("Hitboxes/Fist/Delivery") and target.body.has_node("Hurtbox/CollisionShape2D"), "Character lacks hitbox or hurtbox")
 	for weapon in ["Fist", "Sword", "Katana", "Pickaxe", "Axe", "Bow", "Pistol"]:
 		assert(attacker.body.has_node("Hitboxes/%s/Delivery" % weapon), "%s hitbox or delivery missing" % weapon)
@@ -166,6 +166,6 @@ func _run() -> void:
 		assert(arena.get_node("Platform1/CollisionShape2D").shape != null, "%s has no platform collision" % arena_name)
 		arena.free()
 	await get_tree().create_timer(7.0).timeout
-	assert(world.get_node_or_null("DemoHUD/ControlsHint") == null, "Controls hint did not disappear")
+	assert(world.get_node_or_null("MatchHUD/ControlsHint") == null, "Controls hint did not disappear")
 	print("Singleplayer smoke passed: controls hint, scene, Ability System, LimboAI and five collision-backed arenas")
 	get_tree().quit(0)

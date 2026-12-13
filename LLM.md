@@ -296,6 +296,6 @@ These consumer rules do not replace `AGENTS.md`.
 
 `LLM.md` tells game developers and coding agents how to use the compiled plugin or native module.
 
-## Demo project status
+## Arena Fighter game
 
-The repository no longer includes the former sample game, dedicated server, or multiplayer test runner. Do not direct game consumers to paths under `demo/` or assume release artifacts include a playable sample. The Ability System framework classes and their public XML references remain available; removal of the sample application does not remove framework APIs.
+This repository includes Arena Fighter, a Godot 4.8 2D arena fighting game integrated with the Ability System, LimboAI, and Nakama. Its project files are under `demo/` as a repository layout path; the product name shown to players and in product documentation is Arena Fighter. The game includes local matches against LimboAI bots, online account and lobby flows, five arenas, and local/online snapshot persistence. See `demo/README.md`, `demo/GDD.md`, and `demo/DIRECAO_DE_ARTE.md` for current project details.

@@ -23,22 +23,22 @@ func _tick(delta: float) -> Status:
 	var target: CharacterBody2D = arena.choose_bot_target(agent)
 	if not is_instance_valid(target):
 		return FAILURE
-	agent.set_meta("demo_bot_target", target)
+	agent.set_meta("bot_target", target)
 	var horizontal_distance: float = target.global_position.x - agent.global_position.x
 	var vertical_distance: float = absf(target.global_position.y - agent.global_position.y)
-	var equipped := str(agent.get_meta("demo_equipped_weapon", "fist"))
-	var retreat_left := maxf(0.0, float(agent.get_meta("demo_bot_retreat", 0.0)) - delta)
+	var equipped := str(agent.get_meta("equipped_weapon", "fist"))
+	var retreat_left := maxf(0.0, float(agent.get_meta("bot_retreat", 0.0)) - delta)
 	if retreat_left <= 0.0 and absf(horizontal_distance) < safe_melee_distance:
 		retreat_left = retreat_seconds
-		agent.set_meta("demo_bot_next_engage", Time.get_ticks_msec() + int((retreat_seconds + reengage_delay_seconds) * 1000.0))
-	agent.set_meta("demo_bot_retreat", retreat_left)
-	var next_engage := int(agent.get_meta("demo_bot_next_engage", 0))
+		agent.set_meta("bot_next_engage", Time.get_ticks_msec() + int((retreat_seconds + reengage_delay_seconds) * 1000.0))
+	agent.set_meta("bot_retreat", retreat_left)
+	var next_engage := int(agent.get_meta("bot_next_engage", 0))
 	var can_engage := Time.get_ticks_msec() >= next_engage
 	var direction := _combat_axis(horizontal_distance, equipped in ["bow", "pistol"], retreat_left > 0.0, can_engage)
 	if (agent.global_position.x < 72.0 and direction < 0.0) or (agent.global_position.x > 1208.0 and direction > 0.0):
 		direction = 0.0
-	agent.set_meta("demo_bot_axis", direction)
-	var jump_cooldown := maxf(0.0, float(agent.get_meta("demo_bot_jump_cooldown", 0.0)) - delta)
+	agent.set_meta("bot_axis", direction)
+	var jump_cooldown := maxf(0.0, float(agent.get_meta("bot_jump_cooldown", 0.0)) - delta)
 	var jump_requested := false
 	if (
 		jump_cooldown <= 0.0
@@ -48,18 +48,18 @@ func _tick(delta: float) -> Status:
 	):
 		jump_requested = true
 		jump_cooldown = jump_cooldown_seconds
-	agent.set_meta("demo_bot_jump_cooldown", jump_cooldown)
-	agent.set_meta("demo_bot_jump", jump_requested)
+	agent.set_meta("bot_jump_cooldown", jump_cooldown)
+	agent.set_meta("bot_jump", jump_requested)
 	if retreat_left <= 0.0 and can_engage:
 		if equipped in ["bow", "pistol"]:
 			if agent.global_position.distance_to(target.global_position) <= ranged_range and randf() < delta * 0.28:
-				agent.set_meta("demo_bot_attack", "arrow" if equipped == "bow" else equipped)
-				agent.set_meta("demo_bot_retreat", retreat_seconds)
-				agent.set_meta("demo_bot_next_engage", Time.get_ticks_msec() + int((retreat_seconds + reengage_delay_seconds) * 1000.0))
+				agent.set_meta("bot_attack", "arrow" if equipped == "bow" else equipped)
+				agent.set_meta("bot_retreat", retreat_seconds)
+				agent.set_meta("bot_next_engage", Time.get_ticks_msec() + int((retreat_seconds + reengage_delay_seconds) * 1000.0))
 		elif vertical_distance < 82.0 and absf(horizontal_distance) <= melee_range and randf() < delta * 0.8:
-			agent.set_meta("demo_bot_attack", "strike" if equipped == "fist" else equipped)
-			agent.set_meta("demo_bot_retreat", retreat_seconds)
-			agent.set_meta("demo_bot_next_engage", Time.get_ticks_msec() + int((retreat_seconds + reengage_delay_seconds) * 1000.0))
+			agent.set_meta("bot_attack", "strike" if equipped == "fist" else equipped)
+			agent.set_meta("bot_retreat", retreat_seconds)
+			agent.set_meta("bot_next_engage", Time.get_ticks_msec() + int((retreat_seconds + reengage_delay_seconds) * 1000.0))
 	return RUNNING
 
 

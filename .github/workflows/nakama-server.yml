@@ -1,4 +1,4 @@
-name: 🎮 Nakama Demo Server
+name: 🎮 Nakama Server
 
 on:
   pull_request:
@@ -88,7 +88,7 @@ jobs:
           npm --prefix server run build
           docker build --file server/Dockerfile --tag ability-system-nakama:test server
 
-  godot-demo-smoke:
+  godot-game-smoke:
     name: 🎮 Godot Client Smoke Check
     runs-on: ubuntu-22.04
     steps:
@@ -111,19 +111,19 @@ jobs:
       - name: Build Linux editor GDExtension
         run: scons target=editor platform=linux arch=x86_64 precision=single -j"$(nproc)"
 
-      - name: Stage demo extension binary
+      - name: Stage game extension binary
         run: |
           mkdir -p demo/addons/ability_system/bin
           cp addons/ability_system/bin/libability_system.linux.editor.x86_64.so demo/addons/ability_system/bin/
 
       - name: Download the pinned Godot editor
         run: |
-          archive="Godot_v${DEMO_GODOT_VERSION_FOR_EXPORT}_linux.x86_64.zip"
+          archive="Godot_v${GAME_GODOT_VERSION_FOR_EXPORT}_linux.x86_64.zip"
           curl --fail --silent --show-error --location \
-            "${GODOT_RELEASES_URL}/${DEMO_GODOT_VERSION}-${DEMO_GODOT_STATUS}/${archive}" \
+            "${GODOT_RELEASES_URL}/${GAME_GODOT_VERSION}-${GAME_GODOT_STATUS}/${archive}" \
             --output godot.zip
           unzip -q godot.zip
-          mv "Godot_v${DEMO_GODOT_VERSION_FOR_EXPORT}_linux.x86_64" godot.x86_64
+          mv "Godot_v${GAME_GODOT_VERSION_FOR_EXPORT}_linux.x86_64" godot.x86_64
           chmod +x godot.x86_64
 
       - name: Import project and validate scripts

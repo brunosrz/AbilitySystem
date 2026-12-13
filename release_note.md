@@ -240,7 +240,7 @@ These notes describe the documented Ability System interfaces and the limits of 
 
 They do not introduce a new networking service or multiplayer protocol.
 
-They do not claim that the demo is part of every release package.
+They do not claim that the Arena Fighter game is part of every Ability System release package.
 
 They do not claim that every platform job is green for every revision.
 

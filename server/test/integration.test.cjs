@@ -18,22 +18,22 @@ test("Nakama authenticates a client and loads the AbilitySystem runtime", async 
 	assert.equal(authResponse.ok, true, `device authentication failed with HTTP ${authResponse.status}`);
 	const session = await authResponse.json();
 
-	const statusResponse = await fetch(`${baseUrl}/v2/rpc/demo_server_status?unwrap=true`, {
+	const statusResponse = await fetch(`${baseUrl}/v2/rpc/game_server_status?unwrap=true`, {
 		method: "POST",
 		headers: {Authorization: `Bearer ${session.token}`, "Content-Type": "application/json"},
 		body: "{}",
 	});
 	assert.equal(statusResponse.ok, true, `runtime RPC failed with HTTP ${statusResponse.status}`);
-	assert.deepEqual(await statusResponse.json(), {service: "ability-system-demo", runtimeVersion: 2});
+	assert.deepEqual(await statusResponse.json(), {service: "arena-fighter", runtimeVersion: 2});
 
-	const profileResponse = await fetch(`${baseUrl}/v2/rpc/demo_register_profile?unwrap=true`, {
+	const profileResponse = await fetch(`${baseUrl}/v2/rpc/game_register_profile?unwrap=true`, {
 		method: "POST",
 		headers: {Authorization: `Bearer ${session.token}`, "Content-Type": "application/json"},
 		body: JSON.stringify({birthDate: "2000-01-01"}),
 	});
 	assert.equal(profileResponse.ok, true, `profile registration RPC failed with HTTP ${profileResponse.status}`);
 	assert.deepEqual(await profileResponse.json(), {registered: true});
-	const profileStatusResponse = await fetch(`${baseUrl}/v2/rpc/demo_profile_status?unwrap=true`, {
+	const profileStatusResponse = await fetch(`${baseUrl}/v2/rpc/game_profile_status?unwrap=true`, {
 		method: "POST",
 		headers: {Authorization: `Bearer ${session.token}`, "Content-Type": "application/json"},
 		body: "{}",
@@ -41,7 +41,7 @@ test("Nakama authenticates a client and loads the AbilitySystem runtime", async 
 	assert.equal(profileStatusResponse.ok, true, `profile status RPC failed with HTTP ${profileStatusResponse.status}`);
 	assert.deepEqual(await profileStatusResponse.json(), {registered: true});
 
-	const roomResponse = await fetch(`${baseUrl}/v2/rpc/demo_create_room?unwrap=true`, {
+	const roomResponse = await fetch(`${baseUrl}/v2/rpc/game_create_room?unwrap=true`, {
 		method: "POST",
 		headers: {Authorization: `Bearer ${session.token}`, "Content-Type": "application/json"},
 		body: JSON.stringify({name: "CI Room", capacity: 2, arenaId: "forest_ruins", private: false}),
@@ -55,7 +55,7 @@ test("Nakama authenticates a client and loads the AbilitySystem runtime", async 
 	const deadline = Date.now() + 10_000;
 	let listedRoom = false;
 	while (Date.now() < deadline) {
-		const roomsResponse = await fetch(`${baseUrl}/v2/rpc/demo_list_rooms?unwrap=true`, {
+		const roomsResponse = await fetch(`${baseUrl}/v2/rpc/game_list_rooms?unwrap=true`, {
 			method: "POST",
 			headers: {Authorization: `Bearer ${session.token}`, "Content-Type": "application/json"},
 			body: "{}",

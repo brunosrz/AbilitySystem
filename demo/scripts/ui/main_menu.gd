@@ -75,7 +75,7 @@ func _on_connection_changed(_connected: bool) -> void:
 
 
 func _refresh_account_button() -> void:
-	account_button.text = tr("DEMO_PROFILE") if GameManager.session != null else tr("DEMO_ACCOUNT")
+	account_button.text = tr("GAME_PROFILE") if GameManager.session != null else tr("GAME_ACCOUNT")
 
 
 func _on_game_state_updated(state_data: Dictionary) -> void:

@@ -1,4 +1,4 @@
-class_name DemoItemDefinition
+class_name FighterItemDefinition
 extends Resource
 
 @export var id: StringName

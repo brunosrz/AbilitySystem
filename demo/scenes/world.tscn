@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://bd8j6aswn46t2"]
 
-[ext_resource type="Script" uid="uid://bv73xcobypvmy" path="res://scripts/demo_arena.gd" id="1_arena"]
+[ext_resource type="Script" uid="uid://bv73xcobypvmy" path="res://scripts/arena_controller.gd" id="1_arena"]
 [ext_resource type="PackedScene" uid="uid://cjnhwwf3js1pv" path="res://scenes/arenas/forest_ruins.tscn" id="2_arena"]
 [ext_resource type="PackedScene" uid="uid://2yk4mhmvogby" path="res://scenes/actors/player_fighter.tscn" id="3_player"]
 

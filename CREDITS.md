@@ -1,7 +1,7 @@
 # Credits and third-party software
 
 AbilitySystem is built on the work of maintainers and contributors across several open-source projects.
-This file records the upstream projects used by the repository and demo.
+This file records the upstream projects used by the repository and Arena Fighter.
 It also points to each project's canonical source and license information.
 The upstream project remains the authoritative place for names, licenses, and notices.
 Please consult the linked license file before redistributing a dependency outside this repository.
@@ -13,8 +13,8 @@ Organization: Godot Engine community and contributors.
 Source: https://github.com/godotengine/godot
 License: MIT.
 License file: https://github.com/godotengine/godot/blob/master/LICENSE.txt
-Use in this repository: editor, runtime, project import, and demo export.
-The demo CI downloads the official Godot release and export templates.
+Use in this repository: editor, runtime, project import, and Arena Fighter exports.
+The Arena Fighter CI downloads the official Godot release and export templates.
 Godot is not included as source in this repository.
 Godot trademarks and logos remain the property of their respective owners.
 
@@ -28,7 +28,7 @@ License file: https://github.com/godotengine/godot-cpp/blob/master/LICENSE.md
 Use in this repository: C++ bindings for building the AbilitySystem GDExtension.
 The dependency is pinned as the `godot-cpp` Git submodule.
 The parent repository selects the exact commit used for each build.
-The source is not copied into the demo plugin directory.
+The source is not copied into the Arena Fighter plugin directory.
 
 ## LimboAI
 
@@ -60,12 +60,12 @@ Organization: Heroic Labs and client contributors.
 Source: https://github.com/heroiclabs/nakama-godot
 License: Apache License 2.0.
 License file: https://github.com/heroiclabs/nakama-godot/blob/master/LICENSE
-Use in this repository: Godot SDK installed in the demo addon path.
+Use in this repository: Godot SDK installed in the Arena Fighter addon path.
 The source is linked as the `demo/vendor/nakama-godot` Git submodule.
 The pinned parent commit points to upstream tag `v3.4.0`.
 Godot generates local `.gd.uid` metadata during project import on newer versions.
 Those generated UID files do not change the pinned upstream source revision.
-The demo uses the SDK autoload named `Nakama`.
+Arena Fighter uses the SDK autoload named `Nakama`.
 
 ## Nakama Common
 
@@ -110,7 +110,7 @@ License: Apache License 2.0.
 License file: https://github.com/microsoft/TypeScript/blob/main/LICENSE.txt
 Use in this repository: compile the Nakama runtime from TypeScript to JavaScript.
 The compiler is a development dependency in `server/package.json`.
-The desktop demo does not execute the TypeScript compiler.
+The desktop game does not execute the TypeScript compiler.
 
 ## Node.js
 
@@ -131,7 +131,7 @@ License: Apache License 2.0.
 License file: https://github.com/docker/compose/blob/main/LICENSE
 Use in this repository: local development and single-host server orchestration.
 The AWS example installs the Compose plugin on the EC2 host.
-Docker Engine and Compose are not included in the desktop demo.
+Docker Engine and Compose are not included in the desktop game.
 
 ## GitHub Actions
 
@@ -173,14 +173,14 @@ The AbilitySystem C++ framework and its original project assets are maintained i
 Project source: https://github.com/brunosrz/AbilitySystem
 The plugin uses native classes, XML reference files, and SVG editor icons.
 Review the root `LICENSE` file for the project license.
-The demo copies the plugin package and builds its platform binaries in CI.
+Arena Fighter copies the plugin package and builds its platform binaries in CI.
 Compiled release binaries are generated from the source revision attached to each release.
 
 ## Notices for redistributors
 
 Keep upstream copyright and license notices when copying dependency files.
 Do not remove a dependency's license file from a source archive.
-Include this credits document when redistributing the demo server archive.
+Include this credits document when redistributing the Arena Fighter server archive.
 Check the generated release contents before uploading them to another store.
 Check current upstream license terms before making a commercial redistribution.
 This summary is an attribution guide and is not a substitute for the license texts.
@@ -191,7 +191,7 @@ It does not bundle a copy of Node.js, PostgreSQL, Docker, Caddy, or Nakama sourc
 
 ## Changes to this list
 
-Add an entry when a new third-party library becomes part of the demo or runtime.
+Add an entry when a new third-party library becomes part of Arena Fighter or the runtime.
 Record its upstream project, maintainer or organization, source link, and license location.
 State whether the dependency is a source submodule, package dependency, or container image.
 Keep each version pin in the dependency manifest or lockfile rather than duplicating guesses here.

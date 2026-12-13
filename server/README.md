@@ -1,7 +1,7 @@
 # AbilitySystem Nakama server
 
-This directory contains the TypeScript runtime and deployment files for the
-AbilitySystem multiplayer demo. Nakama is the authority for registration data,
+This directory contains the TypeScript runtime and deployment files for
+Arena Fighter, a multiplayer game. Nakama is the authority for registration data,
 room creation, invitations, lobby state, teams, combat state, respawns and results.
 The Godot client renders that state and sends player input; it cannot decide a
 match result or change server-side health, stamina, respawn count or team.
@@ -14,16 +14,16 @@ store passwords or birth dates in public account metadata or match labels.
 The runtime registers status, private-profile, room, invitation and match
 handlers during Nakama initialization. Status and room RPCs require an
 authenticated session. A new account registers a nickname through Nakama email
-authentication; `demo_register_profile` validates the date of birth and stores
+authentication; `game_register_profile` validates the date of birth and stores
 it in private Nakama storage with client read and write permissions disabled.
 The date is not returned by the profile RPC, room listing, invitation payload,
 match state or local save. Email and password are handled by Nakama's account
 authentication API and are never included in logs by this runtime.
 
-`demo_create_room` validates the room name, arena and capacity before creating
+`game_create_room` validates the room name, arena and capacity before creating
 an authoritative match. Public room listing includes only public lobbies that
 are still accepting players. Capacity and arena filters are validated by the
-server. `demo_invite_friend` accepts only an accepted friend, the room owner,
+server. `game_invite_friend` accepts only an accepted friend, the room owner,
 and a lobby that can still accept the invite. The recipient receives a Nakama
 notification; the match checks the invite before admitting that user to a
 private room.
@@ -76,7 +76,7 @@ The AWS deployment is opt-in and requires infrastructure and GitHub Environment 
 - `deploy/deploy-instance.sh` updates containers on the EC2 host.
 - `deploy/.env.example` lists GitHub Environment configuration values.
 - The repository workflow `https://github.com/brunosrz/AbilitySystem/blob/master/.github/workflows/nakama-server.yml` validates and deploys the server.
-- The repository workflow `https://github.com/brunosrz/AbilitySystem/blob/master/.github/workflows/demo-release.yml` builds release archives.
+- The repository workflow `https://github.com/brunosrz/AbilitySystem/blob/master/.github/workflows/arena-fighter-release.yml` builds release archives.
 
 ## Pinned components
 
@@ -104,7 +104,7 @@ Install Docker Engine and the Docker Compose plugin.
 Use Git with submodule support from the repository root.
 Network access is needed to download npm dependencies and container images.
 
-Initialize repository submodules before opening the demo or building the extension.
+Initialize repository submodules before opening the game or building the extension.
 Run these commands from the AbilitySystem repository root:
 
 ```sh
@@ -188,9 +188,9 @@ complete multiplayer socket session with multiple independent clients.
 
 ## Runtime API
 
-The runtime registers six RPCs: `demo_server_status`,
-`demo_register_profile`, `demo_profile_status`, `demo_create_room`,
-`demo_list_rooms` and `demo_invite_friend`. All require a Nakama session.
+The runtime registers six RPCs: `game_server_status`,
+`game_register_profile`, `game_profile_status`, `game_create_room`,
+`game_list_rooms` and `game_invite_friend`. All require a Nakama session.
 The status request returns the service identifier and runtime version. Profile
 registration accepts only an ISO date, validates it, and writes it to private
 storage. Profile status reveals only whether registration exists.
@@ -202,7 +202,7 @@ Example response:
 
 ```json
 {
-	"service": "ability-system-demo",
+	"service": "arena-fighter",
 	"runtimeVersion": 2
 }
 ```
@@ -227,7 +227,7 @@ The container job compiles the bundle and builds the Nakama image.
 The integration job starts PostgreSQL and Nakama with Docker Compose.
 The integration job authenticates a test device and calls profile and room RPCs.
 The Godot smoke job checks out all pinned submodules recursively.
-It builds a Linux editor GDExtension and imports the demo project headlessly.
+It builds a Linux editor GDExtension and imports the game project headlessly.
 The smoke import catches project and script errors with the Linux GDExtension.
 Unit tests cover authoritative server rules, but CI does not yet run multiple
 Godot clients through a full online match.
@@ -335,7 +335,7 @@ Wait for DNS propagation before expecting Caddy to obtain a certificate.
 
 The template currently selects a small instance and one encrypted 20 GiB volume.
 This single-host layout has no automatic failover.
-It is appropriate for a low-volume demo, not a production availability promise.
+It is appropriate for a low-volume Arena Fighter deployment, not a production availability promise.
 
 ## Configure GitHub OIDC deployment
 
@@ -388,7 +388,7 @@ Keep infrastructure changes in this repository so that they can be reviewed.
 
 ## GitHub Release assets
 
-When a GitHub Release is published, `demo-release.yml` builds desktop extensions.
+When a GitHub Release is published, `arena-fighter-release.yml` builds desktop extensions.
 It exports Linux x86_64, Windows x86_64, and macOS universal clients.
 It attaches the exported client archives to the existing GitHub Release.
 It also attaches a ZIP with the TypeScript runtime, Docker setup, and deploy examples.
@@ -398,7 +398,7 @@ The runtime archive can be used as source for a separate self-hosted server.
 The server archive is source and container configuration, not a prebuilt EC2 image.
 An operator must choose a host, configure secrets, and start Docker Compose.
 The AWS CloudFormation files are examples that still need account-specific parameters.
-The desktop demo contains account, lobby and arena flows. A live deployment and
+The Arena Fighter desktop game contains account, lobby and arena flows. A live deployment and
 multi-client playtest are still required before claiming end-to-end validation.
 
 A workflow dispatch can rebuild assets for an existing GitHub Release tag.
