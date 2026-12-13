@@ -36,19 +36,23 @@ jobs:
           target-branch: master
           config-file: release-please-config.maintenance.json
           manifest-file: .release-please-manifest.maintenance.json
+          # A merged release PR is only a candidate. The runner publishes it
+          # after tests and all platform artifacts have succeeded.
+          skip-github-release: true
 
-      - name: Build and publish release assets
-        if: steps.release.outputs.release_created == 'true'
+      - name: Build and publish approved release
+        if: github.event_name == 'push' && github.ref == 'refs/heads/master'
         env:
           GH_TOKEN: ${{ github.token }}
-          RELEASE_TAG: ${{ steps.release.outputs.tag_name }}
         run: |
           set -euo pipefail
-          if [[ -z "$RELEASE_TAG" ]]; then
-            echo "Release Please reported a release without a tag name." >&2
-            exit 1
+          is_merged_release_pr="$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/pulls" \
+            --jq 'any(.[]; .merged_at != null and .base.ref == "master" and .head.repo.full_name == env.GITHUB_REPOSITORY and (.title | startswith("chore(master): release ")))')"
+          if [[ "$is_merged_release_pr" != "true" ]]; then
+            echo "This master update is not a merged Release Please PR; skipping release build dispatch."
+            exit 0
           fi
-          gh workflow run runner.yml --repo "$GITHUB_REPOSITORY" --ref "$RELEASE_TAG"
+          gh workflow run runner.yml --repo "$GITHUB_REPOSITORY" --ref master -f publish_release=true
 
   development:
     if: github.ref == 'refs/heads/develop'
@@ -61,3 +65,4 @@ jobs:
           target-branch: develop
           config-file: release-please-config.development.json
           manifest-file: .release-please-manifest.development.json
+          skip-github-release: true

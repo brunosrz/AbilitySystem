@@ -78,7 +78,7 @@ jobs:
           rm -rf out/.godot/
 
       - name: Sync Addons for Commit
-        if: github.event_name != 'pull_request' && !startsWith(github.ref, 'refs/tags/')
+        if: github.event_name != 'pull_request' && inputs.is_release != true
         run: |
           mkdir -p addons/${{ env.MODULE_NAME }}/bin
           cp -r out/addons/${{ env.MODULE_NAME }}/bin/. addons/${{ env.MODULE_NAME }}/bin/
@@ -86,7 +86,7 @@ jobs:
 
 
       - name: Auto-Commit Plugin Addons
-        if: github.event_name != 'pull_request' && !startsWith(github.ref, 'refs/tags/')
+        if: github.event_name != 'pull_request' && inputs.is_release != true
         uses: stefanzweifel/git-auto-commit-action@v7
         with:
           branch: ${{ github.ref_name }}
