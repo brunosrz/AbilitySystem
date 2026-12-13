@@ -382,5 +382,7 @@ test("arrow damage follows the submitted aim direction", () => {
 	state = handler.matchLoop({}, logger, {}, dispatcher, 1, state, [fire(1, -1, 0)]).state;
 	assert.equal(state.players.target.health, 60, "an arrow aimed away must miss");
 	state = handler.matchLoop({}, logger, {}, dispatcher, 11, state, [fire(2, 1, 0)]).state;
-	assert.equal(state.players.target.health, 42, "an arrow aimed at the target must hit");
+	assert.equal(state.players.target.health, 60, "the projectile must travel before reaching a distant target");
+	state = handler.matchLoop({}, logger, {}, dispatcher, 12, state, []).state;
+	assert.equal(state.players.target.health, 42, "an arrow aimed at the target must hit after traveling");
 });

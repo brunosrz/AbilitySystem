@@ -61,6 +61,8 @@ type PlayerState = {
 	aimY: number;
 };
 
+type Projectile = {id: number; ownerId: string; x: number; y: number; dx: number; dy: number; remaining: number};
+
 type DemoMatchState = {
 	ownerId: string;
 	roomName: string;
@@ -72,6 +74,8 @@ type DemoMatchState = {
 	phaseTicks: number;
 	remainingTicks: number;
 	players: {[userId: string]: PlayerState};
+	projectiles: Projectile[];
+	nextProjectileId: number;
 	invitedUserIds: {[userId: string]: boolean};
 	lastInviteAtMs: number;
 	winner: string;
@@ -465,6 +469,31 @@ function finishMatch(
 	broadcastState(dispatcher, state);
 }
 
+function applyAttackHit(dispatcher: nkruntime.MatchDispatcher, target: PlayerState, attackerId: string, attackKind: string): void {
+	const rule = ATTACK_RULES[attackKind];
+	target.health -= rule.damage;
+	target.knockdownTicks = rule.knockdownTicks;
+	target.moveAxis = 0;
+	target.attackRequested = "";
+	target.jumpRequested = false;
+	dispatcher.broadcastMessage(OP_NOTICE, JSON.stringify({kind: "hit", userId: target.userId, attackerId, attack: attackKind, knockdownTicks: rule.knockdownTicks}));
+	if (target.health <= 0) {
+		target.deaths += 1;
+		if (target.respawns > 0) {
+			target.respawns -= 1;
+			target.health = MAX_HEALTH;
+			target.knockdownTicks = 0;
+			target.x = target.team === 1 ? 1120 : 160;
+			target.y = 0;
+			target.grounded = true;
+			target.velocityY = 0;
+			target.invulnerableTicks = 20;
+		} else {
+			target.eliminated = true;
+		}
+	}
+}
+
 const matchInit = function(_ctx: nkruntime.Context, _logger: nkruntime.Logger, _nk: nkruntime.Nakama, params: {[key: string]: any}) {
 		const capacity = Number(params.capacity);
 		if ([2, 3, 4].indexOf(capacity) < 0) {
@@ -481,6 +510,8 @@ const matchInit = function(_ctx: nkruntime.Context, _logger: nkruntime.Logger, _
 			phaseTicks: 0,
 			remainingTicks: MATCH_TICKS,
 			players: {},
+			projectiles: [],
+			nextProjectileId: 1,
 			invitedUserIds: {[String(params.ownerId || "")]: true},
 			lastInviteAtMs: 0,
 			winner: "",
@@ -693,7 +724,12 @@ const matchLoop = function(_ctx: nkruntime.Context, logger: nkruntime.Logger, _n
 				player.stamina -= rule.cost;
 				player.lastAttackTick = tick;
 				player.nextAttackTick = tick + rule.cooldownTicks;
-				dispatcher.broadcastMessage(OP_NOTICE, JSON.stringify({kind: "attack", userId: player.userId, attack: attackKind, aimX: player.aimX, aimY: player.aimY}));
+				const projectileId = attackKind === "arrow" ? state.nextProjectileId++ : 0;
+				dispatcher.broadcastMessage(OP_NOTICE, JSON.stringify({kind: "attack", userId: player.userId, attack: attackKind, aimX: player.aimX, aimY: player.aimY, projectileId}));
+				if (attackKind === "arrow") {
+					state.projectiles.push({id: projectileId, ownerId: player.userId, x: player.x, y: player.y, dx: player.aimX, dy: player.aimY, remaining: rule.range});
+					continue;
+				}
 				const target = players
 					.filter((candidate) => candidate.userId !== player.userId && !candidate.eliminated && candidate.invulnerableTicks === 0 && candidate.knockdownTicks === 0)
 					.filter((candidate) => state.capacity !== 4 || candidate.team !== player.team)
@@ -709,29 +745,35 @@ const matchLoop = function(_ctx: nkruntime.Context, logger: nkruntime.Logger, _n
 					})
 					.sort((left, right) => Math.hypot(left.x - player.x, left.y - player.y) - Math.hypot(right.x - player.x, right.y - player.y))[0];
 				if (target) {
-					target.health -= rule.damage;
-					target.knockdownTicks = rule.knockdownTicks;
-					target.moveAxis = 0;
-					target.attackRequested = "";
-					target.jumpRequested = false;
-					dispatcher.broadcastMessage(OP_NOTICE, JSON.stringify({kind: "hit", userId: target.userId, attackerId: player.userId, attack: attackKind, knockdownTicks: rule.knockdownTicks}));
-					if (target.health <= 0) {
-						target.deaths += 1;
-						if (target.respawns > 0) {
-							target.respawns -= 1;
-							target.health = MAX_HEALTH;
-							target.knockdownTicks = 0;
-							target.x = target.team === 1 ? 1120 : 160;
-							target.y = 0;
-						target.grounded = true;
-						target.velocityY = 0;
-							target.invulnerableTicks = 20;
-						} else {
-							target.eliminated = true;
-					}
-					}
+					applyAttackHit(dispatcher, target, player.userId, attackKind);
 				}
 			}
+			const survivingProjectiles: Projectile[] = [];
+			for (const projectile of state.projectiles) {
+				const owner = state.players[projectile.ownerId];
+				const step = Math.min(650 / TICK_RATE, projectile.remaining);
+				const target = players
+					.filter((candidate) => owner && candidate.userId !== owner.userId && !candidate.eliminated && candidate.invulnerableTicks === 0 && candidate.knockdownTicks === 0)
+					.filter((candidate) => state.capacity !== 4 || candidate.team !== owner.team)
+					.map((candidate) => {
+						const dx = candidate.x - projectile.x;
+						const dy = candidate.y - projectile.y;
+						return {candidate, along: dx * projectile.dx + dy * projectile.dy, across: Math.abs(dx * projectile.dy - dy * projectile.dx)};
+					})
+					.filter((hit) => hit.along >= -24 && hit.along <= step + 24 && hit.across <= 24)
+					.sort((a, b) => a.along - b.along)[0];
+				if (target) {
+					applyAttackHit(dispatcher, target.candidate, projectile.ownerId, "arrow");
+					dispatcher.broadcastMessage(OP_NOTICE, JSON.stringify({kind: "projectile_end", projectileId: projectile.id}));
+				} else {
+					projectile.x += projectile.dx * step;
+					projectile.y += projectile.dy * step;
+					projectile.remaining -= step;
+					if (projectile.remaining > 0) survivingProjectiles.push(projectile);
+					else dispatcher.broadcastMessage(OP_NOTICE, JSON.stringify({kind: "projectile_end", projectileId: projectile.id}));
+				}
+			}
+			state.projectiles = survivingProjectiles;
 			if (state.capacity === 4) {
 				const teamLives = [0, 1].map((team) => players.filter((player) => player.team === team && !player.eliminated).reduce((total, player) => total + player.respawns + 1, 0));
 				if (teamLives[0] === 0 || teamLives[1] === 0) {

@@ -64,6 +64,9 @@ var local_match_started := false
 var next_drop_at := 7.0
 var match_finished := false
 var controls_hint_shown := false
+var aim_uses_gamepad := false
+var gamepad_aim := Vector2.RIGHT
+var network_projectiles: Dictionary = {}
 
 
 func _ready() -> void:
@@ -897,6 +900,13 @@ func _return_to_lobby() -> void:
 
 
 func _on_network_notice(notice: Dictionary) -> void:
+	if notice.get("kind") == "projectile_end":
+		var projectile_id := int(notice.get("projectileId", 0))
+		var projectile: Variant = network_projectiles.get(projectile_id)
+		if is_instance_valid(projectile):
+			projectile.queue_free()
+		network_projectiles.erase(projectile_id)
+		return
 	if notice.get("kind") == "attack":
 		for fighter_index in range(fighters.size()):
 			var player: Dictionary = fighters[fighter_index].get("network_data", {})
@@ -905,11 +915,11 @@ func _on_network_notice(notice: Dictionary) -> void:
 				_play_animation(fighter_index, attack_animation)
 				if notice.get("attack") == "arrow":
 					var direction := Vector2(float(notice.get("aimX", 1.0)), float(notice.get("aimY", 0.0))).normalized()
-					_show_network_arrow(fighters[fighter_index].body.global_position, direction)
+					_show_network_arrow(fighters[fighter_index].body.global_position, direction, int(notice.get("projectileId", 0)))
 				break
 
 
-func _show_network_arrow(origin: Vector2, direction: Vector2) -> void:
+func _show_network_arrow(origin: Vector2, direction: Vector2, projectile_id: int) -> void:
 	if direction.is_zero_approx():
 		direction = Vector2.RIGHT
 	var visual := Sprite2D.new()
@@ -918,6 +928,9 @@ func _show_network_arrow(origin: Vector2, direction: Vector2) -> void:
 	visual.scale = Vector2.ONE * 0.18
 	visual.rotation = direction.angle() - 3.0 * PI / 4.0
 	add_child(visual)
+	if projectile_id > 0:
+		network_projectiles[projectile_id] = visual
+		visual.tree_exiting.connect(func() -> void: network_projectiles.erase(projectile_id))
 	visual.global_position = origin + Vector2(0, -15) + direction * 25.0
 	var tween := create_tween()
 	tween.tween_property(visual, "position", visual.position + direction * 420.0, 420.0 / 650.0)
@@ -958,6 +971,7 @@ func _show_controls_hint() -> void:
 		label.text += "\n" + tr("DEMO_CONTROLS_LOCAL") % [_action_key(&"move_down"), _action_key(&"attack_arrow"), _action_key(&"attack_katana")]
 	else:
 		label.text += "\n" + tr("DEMO_CONTROLS_ONLINE") % _action_key(&"attack_arrow")
+	label.text += "\n" + tr("DEMO_CONTROLS_GAMEPAD")
 	panel.add_child(label)
 	get_node("DemoHUD").add_child(panel)
 	var tween := create_tween()
@@ -967,13 +981,17 @@ func _show_controls_hint() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event is InputEventMouseButton and event.pressed:
-		if event.button_index == MOUSE_BUTTON_LEFT:
-			_activate_strike()
-		elif event.button_index == MOUSE_BUTTON_RIGHT:
-			_activate_arrow()
-		return
-	if not event is InputEventKey or not event.pressed or event.echo:
+	if event is InputEventMouseMotion or event is InputEventMouseButton:
+		aim_uses_gamepad = false
+	elif event is InputEventJoypadMotion:
+		if event.axis in [JOY_AXIS_RIGHT_X, JOY_AXIS_RIGHT_Y]:
+			var stick := Input.get_vector("aim_left", "aim_right", "aim_up", "aim_down")
+			if stick.length_squared() > 0.04:
+				gamepad_aim = stick.normalized()
+				aim_uses_gamepad = true
+	elif event is InputEventJoypadButton and event.pressed:
+		aim_uses_gamepad = true
+	if event.is_echo():
 		return
 	if event.is_action_pressed("attack"):
 		_activate_strike()
@@ -992,40 +1010,60 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if online_mode:
 		return
-	if local_mode:
-		if event.keycode >= KEY_1 and event.keycode <= KEY_7 and not fighters.is_empty():
-			var slot := int(event.keycode - KEY_1)
-			if slot == 0:
-				fighters[selected_fighter].equipped_item = null
-				message_label.text = "Punhos"
-			elif slot <= DROP_ITEMS.size():
-				var selected: DemoItemDefinition = DROP_ITEMS[slot - 1]
-				if fighters[selected_fighter].inventory.get(str(selected.id), false):
-					fighters[selected_fighter].equipped_item = selected
-					message_label.text = selected.display_name
+	for slot in range(7):
+		if event.is_action_pressed("equip_slot_%d" % (slot + 1)):
+			_equip_slot(slot)
+			return
+	if local_mode and (event.is_action_pressed("equip_next") or event.is_action_pressed("equip_previous")):
+		var step := 1 if event.is_action_pressed("equip_next") else -1
+		var current: DemoItemDefinition = fighters[selected_fighter].equipped_item
+		var current_slot := 0 if current == null else DROP_ITEMS.find(current) + 1
+		for offset in range(1, 8):
+			var slot := posmod(current_slot + step * offset, 7)
+			if slot == 0 or fighters[selected_fighter].inventory.get(str(DROP_ITEMS[slot - 1].id), false):
+				_equip_slot(slot)
+				break
+
+
+func _equip_slot(slot: int) -> void:
+	if fighters.is_empty():
 		return
-	if event.keycode >= KEY_1 and event.keycode <= KEY_4:
-		selected_fighter = event.keycode - KEY_1
+	if local_mode:
+		if slot == 0:
+			fighters[selected_fighter].equipped_item = null
+			message_label.text = "Punhos"
+		elif slot <= DROP_ITEMS.size():
+			var selected: DemoItemDefinition = DROP_ITEMS[slot - 1]
+			if fighters[selected_fighter].inventory.get(str(selected.id), false):
+				fighters[selected_fighter].equipped_item = selected
+				message_label.text = selected.display_name
+	elif slot < fighters.size():
+		selected_fighter = slot
 		message_label.text = "Selected %s" % FIGHTERS[selected_fighter]["name"]
+
+
+func _bot_aim_direction(origin: Vector2, target: Vector2, accuracy_roll: float, side: float) -> Vector2:
+	var offset := target - origin
+	if offset.is_zero_approx():
+		return Vector2.RIGHT
+	var deviation := 0.0
+	if accuracy_roll < 0.5:
+		var error_pixels := (0.5 - clampf(accuracy_roll, 0.0, 0.5)) * 2.0 * 30.0
+		deviation = minf(atan2(error_pixels, offset.length()), TAU * 0.01) * signf(side)
+	return offset.normalized().rotated(deviation)
 
 
 func _aim_direction(fighter_index: int) -> Vector2:
 	var fighter: Dictionary = fighters[fighter_index]
 	var origin: Vector2 = fighter.body.global_position + Vector2(0, -15)
-	var target := get_global_mouse_position()
 	if local_mode and fighter_index != selected_fighter:
-		var nearest_distance := INF
-		for other_index in range(DemoOnline.local_capacity):
-			if other_index == fighter_index or fighters[other_index].eliminated:
-				continue
-			if DemoOnline.local_capacity == 4 and fighters[other_index].team == fighter.team:
-				continue
-			var candidate: Vector2 = fighters[other_index].body.global_position + Vector2(0, -15)
-			var distance := origin.distance_squared_to(candidate)
-			if distance < nearest_distance:
-				nearest_distance = distance
-				target = candidate
-	var direction := (target - origin).normalized()
+		var target: Variant = fighter.body.get_meta("demo_bot_target", null)
+		if is_instance_valid(target):
+			return _bot_aim_direction(origin, target.global_position + Vector2(0, -15), randf(), -1.0 if randf() < 0.5 else 1.0)
+		return Vector2.LEFT if fighter.sprite.flip_h else Vector2.RIGHT
+	if aim_uses_gamepad:
+		return gamepad_aim
+	var direction := (get_global_mouse_position() - origin).normalized()
 	if direction.is_zero_approx():
 		return Vector2.LEFT if fighter.sprite.flip_h else Vector2.RIGHT
 	return direction
@@ -1085,8 +1123,8 @@ func _activate_fighter_attack(fighter_index: int, attack_kind: String) -> void:
 	var resource: Variant = fighter.strike if attack_kind == "strike" else fighter.arrow if attack_kind == "arrow" else fighter.katana if attack_kind == "katana" else fighter.item_abilities.get(attack_kind)
 	if resource == null:
 		return
-	if fighter_index == selected_fighter:
-		fighter.sprite.flip_h = _aim_direction(fighter_index).x < 0.0
+	fighter.attack_direction = _aim_direction(fighter_index)
+	fighter.sprite.flip_h = fighter.attack_direction.x < 0.0
 	fighter.pending_attack = attack_kind
 	if not fighter.component.try_activate_ability_by_resource(resource):
 		fighter.pending_attack = ""
@@ -1180,7 +1218,7 @@ func _on_attack_frame_changed(fighter_index: int) -> void:
 	if attack_kind in ["arrow", "pistol"]:
 		var projectile: Area2D = ATTACK_DELIVERY_SCRIPT.new()
 		add_child(projectile)
-		var direction := _aim_direction(fighter_index)
+		var direction: Vector2 = fighter.get("attack_direction", Vector2.RIGHT)
 		projectile.global_position = fighter.body.global_position + Vector2(0, -15) + direction * 25.0
 		var projectile_item: DemoItemDefinition = preload("res://resources/items/arrow.tres") if attack_kind == "arrow" else item
 		projectile.configure(fighter_index, fighter.component, _attack_package(projectile_item), item.attack_range, true, direction, self)

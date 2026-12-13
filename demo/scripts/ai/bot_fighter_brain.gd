@@ -17,6 +17,7 @@ func _tick(delta: float) -> Status:
 	var target: CharacterBody2D = arena.choose_bot_target(agent)
 	if not is_instance_valid(target):
 		return FAILURE
+	agent.set_meta("demo_bot_target", target)
 	var horizontal_distance: float = target.global_position.x - agent.global_position.x
 	var vertical_distance: float = absf(target.global_position.y - agent.global_position.y)
 	var inventory: Dictionary = agent.get_meta("demo_inventory", {"sword": true, "bow": false})
