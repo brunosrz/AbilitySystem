@@ -1,6 +1,6 @@
-[gd_resource type="BehaviorTree" load_steps=3 format=3]
+[gd_resource type="BehaviorTree" format=3 uid="uid://03olrm2to67n"]
 
-[ext_resource type="Script" path="res://scripts/ai/bot_fighter_brain.gd" id="1_brain"]
+[ext_resource type="Script" uid="uid://bmnohq6iendhq" path="res://scripts/ai/bot_fighter_brain.gd" id="1_brain"]
 
 [sub_resource type="BTAction" id="BTAction_brain"]
 script = ExtResource("1_brain")

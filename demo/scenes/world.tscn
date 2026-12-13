@@ -1,26 +1,27 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene format=3 uid="uid://bd8j6aswn46t2"]
 
-[ext_resource type="Script" path="res://scripts/demo_arena.gd" id="1_arena"]
-[ext_resource type="PackedScene" path="res://scenes/arenas/forest_ruins.tscn" id="2_arena"]
-[ext_resource type="PackedScene" path="res://scenes/actors/player_fighter.tscn" id="3_player"]
+[ext_resource type="Script" uid="uid://bv73xcobypvmy" path="res://scripts/demo_arena.gd" id="1_arena"]
+[ext_resource type="PackedScene" uid="uid://cjnhwwf3js1pv" path="res://scenes/arenas/forest_ruins.tscn" id="2_arena"]
+[ext_resource type="PackedScene" uid="uid://2yk4mhmvogby" path="res://scenes/actors/player_fighter.tscn" id="3_player"]
 
-[node name="World" type="Node2D"]
+[node name="World" type="Node2D" unique_id=1630907893]
 script = ExtResource("1_arena")
 
-[node name="ArenaSlot" type="Node2D" parent="."]
+[node name="ArenaSlot" type="Node2D" parent="." unique_id=254358594]
 
-[node name="Arena_forest_ruins" parent="ArenaSlot" instance=ExtResource("2_arena")]
+[node name="Arena_forest_ruins" parent="ArenaSlot" unique_id=2050646217 instance=ExtResource("2_arena")]
 
-[node name="Fighters" type="Node2D" parent="."]
+[node name="Fighters" type="Node2D" parent="." unique_id=515790394]
 
-[node name="Fighter1" parent="Fighters" instance=ExtResource("3_player")]
-position = Vector2(160, 370)
+[node name="Fighter1" parent="Fighters" unique_id=703409772 instance=ExtResource("3_player")]
+position = Vector2(160, 521)
 
-[node name="Fighter2" parent="Fighters" instance=ExtResource("3_player")]
-position = Vector2(1120, 370)
+[node name="Fighter2" parent="Fighters" unique_id=1532739485 instance=ExtResource("3_player")]
+position = Vector2(1120, 525)
 
-[node name="Fighter3" parent="Fighters" instance=ExtResource("3_player")]
-position = Vector2(340, 370)
+[node name="Fighter3" parent="Fighters" unique_id=373040593 instance=ExtResource("3_player")]
+position = Vector2(340, 521)
 
-[node name="Fighter4" parent="Fighters" instance=ExtResource("3_player")]
-position = Vector2(940, 370)
+[node name="Fighter4" parent="Fighters" unique_id=656731336 instance=ExtResource("3_player")]
+position = Vector2(942, 521)
+rotation = -6.2831855
