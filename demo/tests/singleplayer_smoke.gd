@@ -8,6 +8,20 @@ func _ready() -> void:
 func _run() -> void:
 	assert(GameManager.has_signal("match_state_received") and GameManager.has_method("authenticate"), "GameManager lost online session features")
 	assert(get_node_or_null("/root/DemoOnline") == null, "DemoOnline must not be an autoload")
+	var fighter_scene := preload("res://scenes/actors/player_fighter.tscn").instantiate()
+	var scene_frames: SpriteFrames = fighter_scene.get_node("CharacterSprite").sprite_frames
+	assert(scene_frames != null, "Character scene has no SpriteFrames")
+	var catalog: Array = JSON.parse_string(FileAccess.get_file_as_string("res://assets/sprites/player/animations.json"))
+	assert(scene_frames.get_animation_names().size() == catalog.size(), "SpriteFrames does not contain every catalog animation")
+	for entry: Dictionary in catalog:
+		assert(scene_frames.has_animation(entry.name) and scene_frames.get_frame_count(entry.name) == int(entry.frame_count), "Missing animation or frame: %s" % entry.name)
+	fighter_scene.free()
+	var brain := preload("res://scripts/ai/bot_fighter_brain.gd").new()
+	assert(brain._combat_axis(200.0, false, false) > 0.0, "Bot should approach distant opponent")
+	assert(brain._combat_axis(20.0, false, false) < 0.0, "Bot should retreat from nearby opponent")
+	assert(brain._combat_axis(40.0, false, false) == 0.0, "Bot should hold melee distance")
+	assert(brain._combat_axis(40.0, false, true) < 0.0, "Bot should retreat after attack")
+	assert(brain._combat_axis(-100.0, true, false) > 0.0, "Ranged bot should move away from nearby opponent")
 	GameManager.configure_singleplayer(2, "forest_ruins", "Smoke")
 	GlobalEvents.game_state_updated.emit({"new_state": "PLAYING", "is_paused": false})
 	GlobalEvents.scene_push_requested.emit("res://scenes/world.tscn")

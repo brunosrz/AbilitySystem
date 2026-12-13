@@ -142,7 +142,6 @@ func _build_arena() -> void:
 
 
 func _build_fighters() -> void:
-	var shared_frames := _create_sprite_frames()
 	var fighter_container := get_node_or_null("Fighters") as Node2D
 	if fighter_container == null:
 		fighter_container = Node2D.new()
@@ -162,8 +161,6 @@ func _build_fighters() -> void:
 		body.set_meta("demo_inventory", {"bow": false, "katana": false})
 		body.add_to_group("demo_fighters")
 		var sprite := body.get_node("CharacterSprite") as AnimatedSprite2D
-		body.get_node("EditorPreview").hide()
-		sprite.sprite_frames = shared_frames
 		sprite.modulate = data["color"]
 		sprite.scale = Vector2(2.0, 2.0)
 		sprite_animation_offset(sprite)
@@ -404,29 +401,6 @@ func find_drop_height(world_x: float, _from_y: float) -> float:
 			if platform_top < landing_height:
 				landing_height = platform_top
 	return landing_height - 28.0
-
-
-func _create_sprite_frames() -> SpriteFrames:
-	var frames := SpriteFrames.new()
-	if frames.has_animation("default"):
-		frames.remove_animation("default")
-	for entry: Dictionary in animation_catalog:
-		var animation_name: String = entry["name"]
-		var texture := load(entry["path"]) as Texture2D
-		if texture == null:
-			push_warning("Unable to load animation sheet: %s" % entry["path"])
-			continue
-		frames.add_animation(animation_name)
-		frames.set_animation_speed(animation_name, float(entry["fps"]))
-		frames.set_animation_loop(animation_name, bool(entry["loop"]))
-		var frame_width := int(entry["frame_width"])
-		var frame_height := int(entry["frame_height"])
-		for frame_index in range(int(entry["frame_count"])):
-			var atlas := AtlasTexture.new()
-			atlas.atlas = texture
-			atlas.region = Rect2(frame_index * frame_width, 0, frame_width, frame_height)
-			frames.add_frame(animation_name, atlas)
-	return frames
 
 
 func sprite_animation_offset(sprite: AnimatedSprite2D) -> void:
