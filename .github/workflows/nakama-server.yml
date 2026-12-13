@@ -230,11 +230,30 @@ jobs:
 
       - name: Deploy image through AWS Systems Manager
         run: |
+          remote_script="$(cat <<EOF
+          set -euo pipefail
+          dnf install -y docker awscli-2
+          systemctl enable --now docker
+          mkdir -p /usr/local/lib/docker/cli-plugins
+          curl --fail --silent --show-error --location \
+            https://github.com/docker/compose/releases/download/v5.8.1/docker-compose-linux-x86_64 \
+            --output /usr/local/lib/docker/cli-plugins/docker-compose
+          echo 'cf2713394ca63900da5d00e0be12045634cea93a504e1ab2f2ae24eed7f2d359  /usr/local/lib/docker/cli-plugins/docker-compose' | sha256sum --check
+          chmod 755 /usr/local/lib/docker/cli-plugins/docker-compose
+          mkdir -p /opt/ability-system-nakama
+          curl --fail --silent --show-error --location \
+            "https://raw.githubusercontent.com/brunosrz/AbilitySystem/${GITHUB_SHA}/server/deploy/deploy-instance.sh" \
+            --output /opt/ability-system-nakama/deploy-instance.sh
+          chmod 700 /opt/ability-system-nakama/deploy-instance.sh
+          AWS_REGION="$AWS_REGION" /opt/ability-system-nakama/deploy-instance.sh "$IMAGE_URI" "$GITHUB_SHA"
+          EOF
+          )"
+          parameters="$(jq -cn --arg script "$remote_script" '{commands: [$script]}')"
           command_id="$(aws ssm send-command \
             --instance-ids "$EC2_INSTANCE_ID" \
             --document-name AWS-RunShellScript \
             --comment "AbilitySystem Nakama ${GITHUB_SHA}" \
-            --parameters "commands=[\"AWS_REGION='$AWS_REGION' /opt/ability-system-nakama/deploy-instance.sh '$IMAGE_URI' '$GITHUB_SHA'\"]" \
+            --parameters "$parameters" \
             --query 'Command.CommandId' --output text)"
           for attempt in $(seq 1 60); do
             status="$(aws ssm list-command-invocations --command-id "$command_id" --details --query 'CommandInvocations[0].Status' --output text)"

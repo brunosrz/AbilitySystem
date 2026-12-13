@@ -133,7 +133,7 @@ Resources:
         Fn::Base64: !Sub |
           #!/bin/bash
           set -euo pipefail
-          dnf install -y docker awscli-2 curl
+          dnf install -y docker awscli-2
           systemctl enable --now docker
           mkdir -p /usr/local/lib/docker/cli-plugins
           curl --fail --silent --show-error --location \
