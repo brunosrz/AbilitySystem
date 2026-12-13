@@ -582,6 +582,9 @@ func _build_result_overlay(canvas: CanvasLayer) -> void:
 func _update_message_position() -> void:
 	if message_label == null:
 		return
+	var viewport_size := get_viewport_rect().size
+	message_label.position.x = 32.0
+	message_label.size.x = maxf(0.0, viewport_size.x - 64.0)
 	var arena_slot := get_node_or_null("ArenaSlot")
 	if arena_slot == null or arena_slot.get_child_count() == 0:
 		return
@@ -590,7 +593,8 @@ func _update_message_position() -> void:
 		return
 	var floor_bottom := floor_shape.to_global(Vector2(0.0, floor_shape.shape.get_rect().end.y))
 	var screen_bottom: Vector2 = get_viewport().get_canvas_transform() * floor_bottom
-	message_label.position.y = clampf(screen_bottom.y + 8.0, 590.0, 680.0)
+	var last_visible_y := maxf(8.0, viewport_size.y - message_label.size.y - 8.0)
+	message_label.position.y = clampf(screen_bottom.y + 8.0, 8.0, last_visible_y)
 
 
 func _layout_hud_cards(teams: Array[int]) -> void:
@@ -689,7 +693,7 @@ func _physics_process_singleplayer(delta: float) -> void:
 			crouching = Input.is_action_pressed("move_down") and body.is_on_floor()
 			if axis != 0.0:
 				fighter.is_previewing = false
-				if not fighter.is_attacking:
+				if not fighter.is_attacking and fighter.equipped_item == null:
 					fighter.sprite.flip_h = axis < 0.0
 		else:
 			axis = float(body.get_meta("demo_bot_axis", 0.0))
@@ -701,6 +705,10 @@ func _physics_process_singleplayer(delta: float) -> void:
 			if not bot_attack.is_empty():
 				body.set_meta("demo_bot_attack", "")
 				_activate_fighter_attack(fighter_index, bot_attack)
+		if fighter_index == selected_fighter and fighter.equipped_item != null and not fighter.is_attacking:
+			var aim_direction := _aim_direction(fighter_index)
+			if absf(aim_direction.x) > 0.01:
+				fighter.sprite.flip_h = aim_direction.x < 0.0
 		var speed_factor := 0.5 if crouching or fighter.is_attacking else 1.0
 		body.velocity.x = axis * WALK_SPEED * speed_factor
 		if jump and body.is_on_floor():
@@ -919,6 +927,10 @@ func _physics_process_online(delta: float) -> void:
 		if body.visible:
 			body.position = body.position.lerp(fighter["network_target"], minf(delta * 12.0, 1.0))
 			if fighter["network_data"].get("userId") == GameManager.session.user_id:
+				if fighter.equipped_item != null:
+					var aim_direction := _aim_direction(selected_fighter)
+					if absf(aim_direction.x) > 0.01:
+						fighter.sprite.flip_h = aim_direction.x < 0.0
 				arena_camera.position = arena_camera.position.lerp(body.position, minf(delta * 8.0, 1.0))
 
 
@@ -974,6 +986,7 @@ func _on_network_state(state: Dictionary) -> void:
 				_play_animation(fighter_index, "idle")
 		var inventory: Dictionary = player.get("inventory", {}) if player.get("inventory", {}) is Dictionary else {}
 		var equipped_id := str(player.get("equippedItem", "fist"))
+		fighter.equipped_item = _item_definition(equipped_id)
 		var side := team if team in [0, 1] else fighter_index % 2
 		teams.append(side)
 		_update_fighter_hud(fighter_index, fighter.name_label.text, float(player.get("health", 0)), float(player.get("stamina", 0)), int(player.get("respawns", 0)), inventory, equipped_id, side)
@@ -1003,6 +1016,13 @@ func _winner_name(state: Dictionary) -> String:
 	return winner
 
 
+func _item_definition(item_id: String) -> DemoItemDefinition:
+	for item: DemoItemDefinition in DROP_ITEMS:
+		if str(item.id) == item_id:
+			return item
+	return null
+
+
 func _return_to_lobby() -> void:
 	GameManager.returning_from_singleplayer = GameManager.local_mode
 	await GameManager.leave_room()
@@ -1024,9 +1044,12 @@ func _on_network_notice(notice: Dictionary) -> void:
 			var player: Dictionary = fighters[fighter_index].get("network_data", {})
 			if player.get("userId") == notice.get("userId"):
 				var attack_animation := "bow_draw_shoot" if notice.get("attack") == "arrow" else ATTACK_ANIMATION
+				var aim_direction := Vector2(float(notice.get("aimX", 1.0)), float(notice.get("aimY", 0.0)))
+				if absf(aim_direction.x) > 0.01:
+					fighters[fighter_index].sprite.flip_h = aim_direction.x < 0.0
 				_play_animation(fighter_index, attack_animation)
 				if notice.get("attack") == "arrow":
-					var direction := Vector2(float(notice.get("aimX", 1.0)), float(notice.get("aimY", 0.0))).normalized()
+					var direction := aim_direction.normalized()
 					_show_network_arrow(fighters[fighter_index].body.global_position, direction, int(notice.get("projectileId", 0)))
 				break
 
