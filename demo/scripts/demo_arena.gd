@@ -177,7 +177,10 @@ func _build_fighters() -> void:
 		if local_mode:
 			display_name = GameManager.local_player_name if fighter_index == 0 else "Bot %d" % fighter_index
 		name_label.text = display_name
-		name_label.add_theme_font_size_override("font_size", 18)
+		name_label.add_theme_font_override("font", preload("res://assets/fonts/sourcesans.otf"))
+		name_label.add_theme_font_size_override("font_size", 22)
+		name_label.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.95))
+		name_label.add_theme_constant_override("outline_size", 3)
 		name_label.add_theme_color_override("font_color", data["color"])
 		name_label.add_theme_color_override("font_shadow_color", Color(0.02, 0.04, 0.07, 0.9))
 		name_label.add_theme_constant_override("shadow_offset_x", 2)
@@ -354,7 +357,7 @@ func _start_local_match() -> void:
 		fighter.network_target = body.position
 		fighter.name_label.text = GameManager.local_player_name if index == 0 else "Bot %d" % index
 		fighter.name_label.add_theme_color_override(
-			"font_color", Color("c7d0d2") if team == 0 else Color("e1b9ae") if fighter_count == 4 else Color("e7d5b8")
+			"font_color", Color("50d8ff") if team == 0 else Color("ff827d")
 		)
 		if index > 0:
 			body.set_meta("demo_inventory", fighter.inventory)
@@ -423,20 +426,28 @@ func _build_hud() -> void:
 	canvas.name = "DemoHUD"
 	add_child(canvas)
 	message_label = Label.new()
-	message_label.position = Vector2(18, 114)
-	message_label.add_theme_font_size_override("font_size", 16)
-	message_label.add_theme_color_override("font_color", Color("ffd27a"))
+	message_label.position = Vector2(40, 660)
+	message_label.size = Vector2(1200, 36)
+	message_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	message_label.add_theme_font_override("font", preload("res://assets/fonts/sourcesans.otf"))
+	message_label.add_theme_font_size_override("font_size", 21)
+	message_label.add_theme_color_override("font_color", Color("e6f3ff"))
+	message_label.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.95))
+	message_label.add_theme_constant_override("outline_size", 3)
 	canvas.add_child(message_label)
 	match_status_label = Label.new()
-	match_status_label.position = Vector2(500, 20)
+	match_status_label.position = Vector2(500, 10)
 	match_status_label.size = Vector2(280, 64)
 	match_status_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	match_status_label.add_theme_font_size_override("font_size", 17)
-	match_status_label.add_theme_color_override("font_color", Color("f6d88b"))
+	match_status_label.add_theme_font_override("font", preload("res://assets/fonts/sourcesans.otf"))
+	match_status_label.add_theme_font_size_override("font_size", 26)
+	match_status_label.add_theme_color_override("font_color", Color.WHITE)
+	match_status_label.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.95))
+	match_status_label.add_theme_constant_override("outline_size", 3)
 	canvas.add_child(match_status_label)
 	for index in range(4):
 		var fighter_panel := PanelContainer.new()
-		fighter_panel.position = Vector2(18 if index in [0, 2] else 1012, 162 if index < 2 else 298)
+		fighter_panel.position = Vector2(18 if index % 2 == 0 else 1012, 12 + (index / 2) * 132)
 		fighter_panel.custom_minimum_size = Vector2(250, 126)
 		var panel_style := StyleBoxFlat.new()
 		panel_style.bg_color = Color(0.08, 0.08, 0.085, 0.92)
@@ -456,7 +467,8 @@ func _build_hud() -> void:
 		stats_column.add_theme_constant_override("separation", 4)
 		fighter_panel.add_child(stats_column)
 		var player_label := Label.new()
-		player_label.add_theme_font_size_override("font_size", 14)
+		player_label.add_theme_font_override("font", preload("res://assets/fonts/sourcesans.otf"))
+		player_label.add_theme_font_size_override("font_size", 18)
 		player_label.add_theme_color_override("font_color", Color("e5e2dc"))
 		stats_column.add_child(player_label)
 		player_hud_labels.append(player_label)
@@ -517,7 +529,8 @@ func _bar_text(bar: ProgressBar) -> Label:
 	return label
 
 
-func _update_fighter_hud(index: int, name_text: String, health: float, stamina: float, respawns: int, inventory: Dictionary, equipped_id: String) -> void:
+func _update_fighter_hud(index: int, name_text: String, health: float, stamina: float, respawns: int, inventory: Dictionary, equipped_id: String, team: int) -> void:
+	player_hud_labels[index].add_theme_color_override("font_color", Color("50d8ff") if team == 0 else Color("ff827d"))
 	player_hud_labels[index].text = "%s  ↻ %d" % [name_text, respawns]
 	player_hud_labels[index].get_parent().get_parent().visible = true
 	player_health_bars[index].value = health
@@ -566,7 +579,31 @@ func _build_result_overlay(canvas: CanvasLayer) -> void:
 	result_column.add_child(return_button)
 
 
+func _update_message_position() -> void:
+	if message_label == null:
+		return
+	var arena_slot := get_node_or_null("ArenaSlot")
+	if arena_slot == null or arena_slot.get_child_count() == 0:
+		return
+	var floor_shape := arena_slot.get_child(0).get_node_or_null("Floor/CollisionShape2D") as CollisionShape2D
+	if floor_shape == null or floor_shape.shape == null:
+		return
+	var floor_bottom := floor_shape.to_global(Vector2(0.0, floor_shape.shape.get_rect().end.y))
+	var screen_bottom: Vector2 = get_viewport().get_canvas_transform() * floor_bottom
+	message_label.position.y = clampf(screen_bottom.y + 8.0, 590.0, 680.0)
+
+
+func _layout_hud_cards(teams: Array[int]) -> void:
+	var slots := [0, 0]
+	for index in range(teams.size()):
+		var side := teams[index] if teams[index] in [0, 1] else index % 2
+		var card := player_hud_labels[index].get_parent().get_parent() as Control
+		card.position = Vector2(18 if side == 0 else 1012, 12 + slots[side] * 132)
+		slots[side] += 1
+
+
 func _physics_process(delta: float) -> void:
+	_update_message_position()
 	if online_mode:
 		await _physics_process_online(delta)
 		return
@@ -702,7 +739,8 @@ func _physics_process_singleplayer(delta: float) -> void:
 			if stamina_value < 100.0:
 				fighter.attributes.set_attribute_base_value("Stamina", minf(100.0, stamina_value + 7.0))
 	_update_local_camera(delta)
-	match_status_label.text = "%02d:%02d" % [int(maxf(0.0, 600.0 - local_elapsed)) / 60, int(maxf(0.0, 600.0 - local_elapsed)) % 60]
+	var elapsed_seconds := int(maxf(0.0, local_elapsed))
+	match_status_label.text = "%02d:%02d" % [elapsed_seconds / 60, elapsed_seconds % 60]
 	_refresh_local_hud()
 	_check_local_victory()
 
@@ -851,13 +889,17 @@ func _finish_singleplayer_match() -> void:
 
 
 func _refresh_local_hud() -> void:
+	var teams: Array[int] = []
 	for index in range(mini(GameManager.local_capacity, fighters.size())):
 		var fighter: Dictionary = fighters[index]
 		var team_name := tr("DEMO_TEAM_ONE") if fighter.team == 0 else tr("DEMO_TEAM_TWO") if fighter.team == 1 else ""
 		var display_name: String = fighter.name_label.text if team_name.is_empty() else team_name + " • " + fighter.name_label.text
 		var equipped: DemoItemDefinition = fighter.equipped_item
 		var equipped_id := str(equipped.id) if equipped != null else "fist"
-		_update_fighter_hud(index, display_name, fighter.attributes.get_attribute_value("Health"), fighter.attributes.get_attribute_value("Stamina"), fighter.respawns, fighter.inventory, equipped_id)
+		var side := int(fighter.team) if fighter.team in [0, 1] else index % 2
+		teams.append(side)
+		_update_fighter_hud(index, display_name, fighter.attributes.get_attribute_value("Health"), fighter.attributes.get_attribute_value("Stamina"), fighter.respawns, fighter.inventory, equipped_id, side)
+	_layout_hud_cards(teams)
 	for index in range(GameManager.local_capacity, player_hud_labels.size()):
 		player_hud_labels[index].get_parent().get_parent().visible = false
 
@@ -897,6 +939,7 @@ func _on_network_state(state: Dictionary) -> void:
 		result_panel.visible = true
 	else:
 		result_panel.visible = false
+	var teams: Array[int] = []
 	for fighter_index in range(fighters.size()):
 		var fighter: Dictionary = fighters[fighter_index]
 		var body: CharacterBody2D = fighter["body"]
@@ -911,7 +954,7 @@ func _on_network_state(state: Dictionary) -> void:
 		if team >= 0:
 			var team_name := tr("DEMO_TEAM_ONE") if team == 0 else tr("DEMO_TEAM_TWO")
 			fighter["name_label"].text = "%s  •  %s" % [team_name, player_name]
-			fighter["name_label"].add_theme_color_override("font_color", Color("c7d0d2") if team == 0 else Color("e1b9ae"))
+			fighter["name_label"].add_theme_color_override("font_color", Color("50d8ff") if team == 0 else Color("ff827d"))
 		else:
 			fighter["name_label"].text = player_name
 		fighter["network_data"] = player
@@ -931,15 +974,19 @@ func _on_network_state(state: Dictionary) -> void:
 				_play_animation(fighter_index, "idle")
 		var inventory: Dictionary = player.get("inventory", {}) if player.get("inventory", {}) is Dictionary else {}
 		var equipped_id := str(player.get("equippedItem", "fist"))
-		_update_fighter_hud(fighter_index, fighter.name_label.text, float(player.get("health", 0)), float(player.get("stamina", 0)), int(player.get("respawns", 0)), inventory, equipped_id)
+		var side := team if team in [0, 1] else fighter_index % 2
+		teams.append(side)
+		_update_fighter_hud(fighter_index, fighter.name_label.text, float(player.get("health", 0)), float(player.get("stamina", 0)), int(player.get("respawns", 0)), inventory, equipped_id, side)
+	_layout_hud_cards(teams)
 	for fighter_index in range(players.size(), player_hud_labels.size()):
 		player_hud_labels[fighter_index].get_parent().get_parent().visible = false
-	var seconds_left := int(state.get("remainingTicks", 0)) / 10
+	var seconds_left := int(state.get("remainingTicks", GameManager.MATCH_DURATION_SECONDS * 10)) / 10
+	var elapsed_seconds := maxi(0, GameManager.MATCH_DURATION_SECONDS - seconds_left)
 	if state.get("phase") == "countdown":
 		var count := ceili(float(state.get("countdownTicks", 0)) / 10.0)
-		match_status_label.text = "%s\n%02d:%02d" % [tr("DEMO_MATCH_COUNTDOWN") % count, seconds_left / 60, seconds_left % 60]
+		match_status_label.text = "%s\n%02d:%02d" % [tr("DEMO_MATCH_COUNTDOWN") % count, 0, 0]
 	else:
-		match_status_label.text = "%02d:%02d" % [seconds_left / 60, seconds_left % 60]
+		match_status_label.text = "%02d:%02d" % [elapsed_seconds / 60, elapsed_seconds % 60]
 
 
 func _winner_name(state: Dictionary) -> String:
@@ -1015,8 +1062,8 @@ func _show_controls_hint() -> void:
 	controls_hint_shown = true
 	var panel := PanelContainer.new()
 	panel.name = "ControlsHint"
-	panel.position = Vector2(360, 72)
-	panel.custom_minimum_size = Vector2(560, 0)
+	panel.position = Vector2(350, 65)
+	panel.custom_minimum_size = Vector2(580, 0)
 	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var style := StyleBoxFlat.new()
 	style.bg_color = Color(0.08, 0.08, 0.09, 0.92)
@@ -1028,13 +1075,18 @@ func _show_controls_hint() -> void:
 	panel.add_theme_stylebox_override("panel", style)
 	var label := Label.new()
 	label.name = "Label"
-	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	label.add_theme_font_size_override("font_size", 16)
+	label.add_theme_font_override("font", preload("res://assets/fonts/sourcesans.otf"))
+	label.add_theme_font_size_override("font_size", 17)
+	label.add_theme_constant_override("line_spacing", 4)
 	label.text = tr("DEMO_CONTROLS_COMMON") % [_action_key(&"move_left"), _action_key(&"move_right"), _action_key(&"jump"), _action_key(&"attack")]
+	label.text = label.text.replace("   •   ", "\n")
 	if local_mode:
-		label.text += "\n" + tr("DEMO_CONTROLS_LOCAL") % [_action_key(&"move_down"), _action_key(&"equip_previous"), _action_key(&"equip_next")]
-	label.text += "\n" + tr("DEMO_CONTROLS_GAMEPAD")
+		var local_hint := tr("DEMO_CONTROLS_LOCAL") % [_action_key(&"move_down"), _action_key(&"equip_previous"), _action_key(&"equip_next")]
+		label.text += "\n" + local_hint.replace("   •   ", "\n")
+	var gamepad_hint := tr("DEMO_CONTROLS_GAMEPAD").replace(" • RB", "\nRB").replace(" • A/LB", "\nA/LB")
+	label.text += "\n\n" + gamepad_hint
 	panel.add_child(label)
 	get_node("DemoHUD").add_child(panel)
 	var tween := create_tween()

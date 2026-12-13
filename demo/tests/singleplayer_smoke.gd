@@ -38,6 +38,20 @@ func _run() -> void:
 		assert(absf(floor_top - bottom) < 1.0, "Fighter started above the floor")
 		assert(fighter.sprite.flip_h == (fighter.body.global_position.x > 640), "Fighter must face the center")
 	await get_tree().create_timer(4.5).timeout
+	var team_order: Array[int] = [1, 0, 1, 0]
+	world._layout_hud_cards(team_order)
+	var card0: Control = world.player_hud_labels[0].get_parent().get_parent()
+	var card1: Control = world.player_hud_labels[1].get_parent().get_parent()
+	var card2: Control = world.player_hud_labels[2].get_parent().get_parent()
+	var card3: Control = world.player_hud_labels[3].get_parent().get_parent()
+	assert(card0.position.x > card1.position.x and card2.position.x > card3.position.x, "Cards must be grouped by team")
+	assert(card0.position.y < card2.position.y and card1.position.y < card3.position.y, "Team cards must not overlap")
+	world.local_elapsed = 65.0
+	world._physics_process_singleplayer(0.001)
+	assert(world.match_status_label.text == "01:05", "Timer must display elapsed time")
+	world.local_elapsed = 1.5
+	world._update_message_position()
+	assert(world.message_label.position.y >= 590.0, "Messages must be below the arena")
 	var hint := world.get_node_or_null("DemoHUD/ControlsHint")
 	assert(hint != null, "Controls hint did not appear when the match started")
 	assert(not hint.get_node("Label").text.contains("DEMO_CONTROLS"), "Controls hint translation was not loaded")
