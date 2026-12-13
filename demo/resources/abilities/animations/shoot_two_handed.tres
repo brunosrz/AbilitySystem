@@ -1,0 +1,11 @@
+[gd_resource type="ASAbility" load_steps=2 format=3]
+
+[sub_resource type="ASCueAnimation" id="AnimationCue"]
+cue_name = "ShootTwoHanded Animation"
+node_name = &"CharacterSprite"
+animation_name = "shoot_two_handed"
+
+[resource]
+ability_name = "ShootTwoHanded"
+ability_tag = &"Ability.Demo.Animation.ShootTwoHanded"
+cues = Array[ASCue]([SubResource("AnimationCue")])

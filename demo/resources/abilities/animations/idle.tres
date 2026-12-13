@@ -1,0 +1,11 @@
+[gd_resource type="ASAbility" load_steps=2 format=3]
+
+[sub_resource type="ASCueAnimation" id="AnimationCue"]
+cue_name = "Idle Animation"
+node_name = &"CharacterSprite"
+animation_name = "idle"
+
+[resource]
+ability_name = "Idle"
+ability_tag = &"Ability.Demo.Animation.Idle"
+cues = Array[ASCue]([SubResource("AnimationCue")])

@@ -40,6 +40,7 @@ const ARENA_SCENES := {
 
 var animation_catalog: Array[Dictionary] = []
 var animation_names: Array[String] = []
+var animation_abilities: Dictionary = {}
 var fighters: Array[Dictionary] = []
 var selected_fighter := 0
 var preview_animation_index := 0
@@ -100,7 +101,14 @@ func _load_animation_catalog() -> void:
 	for entry: Variant in parsed:
 		if entry is Dictionary:
 			animation_catalog.append(entry)
-			animation_names.append(str(entry.get("name", "")))
+			var animation_name := str(entry.get("name", ""))
+			var ability_path := "res://resources/abilities/animations/%s.tres" % animation_name
+			var ability := load(ability_path)
+			if ability == null:
+				push_error("Missing animation ability: " + ability_path)
+				continue
+			animation_names.append(animation_name)
+			animation_abilities[animation_name] = ability
 	animation_names.sort()
 
 
@@ -216,6 +224,8 @@ func _build_fighters() -> void:
 		katana.cooldown_duration = 1.15
 		katana.add_cost("Stamina", 18.0)
 		ability_component.register_node(StringName("CharacterSprite"), sprite)
+		for animation_name in animation_names:
+			ability_component.unlock_ability_by_resource(animation_abilities[animation_name])
 		var katana_cue: Variant = ClassDB.instantiate("ASCueAnimation")
 		katana_cue.cue_name = "Katana Crescent"
 		katana_cue.cue_tag = StringName("Cue.Demo.Katana")
@@ -1018,7 +1028,14 @@ func _preview_animation(direction: int) -> void:
 		return
 	preview_animation_index = posmod(preview_animation_index + direction, animation_names.size())
 	fighters[selected_fighter]["is_previewing"] = true
-	_play_animation(selected_fighter, animation_names[preview_animation_index])
+	var animation_name := animation_names[preview_animation_index]
+	var fighter: Dictionary = fighters[selected_fighter]
+	if fighter.component.try_activate_ability_by_resource(animation_abilities[animation_name]):
+		fighter.last_animation = animation_name
+	else:
+		fighter.is_previewing = false
+		message_label.text = tr("DEMO_ABILITY_UNAVAILABLE")
+		return
 	message_label.text = "Animation %d/%d: %s" % [preview_animation_index + 1, animation_names.size(), animation_names[preview_animation_index]]
 
 
@@ -1049,6 +1066,8 @@ func _on_animation_finished(fighter_index: int) -> void:
 
 func _on_ability_activated(_spec: Object, fighter_index: int) -> void:
 	if fighter_index >= fighters.size():
+		return
+	if fighters[fighter_index].is_previewing:
 		return
 	fighters[fighter_index]["is_attacking"] = true
 	fighters[fighter_index]["is_previewing"] = false

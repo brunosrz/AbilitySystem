@@ -1,0 +1,11 @@
+[gd_resource type="ASAbility" load_steps=2 format=3]
+
+[sub_resource type="ASCueAnimation" id="AnimationCue"]
+cue_name = "AirSpin Animation"
+node_name = &"CharacterSprite"
+animation_name = "air_spin"
+
+[resource]
+ability_name = "AirSpin"
+ability_tag = &"Ability.Demo.Animation.AirSpin"
+cues = Array[ASCue]([SubResource("AnimationCue")])

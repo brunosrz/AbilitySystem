@@ -1,0 +1,11 @@
+[gd_resource type="ASAbility" load_steps=2 format=3]
+
+[sub_resource type="ASCueAnimation" id="AnimationCue"]
+cue_name = "RunningShooting Animation"
+node_name = &"CharacterSprite"
+animation_name = "running_shooting"
+
+[resource]
+ability_name = "RunningShooting"
+ability_tag = &"Ability.Demo.Animation.RunningShooting"
+cues = Array[ASCue]([SubResource("AnimationCue")])

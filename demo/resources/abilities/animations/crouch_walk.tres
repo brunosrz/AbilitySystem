@@ -1,0 +1,11 @@
+[gd_resource type="ASAbility" load_steps=2 format=3]
+
+[sub_resource type="ASCueAnimation" id="AnimationCue"]
+cue_name = "CrouchWalk Animation"
+node_name = &"CharacterSprite"
+animation_name = "crouch_walk"
+
+[resource]
+ability_name = "CrouchWalk"
+ability_tag = &"Ability.Demo.Animation.CrouchWalk"
+cues = Array[ASCue]([SubResource("AnimationCue")])

@@ -1,0 +1,11 @@
+[gd_resource type="ASAbility" load_steps=2 format=3]
+
+[sub_resource type="ASCueAnimation" id="AnimationCue"]
+cue_name = "RollQuick Animation"
+node_name = &"CharacterSprite"
+animation_name = "roll_quick"
+
+[resource]
+ability_name = "RollQuick"
+ability_tag = &"Ability.Demo.Animation.RollQuick"
+cues = Array[ASCue]([SubResource("AnimationCue")])

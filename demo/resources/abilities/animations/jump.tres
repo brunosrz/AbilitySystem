@@ -1,0 +1,11 @@
+[gd_resource type="ASAbility" load_steps=2 format=3]
+
+[sub_resource type="ASCueAnimation" id="AnimationCue"]
+cue_name = "Jump Animation"
+node_name = &"CharacterSprite"
+animation_name = "jump"
+
+[resource]
+ability_name = "Jump"
+ability_tag = &"Ability.Demo.Animation.Jump"
+cues = Array[ASCue]([SubResource("AnimationCue")])
