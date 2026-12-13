@@ -4,8 +4,8 @@ extends BTAction
 @export var melee_range: float = 92.0
 @export var ranged_range: float = 420.0
 @export var jump_height_threshold: float = 105.0
-@export var jump_reaction_chance_per_second: float = 0.35
-@export var jump_cooldown_seconds: float = 1.8
+@export var jump_approach_distance: float = 130.0
+@export var jump_cooldown_seconds: float = 0.35
 
 
 func _tick(delta: float) -> Status:
@@ -28,10 +28,10 @@ func _tick(delta: float) -> Status:
 		jump_cooldown <= 0.0
 		and agent.is_on_floor()
 		and target.global_position.y < agent.global_position.y - jump_height_threshold
+		and absf(horizontal_distance) <= jump_approach_distance
 	):
-		jump_requested = randf() < delta * jump_reaction_chance_per_second
-		if jump_requested:
-			jump_cooldown = jump_cooldown_seconds
+		jump_requested = true
+		jump_cooldown = jump_cooldown_seconds
 	agent.set_meta("demo_bot_jump_cooldown", jump_cooldown)
 	agent.set_meta("demo_bot_jump", jump_requested)
 	if vertical_distance < 82.0 and absf(horizontal_distance) <= melee_range and randf() < delta * 0.8:
