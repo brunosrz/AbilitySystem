@@ -28,6 +28,11 @@ jobs:
       issues: write
       pull-requests: write
     steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 0
+
       - name: Release maintenance line
         id: release
         uses: googleapis/release-please-action@v5.0.0
@@ -39,6 +44,40 @@ jobs:
           # A merged release PR is only a candidate. The runner publishes it
           # after tests and all platform artifacts have succeeded.
           skip-github-release: true
+
+      - name: Set up Python for pre-commit
+        if: steps.release.outputs.prs_created == 'true'
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+
+      - name: Install pre-commit
+        if: steps.release.outputs.prs_created == 'true'
+        run: python -m pip install pre-commit
+
+      - name: Validate and amend generated release PR
+        if: steps.release.outputs.prs_created == 'true'
+        env:
+          RELEASE_PRS: ${{ steps.release.outputs.prs }}
+        run: |
+          set -euo pipefail
+          release_branch="$(jq -er '
+            map(select(.head.ref == "release-please--branches--master--components--ability-system"))
+            | if length == 1 then .[0].head.ref else error("Expected one Ability System release PR") end
+          ' <<< "$RELEASE_PRS")"
+          git fetch origin "refs/heads/${release_branch}:refs/remotes/origin/${release_branch}"
+          release_sha="$(git rev-parse "refs/remotes/origin/${release_branch}")"
+          git switch --detach "$release_sha"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          python -m pre_commit run --all-files
+          if ! git diff --quiet; then
+            git add .
+            git commit --amend --no-edit
+            git push \
+              --force-with-lease="refs/heads/${release_branch}:${release_sha}" \
+              origin "HEAD:refs/heads/${release_branch}"
+          fi
 
       - name: Build and publish approved release
         if: github.event_name == 'push' && github.ref == 'refs/heads/master'
