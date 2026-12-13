@@ -50,9 +50,35 @@ func _run() -> void:
 	assert(InputMap.action_get_events("aim_right").any(func(event: InputEvent) -> bool: return event is InputEventJoypadMotion), "Gamepad aim is missing")
 	assert(not InputMap.has_action("attack_arrow") and not InputMap.has_action("attack_katana"), "Attacks must share one input")
 	assert(InputMap.action_get_events("jump").any(func(event: InputEvent) -> bool: return event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_RIGHT), "Right mouse jump is missing")
-	bt_player.active = false
 	var attacker: Dictionary = world.fighters[0]
 	var target: Dictionary = world.fighters[1]
+	attacker.body.position = Vector2(500, 510)
+	bot.position = Vector2(530, 510)
+	target.knockdown_until = 0
+	target.is_attacking = false
+	bot.set_meta("demo_bot_retreat", 0.0)
+	bot.set_meta("demo_bot_next_engage", 0)
+	var start_bot_x := bot.position.x
+	await get_tree().create_timer(0.12).timeout
+	assert(bot.position.x > start_bot_x + 5.0, "LimboAI bot failed to retreat during the match")
+	bt_player.active = false
+	bot.set_meta("demo_bot_axis", 1.0)
+	bot.set_meta("demo_bot_attack", "")
+	target.knockdown_until = 0
+	target.is_attacking = true
+	world._physics_process_singleplayer(0.001)
+	assert(is_equal_approx(bot.velocity.x, 95.0), "Attacking bot should move at half speed")
+	target.is_attacking = false
+	world._physics_process_singleplayer(0.001)
+	assert(is_equal_approx(bot.velocity.x, 190.0), "Bot speed should recover after attack")
+	Input.action_press("move_right")
+	attacker.knockdown_until = 0
+	attacker.is_attacking = true
+	world._physics_process_singleplayer(0.001)
+	assert(is_equal_approx(attacker.body.velocity.x, 95.0), "Attacking player should move at half speed")
+	Input.action_release("move_right")
+	attacker.is_attacking = false
+	bot.set_meta("demo_bot_axis", 0.0)
 	assert(attacker.body.has_node("Hitboxes/Fist/Delivery") and target.body.has_node("Hurtbox/CollisionShape2D"), "Character lacks hitbox or hurtbox")
 	for weapon in ["Fist", "Sword", "Katana", "Pickaxe", "Axe", "Bow", "Pistol"]:
 		assert(attacker.body.has_node("Hitboxes/%s/Delivery" % weapon), "%s hitbox or delivery missing" % weapon)

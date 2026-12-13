@@ -579,10 +579,11 @@ func _physics_process_singleplayer(delta: float) -> void:
 			crouching = Input.is_action_pressed("move_down") and body.is_on_floor()
 			if axis != 0.0:
 				fighter.is_previewing = false
-				fighter.sprite.flip_h = axis < 0.0
+				if not fighter.is_attacking:
+					fighter.sprite.flip_h = axis < 0.0
 		else:
 			axis = float(body.get_meta("demo_bot_axis", 0.0))
-			if absf(axis) > 0.01:
+			if absf(axis) > 0.01 and not fighter.is_attacking:
 				fighter.sprite.flip_h = axis < 0.0
 			jump = bool(body.get_meta("demo_bot_jump", false))
 			body.set_meta("demo_bot_jump", false)
@@ -590,10 +591,12 @@ func _physics_process_singleplayer(delta: float) -> void:
 			if not bot_attack.is_empty():
 				body.set_meta("demo_bot_attack", "")
 				_activate_fighter_attack(fighter_index, bot_attack)
-		body.velocity.x = axis * WALK_SPEED * (0.5 if crouching else 1.0)
+		var speed_factor := 0.5 if crouching or fighter.is_attacking else 1.0
+		body.velocity.x = axis * WALK_SPEED * speed_factor
 		if jump and body.is_on_floor():
 			body.velocity.y = JUMP_SPEED
-			_play_animation(fighter_index, "jump")
+			if not fighter.is_attacking:
+				_play_animation(fighter_index, "jump")
 		if not body.is_on_floor():
 			body.velocity.y += GRAVITY * delta
 		body.move_and_slide()
@@ -1151,6 +1154,9 @@ func _on_delivery_hit(target_body: Node2D, _attacker_index: int) -> void:
 		target.knockdown_until = Time.get_ticks_msec() + int(duration * 1000.0)
 		target.is_attacking = false
 		target.active_attack = ""
+		if target_index != selected_fighter:
+			target.body.set_meta("demo_bot_retreat", 1.4)
+			target.body.set_meta("demo_bot_next_engage", Time.get_ticks_msec() + 2900)
 		target.body.velocity.x = -180.0 if attacker.sprite.flip_h else 180.0
 		_play_animation(target_index, "hurt")
 	message_label.text = tr("DEMO_HIT_CONFIRMED") % target.name_label.text

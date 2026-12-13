@@ -381,8 +381,31 @@ test("arrow damage follows the submitted aim direction", () => {
 		data: new TextEncoder().encode(JSON.stringify({sequence, axis: 0, attack: "arrow", aimX, aimY})).buffer});
 	state = handler.matchLoop({}, logger, {}, dispatcher, 1, state, [fire(1, -1, 0)]).state;
 	assert.equal(state.players.target.health, 60, "an arrow aimed away must miss");
-	state = handler.matchLoop({}, logger, {}, dispatcher, 11, state, [fire(2, 1, 0)]).state;
+	state = handler.matchLoop({}, logger, {}, dispatcher, 15, state, [fire(2, 1, 0)]).state;
 	assert.equal(state.players.target.health, 60, "the projectile must travel before reaching a distant target");
-	state = handler.matchLoop({}, logger, {}, dispatcher, 12, state, []).state;
+	state = handler.matchLoop({}, logger, {}, dispatcher, 16, state, []).state;
 	assert.equal(state.players.target.health, 42, "an arrow aimed at the target must hit after traveling");
+});
+
+
+test("moving during an attack is half speed until the attack ends", () => {
+	const {matches} = createHarness();
+	const handler = matches.get("ability_system_demo_match");
+	const logger = {debug() {}, info() {}, warn() {}, error() {}};
+	const dispatcher = {broadcastMessage() {}, matchLabelUpdate() {}};
+	const presences = ["attacker", "target"].map((userId) => ({userId, sessionId: `session-${userId}`, username: userId}));
+	let state = handler.matchInit({userId: "attacker"}, logger, {}, {ownerId: "attacker", roomName: "Duel", capacity: 2, arenaId: "forest_ruins", private: false}).state;
+	state = handler.matchJoin({userId: "attacker"}, logger, {}, dispatcher, 0, state, presences).state;
+	state.phase = "playing";
+	state.players.attacker.moveAxis = 1;
+	state.players.attacker.attackRequested = "strike";
+	const startX = state.players.attacker.x;
+	state = handler.matchLoop({}, logger, {}, dispatcher, 1, state, []).state;
+	assert.equal(state.players.attacker.x - startX, 12);
+	const attackingX = state.players.attacker.x;
+	state = handler.matchLoop({}, logger, {}, dispatcher, 2, state, []).state;
+	assert.equal(state.players.attacker.x - attackingX, 12);
+	const beforeRecovery = state.players.attacker.x;
+	state = handler.matchLoop({}, logger, {}, dispatcher, 14, state, []).state;
+	assert.equal(state.players.attacker.x - beforeRecovery, 24);
 });

@@ -8,9 +8,9 @@ const PROFILE_ATTEMPTS_KEY = "registration_attempts";
 const SNAPSHOT_COLLECTION = "demo_persistent_snapshot";
 const TICK_RATE = 10;
 const MAX_HEALTH = 60;
-const ATTACK_RULES: {[key: string]: {damage: number; cost: number; range: number; knockdownTicks: number; cooldownTicks: number}} = {
-	strike: {damage: 12, cost: 12, range: 90, knockdownTicks: 7, cooldownTicks: 9},
-	arrow: {damage: 18, cost: 25, range: 420, knockdownTicks: 8, cooldownTicks: 10},
+const ATTACK_RULES: {[key: string]: {damage: number; cost: number; range: number; knockdownTicks: number; cooldownTicks: number; durationTicks: number}} = {
+	strike: {damage: 12, cost: 12, range: 90, knockdownTicks: 7, cooldownTicks: 9, durationTicks: 13},
+	arrow: {damage: 18, cost: 25, range: 420, knockdownTicks: 8, cooldownTicks: 10, durationTicks: 14},
 };
 const MATCH_TICKS = 10 * 60 * TICK_RATE;
 const COUNTDOWN_TICKS = 3 * TICK_RATE;
@@ -52,6 +52,7 @@ type PlayerState = {
 	invulnerableTicks: number;
 	knockdownTicks: number;
 	nextAttackTick: number;
+	attackUntilTick: number;
 	lastInputSequence: number;
 	lastAttackTick: number;
 	moveAxis: number;
@@ -414,6 +415,7 @@ function newPlayer(presence: nkruntime.Presence): PlayerState {
 		invulnerableTicks: 0,
 		knockdownTicks: 0,
 		nextAttackTick: 0,
+		attackUntilTick: 0,
 		lastInputSequence: -1,
 		lastAttackTick: -1000,
 		moveAxis: 0,
@@ -473,6 +475,7 @@ function applyAttackHit(dispatcher: nkruntime.MatchDispatcher, target: PlayerSta
 	const rule = ATTACK_RULES[attackKind];
 	target.health -= rule.damage;
 	target.knockdownTicks = rule.knockdownTicks;
+	target.attackUntilTick = 0;
 	target.moveAxis = 0;
 	target.attackRequested = "";
 	target.jumpRequested = false;
@@ -678,7 +681,10 @@ const matchLoop = function(_ctx: nkruntime.Context, logger: nkruntime.Logger, _n
 			for (const player of players) {
 				const incapacitated = player.eliminated || player.knockdownTicks > 0;
 				if (!incapacitated) {
-					player.x = Math.max(20, Math.min(1260, player.x + player.moveAxis * 240 / TICK_RATE));
+					const pendingRule = ATTACK_RULES[player.attackRequested];
+					const startingAttack = pendingRule && tick >= player.nextAttackTick && tick >= player.attackUntilTick && player.stamina >= pendingRule.cost;
+					const speedFactor = tick < player.attackUntilTick || startingAttack ? 0.5 : 1;
+					player.x = Math.max(20, Math.min(1260, player.x + player.moveAxis * 240 * speedFactor / TICK_RATE));
 				}
 				if (player.grounded && player.y < 0) {
 					const supported = (ARENA_PLATFORMS[state.arenaId] || []).some(
@@ -711,7 +717,7 @@ const matchLoop = function(_ctx: nkruntime.Context, logger: nkruntime.Logger, _n
 				player.velocityY = player.grounded ? 0 : player.velocityY + 1100 / TICK_RATE;
 				player.stamina = Math.min(100, player.stamina + 0.35);
 				player.invulnerableTicks = Math.max(0, player.invulnerableTicks - 1);
-				if (incapacitated || !player.attackRequested || tick < player.nextAttackTick) {
+				if (incapacitated || !player.attackRequested || tick < player.nextAttackTick || tick < player.attackUntilTick) {
 					player.attackRequested = "";
 					continue;
 				}
@@ -724,6 +730,7 @@ const matchLoop = function(_ctx: nkruntime.Context, logger: nkruntime.Logger, _n
 				player.stamina -= rule.cost;
 				player.lastAttackTick = tick;
 				player.nextAttackTick = tick + rule.cooldownTicks;
+				player.attackUntilTick = tick + rule.durationTicks;
 				const projectileId = attackKind === "arrow" ? state.nextProjectileId++ : 0;
 				dispatcher.broadcastMessage(OP_NOTICE, JSON.stringify({kind: "attack", userId: player.userId, attack: attackKind, aimX: player.aimX, aimY: player.aimY, projectileId}));
 				if (attackKind === "arrow") {
