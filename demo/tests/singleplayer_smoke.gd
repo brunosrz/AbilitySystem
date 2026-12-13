@@ -6,6 +6,8 @@ func _ready() -> void:
 
 
 func _run() -> void:
+	assert(GameManager.has_signal("match_state_received") and GameManager.has_method("authenticate"), "GameManager lost online session features")
+	assert(get_node_or_null("/root/DemoOnline") == null, "DemoOnline must not be an autoload")
 	GameManager.configure_singleplayer(2, "forest_ruins", "Smoke")
 	GlobalEvents.game_state_updated.emit({"new_state": "PLAYING", "is_paused": false})
 	GlobalEvents.scene_push_requested.emit("res://scenes/world.tscn")
