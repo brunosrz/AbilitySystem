@@ -41,6 +41,9 @@ func _run() -> void:
 	var hint := world.get_node_or_null("DemoHUD/ControlsHint")
 	assert(hint != null, "Controls hint did not appear when the match started")
 	assert(not hint.get_node("Label").text.contains("DEMO_CONTROLS"), "Controls hint translation was not loaded")
+	assert(world.player_health_texts[0].get_parent() == world.player_health_bars[0], "Health text must be inside its progress bar")
+	assert(world.player_stamina_texts[0].get_parent() == world.player_stamina_bars[0], "Stamina text must be inside its progress bar")
+	assert(world.player_inventory_slots[0].size() == 7, "HUD must show all inventory weapons")
 	var bot: CharacterBody2D = world.get_node("Fighters/Fighter2")
 	var bt_player: BTPlayer = bot.get_node("LimboAIBot")
 	assert(bt_player.get_bt_instance() != null, "LimboAI did not instantiate its behavior tree")
@@ -116,6 +119,11 @@ func _run() -> void:
 	scroll.button_index = MOUSE_BUTTON_WHEEL_DOWN
 	world._unhandled_input(scroll)
 	assert(world.fighters[0].equipped_item.id == &"bow", "Wheel did not switch back to bow")
+	world._refresh_local_hud()
+	var slots: Array = world.player_inventory_slots[0]
+	assert(slots[3].icon.texture == preload("res://resources/items/bow.tres").icon, "Equipped bow should have its colored icon")
+	assert(slots[0].icon.texture == world.grayscale_weapon_icons["fist"], "Unequipped fists should be grayscale")
+	assert(slots[1].icon.modulate.a < 0.5, "Unavailable weapon should be dimmed")
 	world.fighters[0].knockdown_until = 0
 	var click := InputEventMouseButton.new()
 	click.button_index = MOUSE_BUTTON_LEFT

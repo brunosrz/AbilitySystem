@@ -52,6 +52,12 @@ var match_status_label: Label
 var player_hud_labels: Array[Label] = []
 var player_health_bars: Array[ProgressBar] = []
 var player_stamina_bars: Array[ProgressBar] = []
+var player_health_texts: Array[Label] = []
+var player_stamina_texts: Array[Label] = []
+var player_inventory_slots: Array[Array] = []
+var grayscale_weapon_icons: Dictionary = {}
+var inventory_selected_style: StyleBoxFlat
+var inventory_normal_style: StyleBoxFlat
 var arena_camera: Camera2D
 var online_mode := false
 var input_send_elapsed := 0.0
@@ -408,6 +414,11 @@ func sprite_animation_offset(sprite: AnimatedSprite2D) -> void:
 
 
 func _build_hud() -> void:
+	inventory_selected_style = _inventory_slot_style(true)
+	inventory_normal_style = _inventory_slot_style(false)
+	for item: DemoItemDefinition in [FIST_ITEM] + DROP_ITEMS:
+		var icon_path := "res://assets/weapons/grayscale/" + item.icon.resource_path.get_file()
+		grayscale_weapon_icons[str(item.id)] = load(icon_path)
 	var canvas := CanvasLayer.new()
 	canvas.name = "DemoHUD"
 	add_child(canvas)
@@ -425,8 +436,8 @@ func _build_hud() -> void:
 	canvas.add_child(match_status_label)
 	for index in range(4):
 		var fighter_panel := PanelContainer.new()
-		fighter_panel.position = Vector2(18 if index in [0, 2] else 1012, 162 if index < 2 else 260)
-		fighter_panel.custom_minimum_size = Vector2(250, 92)
+		fighter_panel.position = Vector2(18 if index in [0, 2] else 1012, 162 if index < 2 else 298)
+		fighter_panel.custom_minimum_size = Vector2(250, 126)
 		var panel_style := StyleBoxFlat.new()
 		panel_style.bg_color = Color(0.08, 0.08, 0.085, 0.92)
 		panel_style.border_color = Color("55534f")
@@ -453,24 +464,86 @@ func _build_hud() -> void:
 		health_bar.min_value = 0.0
 		health_bar.max_value = MAX_HEALTH
 		health_bar.show_percentage = false
-		health_bar.custom_minimum_size.y = 12
+		health_bar.custom_minimum_size.y = 19
 		var health_fill := StyleBoxFlat.new()
 		health_fill.bg_color = Color("cf665b")
 		health_bar.add_theme_stylebox_override("fill", health_fill)
 		stats_column.add_child(health_bar)
 		player_health_bars.append(health_bar)
+		player_health_texts.append(_bar_text(health_bar))
 		var stamina_bar := ProgressBar.new()
 		stamina_bar.min_value = 0.0
 		stamina_bar.max_value = 100.0
 		stamina_bar.show_percentage = false
-		stamina_bar.custom_minimum_size.y = 9
+		stamina_bar.custom_minimum_size.y = 19
 		var stamina_fill := StyleBoxFlat.new()
 		stamina_fill.bg_color = Color("e3ad63")
 		stamina_bar.add_theme_stylebox_override("fill", stamina_fill)
 		stats_column.add_child(stamina_bar)
 		player_stamina_bars.append(stamina_bar)
+		player_stamina_texts.append(_bar_text(stamina_bar))
+		var inventory_row := HBoxContainer.new()
+		inventory_row.add_theme_constant_override("separation", 3)
+		stats_column.add_child(inventory_row)
+		var slots: Array = []
+		for item: DemoItemDefinition in [FIST_ITEM] + DROP_ITEMS:
+			var frame := PanelContainer.new()
+			frame.custom_minimum_size = Vector2(27, 27)
+			frame.tooltip_text = item.display_name
+			inventory_row.add_child(frame)
+			var icon := TextureRect.new()
+			icon.custom_minimum_size = Vector2(25, 25)
+			icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+			icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+			frame.add_child(icon)
+			slots.append({"frame": frame, "icon": icon})
+		player_inventory_slots.append(slots)
 	_build_result_overlay(canvas)
 
+
+func _bar_text(bar: ProgressBar) -> Label:
+	var label := Label.new()
+	label.name = "ValueText"
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	label.add_theme_font_size_override("font_size", 12)
+	label.add_theme_color_override("font_color", Color.WHITE)
+	label.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
+	label.add_theme_constant_override("outline_size", 2)
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	bar.add_child(label)
+	label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	return label
+
+
+func _update_fighter_hud(index: int, name_text: String, health: float, stamina: float, respawns: int, inventory: Dictionary, equipped_id: String) -> void:
+	player_hud_labels[index].text = "%s  ↻ %d" % [name_text, respawns]
+	player_hud_labels[index].get_parent().get_parent().visible = true
+	player_health_bars[index].value = health
+	player_stamina_bars[index].value = stamina
+	player_health_texts[index].text = "♥ %d / %d" % [roundi(health), roundi(MAX_HEALTH)]
+	player_stamina_texts[index].text = "✦ %d / 100" % roundi(stamina)
+	var items: Array = [FIST_ITEM] + DROP_ITEMS
+	for item_index in range(items.size()):
+		var item: DemoItemDefinition = items[item_index]
+		var item_id := str(item.id)
+		var selected := item_id == equipped_id
+		var owned: bool = item_id == "fist" or bool(inventory.get(item_id, false))
+		var slot: Dictionary = player_inventory_slots[index][item_index]
+		var icon: TextureRect = slot.icon
+		icon.texture = item.icon if selected and owned else grayscale_weapon_icons.get(item_id, item.icon)
+		icon.modulate = Color.WHITE if owned else Color(1, 1, 1, 0.35)
+		slot.frame.add_theme_stylebox_override("panel", inventory_selected_style if selected and owned else inventory_normal_style)
+
+
+func _inventory_slot_style(selected: bool) -> StyleBoxFlat:
+	var border := StyleBoxFlat.new()
+	border.bg_color = Color(0.12, 0.12, 0.12, 0.8)
+	border.border_color = Color("ffd27a") if selected else Color("55534f")
+	border.set_border_width_all(2 if selected else 1)
+	border.set_corner_radius_all(3)
+	return border
 
 func _build_result_overlay(canvas: CanvasLayer) -> void:
 	result_panel = PanelContainer.new()
@@ -781,13 +854,10 @@ func _refresh_local_hud() -> void:
 	for index in range(mini(GameManager.local_capacity, fighters.size())):
 		var fighter: Dictionary = fighters[index]
 		var team_name := tr("DEMO_TEAM_ONE") if fighter.team == 0 else tr("DEMO_TEAM_TWO") if fighter.team == 1 else ""
-		var inventory_names := PackedStringArray(["Punhos"])
-		for item_id in fighter.items:
-			inventory_names.append(fighter.items[item_id].display_name)
-		player_hud_labels[index].get_parent().get_parent().visible = true
-		player_hud_labels[index].text = tr("DEMO_LOCAL_FIGHTER_HUD") % [team_name, fighter.name_label.text, fighter.health, fighter.attributes.get_attribute_value("Stamina"), fighter.respawns, ", ".join(inventory_names)]
-		player_health_bars[index].value = fighter.attributes.get_attribute_value("Health")
-		player_stamina_bars[index].value = fighter.attributes.get_attribute_value("Stamina")
+		var display_name: String = fighter.name_label.text if team_name.is_empty() else team_name + " • " + fighter.name_label.text
+		var equipped: DemoItemDefinition = fighter.equipped_item
+		var equipped_id := str(equipped.id) if equipped != null else "fist"
+		_update_fighter_hud(index, display_name, fighter.attributes.get_attribute_value("Health"), fighter.attributes.get_attribute_value("Stamina"), fighter.respawns, fighter.inventory, equipped_id)
 	for index in range(GameManager.local_capacity, player_hud_labels.size()):
 		player_hud_labels[index].get_parent().get_parent().visible = false
 
@@ -859,11 +929,9 @@ func _on_network_state(state: Dictionary) -> void:
 				_play_animation(fighter_index, "run")
 			else:
 				_play_animation(fighter_index, "idle")
-		var stat_label := player_hud_labels[fighter_index]
-		stat_label.text = tr("DEMO_FIGHTER_HUD") % [player.get("username", "Player"), player.get("health", 0), player.get("stamina", 0), player.get("respawns", 0)]
-		player_health_bars[fighter_index].value = float(player.get("health", 0))
-		player_stamina_bars[fighter_index].value = float(player.get("stamina", 0))
-		stat_label.get_parent().get_parent().visible = true
+		var inventory: Dictionary = player.get("inventory", {}) if player.get("inventory", {}) is Dictionary else {}
+		var equipped_id := str(player.get("equippedItem", "fist"))
+		_update_fighter_hud(fighter_index, fighter.name_label.text, float(player.get("health", 0)), float(player.get("stamina", 0)), int(player.get("respawns", 0)), inventory, equipped_id)
 	for fighter_index in range(players.size(), player_hud_labels.size()):
 		player_hud_labels[fighter_index].get_parent().get_parent().visible = false
 	var seconds_left := int(state.get("remainingTicks", 0)) / 10

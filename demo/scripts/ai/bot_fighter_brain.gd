@@ -28,6 +28,9 @@ func _tick(delta: float) -> Status:
 	var vertical_distance: float = absf(target.global_position.y - agent.global_position.y)
 	var equipped := str(agent.get_meta("demo_equipped_weapon", "fist"))
 	var retreat_left := maxf(0.0, float(agent.get_meta("demo_bot_retreat", 0.0)) - delta)
+	if retreat_left <= 0.0 and absf(horizontal_distance) < safe_melee_distance:
+		retreat_left = retreat_seconds
+		agent.set_meta("demo_bot_next_engage", Time.get_ticks_msec() + int((retreat_seconds + reengage_delay_seconds) * 1000.0))
 	agent.set_meta("demo_bot_retreat", retreat_left)
 	var next_engage := int(agent.get_meta("demo_bot_next_engage", 0))
 	var can_engage := Time.get_ticks_msec() >= next_engage
