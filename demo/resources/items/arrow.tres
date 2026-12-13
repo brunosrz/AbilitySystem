@@ -13,3 +13,6 @@ stamina_cost = 0.0
 cooldown = 0.0
 attack_range = 420.0
 animation = &"bow_draw_shoot"
+bleed_damage = 2.0
+bleed_duration = 3.0
+bleed_period = 1.0

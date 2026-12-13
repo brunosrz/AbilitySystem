@@ -21,6 +21,8 @@ const ARENA_PLATFORM_DATA := {
 }
 const PLAYER_SCENE := preload("res://scenes/actors/player_fighter.tscn")
 const PICKUP_SCENE := preload("res://scenes/actors/weapon_pickup.tscn")
+const ATTACK_DELIVERY_SCRIPT := preload("res://scripts/gameplay/attack_delivery.gd")
+const FIST_ITEM := preload("res://resources/items/fist.tres")
 const DROP_ITEMS := [
 	preload("res://resources/items/sword.tres"),
 	preload("res://resources/items/katana.tres"),
@@ -160,6 +162,7 @@ func _build_fighters() -> void:
 		sprite.scale = Vector2(2.0, 2.0)
 		sprite_animation_offset(sprite)
 		sprite.animation_finished.connect(_on_animation_finished.bind(fighter_index))
+		sprite.frame_changed.connect(_on_attack_frame_changed.bind(fighter_index))
 		var name_label := body.get_node("Nameplate") as Label
 		var display_name := str(data["name"])
 		if local_mode:
@@ -194,8 +197,8 @@ func _build_fighters() -> void:
 		var strike: Variant = ClassDB.instantiate("ASAbility")
 		strike.ability_name = "Quick Strike"
 		strike.ability_tag = StringName("Ability.Fist.QuickStrike")
-		strike.cooldown_duration = 0.75
-		strike.add_cost("Stamina", 12.0)
+		strike.cooldown_duration = FIST_ITEM.cooldown
+		strike.add_cost("Stamina", FIST_ITEM.stamina_cost)
 		strike.events_on_activate = [StringName("Event.Attack.Melee")]
 		var strike_cue: Variant = ClassDB.instantiate("ASCueAnimation")
 		strike_cue.cue_name = "Melee Swing"
@@ -207,8 +210,8 @@ func _build_fighters() -> void:
 		var arrow: Variant = ClassDB.instantiate("ASAbility")
 		arrow.ability_name = "Bow Shot"
 		arrow.ability_tag = StringName("Ability.Bow.Shot")
-		arrow.cooldown_duration = 1.0
-		arrow.add_cost("Stamina", 25.0)
+		arrow.cooldown_duration = DROP_ITEMS[2].cooldown
+		arrow.add_cost("Stamina", DROP_ITEMS[2].stamina_cost)
 		arrow.events_on_activate = [StringName("Event.Attack.Ranged")]
 		var arrow_cue: Variant = ClassDB.instantiate("ASCueAnimation")
 		arrow_cue.cue_name = "Bow Release"
@@ -221,8 +224,8 @@ func _build_fighters() -> void:
 		var katana: Variant = ClassDB.instantiate("ASAbility")
 		katana.ability_name = "Katana Crescent"
 		katana.ability_tag = StringName("Ability.Katana.Crescent")
-		katana.cooldown_duration = 1.15
-		katana.add_cost("Stamina", 18.0)
+		katana.cooldown_duration = DROP_ITEMS[1].cooldown
+		katana.add_cost("Stamina", DROP_ITEMS[1].stamina_cost)
 		ability_component.register_node(StringName("CharacterSprite"), sprite)
 		for animation_name in animation_names:
 			ability_component.unlock_ability_by_resource(animation_abilities[animation_name])
@@ -282,6 +285,9 @@ func _build_fighters() -> void:
 				"bounds": data["bounds"],
 				"floor": data["floor"],
 				"is_attacking": false,
+				"active_attack": "",
+				"attack_delivered": false,
+				"hitboxes": {},
 				"regen_time": 0.0,
 				"last_animation": "idle",
 				"is_previewing": false,
@@ -289,6 +295,7 @@ func _build_fighters() -> void:
 				"network_data": {},
 			}
 		)
+		_create_melee_deliveries(fighter_index)
 		_play_animation(fighter_index, "idle")
 
 
@@ -553,6 +560,10 @@ func _physics_process_singleplayer(delta: float) -> void:
 	for fighter_index in range(DemoOnline.local_capacity):
 		var fighter: Dictionary = fighters[fighter_index]
 		if fighter.eliminated:
+			continue
+		fighter.health = maxf(0.0, float(fighter.attributes.get_attribute_value("Health")))
+		if fighter.health <= 0.0:
+			_register_local_death(fighter)
 			continue
 		var body: CharacterBody2D = fighter.body
 		var axis := 0.0
@@ -979,47 +990,101 @@ func _activate_fighter_attack(fighter_index: int, attack_kind: String) -> void:
 			message_label.text = tr("DEMO_ABILITY_UNAVAILABLE")
 
 
-func _apply_local_attack(attacker_index: int, attack_kind: String) -> void:
-	var attacker: Dictionary = fighters[attacker_index]
-	var attacker_body: CharacterBody2D = attacker.body
-	var item: DemoItemDefinition = attacker.items.get("bow" if attack_kind == "arrow" else attack_kind)
-	var max_range := item.attack_range if item != null else 90.0
-	var ranged := attack_kind in ["arrow", "pistol"]
-	var candidates: Array[Dictionary] = []
-	for target_index in range(DemoOnline.local_capacity):
-		if target_index == attacker_index:
-			continue
-		var target: Dictionary = fighters[target_index]
-		if target.eliminated or (DemoOnline.local_capacity == 4 and target.team == attacker.team):
-			continue
-		var target_body: CharacterBody2D = target.body
-		if Time.get_ticks_msec() < int(target_body.get_meta("demo_invulnerable_until", 0)):
-			continue
-		if absf(target_body.position.x - attacker_body.position.x) > max_range:
-			continue
-		if not ranged and absf(target_body.position.y - attacker_body.position.y) > 84.0:
-			continue
-		if attacker.sprite.flip_h != (target_body.position.x < attacker_body.position.x):
-			continue
-		candidates.append(target)
-	if candidates.is_empty():
+func _attack_package(item: DemoItemDefinition) -> ASPackage:
+	var payload := ASPackage.new()
+	var damage := ASEffect.new()
+	damage.effect_name = item.display_name + " Damage"
+	damage.effect_tag = StringName("Effect.Damage." + str(item.id).capitalize())
+	damage.duration_policy = ASEffect.POLICY_INSTANT
+	damage.add_modifier(&"Health", ASEffect.OP_ADD, -item.damage)
+	payload.add_effect(damage)
+	if item.bleed_damage > 0.0 and item.bleed_duration > 0.0 and item.bleed_period > 0.0:
+		var bleeding := ASEffect.new()
+		bleeding.effect_name = "Bleeding"
+		bleeding.effect_tag = &"Effect.Damage.Bleeding"
+		bleeding.duration_policy = ASEffect.POLICY_DURATION
+		bleeding.duration_magnitude = item.bleed_duration
+		bleeding.period = item.bleed_period
+		bleeding.add_modifier(&"Health", ASEffect.OP_ADD, -item.bleed_damage)
+		payload.add_effect(bleeding)
+	return payload
+
+
+func _create_melee_deliveries(fighter_index: int) -> void:
+	var fighter: Dictionary = fighters[fighter_index]
+	var items: Array = [FIST_ITEM]
+	for item in DROP_ITEMS:
+		if item.id not in [&"bow", &"pistol"]:
+			items.append(item)
+	for item: DemoItemDefinition in items:
+		var hitbox: Area2D = ATTACK_DELIVERY_SCRIPT.new()
+		hitbox.name = "Delivery_" + str(item.id)
+		fighter.body.add_child(hitbox)
+		hitbox.configure(fighter_index, fighter.component, _attack_package(item), item.attack_range, false, 1.0, self)
+		hitbox.hit.connect(_on_delivery_hit)
+		fighter.hitboxes[str(item.id)] = hitbox
+
+
+func can_receive_delivery(attacker_index: int, target_body: Node2D) -> bool:
+	if not target_body.has_meta("demo_player_index"):
+		return false
+	var target_index := int(target_body.get_meta("demo_player_index"))
+	if target_index == attacker_index or target_index < 0 or target_index >= fighters.size():
+		return false
+	var target: Dictionary = fighters[target_index]
+	if target.eliminated or (DemoOnline.local_capacity == 4 and target.team == fighters[attacker_index].team):
+		return false
+	return Time.get_ticks_msec() >= int(target_body.get_meta("demo_invulnerable_until", 0))
+
+
+func _on_delivery_hit(target_body: Node2D, _attacker_index: int) -> void:
+	var target_index := int(target_body.get_meta("demo_player_index", -1))
+	if target_index < 0 or target_index >= fighters.size():
 		return
-	candidates.sort_custom(func(left: Dictionary, right: Dictionary) -> bool:
-		return attacker_body.position.distance_to(left.body.position) < attacker_body.position.distance_to(right.body.position)
-	)
-	var target: Dictionary = candidates[0]
-	var effect: Variant = attacker.damage_effect if attack_kind == "strike" else attacker.arrow_damage if attack_kind == "arrow" else attacker.katana_damage if attack_kind == "katana" else attacker.item_effects.get(attack_kind)
-	if effect == null:
-		return
-	target.component.apply_effect_by_resource(effect)
+	var target: Dictionary = fighters[target_index]
 	target.health = maxf(0.0, float(target.attributes.get_attribute_value("Health")))
 	if target.health <= 0.0:
 		_register_local_death(target)
 	message_label.text = tr("DEMO_HIT_CONFIRMED") % target.name_label.text
 
 
+func _on_attack_frame_changed(fighter_index: int) -> void:
+	if not local_mode or fighter_index >= fighters.size():
+		return
+	var fighter: Dictionary = fighters[fighter_index]
+	if not fighter.is_attacking or fighter.attack_delivered or fighter.active_attack.is_empty():
+		return
+	var sprite: AnimatedSprite2D = fighter.sprite
+	var frames := sprite.sprite_frames.get_frame_count(sprite.animation)
+	var attack_kind: String = fighter.active_attack
+	var item: DemoItemDefinition = FIST_ITEM if attack_kind == "strike" else fighter.items.get("bow" if attack_kind == "arrow" else attack_kind)
+	if item == null or sprite.frame < maxi(1, floori(frames * item.impact_frame_fraction)):
+		return
+	fighter.attack_delivered = true
+	var facing := -1.0 if sprite.flip_h else 1.0
+	if attack_kind in ["arrow", "pistol"]:
+		var projectile: Area2D = ATTACK_DELIVERY_SCRIPT.new()
+		add_child(projectile)
+		projectile.global_position = fighter.body.global_position + Vector2(facing * 25.0, -15.0)
+		var projectile_item: DemoItemDefinition = preload("res://resources/items/arrow.tres") if attack_kind == "arrow" else item
+		projectile.configure(fighter_index, fighter.component, _attack_package(projectile_item), item.attack_range, true, facing, self)
+		projectile.hit.connect(_on_delivery_hit)
+		var visual := Sprite2D.new()
+		visual.texture = projectile_item.icon
+		visual.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		visual.scale = Vector2.ONE * 0.18
+		projectile.add_child(visual)
+		projectile.trigger()
+	else:
+		var hitbox: Area2D = fighter.hitboxes.get(str(item.id))
+		if hitbox != null:
+			hitbox.scale.x = facing
+			hitbox.trigger()
+
+
 func _register_local_death(fighter: Dictionary) -> void:
 	fighter.deaths += 1
+	fighter.component.remove_effect_by_tag(&"Effect.Damage.Bleeding")
 	if fighter.respawns > 0:
 		fighter.respawns -= 1
 		fighter.health = 100.0
@@ -1077,6 +1142,7 @@ func _on_animation_finished(fighter_index: int) -> void:
 	if fighter_index >= fighters.size():
 		return
 	fighters[fighter_index]["is_attacking"] = false
+	fighters[fighter_index]["active_attack"] = ""
 	fighters[fighter_index]["is_previewing"] = false
 	if fighter_index == selected_fighter:
 		_play_animation(fighter_index, "idle")
@@ -1091,11 +1157,11 @@ func _on_ability_activated(_spec: Object, fighter_index: int) -> void:
 	fighters[fighter_index]["is_previewing"] = false
 	var attack_kind := str(fighters[fighter_index].get("pending_attack", "strike"))
 	fighters[fighter_index].pending_attack = ""
+	fighters[fighter_index].active_attack = attack_kind
+	fighters[fighter_index].attack_delivered = false
 	var selected_item: DemoItemDefinition = fighters[fighter_index].items.get("bow" if attack_kind == "arrow" else attack_kind)
 	var animation := str(selected_item.animation) if selected_item != null else ATTACK_ANIMATION
 	_play_animation(fighter_index, animation)
-	if local_mode:
-		_apply_local_attack(fighter_index, attack_kind)
 	message_label.text = tr("DEMO_ABILITY_USED") % [fighters[fighter_index].name_label.text, attack_kind]
 
 

@@ -13,3 +13,6 @@ stamina_cost = 16.0
 cooldown = 1.0
 attack_range = 110.0
 animation = &"sword_attack"
+bleed_damage = 2.0
+bleed_duration = 3.0
+bleed_period = 1.0

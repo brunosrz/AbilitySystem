@@ -1,0 +1,59 @@
+extends Area2D
+
+signal hit(target: Node2D, attacker_index: int)
+
+var attacker_index := -1
+var arena: Node
+var delivery: ASDelivery
+var direction := 1.0
+var speed := 0.0
+var remaining_distance := 0.0
+var _hit_ids: Dictionary = {}
+
+
+func configure(owner_index: int, owner_component: ASComponent, payload: ASPackage, reach: float, projectile: bool, facing: float, world: Node) -> void:
+	attacker_index = owner_index
+	arena = world
+	direction = facing
+	collision_layer = 0
+	collision_mask = 3
+	monitoring = false
+	var collision := CollisionShape2D.new()
+	var shape := RectangleShape2D.new()
+	shape.size = Vector2(18.0 if projectile else reach, 28.0 if projectile else 84.0)
+	collision.shape = shape
+	if not projectile:
+		collision.position.x = facing * reach * 0.5
+	add_child(collision)
+	delivery = ASDelivery.new()
+	delivery.package = payload
+	delivery.source_component = owner_component
+	delivery.one_shot = projectile
+	add_child(delivery)
+	if projectile:
+		speed = 650.0
+		remaining_distance = reach
+
+
+func trigger(duration: float = 0.15) -> void:
+	_hit_ids.clear()
+	delivery.activate(duration if speed == 0.0 else remaining_distance / speed)
+	monitoring = true
+
+
+func _physics_process(delta: float) -> void:
+	if delivery == null or not delivery.is_delivery_valid():
+		if speed > 0.0:
+			queue_free()
+		return
+	if speed > 0.0:
+		position.x += direction * speed * delta
+	for body in get_overlapping_bodies():
+		if _hit_ids.has(body.get_instance_id()) or not arena.can_receive_delivery(attacker_index, body):
+			continue
+		_hit_ids[body.get_instance_id()] = true
+		delivery.deliver(body)
+		hit.emit(body, attacker_index)
+		if speed > 0.0:
+			queue_free()
+			return
