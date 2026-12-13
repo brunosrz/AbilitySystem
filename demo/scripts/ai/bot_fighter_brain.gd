@@ -20,7 +20,7 @@ func _tick(delta: float) -> Status:
 	agent.set_meta("demo_bot_target", target)
 	var horizontal_distance: float = target.global_position.x - agent.global_position.x
 	var vertical_distance: float = absf(target.global_position.y - agent.global_position.y)
-	var inventory: Dictionary = agent.get_meta("demo_inventory", {"sword": true, "bow": false})
+	var equipped := str(agent.get_meta("demo_equipped_weapon", "fist"))
 	var direction := signf(horizontal_distance)
 	agent.set_meta("demo_bot_axis", direction)
 	var jump_cooldown := maxf(0.0, float(agent.get_meta("demo_bot_jump_cooldown", 0.0)) - delta)
@@ -35,8 +35,9 @@ func _tick(delta: float) -> Status:
 		jump_cooldown = jump_cooldown_seconds
 	agent.set_meta("demo_bot_jump_cooldown", jump_cooldown)
 	agent.set_meta("demo_bot_jump", jump_requested)
-	if vertical_distance < 82.0 and absf(horizontal_distance) <= melee_range and randf() < delta * 0.8:
-		agent.set_meta("demo_bot_attack", "katana" if inventory.get("katana", false) else "strike")
-	elif inventory.get("bow", false) and absf(horizontal_distance) <= ranged_range and randf() < delta * 0.28:
-		agent.set_meta("demo_bot_attack", "arrow")
+	if equipped in ["bow", "pistol"]:
+		if agent.global_position.distance_to(target.global_position) <= ranged_range and randf() < delta * 0.28:
+			agent.set_meta("demo_bot_attack", "arrow" if equipped == "bow" else equipped)
+	elif vertical_distance < 82.0 and absf(horizontal_distance) <= melee_range and randf() < delta * 0.8:
+		agent.set_meta("demo_bot_attack", "strike" if equipped == "fist" else equipped)
 	return RUNNING

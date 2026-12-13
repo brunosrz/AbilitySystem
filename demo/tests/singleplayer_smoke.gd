@@ -23,6 +23,24 @@ func _run() -> void:
 	assert(bot.position.distance_to(Vector2(1060, 450)) > 10.0, "Bot remained stationary after countdown")
 	assert(InputMap.action_get_events("attack").any(func(event: InputEvent) -> bool: return event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT), "Left mouse attack is missing")
 	assert(InputMap.action_get_events("aim_right").any(func(event: InputEvent) -> bool: return event is InputEventJoypadMotion), "Gamepad aim is missing")
+	assert(not InputMap.has_action("attack_arrow") and not InputMap.has_action("attack_katana"), "Attacks must share one input")
+	assert(InputMap.action_get_events("jump").any(func(event: InputEvent) -> bool: return event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_RIGHT), "Right mouse jump is missing")
+	bt_player.active = false
+	world._on_weapon_collected(preload("res://resources/items/bow.tres"), 0)
+	var scroll := InputEventMouseButton.new()
+	scroll.button_index = MOUSE_BUTTON_WHEEL_UP
+	scroll.pressed = true
+	world._unhandled_input(scroll)
+	assert(world.fighters[0].equipped_item == null, "Wheel did not switch from bow to fists")
+	scroll.button_index = MOUSE_BUTTON_WHEEL_DOWN
+	world._unhandled_input(scroll)
+	assert(world.fighters[0].equipped_item.id == &"bow", "Wheel did not switch back to bow")
+	world.fighters[0].knockdown_until = 0
+	var click := InputEventMouseButton.new()
+	click.button_index = MOUSE_BUTTON_LEFT
+	click.pressed = true
+	world._unhandled_input(click)
+	assert(world.fighters[0].active_attack == "arrow", "Left mouse did not attack with equipped bow")
 	var exact: Vector2 = world._bot_aim_direction(Vector2.ZERO, Vector2(100, 0), 0.5, 1.0)
 	var inaccurate: Vector2 = world._bot_aim_direction(Vector2.ZERO, Vector2(100, 0), 0.0, 1.0)
 	assert(exact.is_equal_approx(Vector2.RIGHT), "A 50 percent roll must aim exactly")

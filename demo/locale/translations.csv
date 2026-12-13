@@ -313,8 +313,8 @@ DEMO_FRIEND,friend,amigo
 DEMO_ROOM,room,sala
 DEMO_INVITE_ACCEPTED,You joined the invited room.,Você entrou na sala convidada.
 DEMO_MATCH_COUNTDOWN,MATCH STARTS IN %d,PARTIDA EM %d
-DEMO_CONTROLS_COMMON,Move: %s / %s   •   Jump: %s   •   Attack: left mouse / %s,Mover: %s / %s   •   Pular: %s   •   Atacar: mouse esquerdo / %s
-DEMO_CONTROLS_LOCAL,Crouch: %s   •   Bow: right mouse / %s   •   Katana: %s   •   Equip: 1–7,Agachar: %s   •   Arco: mouse direito / %s   •   Katana: %s   •   Equipar: 1–7
+DEMO_CONTROLS_COMMON,Move: %s / %s   •   Jump: right mouse / %s   •   Attack: left mouse / %s,Mover: %s / %s   •   Pular: mouse direito / %s   •   Atacar: mouse esquerdo / %s
+DEMO_CONTROLS_LOCAL,Crouch: %s   •   Change weapon: scroll / %s / %s / 1–7,Agachar: %s   •   Trocar arma: scroll / %s / %s / 1–7
 DEMO_CONTROLS_ONLINE,Bow: right mouse / %s,Arco: mouse direito / %s
 DEMO_FIGHTER_HUD,%s  ♥ %d  ⚡ %d  ×%d,%s  ♥ %d  ⚡ %d  ×%d
 DEMO_ARENA_FOREST_RUINS,Forest Ruins,Ruínas da Mata
@@ -364,4 +364,4 @@ DEMO_ACCOUNT_RECORD,Matches: %d  •  Wins: %d  •  Losses: %d  •  Draws: %d,
 
 DEMO_ABILITY_USED,%s used %s,%s usou %s
 
-DEMO_CONTROLS_GAMEPAD,Controller: left stick moves • right stick aims • RB attacks • LB bow • A jumps • B/Y change item,Controle: analógico esquerdo move • direito mira • RB ataca • LB arco • A pula • B/Y troca item
+DEMO_CONTROLS_GAMEPAD,Controller: left stick moves • right stick aims • RB attacks • A/LB jump • B/Y change weapon,Controle: analógico esquerdo move • direito mira • RB ataca • A/LB pula • B/Y troca arma

@@ -55,6 +55,7 @@ var player_stamina_bars: Array[ProgressBar] = []
 var arena_camera: Camera2D
 var online_mode := false
 var input_send_elapsed := 0.0
+var online_jump_pending := false
 var result_panel: PanelContainer
 var result_label: Label
 var local_mode := false
@@ -682,6 +683,7 @@ func _on_weapon_collected(item: DemoItemDefinition, fighter_index: int) -> void:
 	fighter.inventory[weapon_id] = true
 	fighter.items[weapon_id] = item
 	fighter.equipped_item = item
+	fighter.body.set_meta("demo_equipped_weapon", weapon_id)
 	fighter.body.set_meta("demo_inventory", fighter.inventory)
 	if weapon_id == "bow":
 		fighter.component.unlock_ability_by_resource(fighter.arrow)
@@ -804,7 +806,9 @@ func _physics_process_online(delta: float) -> void:
 	var axis := Input.get_axis("move_left", "move_right")
 	if input_send_elapsed >= 0.1:
 		input_send_elapsed = 0.0
-		await DemoOnline.send_input(axis, Input.is_action_just_pressed("jump"))
+		var jump := online_jump_pending
+		online_jump_pending = false
+		await DemoOnline.send_input(axis, jump)
 	for fighter: Dictionary in fighters:
 		var body: CharacterBody2D = fighter["body"]
 		if body.visible:
@@ -968,9 +972,7 @@ func _show_controls_hint() -> void:
 	label.add_theme_font_size_override("font_size", 16)
 	label.text = tr("DEMO_CONTROLS_COMMON") % [_action_key(&"move_left"), _action_key(&"move_right"), _action_key(&"jump"), _action_key(&"attack")]
 	if local_mode:
-		label.text += "\n" + tr("DEMO_CONTROLS_LOCAL") % [_action_key(&"move_down"), _action_key(&"attack_arrow"), _action_key(&"attack_katana")]
-	else:
-		label.text += "\n" + tr("DEMO_CONTROLS_ONLINE") % _action_key(&"attack_arrow")
+		label.text += "\n" + tr("DEMO_CONTROLS_LOCAL") % [_action_key(&"move_down"), _action_key(&"equip_previous"), _action_key(&"equip_next")]
 	label.text += "\n" + tr("DEMO_CONTROLS_GAMEPAD")
 	panel.add_child(label)
 	get_node("DemoHUD").add_child(panel)
@@ -996,18 +998,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("attack"):
 		_activate_strike()
 		return
-	if event.is_action_pressed("attack_arrow"):
-		if local_mode or online_mode:
-			_activate_arrow()
-		else:
-			_preview_animation(1)
-		return
-	if event.is_action_pressed("attack_katana"):
-		if local_mode:
-			_activate_katana()
-		else:
-			_preview_animation(-1)
-		return
+	if online_mode and event.is_action_pressed("jump"):
+		online_jump_pending = true
+
 	if online_mode:
 		return
 	for slot in range(7):
@@ -1031,11 +1024,13 @@ func _equip_slot(slot: int) -> void:
 	if local_mode:
 		if slot == 0:
 			fighters[selected_fighter].equipped_item = null
+			fighters[selected_fighter].body.set_meta("demo_equipped_weapon", "fist")
 			message_label.text = "Punhos"
 		elif slot <= DROP_ITEMS.size():
 			var selected: DemoItemDefinition = DROP_ITEMS[slot - 1]
 			if fighters[selected_fighter].inventory.get(str(selected.id), false):
 				fighters[selected_fighter].equipped_item = selected
+				fighters[selected_fighter].body.set_meta("demo_equipped_weapon", str(selected.id))
 				message_label.text = selected.display_name
 	elif slot < fighters.size():
 		selected_fighter = slot
@@ -1084,34 +1079,6 @@ func _activate_strike() -> void:
 			await DemoOnline.send_input(Input.get_axis("move_left", "move_right"), false, "strike", _aim_direction(selected_fighter))
 		return
 	_activate_fighter_attack(selected_fighter, "strike")
-
-
-func _activate_arrow() -> void:
-	if fighters.is_empty():
-		return
-	if local_mode and not local_match_started:
-		return
-	var fighter: Dictionary = fighters[selected_fighter]
-	if local_mode and not fighter.inventory.get("bow", false):
-		message_label.text = tr("DEMO_WEAPON_REQUIRED") % tr("DEMO_WEAPON_BOW")
-		return
-	if online_mode:
-		if fighter["component"].try_activate_ability_by_resource(fighter["arrow"]):
-			await DemoOnline.send_input(Input.get_axis("move_left", "move_right"), false, "arrow", _aim_direction(selected_fighter))
-	else:
-		_activate_fighter_attack(selected_fighter, "arrow")
-
-
-func _activate_katana() -> void:
-	if not local_mode or fighters.is_empty():
-		return
-	if not local_match_started:
-		return
-	var fighter: Dictionary = fighters[selected_fighter]
-	if not fighter.inventory.get("katana", false):
-		message_label.text = tr("DEMO_WEAPON_REQUIRED") % tr("DEMO_WEAPON_KATANA")
-		return
-	_activate_fighter_attack(selected_fighter, "katana")
 
 
 func _activate_fighter_attack(fighter_index: int, attack_kind: String) -> void:
