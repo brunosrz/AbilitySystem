@@ -557,9 +557,11 @@ func _physics_process_singleplayer(delta: float) -> void:
 		var body: CharacterBody2D = fighter.body
 		var axis := 0.0
 		var jump := false
+		var crouching := false
 		if fighter_index == 0:
 			axis = Input.get_axis("move_left", "move_right")
 			jump = Input.is_action_just_pressed("jump")
+			crouching = Input.is_action_pressed("move_down") and body.is_on_floor()
 			if axis != 0.0:
 				fighter.is_previewing = false
 				fighter.sprite.flip_h = axis < 0.0
@@ -573,7 +575,7 @@ func _physics_process_singleplayer(delta: float) -> void:
 			if not bot_attack.is_empty():
 				body.set_meta("demo_bot_attack", "")
 				_activate_fighter_attack(fighter_index, bot_attack)
-		body.velocity.x = axis * WALK_SPEED
+		body.velocity.x = axis * WALK_SPEED * (0.5 if crouching else 1.0)
 		if jump and body.is_on_floor():
 			body.velocity.y = JUMP_SPEED
 			_play_animation(fighter_index, "jump")
@@ -582,10 +584,26 @@ func _physics_process_singleplayer(delta: float) -> void:
 		body.move_and_slide()
 		body.position.x = clampf(body.position.x, 48.0, 1232.0)
 		if body.is_on_floor() and not fighter.is_attacking:
-			if absf(axis) > 0.1:
-				_play_animation(fighter_index, "run")
+			var equipped: DemoItemDefinition = fighter.equipped_item
+			if crouching:
+				_play_animation(fighter_index, "crouch_walk" if absf(axis) > 0.1 else "bow_crouch_idle" if equipped != null and equipped.id == &"bow" else "crouch_idle")
+			elif absf(axis) > 0.1:
+				var move_animation := "run"
+				if equipped != null:
+					if equipped.id == &"katana":
+						move_animation = "katana_run"
+					elif equipped.id == &"sword":
+						move_animation = "sword_run"
+					elif equipped.id == &"bow":
+						move_animation = "bow_draw_walk"
+					elif equipped.id == &"pistol":
+						move_animation = "running_aiming"
+				_play_animation(fighter_index, move_animation)
 			elif not fighter.is_previewing:
-				_play_animation(fighter_index, "idle")
+				var idle_animation := "idle"
+				if equipped != null and equipped.id in [&"katana", &"sword", &"bow"]:
+					idle_animation = str(equipped.id) + "_idle"
+				_play_animation(fighter_index, idle_animation)
 		fighter.regen_time = float(fighter.regen_time) + delta
 		if float(fighter.regen_time) >= 0.7:
 			fighter.regen_time = 0.0
