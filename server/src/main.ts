@@ -57,6 +57,8 @@ type PlayerState = {
 	moveAxis: number;
 	jumpRequested: boolean;
 	attackRequested: string;
+	aimX: number;
+	aimY: number;
 };
 
 type DemoMatchState = {
@@ -413,6 +415,8 @@ function newPlayer(presence: nkruntime.Presence): PlayerState {
 		moveAxis: 0,
 		jumpRequested: false,
 		attackRequested: "",
+		aimX: 1,
+		aimY: 0,
 	};
 }
 
@@ -614,6 +618,13 @@ const matchLoop = function(_ctx: nkruntime.Context, logger: nkruntime.Logger, _n
 			sender.jumpRequested = input.jump === true;
 			if (input.attack === "strike" || input.attack === "arrow") {
 				sender.attackRequested = input.attack;
+				const aimX = Number(input.aimX);
+				const aimY = Number(input.aimY);
+				const length = Math.hypot(aimX, aimY);
+				if (isFinite(aimX) && isFinite(aimY) && isFinite(length) && length > 0.001) {
+					sender.aimX = aimX / length;
+					sender.aimY = aimY / length;
+				}
 			}
 			}
 		}
@@ -682,13 +693,21 @@ const matchLoop = function(_ctx: nkruntime.Context, logger: nkruntime.Logger, _n
 				player.stamina -= rule.cost;
 				player.lastAttackTick = tick;
 				player.nextAttackTick = tick + rule.cooldownTicks;
-				dispatcher.broadcastMessage(OP_NOTICE, JSON.stringify({kind: "attack", userId: player.userId, attack: attackKind}));
+				dispatcher.broadcastMessage(OP_NOTICE, JSON.stringify({kind: "attack", userId: player.userId, attack: attackKind, aimX: player.aimX, aimY: player.aimY}));
 				const target = players
 					.filter((candidate) => candidate.userId !== player.userId && !candidate.eliminated && candidate.invulnerableTicks === 0 && candidate.knockdownTicks === 0)
 					.filter((candidate) => state.capacity !== 4 || candidate.team !== player.team)
-					.filter((candidate) => Math.abs(candidate.x - player.x) <= rule.range)
-					.filter((candidate) => attackKind === "arrow" || Math.abs(candidate.y - player.y) <= 80)
-					.sort((left, right) => Math.abs(left.x - player.x) - Math.abs(right.x - player.x))[0];
+					.filter((candidate) => {
+						const dx = candidate.x - player.x;
+						const dy = candidate.y - player.y;
+						if (attackKind === "strike") {
+							return dx * player.aimX >= 0 && Math.abs(dx) <= rule.range && Math.abs(dy) <= 80;
+						}
+						const along = dx * player.aimX + dy * player.aimY;
+						const across = Math.abs(dx * player.aimY - dy * player.aimX);
+						return along >= 0 && along <= rule.range && across <= 24;
+					})
+					.sort((left, right) => Math.hypot(left.x - player.x, left.y - player.y) - Math.hypot(right.x - player.x, right.y - player.y))[0];
 				if (target) {
 					target.health -= rule.damage;
 					target.knockdownTicks = rule.knockdownTicks;

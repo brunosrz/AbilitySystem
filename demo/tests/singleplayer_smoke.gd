@@ -21,6 +21,15 @@ func _run() -> void:
 	assert(bt_player.get_bt_instance() != null, "LimboAI did not instantiate its behavior tree")
 	assert(bot.has_meta("demo_bot_axis"), "LimboAI task did not write bot movement")
 	assert(bot.position.distance_to(Vector2(1060, 450)) > 10.0, "Bot remained stationary after countdown")
+	var projectile := preload("res://scripts/gameplay/attack_delivery.gd").new()
+	world.add_child(projectile)
+	projectile.position = Vector2(100, 100)
+	var diagonal := Vector2(1, -1).normalized()
+	projectile.configure(0, world.fighters[0].component, world._attack_package(preload("res://resources/items/arrow.tres")), 420.0, true, diagonal, world)
+	projectile.trigger()
+	await get_tree().create_timer(0.1).timeout
+	assert(projectile.position.x > 100 and projectile.position.y < 100, "Projectile did not follow the diagonal aim")
+	projectile.queue_free()
 	for arena_name in ["forest_ruins", "lantern_harbor", "volcanic_forge", "hanging_garden", "crystal_crypt"]:
 		var arena: Node = load("res://scenes/arenas/%s.tscn" % arena_name).instantiate()
 		assert(arena.get_node("SkyLayer/Artwork").texture != null, "%s has no sky art" % arena_name)

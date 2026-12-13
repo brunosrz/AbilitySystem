@@ -5,16 +5,16 @@ signal hit(target: Node2D, attacker_index: int)
 var attacker_index := -1
 var arena: Node
 var delivery: ASDelivery
-var direction := 1.0
+var direction := Vector2.RIGHT
 var speed := 0.0
 var remaining_distance := 0.0
 var _hit_ids: Dictionary = {}
 
 
-func configure(owner_index: int, owner_component: ASComponent, payload: ASPackage, reach: float, projectile: bool, facing: float, world: Node) -> void:
+func configure(owner_index: int, owner_component: ASComponent, payload: ASPackage, reach: float, projectile: bool, facing: Vector2, world: Node) -> void:
 	attacker_index = owner_index
 	arena = world
-	direction = facing
+	direction = facing.normalized() if not facing.is_zero_approx() else Vector2.RIGHT
 	collision_layer = 0
 	collision_mask = 3
 	monitoring = false
@@ -23,7 +23,7 @@ func configure(owner_index: int, owner_component: ASComponent, payload: ASPackag
 	shape.size = Vector2(18.0 if projectile else reach, 28.0 if projectile else 84.0)
 	collision.shape = shape
 	if not projectile:
-		collision.position.x = facing * reach * 0.5
+		collision.position.x = reach * 0.5
 	add_child(collision)
 	delivery = ASDelivery.new()
 	delivery.package = payload
@@ -47,7 +47,7 @@ func _physics_process(delta: float) -> void:
 			queue_free()
 		return
 	if speed > 0.0:
-		position.x += direction * speed * delta
+		position += direction * speed * delta
 	for body in get_overlapping_bodies():
 		if _hit_ids.has(body.get_instance_id()) or not arena.can_receive_delivery(attacker_index, body):
 			continue

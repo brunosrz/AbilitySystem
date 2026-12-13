@@ -364,3 +364,23 @@ test("time limit resolves FFA by fewest deaths and teams by fewest deaths", () =
 	teams = handler.matchLoop({}, logger, {}, dispatcher, 1, teams, []).state;
 	assert.equal(teams.winner, "team_1");
 });
+
+test("arrow damage follows the submitted aim direction", () => {
+	const {matches} = createHarness();
+	const handler = matches.get("ability_system_demo_match");
+	const logger = {debug() {}, info() {}, warn() {}, error() {}};
+	const dispatcher = {broadcastMessage() {}, matchLabelUpdate() {}};
+	const presences = ["attacker", "target"].map((userId) => ({userId, sessionId: `session-${userId}`, username: userId}));
+	let state = handler.matchInit({userId: "attacker"}, logger, {}, {
+		ownerId: "attacker", roomName: "Duel", capacity: 2, arenaId: "forest_ruins", private: false,
+	}).state;
+	state = handler.matchJoin({userId: "attacker"}, logger, {}, dispatcher, 0, state, presences).state;
+	state.phase = "playing";
+	state.players.target.x = state.players.attacker.x + 100;
+	const fire = (sequence, aimX, aimY) => ({sender: presences[0], opCode: 3,
+		data: new TextEncoder().encode(JSON.stringify({sequence, axis: 0, attack: "arrow", aimX, aimY})).buffer});
+	state = handler.matchLoop({}, logger, {}, dispatcher, 1, state, [fire(1, -1, 0)]).state;
+	assert.equal(state.players.target.health, 60, "an arrow aimed away must miss");
+	state = handler.matchLoop({}, logger, {}, dispatcher, 11, state, [fire(2, 1, 0)]).state;
+	assert.equal(state.players.target.health, 42, "an arrow aimed at the target must hit");
+});

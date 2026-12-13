@@ -903,7 +903,25 @@ func _on_network_notice(notice: Dictionary) -> void:
 			if player.get("userId") == notice.get("userId"):
 				var attack_animation := "bow_draw_shoot" if notice.get("attack") == "arrow" else ATTACK_ANIMATION
 				_play_animation(fighter_index, attack_animation)
+				if notice.get("attack") == "arrow":
+					var direction := Vector2(float(notice.get("aimX", 1.0)), float(notice.get("aimY", 0.0))).normalized()
+					_show_network_arrow(fighters[fighter_index].body.global_position, direction)
 				break
+
+
+func _show_network_arrow(origin: Vector2, direction: Vector2) -> void:
+	if direction.is_zero_approx():
+		direction = Vector2.RIGHT
+	var visual := Sprite2D.new()
+	visual.texture = preload("res://resources/items/arrow.tres").icon
+	visual.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	visual.scale = Vector2.ONE * 0.18
+	visual.rotation = direction.angle() - 3.0 * PI / 4.0
+	add_child(visual)
+	visual.global_position = origin + Vector2(0, -15) + direction * 25.0
+	var tween := create_tween()
+	tween.tween_property(visual, "position", visual.position + direction * 420.0, 420.0 / 650.0)
+	tween.tween_callback(visual.queue_free)
 
 
 func _action_key(action: StringName) -> String:
@@ -948,7 +966,13 @@ func _show_controls_hint() -> void:
 	tween.tween_callback(panel.queue_free)
 
 
-func _unhandled_key_input(event: InputEvent) -> void:
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton and event.pressed:
+		if event.button_index == MOUSE_BUTTON_LEFT:
+			_activate_strike()
+		elif event.button_index == MOUSE_BUTTON_RIGHT:
+			_activate_arrow()
+		return
 	if not event is InputEventKey or not event.pressed or event.echo:
 		return
 	if event.is_action_pressed("attack"):
@@ -985,6 +1009,28 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		message_label.text = "Selected %s" % FIGHTERS[selected_fighter]["name"]
 
 
+func _aim_direction(fighter_index: int) -> Vector2:
+	var fighter: Dictionary = fighters[fighter_index]
+	var origin: Vector2 = fighter.body.global_position + Vector2(0, -15)
+	var target := get_global_mouse_position()
+	if local_mode and fighter_index != selected_fighter:
+		var nearest_distance := INF
+		for other_index in range(DemoOnline.local_capacity):
+			if other_index == fighter_index or fighters[other_index].eliminated:
+				continue
+			if DemoOnline.local_capacity == 4 and fighters[other_index].team == fighter.team:
+				continue
+			var candidate: Vector2 = fighters[other_index].body.global_position + Vector2(0, -15)
+			var distance := origin.distance_squared_to(candidate)
+			if distance < nearest_distance:
+				nearest_distance = distance
+				target = candidate
+	var direction := (target - origin).normalized()
+	if direction.is_zero_approx():
+		return Vector2.LEFT if fighter.sprite.flip_h else Vector2.RIGHT
+	return direction
+
+
 func _activate_strike() -> void:
 	if fighters.is_empty():
 		return
@@ -997,7 +1043,7 @@ func _activate_strike() -> void:
 	if online_mode:
 		var fighter: Dictionary = fighters[selected_fighter]
 		if fighter["component"].try_activate_ability_by_resource(fighter["strike"]):
-			await DemoOnline.send_input(Input.get_axis("move_left", "move_right"), false, "strike")
+			await DemoOnline.send_input(Input.get_axis("move_left", "move_right"), false, "strike", _aim_direction(selected_fighter))
 		return
 	_activate_fighter_attack(selected_fighter, "strike")
 
@@ -1013,7 +1059,7 @@ func _activate_arrow() -> void:
 		return
 	if online_mode:
 		if fighter["component"].try_activate_ability_by_resource(fighter["arrow"]):
-			await DemoOnline.send_input(Input.get_axis("move_left", "move_right"), false, "arrow")
+			await DemoOnline.send_input(Input.get_axis("move_left", "move_right"), false, "arrow", _aim_direction(selected_fighter))
 	else:
 		_activate_fighter_attack(selected_fighter, "arrow")
 
@@ -1039,6 +1085,8 @@ func _activate_fighter_attack(fighter_index: int, attack_kind: String) -> void:
 	var resource: Variant = fighter.strike if attack_kind == "strike" else fighter.arrow if attack_kind == "arrow" else fighter.katana if attack_kind == "katana" else fighter.item_abilities.get(attack_kind)
 	if resource == null:
 		return
+	if fighter_index == selected_fighter:
+		fighter.sprite.flip_h = _aim_direction(fighter_index).x < 0.0
 	fighter.pending_attack = attack_kind
 	if not fighter.component.try_activate_ability_by_resource(resource):
 		fighter.pending_attack = ""
@@ -1076,7 +1124,7 @@ func _create_melee_deliveries(fighter_index: int) -> void:
 		var hitbox: Area2D = ATTACK_DELIVERY_SCRIPT.new()
 		hitbox.name = "Delivery_" + str(item.id)
 		fighter.body.add_child(hitbox)
-		hitbox.configure(fighter_index, fighter.component, _attack_package(item), item.attack_range, false, 1.0, self)
+		hitbox.configure(fighter_index, fighter.component, _attack_package(item), item.attack_range, false, Vector2.RIGHT, self)
 		hitbox.hit.connect(_on_delivery_hit)
 		fighter.hitboxes[str(item.id)] = hitbox
 
@@ -1132,15 +1180,24 @@ func _on_attack_frame_changed(fighter_index: int) -> void:
 	if attack_kind in ["arrow", "pistol"]:
 		var projectile: Area2D = ATTACK_DELIVERY_SCRIPT.new()
 		add_child(projectile)
-		projectile.global_position = fighter.body.global_position + Vector2(facing * 25.0, -15.0)
+		var direction := _aim_direction(fighter_index)
+		projectile.global_position = fighter.body.global_position + Vector2(0, -15) + direction * 25.0
 		var projectile_item: DemoItemDefinition = preload("res://resources/items/arrow.tres") if attack_kind == "arrow" else item
-		projectile.configure(fighter_index, fighter.component, _attack_package(projectile_item), item.attack_range, true, facing, self)
+		projectile.configure(fighter_index, fighter.component, _attack_package(projectile_item), item.attack_range, true, direction, self)
 		projectile.hit.connect(_on_delivery_hit)
-		var visual := Sprite2D.new()
-		visual.texture = projectile_item.icon
-		visual.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		visual.scale = Vector2.ONE * 0.18
-		projectile.add_child(visual)
+		if attack_kind == "arrow":
+			var visual := Sprite2D.new()
+			visual.texture = projectile_item.icon
+			visual.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+			visual.scale = Vector2.ONE * 0.18
+			visual.rotation = direction.angle() - 3.0 * PI / 4.0
+			projectile.add_child(visual)
+		else:
+			var bullet := Polygon2D.new()
+			bullet.polygon = PackedVector2Array([Vector2(-6, -2), Vector2(6, -2), Vector2(9, 0), Vector2(6, 2), Vector2(-6, 2)])
+			bullet.color = Color("ffd27a")
+			bullet.rotation = direction.angle()
+			projectile.add_child(bullet)
 		projectile.trigger()
 	else:
 		var hitbox: Area2D = fighter.hitboxes.get(str(item.id))
