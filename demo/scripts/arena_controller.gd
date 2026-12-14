@@ -337,6 +337,26 @@ func choose_bot_target(bot: CharacterBody2D) -> CharacterBody2D:
 	return closest
 
 
+func choose_bot_weapon_target(bot: CharacterBody2D) -> Area2D:
+	if str(bot.get_meta("equipped_weapon", "fist")) != "fist":
+		return null
+	var inventory: Dictionary = bot.get_meta("inventory", {})
+	var closest: Area2D
+	var closest_distance := 560.0
+	for child: Node in get_children():
+		if not child is Area2D:
+			continue
+		var pickup := child as Area2D
+		var item: FighterItemDefinition = pickup.get("item") as FighterItemDefinition
+		if item == null or bool(inventory.get(str(item.id), false)):
+			continue
+		var distance := bot.global_position.distance_to(pickup.global_position)
+		if distance < closest_distance:
+			closest = pickup
+			closest_distance = distance
+	return closest
+
+
 func find_drop_height(world_x: float, _from_y: float) -> float:
 	var arena_id := str(GameManager.local_arena_id if local_mode else GameManager.latest_state.get("arenaId", "forest_ruins"))
 	var landing_height := 485.0
@@ -555,16 +575,17 @@ func _physics_process(delta: float) -> void:
 		var body: PlayerFighter = fighter["body"]
 		var direction: float = Input.get_axis("move_left", "move_right") if fighter_index == selected_fighter and not fighter["is_attacking"] else 0.0
 		var jump: bool = fighter_index == selected_fighter and not fighter["is_attacking"] and Input.is_action_just_pressed("jump")
+		var sprint_requested: bool = fighter_index == selected_fighter and not fighter["is_attacking"] and absf(direction) > 0.01 and Input.is_action_pressed("sprint")
 		var bounds: Vector2 = fighter["bounds"]
 		if direction != 0.0:
 			fighter["is_previewing"] = false
 			body.sprite.flip_h = direction < 0.0
-		body.update_motion(delta, direction, jump, false, fighter["is_attacking"], fighter["is_previewing"], fighter["equipped_item"], bounds.x, bounds.y, animation_catalog)
+		var sprinting := body.update_stamina(delta, sprint_requested)
+		body.update_motion(delta, direction, jump, false, fighter["is_attacking"], fighter["is_previewing"], sprinting, fighter["equipped_item"], bounds.x, bounds.y, animation_catalog)
 		if body.is_on_floor() and body.position.y > float(fighter["floor"]) - 8.0 and not fighter["is_attacking"]:
 			if fighter["last_animation"] == "jump" or fighter["last_animation"] == "jump_new":
 				fighter["is_previewing"] = true
 				_play_animation(fighter_index, "land")
-		body.regenerate_stamina(delta, 1.0, 8.0)
 
 
 func _physics_process_singleplayer(delta: float) -> void:
@@ -593,7 +614,7 @@ func _physics_process_singleplayer(delta: float) -> void:
 		if fighter.health <= 0.0:
 			_register_local_death(fighter)
 			continue
-		var body: CharacterBody2D = fighter.body
+		var body: PlayerFighter = fighter.body
 		if Time.get_ticks_msec() < int(fighter.knockdown_until):
 			body.velocity.x = move_toward(body.velocity.x, 0.0, 500.0 * delta)
 			if not body.is_on_floor():
@@ -603,10 +624,12 @@ func _physics_process_singleplayer(delta: float) -> void:
 		var axis := 0.0
 		var jump := false
 		var crouching := false
+		var sprint_requested := false
 		if fighter_index == 0:
 			axis = Input.get_axis("move_left", "move_right")
 			jump = Input.is_action_just_pressed("jump")
 			crouching = Input.is_action_pressed("move_down") and body.is_on_floor()
+			sprint_requested = not fighter.is_attacking and absf(axis) > 0.01 and Input.is_action_pressed("sprint")
 			if axis != 0.0:
 				fighter.is_previewing = false
 				if not fighter.is_attacking and fighter.equipped_item == null:
@@ -621,12 +644,15 @@ func _physics_process_singleplayer(delta: float) -> void:
 			if not bot_attack.is_empty():
 				body.set_meta("bot_attack", "")
 				_activate_fighter_attack(fighter_index, bot_attack)
+			sprint_requested = bool(body.get_meta("bot_sprint", false)) and not fighter.is_attacking and absf(axis) > 0.01
 		if fighter_index == selected_fighter and fighter.equipped_item != null and not fighter.is_attacking:
 			var aim_direction := _aim_direction(fighter_index)
 			if absf(aim_direction.x) > 0.01:
 				fighter.sprite.flip_h = aim_direction.x < 0.0
-		body.update_motion(delta, axis, jump, crouching, fighter.is_attacking, fighter.is_previewing, fighter.equipped_item, 48.0, 1232.0, animation_catalog)
-		body.regenerate_stamina(delta, 0.7, 7.0)
+		var sprinting := body.update_stamina(delta, sprint_requested)
+		if fighter_index > 0:
+			body.set_meta("bot_stamina", body.attribute_set.get_attribute_value("Stamina"))
+		body.update_motion(delta, axis, jump, crouching, fighter.is_attacking, fighter.is_previewing, sprinting, fighter.equipped_item, 48.0, 1232.0, animation_catalog)
 	_update_local_camera(delta)
 	var elapsed_seconds := int(maxf(0.0, local_elapsed))
 	match_status_label.text = "%02d:%02d" % [elapsed_seconds / 60, elapsed_seconds % 60]
@@ -985,7 +1011,7 @@ func _show_controls_hint() -> void:
 	label.add_theme_font_override("font", preload("res://assets/fonts/sourcesans.otf"))
 	label.add_theme_font_size_override("font_size", 17)
 	label.add_theme_constant_override("line_spacing", 4)
-	label.text = tr("GAME_CONTROLS_COMMON") % [_action_key(&"move_left"), _action_key(&"move_right"), _action_key(&"jump"), _action_key(&"attack")]
+	label.text = tr("GAME_CONTROLS_COMMON") % [_action_key(&"move_left"), _action_key(&"move_right"), _action_key(&"jump"), _action_key(&"attack"), _action_key(&"sprint")]
 	label.text = label.text.replace("   •   ", "\n")
 	if local_mode:
 		var local_hint := tr("GAME_CONTROLS_LOCAL") % [_action_key(&"move_down"), _action_key(&"equip_previous"), _action_key(&"equip_next")]
@@ -1180,8 +1206,8 @@ func _on_delivery_hit(target_body: Node2D, _attacker_index: int) -> void:
 		target.is_attacking = false
 		target.active_attack = ""
 		if target_index != selected_fighter:
-			target.body.set_meta("bot_retreat", 1.4)
-			target.body.set_meta("bot_next_engage", Time.get_ticks_msec() + 2900)
+			target.body.set_meta("bot_retreat", 0.35)
+			target.body.set_meta("bot_next_engage", Time.get_ticks_msec() + 850)
 		target.body.velocity.x = -180.0 if attacker.sprite.flip_h else 180.0
 		_play_animation(target_index, "hurt")
 	message_label.text = tr("GAME_HIT_CONFIRMED") % target.name_label.text
@@ -1304,6 +1330,10 @@ func _on_ability_activated(_spec: Object, fighter_index: int) -> void:
 	fighters[fighter_index].attack_delivered = false
 	var selected_item: FighterItemDefinition = fighters[fighter_index].items.get("bow" if attack_kind == "arrow" else attack_kind)
 	var animation := str(selected_item.animation) if selected_item != null else ATTACK_ANIMATION
+	var sprite: AnimatedSprite2D = fighters[fighter_index].sprite
+	if sprite.sprite_frames.has_animation(animation):
+		sprite.sprite_frames.set_animation_loop(animation, false)
+	fighters[fighter_index].body.delay_stamina_regeneration()
 	_play_animation(fighter_index, animation)
 	message_label.text = tr("GAME_ABILITY_USED") % [fighters[fighter_index].name_label.text, attack_kind]
 

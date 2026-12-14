@@ -11,6 +11,10 @@ const MAX_STAMINA := 100.0
 const WALK_SPEED := 228.0
 const JUMP_SPEED := -870.0
 const GRAVITY := 1320.0
+const SPRINT_SPEED_MULTIPLIER := 1.5
+const SPRINT_STAMINA_PER_SECOND := 18.0
+const STAMINA_REGEN_PER_SECOND := 8.0
+const STAMINA_REGEN_DELAY := 0.8
 @onready var sprite: AnimatedSprite2D = $CharacterSprite
 @onready var nameplate: Label = $Nameplate
 @onready var ability_component: ASComponent = $ASComponent
@@ -24,7 +28,7 @@ var arrow_damage: ASEffect
 var katana_damage: ASEffect
 var item_catalog: Dictionary = {}
 var last_animation := "idle"
-var _stamina_regen_elapsed := 0.0
+var _stamina_regen_delay_remaining := 0.0
 
 
 func configure_fighter(
@@ -142,13 +146,16 @@ func update_motion(
 	crouching: bool,
 	attacking: bool,
 	previewing: bool,
+	sprinting: bool,
 	equipped_item: FighterItemDefinition,
 	minimum_x: float,
 	maximum_x: float,
 	animation_catalog: Array[Dictionary]
 ) -> void:
+	var is_sprinting := sprinting and absf(axis) > 0.01 and not crouching and not attacking
 	var speed_factor := 0.5 if crouching or attacking else 1.0
-	velocity.x = axis * WALK_SPEED * speed_factor
+	velocity.x = axis * WALK_SPEED * speed_factor * (SPRINT_SPEED_MULTIPLIER if is_sprinting else 1.0)
+	sprite.speed_scale = 1.45 if is_sprinting else 1.2
 	if jump_requested and is_on_floor():
 		velocity.y = JUMP_SPEED
 		if not attacking:
@@ -179,11 +186,22 @@ func update_motion(
 			play_animation(idle_animation, animation_catalog)
 
 
-func regenerate_stamina(delta: float, interval: float, amount: float) -> void:
-	_stamina_regen_elapsed += delta
-	if _stamina_regen_elapsed < interval:
-		return
-	_stamina_regen_elapsed = 0.0
+func update_stamina(delta: float, sprint_requested: bool) -> bool:
 	var current := float(attribute_set.get_attribute_value("Stamina"))
-	if current < MAX_STAMINA:
-		attribute_set.set_attribute_base_value("Stamina", minf(MAX_STAMINA, current + amount))
+	var can_sprint := sprint_requested and current > 0.0
+	if can_sprint:
+		attribute_set.set_attribute_base_value(
+			"Stamina", maxf(0.0, current - SPRINT_STAMINA_PER_SECOND * delta)
+		)
+		_stamina_regen_delay_remaining = STAMINA_REGEN_DELAY
+		return true
+	_stamina_regen_delay_remaining = maxf(0.0, _stamina_regen_delay_remaining - delta)
+	if _stamina_regen_delay_remaining <= 0.0 and current < MAX_STAMINA:
+		attribute_set.set_attribute_base_value(
+			"Stamina", minf(MAX_STAMINA, current + STAMINA_REGEN_PER_SECOND * delta)
+		)
+	return false
+
+
+func delay_stamina_regeneration() -> void:
+	_stamina_regen_delay_remaining = STAMINA_REGEN_DELAY

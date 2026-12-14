@@ -357,7 +357,7 @@
     "frame_height": 48,
     "frame_count": 10,
     "fps": 8,
-    "loop": true
+    "loop": false
   },
   {
     "name": "slide",

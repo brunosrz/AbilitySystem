@@ -2913,7 +2913,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_j7oee")
 }],
-"loop": 1,
+"loop": 0,
 "name": &"shoot_two_handed",
 "speed": 8.0
 }, {
