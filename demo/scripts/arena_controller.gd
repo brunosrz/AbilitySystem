@@ -1013,8 +1013,6 @@ func _show_controls_hint() -> void:
 	controls_hint_shown = true
 	var panel := PanelContainer.new()
 	panel.name = "ControlsHint"
-	panel.position = Vector2(204, 600)
-	panel.custom_minimum_size = Vector2(872, 58)
 	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var style := StyleBoxFlat.new()
 	style.bg_color = Color(0.07, 0.08, 0.09, 0.9)
@@ -1052,6 +1050,12 @@ func _show_controls_hint() -> void:
 		var title := str(hint.get("title", ""))
 		var icon_names: Array = hint.get("icons", [])
 		_add_control_hint(row, title, icon_names)
+	panel.size = panel.get_combined_minimum_size()
+	var viewport_size := get_viewport_rect().size
+	panel.position = Vector2(
+		(viewport_size.x - panel.size.x) * 0.5,
+		viewport_size.y - panel.size.y - 12.0
+	)
 	get_node("MatchHUD").add_child(panel)
 	var tween := create_tween()
 	tween.tween_interval(7.0)
