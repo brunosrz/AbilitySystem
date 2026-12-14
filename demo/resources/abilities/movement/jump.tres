@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/gameplay/cues/jump_ability_cue.gd" id="1_jump"]
 
-[sub_resource type="Resource" id="JumpCue"]
+[sub_resource type="ASCue" id="JumpCue"]
 script = ExtResource("1_jump")
 cue_name = "Jump Movement"
 cue_tag = &"Cue.Movement.Jump"

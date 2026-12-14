@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/gameplay/cues/movement_ability_cue.gd" id="1_movement"]
 
-[sub_resource type="Resource" id="MovementCue"]
+[sub_resource type="ASCue" id="MovementCue"]
 script = ExtResource("1_movement")
 cue_name = "Quick Roll Movement"
 cue_tag = &"Cue.Movement.RollQuick"
