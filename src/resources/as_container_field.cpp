@@ -195,13 +195,13 @@ void ASContainerField::_bind_methods() {
 }
 
 void ASContainerField::_validate_property(PropertyInfo &p_property) const {
-	if (p_property.name == "resource_class" && value_type != Variant::OBJECT) {
+	if (p_property.name == StringName("resource_class") && value_type != Variant::OBJECT) {
 		p_property.usage = PROPERTY_USAGE_NONE;
-	} else if (p_property.name == "array_element_type" && value_type != Variant::ARRAY) {
+	} else if (p_property.name == StringName("array_element_type") && value_type != Variant::ARRAY) {
 		p_property.usage = PROPERTY_USAGE_NONE;
-	} else if (p_property.name == "array_resource_class" && (value_type != Variant::ARRAY || array_element_type != Variant::OBJECT)) {
+	} else if (p_property.name == StringName("array_resource_class") && (value_type != Variant::ARRAY || array_element_type != Variant::OBJECT)) {
 		p_property.usage = PROPERTY_USAGE_NONE;
-	} else if (p_property.name == "value") {
+	} else if (p_property.name == StringName("value")) {
 		p_property.type = value_type;
 		p_property.hint = PROPERTY_HINT_NONE;
 		p_property.hint_string = String();

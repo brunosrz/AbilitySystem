@@ -8,9 +8,9 @@ signal attack_frame_changed
 
 const MAX_HEALTH := 60.0
 const MAX_STAMINA := 100.0
-const WALK_SPEED := 190.0
+const WALK_SPEED := 228.0
 const JUMP_SPEED := -870.0
-const GRAVITY := 1100.0
+const GRAVITY := 1320.0
 @onready var sprite: AnimatedSprite2D = $CharacterSprite
 @onready var nameplate: Label = $Nameplate
 @onready var ability_component: ASComponent = $ASComponent
@@ -38,6 +38,7 @@ func configure_fighter(
 	set_meta("fighter_index", fighter_index)
 	add_to_group("fighters")
 	sprite.modulate = color
+	sprite.speed_scale = 1.2
 	sprite.scale = Vector2(2.0, 2.0)
 	nameplate.text = display_name
 	nameplate.add_theme_font_override("font", preload("res://assets/fonts/sourcesans.otf"))

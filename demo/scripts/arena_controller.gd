@@ -7,9 +7,9 @@ const FIGHTERS := [
 	{"name": "Player 3", "color": Color("82e65c"), "start": Vector2(340, 450), "bounds": Vector2(48, 1232), "floor": 485},
 	{"name": "Player 4", "color": Color("ffc947"), "start": Vector2(940, 450), "bounds": Vector2(48, 1232), "floor": 485},
 ]
-const GRAVITY := 1100.0
+const GRAVITY := 1320.0
 const MAX_HEALTH := 60.0
-const WALK_SPEED := 190.0
+const WALK_SPEED := 228.0
 const JUMP_SPEED := -870.0
 const ATTACK_ANIMATION := "punch_jab"
 const DEVICE_ID_PATH := "user://ability_system_nakama_device_id.txt"
