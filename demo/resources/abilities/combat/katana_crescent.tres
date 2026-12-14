@@ -1,0 +1,15 @@
+[gd_resource type="ASAbility" load_steps=2 format=3]
+
+[sub_resource type="ASCueAnimation" id="KatanaCue"]
+cue_name = "Katana Crescent"
+cue_tag = &"Cue.Katana.Attack"
+node_name = &"CharacterSprite"
+animation_name = "katana_attack_sheathe"
+
+[resource]
+ability_name = "Katana Crescent"
+ability_tag = &"Ability.Katana.Crescent"
+cooldown_duration = 1.15
+costs = Array[Dictionary]([{"attribute": &"Stamina", "amount": 18.0}])
+cues = Array[ASCue]([SubResource("KatanaCue")])
+events_on_activate = Array[StringName]([&"Event.Attack.Melee"])

@@ -1,0 +1,15 @@
+[gd_resource type="ASAbility" load_steps=2 format=3]
+
+[sub_resource type="ASCueAnimation" id="BowCue"]
+cue_name = "Bow Release"
+cue_tag = &"Cue.Bow.Shot"
+node_name = &"CharacterSprite"
+animation_name = "bow_draw_shoot"
+
+[resource]
+ability_name = "Bow Shot"
+ability_tag = &"Ability.Bow.Shot"
+cooldown_duration = 1.0
+costs = Array[Dictionary]([{"attribute": &"Stamina", "amount": 25.0}])
+cues = Array[ASCue]([SubResource("BowCue")])
+events_on_activate = Array[StringName]([&"Event.Attack.Ranged"])

@@ -11,11 +11,6 @@ const MAX_STAMINA := 100.0
 const WALK_SPEED := 190.0
 const JUMP_SPEED := -870.0
 const GRAVITY := 1100.0
-const ATTACK_ANIMATION := "punch_jab"
-const FIST_ITEM := preload("res://resources/items/fist.tres")
-const BOW_ITEM := preload("res://resources/items/bow.tres")
-const KATANA_ITEM := preload("res://resources/items/katana.tres")
-
 @onready var sprite: AnimatedSprite2D = $CharacterSprite
 @onready var nameplate: Label = $Nameplate
 @onready var ability_component: ASComponent = $ASComponent
@@ -27,6 +22,7 @@ var katana_ability: ASAbility
 var strike_damage: ASEffect
 var arrow_damage: ASEffect
 var katana_damage: ASEffect
+var item_catalog: Dictionary = {}
 var last_animation := "idle"
 var _stamina_regen_elapsed := 0.0
 
@@ -40,7 +36,6 @@ func configure_fighter(
 	animation_abilities: Dictionary
 ) -> void:
 	set_meta("fighter_index", fighter_index)
-	set_meta("inventory", {"bow": false, "katana": false})
 	add_to_group("fighters")
 	sprite.modulate = color
 	sprite.scale = Vector2(2.0, 2.0)
@@ -54,31 +49,43 @@ func configure_fighter(
 	nameplate.add_theme_constant_override("shadow_offset_x", 2)
 	nameplate.add_theme_constant_override("shadow_offset_y", 2)
 
-	attribute_set = ASAttributeSet.new()
-	var health := ASAttribute.new()
-	health.attribute_name = "Health"
-	health.min_value = 0.0
-	health.max_value = MAX_HEALTH
-	health.base_value = MAX_HEALTH
-	attribute_set.add_attribute_definition(health)
-	var stamina := ASAttribute.new()
-	stamina.attribute_name = "Stamina"
-	stamina.min_value = 0.0
-	stamina.max_value = MAX_STAMINA
-	stamina.base_value = MAX_STAMINA
-	attribute_set.add_attribute_definition(stamina)
-	ability_component.add_attribute_set(attribute_set)
+	var container := ability_component.get_container()
+	if container == null or container.attribute_set == null:
+		push_error("PlayerFighter requires an ASContainer with an attribute set.")
+		return
+	attribute_set = container.attribute_set
+	var inventory_items: Array = container.get_custom_field(&"inventory", [])
+	if inventory_items.is_empty():
+		push_error("PlayerFighter requires an ASContainer inventory array.")
+		return
+	for item: FighterItemDefinition in inventory_items:
+		if item != null:
+			item_catalog[str(item.id)] = item
+	var owned_items: Dictionary = {}
+	for item_id: String in item_catalog:
+		if item_id != "fist":
+			owned_items[item_id] = false
+	set_meta("inventory", owned_items)
 	ability_component.register_node(&"CharacterSprite", sprite)
 
-	strike_ability = _make_ability("Quick Strike", &"Ability.Fist.QuickStrike", FIST_ITEM, &"Event.Attack.Melee", "Melee Swing", &"Cue.Unarmed.Melee", ATTACK_ANIMATION)
-	arrow_ability = _make_ability("Bow Shot", &"Ability.Bow.Shot", BOW_ITEM, &"Event.Attack.Ranged", "Bow Release", &"Cue.Bow.Shot", "bow_draw_shoot")
-	katana_ability = _make_ability("Katana Crescent", &"Ability.Katana.Crescent", KATANA_ITEM, &"Event.Attack.Melee", "Katana Crescent", &"Cue.Katana.Attack", "katana_attack_sheathe")
+	var fist_item := item_catalog.get("fist") as FighterItemDefinition
+	if fist_item == null:
+		push_error("PlayerFighter inventory must define the fist item.")
+		return
+	strike_ability = _find_catalog_ability(container, &"Ability.Fist.QuickStrike")
+	arrow_ability = _find_catalog_ability(container, &"Ability.Bow.Shot")
+	katana_ability = _find_catalog_ability(container, &"Ability.Katana.Crescent")
+	if strike_ability == null or arrow_ability == null or katana_ability == null:
+		push_error("PlayerFighter ASContainer must catalog Quick Strike, Bow Shot and Katana Crescent.")
+		return
 	ability_component.unlock_ability_by_resource(strike_ability)
 	if not local_match:
 		ability_component.unlock_ability_by_resource(arrow_ability)
 	for animation_name in animation_names:
 		var animation_ability := animation_abilities.get(animation_name) as ASAbility
 		if animation_ability != null:
+			if not container.has_ability(animation_ability):
+				container.add_ability(animation_ability)
 			ability_component.unlock_ability_by_resource(animation_ability)
 
 	strike_damage = _make_damage("Arena Strike Damage", &"Effect.Damage.Unarmed", -12.0)
@@ -90,28 +97,11 @@ func configure_fighter(
 	sprite.frame_changed.connect(func() -> void: attack_frame_changed.emit())
 
 
-func _make_ability(
-	ability_name: String,
-	tag: StringName,
-	item: FighterItemDefinition,
-	event_tag: StringName,
-	cue_name: String,
-	cue_tag: StringName,
-	animation_name: String
-) -> ASAbility:
-	var ability := ASAbility.new()
-	ability.ability_name = ability_name
-	ability.ability_tag = tag
-	ability.cooldown_duration = item.cooldown
-	ability.add_cost("Stamina", item.stamina_cost)
-	ability.events_on_activate = [event_tag]
-	var cue := ASCueAnimation.new()
-	cue.cue_name = cue_name
-	cue.cue_tag = cue_tag
-	cue.node_name = &"CharacterSprite"
-	cue.animation_name = animation_name
-	ability.cues = [cue]
-	return ability
+func _find_catalog_ability(container: ASContainer, ability_tag: StringName) -> ASAbility:
+	for ability: ASAbility in container.abilities:
+		if ability != null and ability.ability_tag == ability_tag:
+			return ability
+	return null
 
 
 func _make_damage(effect_name: String, effect_tag: StringName, magnitude: float) -> ASEffect:

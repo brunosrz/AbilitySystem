@@ -21,17 +21,9 @@ const ARENA_PLATFORM_DATA := {
 	"crystal_crypt": [[120, 570, 310], [710, 1160, 295]],
 }
 const PLAYER_SCENE := preload("res://scenes/actors/player_fighter.tscn")
+const PLAYER_CONTAINER := preload("res://resources/ability_system/player_fighter.tres")
 const PICKUP_SCENE := preload("res://scenes/actors/weapon_pickup.tscn")
 const ATTACK_PROJECTILE_SCENE := preload("res://scenes/actors/attack_projectile.tscn")
-const FIST_ITEM := preload("res://resources/items/fist.tres")
-const DROP_ITEMS := [
-	preload("res://resources/items/sword.tres"),
-	preload("res://resources/items/katana.tres"),
-	preload("res://resources/items/bow.tres"),
-	preload("res://resources/items/pistol.tres"),
-	preload("res://resources/items/pickaxe.tres"),
-	preload("res://resources/items/axe.tres"),
-]
 const BOT_BEHAVIOR := preload("res://resources/ability_system/bot_fighter.tres")
 const ARENA_SCENES := {
 	"forest_ruins": preload("res://scenes/arenas/forest_ruins.tscn"),
@@ -74,12 +66,16 @@ var controls_hint_shown := false
 var aim_uses_gamepad := false
 var gamepad_aim := Vector2.RIGHT
 var network_projectiles: Dictionary = {}
+var fist_item: FighterItemDefinition
+var drop_items: Array[FighterItemDefinition] = []
 
 
 func _ready() -> void:
 	randomize()
 	online_mode = not GameManager.match_id.is_empty()
 	local_mode = GameManager.local_mode
+	if not _load_item_catalog():
+		return
 	_load_animation_catalog()
 	_build_arena()
 	_build_fighters()
@@ -97,6 +93,25 @@ func _ready() -> void:
 	else:
 		_connect_to_nakama()
 	queue_redraw()
+
+
+func _load_item_catalog() -> bool:
+	var inventory_items: Array = PLAYER_CONTAINER.get_custom_field(&"inventory", [])
+	if inventory_items.is_empty():
+		push_error("Player ASContainer must provide an inventory array field.")
+		return false
+	for item: FighterItemDefinition in inventory_items:
+		if item == null:
+			push_error("Player ASContainer inventory contains an invalid item resource.")
+			return false
+		if item.id == &"fist":
+			fist_item = item
+		else:
+			drop_items.append(item)
+	if fist_item == null:
+		push_error("Player ASContainer inventory must include the fist item.")
+		return false
+	return true
 
 
 func _draw() -> void:
@@ -182,6 +197,7 @@ func _build_fighters() -> void:
 		var katana_damage: ASEffect = body.katana_damage
 		body.ability_activated.connect(_on_ability_activated.bind(fighter_index))
 		body.ability_failed.connect(_on_ability_failed.bind(fighter_index))
+		var initial_inventory: Dictionary = body.get_meta("inventory", {})
 		if local_mode and fighter_index > 0:
 			var bt_player := BTPlayer.new()
 			bt_player.name = "LimboAIBot"
@@ -205,8 +221,8 @@ func _build_fighters() -> void:
 				"arrow_damage": arrow_damage,
 				"katana_damage": katana_damage,
 				"team": (0 if fighter_index % 2 == 0 else 1) if local_mode and GameManager.local_capacity == 4 else -1,
-				"inventory": {"bow": false, "katana": false},
-				"items": {},
+				"inventory": initial_inventory.duplicate(),
+				"items": body.item_catalog.duplicate(),
 				"item_abilities": {},
 				"item_effects": {},
 				"equipped_item": null,
@@ -339,7 +355,7 @@ func sprite_animation_offset(sprite: AnimatedSprite2D) -> void:
 func _build_hud() -> void:
 	inventory_selected_style = _inventory_slot_style(true)
 	inventory_normal_style = _inventory_slot_style(false)
-	for item: FighterItemDefinition in [FIST_ITEM] + DROP_ITEMS:
+	for item: FighterItemDefinition in [fist_item] + drop_items:
 		var icon_path := "res://assets/weapons/grayscale/" + item.icon.resource_path.get_file()
 		grayscale_weapon_icons[str(item.id)] = load(icon_path)
 	var canvas := CanvasLayer.new()
@@ -418,7 +434,7 @@ func _build_hud() -> void:
 		inventory_row.add_theme_constant_override("separation", 3)
 		stats_column.add_child(inventory_row)
 		var slots: Array = []
-		for item: FighterItemDefinition in [FIST_ITEM] + DROP_ITEMS:
+		for item: FighterItemDefinition in [fist_item] + drop_items:
 			var frame := PanelContainer.new()
 			frame.custom_minimum_size = Vector2(27, 27)
 			frame.tooltip_text = item.display_name
@@ -457,7 +473,7 @@ func _update_fighter_hud(index: int, name_text: String, health: float, stamina: 
 	player_stamina_bars[index].value = stamina
 	player_health_texts[index].text = "♥ %d / %d" % [roundi(health), roundi(MAX_HEALTH)]
 	player_stamina_texts[index].text = "✦ %d / 100" % roundi(stamina)
-	var items: Array = [FIST_ITEM] + DROP_ITEMS
+	var items: Array = [fist_item] + drop_items
 	for item_index in range(items.size()):
 		var item: FighterItemDefinition = items[item_index]
 		var item_id := str(item.id)
@@ -644,7 +660,7 @@ func _update_local_camera(delta: float) -> void:
 func _spawn_weapon_drop() -> void:
 	var item := PICKUP_SCENE.instantiate() as Area2D
 	item.position = Vector2(randf_range(100.0, 1180.0), 90.0)
-	item.item = DROP_ITEMS.pick_random()
+	item.item = drop_items.pick_random()
 	item.collected.connect(_on_weapon_collected)
 	add_child(item)
 	message_label.text = tr("GAME_WEAPON_DROP") % item.item.display_name
@@ -667,17 +683,18 @@ func _on_weapon_collected(item: FighterItemDefinition, fighter_index: int) -> vo
 	elif weapon_id == "katana":
 		fighter.component.unlock_ability_by_resource(fighter.katana)
 	elif weapon_id != "arrow":
-		var ability: Variant = ClassDB.instantiate("ASAbility")
+		var ability := ASAbility.new()
 		ability.ability_name = item.display_name
 		ability.ability_tag = StringName("Ability." + weapon_id.capitalize() + ".Attack")
 		ability.cooldown_duration = item.cooldown
 		ability.add_cost("Stamina", item.stamina_cost)
-		var effect: Variant = ClassDB.instantiate("ASEffect")
+		var effect := ASEffect.new()
 		effect.effect_name = item.display_name + " Damage"
 		effect.effect_tag = StringName("Effect.Damage." + weapon_id.capitalize())
 		effect.add_modifier(StringName("Health"), 0, -item.damage)
 		fighter.item_abilities[weapon_id] = ability
 		fighter.item_effects[weapon_id] = effect
+		fighter.component.get_container().add_ability(ability)
 		fighter.component.unlock_ability_by_resource(ability)
 	message_label.text = tr("GAME_WEAPON_COLLECTED") % item.display_name
 	_refresh_local_hud()
@@ -882,7 +899,7 @@ func _winner_name(state: Dictionary) -> String:
 
 
 func _item_definition(item_id: String) -> FighterItemDefinition:
-	for item: FighterItemDefinition in DROP_ITEMS:
+	for item: FighterItemDefinition in drop_items:
 		if str(item.id) == item_id:
 			return item
 	return null
@@ -1011,10 +1028,10 @@ func _unhandled_input(event: InputEvent) -> void:
 	if local_mode and (event.is_action_pressed("equip_next") or event.is_action_pressed("equip_previous")):
 		var step := 1 if event.is_action_pressed("equip_next") else -1
 		var current: FighterItemDefinition = fighters[selected_fighter].equipped_item
-		var current_slot := 0 if current == null else DROP_ITEMS.find(current) + 1
+		var current_slot := 0 if current == null else drop_items.find(current) + 1
 		for offset in range(1, 8):
 			var slot := posmod(current_slot + step * offset, 7)
-			if slot == 0 or fighters[selected_fighter].inventory.get(str(DROP_ITEMS[slot - 1].id), false):
+			if slot == 0 or fighters[selected_fighter].inventory.get(str(drop_items[slot - 1].id), false):
 				_equip_slot(slot)
 				break
 
@@ -1027,8 +1044,8 @@ func _equip_slot(slot: int) -> void:
 			fighters[selected_fighter].equipped_item = null
 			fighters[selected_fighter].body.set_meta("equipped_weapon", "fist")
 			message_label.text = "Punhos"
-		elif slot <= DROP_ITEMS.size():
-			var selected: FighterItemDefinition = DROP_ITEMS[slot - 1]
+		elif slot <= drop_items.size():
+			var selected: FighterItemDefinition = drop_items[slot - 1]
 			if fighters[selected_fighter].inventory.get(str(selected.id), false):
 				fighters[selected_fighter].equipped_item = selected
 				fighters[selected_fighter].body.set_meta("equipped_weapon", str(selected.id))
@@ -1124,8 +1141,8 @@ func _attack_package(item: FighterItemDefinition) -> ASPackage:
 
 func _create_melee_deliveries(fighter_index: int) -> void:
 	var fighter: Dictionary = fighters[fighter_index]
-	var items: Array = [FIST_ITEM]
-	items.append_array(DROP_ITEMS)
+	var items: Array = [fist_item]
+	items.append_array(drop_items)
 	for item: FighterItemDefinition in items:
 		var hitbox: Area2D = fighter.body.get_node("Hitboxes/" + str(item.id).capitalize())
 		hitbox.configure(fighter_index, fighter.component, _attack_package(item), item.attack_range, false, Vector2.RIGHT, self)
@@ -1179,7 +1196,7 @@ func _on_attack_frame_changed(fighter_index: int) -> void:
 	var sprite: AnimatedSprite2D = fighter.sprite
 	var frames := sprite.sprite_frames.get_frame_count(sprite.animation)
 	var attack_kind: String = fighter.active_attack
-	var item: FighterItemDefinition = FIST_ITEM if attack_kind == "strike" else fighter.items.get("bow" if attack_kind == "arrow" else attack_kind)
+	var item: FighterItemDefinition = fist_item if attack_kind == "strike" else fighter.items.get("bow" if attack_kind == "arrow" else attack_kind)
 	if item == null or sprite.frame < maxi(1, floori(frames * item.impact_frame_fraction)):
 		return
 	fighter.attack_delivered = true
