@@ -126,6 +126,9 @@ jobs:
       (github.event_name == 'workflow_dispatch' && (github.ref == 'refs/heads/master' || github.ref == 'refs/heads/nakama-demo'))
     needs: [runtime-tests, integration-tests]
     runs-on: ubuntu-24.04
+    concurrency:
+      group: nakama-production-${{ github.sha }}
+      cancel-in-progress: false
     environment: production
     permissions:
       contents: read
@@ -172,7 +175,13 @@ jobs:
             npm --prefix server ci --ignore-scripts
             npm --prefix server run build
             docker build --platform linux/amd64 --file server/Dockerfile --tag "$image_uri" server
-            docker push "$image_uri"
+            if ! docker push "$image_uri"; then
+              if aws ecr describe-images --repository-name "$ECR_REPOSITORY" --image-ids "imageTag=$GITHUB_SHA" >/dev/null 2>&1; then
+                echo "Another deploy published the immutable image $image_uri; reusing it."
+              else
+                exit 1
+              fi
+            fi
           fi
 
           script_payload="$(base64 -w0 server/deploy/bootstrap-instance.sh)"

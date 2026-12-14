@@ -75,7 +75,15 @@ else
   aws ecr get-login-password "${aws_args[@]}" \
     | podman login --username AWS --password-stdin "$registry"
   podman build --format docker --platform linux/amd64 --file server/Dockerfile --tag "$image_uri" server
-  podman push "$image_uri"
+  if ! podman push "$image_uri"; then
+    if aws ecr describe-images "${aws_args[@]}" \
+      --repository-name "$repository" \
+      --image-ids "imageTag=${git_sha}" >/dev/null 2>&1; then
+      echo "Another deploy published the immutable image ${image_uri}; reusing it."
+    else
+      exit 1
+    fi
+  fi
 fi
 
 remote_script="$(printf 'export AWS_REGION=%q\nexport IMAGE_URI=%q\nexport GIT_SHA=%q\n' "$region" "$image_uri" "$git_sha"; printf '\n'; cat "$script_dir/bootstrap-instance.sh")"
