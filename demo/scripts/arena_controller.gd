@@ -54,6 +54,7 @@ var arena_camera: Camera2D
 var online_mode := false
 var input_send_elapsed := 0.0
 var online_jump_pending := false
+var online_dash_pending := false
 var result_panel: PanelContainer
 var result_label: Label
 var local_mode := false
@@ -236,6 +237,8 @@ func _build_fighters() -> void:
 				"is_attacking": false,
 				"active_attack": "",
 				"attack_delivered": false,
+				"pending_attack_animation": "",
+				"combo_index": 0,
 				"hitboxes": {},
 				"regen_time": 0.0,
 				"last_animation": "idle",
@@ -629,7 +632,7 @@ func _physics_process_singleplayer(delta: float) -> void:
 			axis = Input.get_axis("move_left", "move_right")
 			jump = Input.is_action_just_pressed("jump")
 			crouching = Input.is_action_pressed("move_down") and body.is_on_floor()
-			sprint_requested = not fighter.is_attacking and not crouching and absf(axis) > 0.01 and Input.is_action_pressed("sprint")
+			sprint_requested = not fighter.is_attacking and absf(axis) > 0.01 and Input.is_action_pressed("sprint")
 			if axis != 0.0:
 				fighter.is_previewing = false
 				if not fighter.is_attacking and fighter.equipped_item == null:
@@ -704,24 +707,11 @@ func _on_weapon_collected(item: FighterItemDefinition, fighter_index: int) -> vo
 	fighter.equipped_item = item
 	fighter.body.set_meta("equipped_weapon", weapon_id)
 	fighter.body.set_meta("inventory", fighter.inventory)
-	if weapon_id == "bow":
-		fighter.component.unlock_ability_by_resource(fighter.arrow)
-	elif weapon_id == "katana":
-		fighter.component.unlock_ability_by_resource(fighter.katana)
-	elif weapon_id != "arrow":
-		var ability := ASAbility.new()
-		ability.ability_name = item.display_name
-		ability.ability_tag = StringName("Ability." + weapon_id.capitalize() + ".Attack")
-		ability.cooldown_duration = item.cooldown
-		ability.add_cost("Stamina", item.stamina_cost)
-		var effect := ASEffect.new()
-		effect.effect_name = item.display_name + " Damage"
-		effect.effect_tag = StringName("Effect.Damage." + weapon_id.capitalize())
-		effect.add_modifier(StringName("Health"), 0, -item.damage)
-		fighter.item_abilities[weapon_id] = ability
-		fighter.item_effects[weapon_id] = effect
-		fighter.component.get_container().add_ability(ability)
-		fighter.component.unlock_ability_by_resource(ability)
+	var attack_kind := "arrow" if weapon_id == "bow" else weapon_id
+	var weapon_ability := _attack_ability(fighter_index, attack_kind, str(item.animation))
+	if weapon_ability != null:
+		fighter.item_abilities[weapon_id] = weapon_ability
+		fighter.component.unlock_ability_by_resource(weapon_ability)
 	message_label.text = tr("GAME_WEAPON_COLLECTED") % item.display_name
 	_refresh_local_hud()
 
@@ -829,9 +819,11 @@ func _physics_process_online(delta: float) -> void:
 		input_send_elapsed = 0.0
 		var jump := online_jump_pending
 		online_jump_pending = false
+		var dash := online_dash_pending
+		online_dash_pending = false
 		var local_fighter: Dictionary = fighters[selected_fighter]
 		var sprinting: bool = Input.is_action_pressed("sprint") and absf(axis) > 0.01 and not local_fighter.is_attacking
-		await GameManager.send_input(axis, jump, "", Vector2.RIGHT, sprinting)
+		await GameManager.send_input(axis, jump, "", _aim_direction(selected_fighter), sprinting, dash)
 	for fighter: Dictionary in fighters:
 		var body: CharacterBody2D = fighter["body"]
 		if body.visible:
@@ -949,11 +941,20 @@ func _on_network_notice(notice: Dictionary) -> void:
 			projectile.queue_free()
 		network_projectiles.erase(projectile_id)
 		return
+	if notice.get("kind") == "dash":
+		for fighter_index in range(fighters.size()):
+			var player: Dictionary = fighters[fighter_index].get("network_data", {})
+			if player.get("userId") == notice.get("userId"):
+				var dash_direction := Vector2(float(notice.get("direction", 1.0)), 0.0)
+				fighters[fighter_index].sprite.flip_h = dash_direction.x < 0.0
+				_play_animation(fighter_index, "dash")
+				break
+		return
 	if notice.get("kind") == "attack":
 		for fighter_index in range(fighters.size()):
 			var player: Dictionary = fighters[fighter_index].get("network_data", {})
 			if player.get("userId") == notice.get("userId"):
-				var attack_animation := "bow_draw_shoot" if notice.get("attack") == "arrow" else ATTACK_ANIMATION
+				var attack_animation := str(notice.get("animation", "bow_draw_shoot" if notice.get("attack") == "arrow" else ATTACK_ANIMATION))
 				var aim_direction := Vector2(float(notice.get("aimX", 1.0)), float(notice.get("aimY", 0.0)))
 				if absf(aim_direction.x) > 0.01:
 					fighters[fighter_index].sprite.flip_h = aim_direction.x < 0.0
@@ -1013,7 +1014,7 @@ func _show_controls_hint() -> void:
 	label.add_theme_font_override("font", preload("res://assets/fonts/sourcesans.otf"))
 	label.add_theme_font_size_override("font_size", 17)
 	label.add_theme_constant_override("line_spacing", 4)
-	label.text = tr("GAME_CONTROLS_COMMON") % [_action_key(&"move_left"), _action_key(&"move_right"), _action_key(&"jump"), _action_key(&"attack"), _action_key(&"sprint")]
+	label.text = tr("GAME_CONTROLS_COMMON") % [_action_key(&"move_left"), _action_key(&"move_right"), _action_key(&"jump"), _action_key(&"attack"), _action_key(&"sprint"), _action_key(&"dash")]
 	label.text = label.text.replace("   •   ", "\n")
 	if local_mode:
 		var local_hint := tr("GAME_CONTROLS_LOCAL") % [_action_key(&"move_down"), _action_key(&"equip_previous"), _action_key(&"equip_next")]
@@ -1043,6 +1044,12 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if event.is_action_pressed("attack"):
 		_activate_strike()
+		return
+	if event.is_action_pressed("dash"):
+		if online_mode:
+			online_dash_pending = true
+		else:
+			_activate_fighter_dash(selected_fighter)
 		return
 	if online_mode and event.is_action_pressed("jump"):
 		online_jump_pending = true
@@ -1117,23 +1124,89 @@ func _activate_strike() -> void:
 		return
 	if local_mode and fighters[selected_fighter].equipped_item != null:
 		var equipped: FighterItemDefinition = fighters[selected_fighter].equipped_item
-		_activate_fighter_attack(selected_fighter, "arrow" if equipped.id == &"bow" else str(equipped.id))
+		var attack_kind := "arrow" if equipped.id == &"bow" else str(equipped.id)
+		_activate_fighter_attack(selected_fighter, attack_kind, _select_attack_animation(selected_fighter, attack_kind))
 		return
 	if online_mode:
 		var fighter: Dictionary = fighters[selected_fighter]
 		if fighter["component"].try_activate_ability_by_resource(fighter["strike"]):
 			await GameManager.send_input(Input.get_axis("move_left", "move_right"), false, "strike", _aim_direction(selected_fighter))
 		return
-	_activate_fighter_attack(selected_fighter, "strike")
+	_activate_fighter_attack(selected_fighter, "strike", _select_attack_animation(selected_fighter, "strike"))
 
 
-func _activate_fighter_attack(fighter_index: int, attack_kind: String) -> void:
+func _select_attack_animation(fighter_index: int, attack_kind: String) -> String:
+	var fighter: Dictionary = fighters[fighter_index]
+	var body: PlayerFighter = fighter.body
+	var item: FighterItemDefinition = fist_item if attack_kind == "strike" else fighter.items.get("bow" if attack_kind == "arrow" else attack_kind)
+	if item == null:
+		return ATTACK_ANIMATION
+	var moving: bool = absf(Input.get_axis("move_left", "move_right")) > 0.1 if fighter_index == selected_fighter else absf(body.velocity.x) > 120.0
+	var combo_index := int(fighter.get("combo_index", 0))
+	fighter.combo_index = combo_index + 1
+	match item.id:
+		&"katana":
+			if not body.is_on_floor():
+				return "katana_air_attack"
+			if moving and (fighter_index != selected_fighter or Input.is_action_pressed("sprint")):
+				return "katana_run_attack"
+			return "katana_attack_sheathe" if combo_index % 2 == 0 else "katana_continuous_attack"
+		&"sword":
+			return "sword_stab" if moving else "sword_attack"
+		&"fist":
+			return "punch_jab" if combo_index % 3 == 0 else "punch_cross" if combo_index % 3 == 1 else "punch"
+		&"bow":
+			return "bow_crouch_draw_shoot" if Input.is_action_pressed("move_down") and body.is_on_floor() else "bow_draw_shoot"
+		&"pistol":
+			return "running_shooting" if moving else "shoot_two_handed"
+		&"axe":
+			return "woodcutting"
+		&"pickaxe":
+			return "mining"
+	return str(item.animation)
+
+
+func _attack_ability(fighter_index: int, attack_kind: String, animation_name: String) -> ASAbility:
+	var fighter: Dictionary = fighters[fighter_index]
+	if attack_kind == "strike" and animation_name == "punch_jab":
+		return fighter.strike
+	if attack_kind == "arrow" and animation_name == "bow_draw_shoot":
+		return fighter.arrow
+	if attack_kind == "katana" and animation_name == "katana_attack_sheathe":
+		return fighter.katana
+	var cache_key := "%s:%s" % [attack_kind, animation_name]
+	var cached := fighter.item_abilities.get(cache_key) as ASAbility
+	if cached != null:
+		return cached
+	var source := animation_abilities.get(animation_name) as ASAbility
+	var item: FighterItemDefinition = fist_item if attack_kind == "strike" else fighter.items.get("bow" if attack_kind == "arrow" else attack_kind)
+	if source == null or item == null:
+		return null
+	var ability := source.duplicate(true) as ASAbility
+	ability.ability_name = "%s %s" % [item.display_name, animation_name.replace("_", " ").capitalize()]
+	ability.ability_tag = StringName("Ability.Fighter.%d.%s.%s" % [fighter_index + 1, str(item.id).capitalize(), animation_name.capitalize()])
+	ability.cooldown_duration = item.cooldown
+	var ability_costs: Array[Dictionary] = [{"attribute": &"Stamina", "amount": item.stamina_cost}]
+	ability.costs = ability_costs
+	for cue: ASCue in ability.cues:
+		var animation_cue := cue as ASCueAnimation
+		if animation_cue != null:
+			animation_cue.animation_name = animation_name
+	fighter.component.get_container().add_ability(ability)
+	fighter.component.unlock_ability_by_resource(ability)
+	fighter.item_abilities[cache_key] = ability
+	return ability
+
+
+func _activate_fighter_attack(fighter_index: int, attack_kind: String, animation_name: String = "") -> void:
 	if fighter_index < 0 or fighter_index >= fighters.size():
 		return
 	var fighter: Dictionary = fighters[fighter_index]
 	if fighter.eliminated or fighter.is_attacking or Time.get_ticks_msec() < int(fighter.knockdown_until):
 		return
-	var resource: Variant = fighter.strike if attack_kind == "strike" else fighter.arrow if attack_kind == "arrow" else fighter.katana if attack_kind == "katana" else fighter.item_abilities.get(attack_kind)
+	if animation_name.is_empty():
+		animation_name = _select_attack_animation(fighter_index, attack_kind)
+	var resource := _attack_ability(fighter_index, attack_kind, animation_name)
 	if resource == null:
 		return
 	for active_hitbox: Area2D in fighter.hitboxes.values():
@@ -1141,9 +1214,32 @@ func _activate_fighter_attack(fighter_index: int, attack_kind: String) -> void:
 	fighter.attack_direction = _aim_direction(fighter_index)
 	fighter.sprite.flip_h = fighter.attack_direction.x < 0.0
 	fighter.pending_attack = attack_kind
+	fighter.pending_attack_animation = animation_name
 	if not fighter.component.try_activate_ability_by_resource(resource):
 		fighter.pending_attack = ""
+		fighter.pending_attack_animation = ""
 		if fighter_index == 0:
+			message_label.text = tr("GAME_ABILITY_UNAVAILABLE")
+
+
+func _activate_fighter_dash(fighter_index: int) -> void:
+	if fighter_index < 0 or fighter_index >= fighters.size():
+		return
+	if local_mode and not local_match_started:
+		return
+	var fighter: Dictionary = fighters[fighter_index]
+	var body := fighter.body as PlayerFighter
+	if fighter.eliminated or fighter.is_attacking or body.is_dashing():
+		return
+	var roll_requested := Input.is_action_pressed("move_down") and body.is_on_floor()
+	var ability_name := "roll_quick" if roll_requested else "dash"
+	var ability := animation_abilities.get(ability_name) as ASAbility
+	if ability == null:
+		return
+	fighter.pending_attack = ability_name
+	if not fighter.component.try_activate_ability_by_resource(ability):
+		fighter.pending_attack = ""
+		if fighter_index == selected_fighter:
 			message_label.text = tr("GAME_ABILITY_UNAVAILABLE")
 
 
@@ -1324,14 +1420,22 @@ func _on_ability_activated(_spec: Object, fighter_index: int) -> void:
 		return
 	if fighters[fighter_index].is_previewing:
 		return
+	var attack_kind := str(fighters[fighter_index].get("pending_attack", "strike"))
+	if attack_kind in ["dash", "roll_quick"]:
+		var body := fighters[fighter_index].body as PlayerFighter
+		var direction: float = Input.get_axis("move_left", "move_right") if fighter_index == selected_fighter else signf(body.velocity.x)
+		var roll := attack_kind == "roll_quick"
+		body.start_dash(Vector2(direction, 0.0), animation_catalog, attack_kind, 540.0 if roll else PlayerFighter.DASH_SPEED, 0.24 if roll else PlayerFighter.DASH_DURATION)
+		fighters[fighter_index].pending_attack = ""
+		body.delay_stamina_regeneration()
+		return
 	fighters[fighter_index]["is_attacking"] = true
 	fighters[fighter_index]["is_previewing"] = false
-	var attack_kind := str(fighters[fighter_index].get("pending_attack", "strike"))
 	fighters[fighter_index].pending_attack = ""
 	fighters[fighter_index].active_attack = attack_kind
 	fighters[fighter_index].attack_delivered = false
-	var selected_item: FighterItemDefinition = fighters[fighter_index].items.get("bow" if attack_kind == "arrow" else attack_kind)
-	var animation := str(selected_item.animation) if selected_item != null else ATTACK_ANIMATION
+	var animation := str(fighters[fighter_index].get("pending_attack_animation", ATTACK_ANIMATION))
+	fighters[fighter_index].pending_attack_animation = ""
 	var sprite: AnimatedSprite2D = fighters[fighter_index].sprite
 	if sprite.sprite_frames.has_animation(animation):
 		sprite.sprite_frames.set_animation_loop(animation, false)

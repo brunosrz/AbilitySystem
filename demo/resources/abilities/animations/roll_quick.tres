@@ -8,4 +8,6 @@ animation_name = "roll_quick"
 [resource]
 ability_name = "RollQuick"
 ability_tag = &"Ability.Fist.RollQuick"
+cooldown_duration = 0.8
+costs = Array[Dictionary]([{"attribute": &"Stamina", "amount": 14.0}])
 cues = Array[ASCue]([SubResource("AnimationCue")])

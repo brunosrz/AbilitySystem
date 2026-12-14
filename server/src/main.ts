@@ -54,11 +54,15 @@ type PlayerState = {
 	knockdownTicks: number;
 	nextAttackTick: number;
 	attackUntilTick: number;
+	nextDashTick: number;
+	dashUntilTick: number;
+	dashDirection: number;
 	lastInputSequence: number;
 	lastAttackTick: number;
 	moveAxis: number;
 	sprintRequested: boolean;
 	jumpRequested: boolean;
+	dashRequested: boolean;
 	attackRequested: string;
 	aimX: number;
 	aimY: number;
@@ -419,11 +423,15 @@ function newPlayer(presence: nkruntime.Presence): PlayerState {
 		knockdownTicks: 0,
 		nextAttackTick: 0,
 		attackUntilTick: 0,
+		nextDashTick: 0,
+		dashUntilTick: 0,
+		dashDirection: 1,
 		lastInputSequence: -1,
 		lastAttackTick: -1000,
 		moveAxis: 0,
 		sprintRequested: false,
 		jumpRequested: false,
+		dashRequested: false,
 		attackRequested: "",
 		aimX: 1,
 		aimY: 0,
@@ -655,15 +663,18 @@ const matchLoop = function(_ctx: nkruntime.Context, logger: nkruntime.Logger, _n
 			sender.moveAxis = axis;
 			sender.sprintRequested = input.sprint === true;
 			sender.jumpRequested = input.jump === true;
+			if (input.dash === true) {
+				sender.dashRequested = true;
+			}
+			const aimX = Number(input.aimX);
+			const aimY = Number(input.aimY);
+			const length = Math.hypot(aimX, aimY);
+			if (isFinite(aimX) && isFinite(aimY) && isFinite(length) && length > 0.001) {
+				sender.aimX = aimX / length;
+				sender.aimY = aimY / length;
+			}
 			if (input.attack === "strike" || input.attack === "arrow") {
 				sender.attackRequested = input.attack;
-				const aimX = Number(input.aimX);
-				const aimY = Number(input.aimY);
-				const length = Math.hypot(aimX, aimY);
-				if (isFinite(aimX) && isFinite(aimY) && isFinite(length) && length > 0.001) {
-					sender.aimX = aimX / length;
-					sender.aimY = aimY / length;
-				}
 			}
 			}
 		}
@@ -688,12 +699,26 @@ const matchLoop = function(_ctx: nkruntime.Context, logger: nkruntime.Logger, _n
 				const pendingRule = ATTACK_RULES[player.attackRequested];
 				const startingAttack = Boolean(pendingRule && tick >= player.nextAttackTick && tick >= player.attackUntilTick && player.stamina >= pendingRule.cost);
 				const attacking = tick < player.attackUntilTick || startingAttack;
-				const sprinting = !incapacitated && !attacking && player.sprintRequested && Math.abs(player.moveAxis) > 0.01 && player.stamina > 0;
+				const startingDash = !incapacitated && !attacking && player.dashRequested && tick >= player.nextDashTick && player.stamina >= 20;
+				player.dashRequested = false;
+				if (startingDash) {
+					player.stamina -= 20;
+					player.staminaRegenDelayTicks = 8;
+					player.nextDashTick = tick + 11;
+					player.dashUntilTick = tick + 3;
+					player.dashDirection = Math.abs(player.moveAxis) > 0.01 ? Math.sign(player.moveAxis) : Math.sign(player.aimX || 1);
+					dispatcher.broadcastMessage(OP_NOTICE, JSON.stringify({kind: "dash", userId: player.userId, direction: player.dashDirection}));
+				}
+			const dashing = tick < player.dashUntilTick;
+			const sprinting = !incapacitated && !attacking && !dashing && player.sprintRequested && Math.abs(player.moveAxis) > 0.01 && player.stamina > 0;
 				if (!incapacitated) {
 					const speedFactor = attacking ? 0.5 : sprinting ? 1.5 : 1;
-					player.x = Math.max(20, Math.min(1260, player.x + player.moveAxis * 240 * speedFactor / TICK_RATE));
+					const movement = dashing ? player.dashDirection * 780 : player.moveAxis * 240 * speedFactor;
+					player.x = Math.max(20, Math.min(1260, player.x + movement / TICK_RATE));
 				}
-				if (sprinting) {
+				if (dashing) {
+					player.staminaRegenDelayTicks = Math.max(player.staminaRegenDelayTicks, 8);
+				} else if (sprinting) {
 					player.stamina = Math.max(0, player.stamina - 1.8);
 					player.staminaRegenDelayTicks = 8;
 				} else if (player.staminaRegenDelayTicks > 0) {

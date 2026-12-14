@@ -15,6 +15,8 @@ const SPRINT_SPEED_MULTIPLIER := 1.5
 const SPRINT_STAMINA_PER_SECOND := 18.0
 const STAMINA_REGEN_PER_SECOND := 8.0
 const STAMINA_REGEN_DELAY := 0.8
+const DASH_SPEED := 780.0
+const DASH_DURATION := 0.22
 @onready var sprite: AnimatedSprite2D = $CharacterSprite
 @onready var nameplate: Label = $Nameplate
 @onready var ability_component: ASComponent = $ASComponent
@@ -29,6 +31,9 @@ var katana_damage: ASEffect
 var item_catalog: Dictionary = {}
 var last_animation := "idle"
 var _stamina_regen_delay_remaining := 0.0
+var _dash_time_remaining := 0.0
+var _dash_direction := Vector2.RIGHT
+var _dash_speed := DASH_SPEED
 
 
 func configure_fighter(
@@ -152,20 +157,34 @@ func update_motion(
 	maximum_x: float,
 	animation_catalog: Array[Dictionary]
 ) -> void:
+	if _dash_time_remaining > 0.0:
+		_dash_time_remaining = maxf(0.0, _dash_time_remaining - delta)
+		velocity = _dash_direction * _dash_speed
+		sprite.speed_scale = 2.4
+		move_and_slide()
+		position.x = clampf(position.x, minimum_x, maximum_x)
+		if _dash_time_remaining <= 0.0:
+			velocity = Vector2.ZERO
+		return
+	var is_sliding := sprinting and crouching and absf(axis) > 0.01 and not attacking
 	var is_sprinting := sprinting and absf(axis) > 0.01 and not crouching and not attacking
-	var speed_factor := 0.5 if crouching or attacking else 1.0
+	var speed_factor := 1.35 if is_sliding else 0.5 if crouching or attacking else 1.0
 	velocity.x = axis * WALK_SPEED * speed_factor * (SPRINT_SPEED_MULTIPLIER if is_sprinting else 1.0)
-	sprite.speed_scale = 1.45 if is_sprinting else 1.2
+	if is_sliding:
+		velocity.x = axis * WALK_SPEED * 1.65
+	sprite.speed_scale = 1.65 if is_sliding else 1.45 if is_sprinting else 1.2
 	if jump_requested and is_on_floor():
 		velocity.y = JUMP_SPEED
 		if not attacking:
-			play_animation("jump", animation_catalog)
+			play_animation("jump_left" if absf(axis) > 0.01 else "jump_new", animation_catalog)
 	if not is_on_floor():
 		velocity.y += GRAVITY * delta
 	move_and_slide()
 	position.x = clampf(position.x, minimum_x, maximum_x)
 	if is_on_floor() and not attacking:
-		if crouching:
+		if is_sliding:
+			play_animation("slide", animation_catalog)
+		elif crouching:
 			play_animation("crouch_walk" if absf(axis) > 0.1 else "bow_crouch_idle" if equipped_item != null and equipped_item.id == &"bow" else "crouch_idle", animation_catalog)
 		elif absf(axis) > 0.1:
 			var move_animation := "run"
@@ -184,6 +203,29 @@ func update_motion(
 			if equipped_item != null and equipped_item.id in [&"katana", &"sword", &"bow"]:
 				idle_animation = str(equipped_item.id) + "_idle"
 			play_animation(idle_animation, animation_catalog)
+
+
+func start_dash(
+	direction: Vector2,
+	animation_catalog: Array[Dictionary],
+	animation_name: String = "dash",
+	speed: float = DASH_SPEED,
+	duration: float = DASH_DURATION
+) -> void:
+	if direction.is_zero_approx():
+		direction = Vector2.LEFT if sprite.flip_h else Vector2.RIGHT
+	_dash_direction = direction.normalized()
+	_dash_time_remaining = duration
+	sprite.flip_h = _dash_direction.x < 0.0
+	sprite.speed_scale = 2.4
+	if not is_on_floor() and animation_name == "dash":
+		animation_name = "air_spin"
+	_dash_speed = speed
+	play_animation(animation_name, animation_catalog)
+
+
+func is_dashing() -> bool:
+	return _dash_time_remaining > 0.0
 
 
 func update_stamina(delta: float, sprint_requested: bool) -> bool:

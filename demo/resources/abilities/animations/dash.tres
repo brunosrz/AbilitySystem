@@ -8,4 +8,6 @@ animation_name = "dash"
 [resource]
 ability_name = "Dash"
 ability_tag = &"Ability.Fist.Dash"
+cooldown_duration = 1.1
+costs = Array[Dictionary]([{"attribute": &"Stamina", "amount": 20.0}])
 cues = Array[ASCue]([SubResource("AnimationCue")])

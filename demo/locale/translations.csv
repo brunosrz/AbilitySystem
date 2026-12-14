@@ -313,7 +313,7 @@ GAME_FRIEND,friend,amigo
 GAME_ROOM,room,sala
 GAME_INVITE_ACCEPTED,You joined the invited room.,Você entrou na sala convidada.
 GAME_MATCH_COUNTDOWN,MATCH STARTS IN %d,PARTIDA EM %d
-GAME_CONTROLS_COMMON,Move: %s / %s   •   Jump: %s   •   Attack: left mouse / %s   •   Sprint: right mouse / %s,Mover: %s / %s   •   Pular: %s   •   Atacar: mouse esquerdo / %s   •   Correr: mouse direito / %s
+GAME_CONTROLS_COMMON,Move: %s / %s   •   Jump: %s   •   Attack: left mouse / %s   •   Sprint: right mouse / %s   •   Dash: %s,Mover: %s / %s   •   Pular: %s   •   Atacar: mouse esquerdo / %s   •   Correr: mouse direito / %s   •   Avanço: %s
 GAME_CONTROLS_LOCAL,Crouch: %s   •   Change weapon: scroll / %s / %s / 1–7,Agachar: %s   •   Trocar arma: scroll / %s / %s / 1–7
 GAME_CONTROLS_ONLINE,Bow: left mouse / %s,Arco: mouse esquerdo / %s
 GAME_FIGHTER_HUD,%s  ♥ %d  ⚡ %d  ×%d,%s  ♥ %d  ⚡ %d  ×%d
