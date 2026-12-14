@@ -238,7 +238,7 @@ Estas notas descrevem as interfaces documentadas do Ability System e os limites 
 
 Elas não introduzem um serviço de rede ou protocolo multiplayer.
 
-Elas não afirmam que a demo faz parte de todo pacote de release.
+Elas não afirmam que o jogo Arena Fighter faz parte de todo pacote de release do Ability System.
 
 Elas não afirmam que todos os jobs de plataforma ficam verdes em toda revisão.
 

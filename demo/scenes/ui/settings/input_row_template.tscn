@@ -1,6 +1,6 @@
 [gd_scene load_steps=2 format=3 uid="uid://b1denbewpw7u5"]
 
-[ext_resource type="Script" uid="uid://cwcfb1vx78kpu" path="res://scripts/ui/settings/input_row_template.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/ui/settings/input_row_template.gd" id="1"]
 
 [node name="InputRowTemplate" type="HBoxContainer"]
 theme_override_constants/separation = 20

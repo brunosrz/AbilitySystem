@@ -197,9 +197,8 @@ library = env.SharedLibrary(
 # --- Post-Build / Sync ---
 post_build_script = os.path.join("utility", "post_build.py")
 if os.path.exists(post_build_script):
-    post_build_action = env.Command(
-        "post_build_dummy", library, f"{sys.executable} {post_build_script}"
-    )
+    post_build_command = f'"{sys.executable}" "{post_build_script}" "$SOURCE"'
+    post_build_action = env.Command("post_build_dummy", library, post_build_command)
     env.AlwaysBuild(post_build_action)
     env.Depends(post_build_action, library)
     Default(library, post_build_action)
