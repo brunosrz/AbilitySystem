@@ -18,6 +18,9 @@ func _tick(delta: float) -> Status:
 	var bot: CharacterBody2D = agent as CharacterBody2D
 	if bot == null:
 		return FAILURE
+	var component := bot.get_node_or_null("ASComponent") as ASComponent
+	if component == null:
+		return FAILURE
 	var arena: Node = agent
 	while is_instance_valid(arena) and not arena.has_method("choose_bot_target"):
 		arena = arena.get_parent()
@@ -40,7 +43,7 @@ func _tick(delta: float) -> Status:
 			bot.set_meta("bot_jump_cooldown", weapon_jump_cooldown)
 			bot.set_meta("bot_axis", weapon_direction)
 			bot.set_meta("bot_jump", weapon_jump)
-			bot.set_meta("bot_sprint", weapon_distance > 190.0 and float(bot.get_meta("bot_stamina", 100.0)) > 30.0)
+			bot.set_meta("bot_sprint", weapon_distance > 190.0 and component.get_attribute_value_by_tag(&"Stamina") > 30.0)
 			bot.set_meta("bot_attack", "")
 			return RUNNING
 	var horizontal_distance: float = target.global_position.x - bot.global_position.x
@@ -61,7 +64,7 @@ func _tick(delta: float) -> Status:
 		"bot_sprint",
 		absf(horizontal_distance) > 300.0
 			and direction * horizontal_distance > 0.0
-			and float(bot.get_meta("bot_stamina", 100.0)) > 30.0
+			and component.get_attribute_value_by_tag(&"Stamina") > 30.0
 	)
 	var jump_cooldown: float = maxf(0.0, float(bot.get_meta("bot_jump_cooldown", 0.0)) - delta)
 	var jump_requested: bool = false

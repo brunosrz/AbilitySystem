@@ -206,13 +206,9 @@ func _build_fighters() -> void:
 		body.attack_frame_changed.connect(_on_attack_frame_changed.bind(fighter_index))
 		var name_label: Label = body.nameplate
 		var ability_component: ASComponent = body.ability_component
-		var attribute_set: ASAttributeSet = body.attribute_set
 		var strike: ASAbility = body.strike_ability
 		var arrow: ASAbility = body.arrow_ability
 		var katana: ASAbility = body.katana_ability
-		var damage_effect: ASEffect = body.strike_damage
-		var arrow_damage: ASEffect = body.arrow_damage
-		var katana_damage: ASEffect = body.katana_damage
 		body.ability_activated.connect(_on_ability_activated.bind(fighter_index))
 		body.ability_failed.connect(_on_ability_failed.bind(fighter_index))
 		var initial_inventory: Dictionary = body.get_meta("inventory", {})
@@ -231,23 +227,17 @@ func _build_fighters() -> void:
 				"sprite": sprite,
 				"name_label": name_label,
 				"component": ability_component,
-				"attributes": attribute_set,
 				"strike": strike,
 				"arrow": arrow,
 				"katana": katana,
-				"damage_effect": damage_effect,
-				"arrow_damage": arrow_damage,
-				"katana_damage": katana_damage,
 				"team": (0 if fighter_index % 2 == 0 else 1) if local_mode and GameManager.local_capacity == 4 else -1,
 				"inventory": initial_inventory.duplicate(),
 				"items": body.item_catalog.duplicate(),
 				"item_abilities": {},
-				"item_effects": {},
 				"equipped_item": null,
-				"health": MAX_HEALTH,
-				"knockdown_until": 0,
-				"deaths": 0,
-				"respawns": 3,
+				"health": ability_component.get_attribute_value_by_tag(&"Health"),
+				"deaths": roundi(ability_component.get_attribute_value_by_tag(&"Deaths")),
+				"respawns": roundi(ability_component.get_attribute_value_by_tag(&"Lives")),
 				"eliminated": false,
 				"bounds": data["bounds"],
 				"floor": data["floor"],
@@ -423,7 +413,7 @@ func _build_hud() -> void:
 	canvas.add_child(match_status_label)
 	for index in range(4):
 		var fighter_panel := PanelContainer.new()
-		fighter_panel.position = Vector2(18 if index % 2 == 0 else 1012, 12 + (index / 2) * 132)
+		fighter_panel.position = Vector2(18 if index % 2 == 0 else 1012, 12 + floori(float(index) / 2.0) * 132)
 		fighter_panel.custom_minimum_size = Vector2(250, 126)
 		var panel_style := StyleBoxFlat.new()
 		panel_style.bg_color = Color(0.08, 0.08, 0.085, 0.92)
@@ -628,16 +618,15 @@ func _physics_process_singleplayer(delta: float) -> void:
 		var fighter: Dictionary = fighters[fighter_index]
 		if fighter.eliminated:
 			continue
-		fighter.health = maxf(0.0, float(fighter.attributes.get_attribute_value("Health")))
+		var body: PlayerFighter = fighter.body
+		fighter.health = maxf(0.0, body.ability_component.get_attribute_value_by_tag(&"Health"))
+		fighter.deaths = roundi(body.ability_component.get_attribute_value_by_tag(&"Deaths"))
+		fighter.respawns = roundi(body.ability_component.get_attribute_value_by_tag(&"Lives"))
 		if fighter.health <= 0.0:
 			_register_local_death(fighter)
 			continue
-		var body: PlayerFighter = fighter.body
-		if Time.get_ticks_msec() < int(fighter.knockdown_until):
-			body.velocity.x = move_toward(body.velocity.x, 0.0, 500.0 * delta)
-			if not body.is_on_floor():
-				body.velocity.y += GRAVITY * delta
-			body.move_and_slide()
+		if body.ability_component.has_tag(&"State.Status.KnockedDown"):
+			body.update_knockdown_motion(delta, 48.0, 1232.0)
 			continue
 		var axis := 0.0
 		var jump := false
@@ -668,14 +657,12 @@ func _physics_process_singleplayer(delta: float) -> void:
 			if absf(aim_direction.x) > 0.01:
 				fighter.sprite.flip_h = aim_direction.x < 0.0
 		var sprinting := body.update_stamina(delta, sprint_requested)
-		if fighter_index > 0:
-			body.set_meta("bot_stamina", body.attribute_set.get_attribute_value("Stamina"))
 		if jump:
 			body.activate_jump_ability()
 		body.update_motion(delta, axis, crouching, fighter.is_attacking, fighter.is_previewing, sprinting, fighter.equipped_item, 48.0, 1232.0, animation_catalog)
 	_update_local_camera(delta)
 	var elapsed_seconds := int(maxf(0.0, local_elapsed))
-	match_status_label.text = "%02d:%02d" % [elapsed_seconds / 60, elapsed_seconds % 60]
+	match_status_label.text = "%02d:%02d" % [floori(float(elapsed_seconds) / 60.0), elapsed_seconds % 60]
 	_refresh_local_hud()
 	_check_local_victory()
 
@@ -689,11 +676,11 @@ func _update_local_camera(delta: float) -> void:
 		var fighter: Dictionary = fighters[index]
 		if fighter.eliminated:
 			continue
-		var position: Vector2 = fighter.body.global_position
-		min_x = minf(min_x, position.x)
-		max_x = maxf(max_x, position.x)
-		min_y = minf(min_y, position.y)
-		max_y = maxf(max_y, position.y)
+		var fighter_position: Vector2 = fighter.body.global_position
+		min_x = minf(min_x, fighter_position.x)
+		max_x = maxf(max_x, fighter_position.x)
+		min_y = minf(min_y, fighter_position.y)
+		max_y = maxf(max_y, fighter_position.y)
 	if min_x == INF:
 		return
 	var horizontal_span := max_x - min_x
@@ -722,8 +709,12 @@ func _on_weapon_collected(item: FighterItemDefinition, fighter_index: int) -> vo
 	fighter.inventory[weapon_id] = true
 	fighter.items[weapon_id] = item
 	fighter.equipped_item = item
-	fighter.body.set_meta("equipped_weapon", weapon_id)
+	var body: PlayerFighter = fighter.body
+	body.grant_item(item.id)
+	body.set_equipped_item(item.id)
+	body.set_meta("equipped_weapon", weapon_id)
 	fighter.body.set_meta("inventory", fighter.inventory)
+	fighter.component.dispatch_event(&"Event.Item.PickedUp", fighter.body, 0.0, {"item_id": weapon_id})
 	var attack_kind := "arrow" if weapon_id == "bow" else weapon_id
 	var weapon_ability := _attack_ability(fighter_index, attack_kind, str(item.animation))
 	if weapon_ability != null:
@@ -821,7 +812,10 @@ func _refresh_local_hud() -> void:
 		var equipped_id := str(equipped.id) if equipped != null else "fist"
 		var side := int(fighter.team) if fighter.team in [0, 1] else index % 2
 		teams.append(side)
-		_update_fighter_hud(index, display_name, fighter.attributes.get_attribute_value("Health"), fighter.attributes.get_attribute_value("Stamina"), fighter.respawns, fighter.inventory, equipped_id, side)
+		var component: ASComponent = fighter.component
+		fighter.deaths = roundi(component.get_attribute_value_by_tag(&"Deaths"))
+		fighter.respawns = roundi(component.get_attribute_value_by_tag(&"Lives"))
+		_update_fighter_hud(index, display_name, component.get_attribute_value_by_tag(&"Health"), component.get_attribute_value_by_tag(&"Stamina"), fighter.respawns, fighter.inventory, equipped_id, side)
 	_layout_hud_cards(teams)
 	for index in range(GameManager.local_capacity, player_hud_labels.size()):
 		player_hud_labels[index].get_parent().get_parent().visible = false
@@ -891,14 +885,19 @@ func _on_network_state(state: Dictionary) -> void:
 		fighter["network_data"] = player
 		if str(player.get("userId", "")) == local_user_id:
 			selected_fighter = fighter_index
-			var attributes: Variant = fighter["attributes"]
-			attributes.set_attribute_base_value("Stamina", float(player.get("stamina", 100)))
+			var component: ASComponent = fighter["component"]
+			component.set_attribute_base_value_by_tag(&"Health", float(player.get("health", MAX_HEALTH)))
+			component.set_attribute_base_value_by_tag(&"Stamina", float(player.get("stamina", 100)))
+			component.set_attribute_base_value_by_tag(&"Lives", float(player.get("respawns", 3)))
+			component.set_attribute_base_value_by_tag(&"Deaths", float(player.get("deaths", 0)))
 		body.modulate = Color(0.45, 0.45, 0.45, 0.65) if player.get("eliminated", false) else Color.WHITE
 		if player.get("eliminated", false):
 			_play_animation(fighter_index, "death")
 		elif not fighter["last_animation"].begins_with("punch") and not fighter["last_animation"].begins_with("bow"):
-			if float(player.get("y", 0.0)) < -12.0:
-				_play_animation(fighter_index, "jump")
+			var network_y := float(player.get("y", 0.0))
+			if network_y < -12.0:
+				var previous_network_y := old_position.y - 600.0
+				_play_animation(fighter_index, "fall" if network_y > previous_network_y else "jump")
 			elif absf(float(player.get("x", 0.0)) - old_position.x) > 1.0:
 				_play_animation(fighter_index, "run")
 			else:
@@ -912,13 +911,13 @@ func _on_network_state(state: Dictionary) -> void:
 	_layout_hud_cards(teams)
 	for fighter_index in range(players.size(), player_hud_labels.size()):
 		player_hud_labels[fighter_index].get_parent().get_parent().visible = false
-	var seconds_left := int(state.get("remainingTicks", GameManager.MATCH_DURATION_SECONDS * 10)) / 10
+	var seconds_left := floori(float(state.get("remainingTicks", GameManager.MATCH_DURATION_SECONDS * 10)) / 10.0)
 	var elapsed_seconds := maxi(0, GameManager.MATCH_DURATION_SECONDS - seconds_left)
 	if state.get("phase") == "countdown":
 		var count := ceili(float(state.get("countdownTicks", 0)) / 10.0)
 		match_status_label.text = "%s\n%02d:%02d" % [tr("GAME_MATCH_COUNTDOWN") % count, 0, 0]
 	else:
-		match_status_label.text = "%02d:%02d" % [elapsed_seconds / 60, elapsed_seconds % 60]
+		match_status_label.text = "%02d:%02d" % [floori(float(elapsed_seconds) / 60.0), elapsed_seconds % 60]
 
 
 func _winner_name(state: Dictionary) -> String:
@@ -1120,7 +1119,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		var current_slot := 0 if current == null else drop_items.find(current) + 1
 		for offset in range(1, 8):
 			var slot := posmod(current_slot + step * offset, 7)
-			if slot == 0 or fighters[selected_fighter].inventory.get(str(drop_items[slot - 1].id), false):
+			if slot == 0 or (fighters[selected_fighter].body as PlayerFighter).has_item(drop_items[slot - 1].id):
 				_equip_slot(slot)
 				break
 
@@ -1129,15 +1128,18 @@ func _equip_slot(slot: int) -> void:
 	if fighters.is_empty():
 		return
 	if local_mode:
+		var body: PlayerFighter = fighters[selected_fighter].body
 		if slot == 0:
 			fighters[selected_fighter].equipped_item = null
-			fighters[selected_fighter].body.set_meta("equipped_weapon", "fist")
+			body.set_equipped_item(&"fist")
+			body.set_meta("equipped_weapon", "fist")
 			message_label.text = "Punhos"
 		elif slot <= drop_items.size():
 			var selected: FighterItemDefinition = drop_items[slot - 1]
-			if fighters[selected_fighter].inventory.get(str(selected.id), false):
+			if body.has_item(selected.id):
 				fighters[selected_fighter].equipped_item = selected
-				fighters[selected_fighter].body.set_meta("equipped_weapon", str(selected.id))
+				body.set_equipped_item(selected.id)
+				body.set_meta("equipped_weapon", str(selected.id))
 				message_label.text = selected.display_name
 	elif slot < fighters.size():
 		selected_fighter = slot
@@ -1264,7 +1266,7 @@ func _activate_fighter_attack(fighter_index: int, attack_kind: String, animation
 	if fighter_index < 0 or fighter_index >= fighters.size():
 		return
 	var fighter: Dictionary = fighters[fighter_index]
-	if fighter.eliminated or fighter.is_attacking or Time.get_ticks_msec() < int(fighter.knockdown_until):
+	if fighter.eliminated or fighter.is_attacking or (fighter.component as ASComponent).has_tag(&"State.Status.KnockedDown"):
 		return
 	if animation_name.is_empty():
 		animation_name = _select_attack_animation(fighter_index, attack_kind)
@@ -1312,21 +1314,13 @@ func _activate_fighter_dash(fighter_index: int) -> void:
 
 func _attack_package(item: FighterItemDefinition) -> ASPackage:
 	var payload := ASPackage.new()
-	var damage := ASEffect.new()
-	damage.effect_name = item.display_name + " Damage"
-	damage.effect_tag = StringName("Effect.Damage." + str(item.id).capitalize())
-	damage.duration_policy = ASEffect.POLICY_INSTANT
-	damage.add_modifier(&"Health", ASEffect.OP_ADD, -item.damage)
-	payload.add_effect(damage)
-	if item.bleed_damage > 0.0 and item.bleed_duration > 0.0 and item.bleed_period > 0.0:
-		var bleeding := ASEffect.new()
-		bleeding.effect_name = "Bleeding"
-		bleeding.effect_tag = &"Effect.Damage.Bleeding"
-		bleeding.duration_policy = ASEffect.POLICY_DURATION
-		bleeding.duration_magnitude = item.bleed_duration
-		bleeding.period = item.bleed_period
-		bleeding.add_modifier(&"Health", ASEffect.OP_ADD, -item.bleed_damage)
-		payload.add_effect(bleeding)
+	if item.damage_effect == null or item.knockdown_effect == null:
+		push_error("Attack item is missing its configured damage or knockdown ASEffect.")
+		return payload
+	payload.add_effect(item.damage_effect)
+	payload.add_effect(item.knockdown_effect)
+	if item.bleeding_effect != null:
+		payload.add_effect(item.bleeding_effect)
 	return payload
 
 
@@ -1350,9 +1344,8 @@ func can_receive_delivery(attacker_index: int, target_body: Node2D) -> bool:
 	var target: Dictionary = fighters[target_index]
 	if target.eliminated or (GameManager.local_capacity == 4 and target.team == fighters[attacker_index].team):
 		return false
-	if Time.get_ticks_msec() < int(target.knockdown_until):
-		return false
-	return Time.get_ticks_msec() >= int(target_body.get_meta("invulnerable_until", 0))
+	var target_component: ASComponent = target.component
+	return not target_component.has_tag(&"State.Status.KnockedDown") and not target_component.has_tag(&"State.Status.Invulnerable")
 
 
 func _on_delivery_hit(target_body: Node2D, _attacker_index: int) -> void:
@@ -1360,14 +1353,12 @@ func _on_delivery_hit(target_body: Node2D, _attacker_index: int) -> void:
 	if target_index < 0 or target_index >= fighters.size():
 		return
 	var target: Dictionary = fighters[target_index]
-	target.health = maxf(0.0, float(target.attributes.get_attribute_value("Health")))
+	var target_component: ASComponent = target.component
+	target.health = maxf(0.0, target_component.get_attribute_value_by_tag(&"Health"))
 	if target.health <= 0.0:
 		_register_local_death(target)
 	else:
 		var attacker: Dictionary = fighters[_attacker_index]
-		var attack_kind: String = attacker.active_attack
-		var duration := 0.75 if attack_kind == "arrow" else 0.9 if attack_kind == "katana" else 0.65
-		target.knockdown_until = Time.get_ticks_msec() + int(duration * 1000.0)
 		target.is_attacking = false
 		target.active_attack = ""
 		if target_index != selected_fighter:
@@ -1422,23 +1413,32 @@ func _on_attack_frame_changed(fighter_index: int) -> void:
 
 
 func _register_local_death(fighter: Dictionary) -> void:
-	fighter.deaths += 1
-	fighter.component.remove_effect_by_tag(&"Effect.Damage.Bleeding")
-	fighter.respawns = maxi(0, fighter.respawns - 1)
+	var component: ASComponent = fighter.component
+	var body: PlayerFighter = fighter.body
+	component.apply_effect_by_resource(body.death_recorded_effect)
+	component.dispatch_event(&"Event.Match.Death", body, 1.0, {"deaths": fighter.deaths + 1, "lives": fighter.respawns - 1})
+	fighter.deaths = roundi(component.get_attribute_value_by_tag(&"Deaths"))
+	fighter.respawns = roundi(component.get_attribute_value_by_tag(&"Lives"))
+	fighter.health = maxf(0.0, component.get_attribute_value_by_tag(&"Health"))
+	component.remove_effect_by_tag(&"Effect.Damage.Bleeding")
+	component.remove_effect_by_tag(&"Effect.State.Knockdown")
+	component.remove_effect_by_tag(&"Effect.State.Invulnerability")
 	if fighter.respawns > 0:
-		fighter.health = MAX_HEALTH
-		fighter.attributes.set_attribute_base_value("Health", MAX_HEALTH)
-		fighter.knockdown_until = 0
+		component.apply_effect_by_resource(body.health_restoration_effect)
+		component.remove_tag(&"State.Status.Eliminated")
+		component.apply_effect_by_resource(body.invulnerability_effect)
+		component.dispatch_event(&"Event.Match.Respawn", body)
+		fighter.health = component.get_attribute_value_by_tag(&"Health")
 		var side_x := 300.0 if fighter.team == 0 else 980.0
 		fighter.body.position = Vector2(side_x, 450.0)
 		fighter.body.velocity = Vector2.ZERO
 		fighter.is_attacking = false
 		fighter.is_previewing = false
 		fighter.body.visible = true
-		fighter.body.set_meta("invulnerable_until", Time.get_ticks_msec() + 1600)
 		message_label.text = tr("GAME_PLAYER_RESPAWNED") % [fighter.name_label.text, fighter.respawns]
 	else:
 		fighter.eliminated = true
+		component.add_tag(&"State.Status.Eliminated")
 		fighter.body.visible = false
 		(fighter.body.get_node("CollisionShape2D") as CollisionShape2D).set_deferred("disabled", true)
 		message_label.text = tr("GAME_PLAYER_ELIMINATED") % fighter.name_label.text

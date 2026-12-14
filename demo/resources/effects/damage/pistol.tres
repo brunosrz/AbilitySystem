@@ -1,0 +1,12 @@
+[gd_resource type="ASEffect" format=3]
+
+[resource]
+events_on_apply = Array[StringName]([&"Event.Combat.Damage.Applied"])
+effect_name = "Pistol Damage"
+effect_tag = &"Effect.Damage.Pistol"
+duration_policy = 0
+modifiers = 1
+modifiers/0/attribute = &"Health"
+modifiers/0/operation = 0
+modifiers/0/magnitude = -16.0
+modifiers/0/use_custom_magnitude = false

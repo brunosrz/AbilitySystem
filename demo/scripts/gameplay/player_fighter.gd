@@ -19,7 +19,6 @@ const SPRINT_COST_INTERVAL := 0.12
 const SPRINT_STAMINA_COST := 2.8
 const SPRINT_ABILITY := preload("res://resources/abilities/movement/sprint.tres")
 const JUMP_ABILITY := preload("res://resources/abilities/movement/jump.tres")
-const STAMINA_REGENERATION := preload("res://resources/effects/stamina_regeneration.tres")
 const MOVEMENT_GROUNDED_TAG := &"State.Movement.Grounded"
 const MOVEMENT_JUMPING_TAG := &"State.Movement.Jumping"
 const MOVEMENT_FALLING_TAG := &"State.Movement.Falling"
@@ -27,13 +26,15 @@ const MOVEMENT_FALLING_TAG := &"State.Movement.Falling"
 @onready var nameplate: Label = $Nameplate
 @onready var ability_component: ASComponent = $ASComponent
 
-var attribute_set: ASAttributeSet
 var strike_ability: ASAbility
 var arrow_ability: ASAbility
 var katana_ability: ASAbility
-var strike_damage: ASEffect
-var arrow_damage: ASEffect
-var katana_damage: ASEffect
+var stamina_regeneration_effect: ASEffect
+var health_restoration_effect: ASEffect
+var death_recorded_effect: ASEffect
+var invulnerability_effect: ASEffect
+var knockdown_effect: ASEffect
+var effect_catalog: Array[ASEffect] = []
 var item_catalog: Dictionary = {}
 var last_animation := "idle"
 var _stamina_regen_delay_remaining := 0.0
@@ -79,17 +80,37 @@ func configure_fighter(
 	if container == null or container.attribute_set == null:
 		push_error("PlayerFighter requires an ASContainer with an attribute set.")
 		return
-	attribute_set = container.attribute_set
 	animation_catalog = p_animation_catalog
 	animation_abilities = p_animation_abilities
-	sprint_ability = SPRINT_ABILITY
-	jump_ability = JUMP_ABILITY
-	if not container.has_ability(sprint_ability):
-		container.add_ability(sprint_ability)
-	if not container.has_ability(jump_ability):
-		container.add_ability(jump_ability)
-	if not container.has_effect(STAMINA_REGENERATION):
-		container.add_effect(STAMINA_REGENERATION)
+	sprint_ability = _find_catalog_ability(container, &"Ability.Movement.Sprint")
+	jump_ability = _find_catalog_ability(container, &"Ability.Movement.Jump")
+	if sprint_ability == null or jump_ability == null:
+		push_error("PlayerFighter ASContainer must catalog sprint and jump abilities.")
+		return
+	var configured_effects: Array = container.get_custom_field(&"effect_catalog", [])
+	for configured_effect: ASEffect in configured_effects:
+		if configured_effect != null and not effect_catalog.has(configured_effect):
+			effect_catalog.append(configured_effect)
+	stamina_regeneration_effect = _find_catalog_effect(&"Effect.Stamina.Regeneration")
+	health_restoration_effect = _find_catalog_effect(&"Effect.Health.Restoration")
+	death_recorded_effect = _find_catalog_effect(&"Effect.Match.DeathRecorded")
+	invulnerability_effect = _find_catalog_effect(&"Effect.State.Invulnerability")
+	knockdown_effect = _find_catalog_effect(&"Effect.State.Knockdown")
+	if stamina_regeneration_effect == null or health_restoration_effect == null or death_recorded_effect == null or invulnerability_effect == null or knockdown_effect == null:
+		push_error("PlayerFighter ASContainer effect catalog is missing a required gameplay effect.")
+		return
+	for catalog_ability: ASAbility in container.abilities:
+		for cue: ASCue in catalog_ability.cues:
+			if not container.has_cue_resource(cue):
+				container.add_cue(cue)
+			ability_component.register_cue_resource(cue)
+	for cue: ASCue in container.cues:
+		ability_component.register_cue_resource(cue)
+	for effect: ASEffect in effect_catalog:
+		for cue: ASCue in effect.cues:
+			if not container.has_cue_resource(cue):
+				container.add_cue(cue)
+			ability_component.register_cue_resource(cue)
 	ability_component.unlock_ability_by_resource(sprint_ability)
 	ability_component.unlock_ability_by_resource(jump_ability)
 	fall_ability = _find_catalog_ability(container, &"Ability.Movement.Fall")
@@ -104,12 +125,23 @@ func configure_fighter(
 		return
 	for item: FighterItemDefinition in inventory_items:
 		if item != null:
+			if item.damage_effect == null or item.knockdown_effect == null:
+				push_error("Every ASContainer inventory item must define damage and knockdown ASEffect resources.")
+				return
+			if not effect_catalog.has(item.damage_effect) or not effect_catalog.has(item.knockdown_effect):
+				push_error("Every item ASEffect must be present in the ASContainer effect catalog.")
+				return
+			if item.bleeding_effect != null and not effect_catalog.has(item.bleeding_effect):
+				push_error("Every item bleeding effect must be present in the ASContainer effect catalog.")
+				return
 			item_catalog[str(item.id)] = item
 	var owned_items: Dictionary = {}
 	for item_id: String in item_catalog:
 		if item_id != "fist":
 			owned_items[item_id] = false
 	set_meta("inventory", owned_items)
+	grant_item(&"fist")
+	set_equipped_item(&"fist")
 	ability_component.register_node(&"CharacterSprite", sprite)
 
 	var fist_item := item_catalog.get("fist") as FighterItemDefinition
@@ -132,9 +164,6 @@ func configure_fighter(
 				container.add_ability(animation_ability)
 			ability_component.unlock_ability_by_resource(animation_ability)
 
-	strike_damage = _make_damage("Arena Strike Damage", &"Effect.Damage.Unarmed", -12.0)
-	arrow_damage = _make_damage("Bow Shot Damage", &"Effect.Damage.Arrow", -18.0)
-	katana_damage = _make_damage("Katana Damage", &"Effect.Damage.Katana", -20.0)
 	ability_component.ability_activated.connect(_on_component_ability_activated)
 	ability_component.ability_failed.connect(_on_component_ability_failed)
 	sprite.animation_finished.connect(func() -> void: animation_finished.emit())
@@ -148,13 +177,11 @@ func _find_catalog_ability(container: ASContainer, ability_tag: StringName) -> A
 	return null
 
 
-func _make_damage(effect_name: String, effect_tag: StringName, magnitude: float) -> ASEffect:
-	var effect := ASEffect.new()
-	effect.effect_name = effect_name
-	effect.effect_tag = effect_tag
-	effect.duration_policy = 0
-	effect.add_modifier(&"Health", 0, magnitude)
-	return effect
+func _find_catalog_effect(effect_tag: StringName) -> ASEffect:
+	for effect: ASEffect in effect_catalog:
+		if effect.effect_tag == effect_tag:
+			return effect
+	return null
 
 
 func _on_component_ability_activated(spec: Object) -> void:
@@ -194,7 +221,7 @@ func update_motion(
 	equipped_item: FighterItemDefinition,
 	minimum_x: float,
 	maximum_x: float,
-	animation_catalog: Array[Dictionary]
+	p_animation_catalog: Array[Dictionary]
 ) -> void:
 	var was_on_floor := is_on_floor()
 	if _dash_time_remaining > 0.0:
@@ -221,24 +248,24 @@ func update_motion(
 		_set_movement_state(MOVEMENT_GROUNDED_TAG)
 		if not was_on_floor:
 			if not attacking:
-				play_animation("land", animation_catalog)
+				play_animation("land", p_animation_catalog)
 			return
 		if not attacking and last_animation == "land" and sprite.is_playing():
 			return
 	elif velocity.y < 0.0:
 		_set_movement_state(MOVEMENT_JUMPING_TAG)
 		if not attacking and not last_animation.begins_with("jump"):
-			play_animation("jump_new", animation_catalog)
+			play_animation("jump_new", p_animation_catalog)
 	else:
 		_set_movement_state(MOVEMENT_FALLING_TAG)
 		if not attacking:
-			play_animation("fall", animation_catalog)
+			play_animation("fall", p_animation_catalog)
 	if not is_on_floor() or attacking:
 		return
 	if is_sliding:
-		play_animation("slide", animation_catalog)
+		play_animation("slide", p_animation_catalog)
 	elif crouching:
-		play_animation("crouch_walk" if absf(axis) > 0.1 else "bow_crouch_idle" if equipped_item != null and equipped_item.id == &"bow" else "crouch_idle", animation_catalog)
+		play_animation("crouch_walk" if absf(axis) > 0.1 else "bow_crouch_idle" if equipped_item != null and equipped_item.id == &"bow" else "crouch_idle", p_animation_catalog)
 	elif absf(axis) > 0.1:
 		var move_animation := "run"
 		if equipped_item != null:
@@ -250,12 +277,12 @@ func update_motion(
 				move_animation = "bow_draw_walk"
 			elif equipped_item.id == &"pistol":
 				move_animation = "running_aiming"
-		play_animation(move_animation, animation_catalog)
+		play_animation(move_animation, p_animation_catalog)
 	elif not previewing:
 		var idle_animation := "idle"
 		if equipped_item != null and equipped_item.id in [&"katana", &"sword", &"bow"]:
 			idle_animation = str(equipped_item.id) + "_idle"
-		play_animation(idle_animation, animation_catalog)
+		play_animation(idle_animation, p_animation_catalog)
 
 
 func _set_movement_state(state_tag: StringName) -> void:
@@ -290,6 +317,34 @@ func is_dashing() -> bool:
 	return _dash_time_remaining > 0.0
 
 
+func update_knockdown_motion(delta: float, minimum_x: float, maximum_x: float) -> void:
+	if not is_on_floor():
+		velocity.y += GRAVITY * delta
+	velocity.x = move_toward(velocity.x, 0.0, 500.0 * delta)
+	move_and_slide()
+	position.x = clampf(position.x, minimum_x, maximum_x)
+
+
+func grant_item(item_id: StringName) -> void:
+	var owned_tag := StringName("State.Inventory.Owns.%s" % str(item_id).capitalize())
+	if not ability_component.has_tag(owned_tag):
+		ability_component.add_tag(owned_tag)
+
+
+func set_equipped_item(item_id: StringName) -> void:
+	for catalog_item: FighterItemDefinition in item_catalog.values():
+		var catalog_equipped_tag := StringName("State.Inventory.Equipped.%s" % str(catalog_item.id).capitalize())
+		if ability_component.has_tag(catalog_equipped_tag):
+			ability_component.remove_tag(catalog_equipped_tag)
+	var equipped_tag := StringName("State.Inventory.Equipped.%s" % str(item_id).capitalize())
+	if not ability_component.has_tag(equipped_tag):
+		ability_component.add_tag(equipped_tag)
+
+
+func has_item(item_id: StringName) -> bool:
+	return ability_component.has_tag(StringName("State.Inventory.Owns.%s" % str(item_id).capitalize()))
+
+
 func activate_jump_ability() -> bool:
 	if not is_on_floor():
 		return false
@@ -305,7 +360,7 @@ func begin_jump_ability() -> void:
 
 
 func update_stamina(delta: float, sprint_requested: bool) -> bool:
-	var current := float(attribute_set.get_attribute_value("Stamina"))
+	var current := ability_component.get_attribute_value_by_tag(&"Stamina")
 	_sprint_cost_remaining = maxf(0.0, _sprint_cost_remaining - delta)
 	if not sprint_requested:
 		_sprint_exhausted = false
@@ -324,7 +379,7 @@ func update_stamina(delta: float, sprint_requested: bool) -> bool:
 	_stamina_regen_delay_remaining = maxf(0.0, _stamina_regen_delay_remaining - delta)
 	if _stamina_regen_delay_remaining <= 0.0 and current < MAX_STAMINA:
 		if not _stamina_regeneration_active:
-			ability_component.apply_effect_by_tag(&"Effect.Stamina.Regeneration", 1.0, self)
+			ability_component.apply_effect_by_resource(stamina_regeneration_effect, 1.0, self)
 			_stamina_regeneration_active = true
 	elif current >= MAX_STAMINA:
 		_stop_stamina_regeneration()
@@ -339,5 +394,5 @@ func delay_stamina_regeneration() -> void:
 func _stop_stamina_regeneration() -> void:
 	if not _stamina_regeneration_active:
 		return
-	ability_component.remove_effect_by_tag(&"Effect.Stamina.Regeneration")
+	ability_component.remove_effect_by_resource(stamina_regeneration_effect)
 	_stamina_regeneration_active = false

@@ -1,15 +1,18 @@
-[gd_resource type="Resource" script_class="FighterItemDefinition" load_steps=3 format=3]
+[gd_resource type="Resource" script_class="FighterItemDefinition" load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://scripts/gameplay/item_definition.gd" id="1"]
 [ext_resource type="Texture2D" path="res://assets/weapons/fist.png" id="2"]
 
+[ext_resource type="ASEffect" path="res://resources/effects/damage/fist.tres" id="3_damage"]
+[ext_resource type="ASEffect" path="res://resources/effects/knockdown.tres" id="5_knockdown"]
 [resource]
 script = ExtResource("1")
 id = &"fist"
 display_name = "Punhos"
 icon = ExtResource("2")
-damage = 12.0
 stamina_cost = 12.0
 cooldown = 0.85
 attack_range = 90.0
+damage_effect = ExtResource("3_damage")
+knockdown_effect = ExtResource("5_knockdown")
 animation = &"punch_jab"
