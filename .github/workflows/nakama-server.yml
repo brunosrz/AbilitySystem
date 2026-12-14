@@ -134,17 +134,16 @@ jobs:
       AWS_REGION: ${{ vars.AWS_REGION }}
       EC2_INSTANCE_ID: ${{ vars.AWS_EC2_INSTANCE_ID }}
       ECR_REPOSITORY: ${{ vars.AWS_ECR_REPOSITORY }}
+      AWS_DEPLOY_ROLE_ARN: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
       NAKAMA_DOMAIN: ${{ vars.NAKAMA_DOMAIN }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7.0.1
 
       - name: Verify deployment configuration
-        env:
-          AWS_ROLE_ARN: ${{ secrets.AWS_DEPLOY_ROLE_ARN }}
         run: |
           set -euo pipefail
-          test -n "$AWS_ROLE_ARN" || { echo "Missing AWS_DEPLOY_ROLE_ARN secret" >&2; exit 1; }
+          test -n "$AWS_DEPLOY_ROLE_ARN" || { echo "Missing AWS_DEPLOY_ROLE_ARN environment variable" >&2; exit 1; }
           test -n "$AWS_REGION" || { echo "Missing AWS_REGION variable" >&2; exit 1; }
           test -n "$ECR_REPOSITORY" || { echo "Missing AWS_ECR_REPOSITORY variable" >&2; exit 1; }
           test -n "$EC2_INSTANCE_ID" || { echo "Missing AWS_EC2_INSTANCE_ID variable" >&2; exit 1; }
@@ -152,7 +151,7 @@ jobs:
       - name: Configure AWS credentials through OIDC
         uses: aws-actions/configure-aws-credentials@v6.3.2
         with:
-          role-to-assume: ${{ secrets.AWS_DEPLOY_ROLE_ARN }}
+          role-to-assume: ${{ env.AWS_DEPLOY_ROLE_ARN }}
           aws-region: ${{ env.AWS_REGION }}
 
       - name: Login to Amazon ECR

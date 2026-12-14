@@ -361,7 +361,8 @@ Create a GitHub Actions Environment named `production`.
 The deployment workflow uses it for pushes to `master` and `nakama-demo` and
 for an explicit manual dispatch on either branch. If branch protection is
 enabled for the environment, allow both branches.
-Add the `GitHubDeployRoleArn` output as the `AWS_DEPLOY_ROLE_ARN` secret.
+Add the `GitHubDeployRoleArn` output as the `AWS_DEPLOY_ROLE_ARN` variable in
+the `production` environment; the role ARN is an identifier, not a credential.
 Set `AWS_REGION` to `us-east-2`.
 Set `AWS_ECR_REPOSITORY` to `ability-system-nakama`.
 Set `AWS_EC2_INSTANCE_ID` to the EC2 stack's instance ID output.
