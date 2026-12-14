@@ -1,4 +1,4 @@
-[gd_resource type="ASContainer" load_steps=15 format=3]
+[gd_resource type="ASContainer" load_steps=16 format=3]
 
 [ext_resource type="Resource" path="res://resources/items/fist.tres" id="1_fist"]
 [ext_resource type="Resource" path="res://resources/items/sword.tres" id="2_sword"]
@@ -10,6 +10,7 @@
 [ext_resource type="ASAbility" path="res://resources/abilities/combat/quick_strike.tres" id="8_strike"]
 [ext_resource type="ASAbility" path="res://resources/abilities/combat/bow_shot.tres" id="9_bow"]
 [ext_resource type="ASAbility" path="res://resources/abilities/combat/katana_crescent.tres" id="10_katana"]
+[ext_resource type="ASAbility" path="res://resources/abilities/movement/fall.tres" id="11_fall"]
 
 [sub_resource type="ASAttribute" id="Health"]
 attribute_name = "Health"
@@ -32,6 +33,6 @@ array_resource_class = "FighterItemDefinition"
 value = Array[Resource]([ExtResource("1_fist"), ExtResource("2_sword"), ExtResource("3_katana"), ExtResource("4_bow"), ExtResource("5_pistol"), ExtResource("6_pickaxe"), ExtResource("7_axe")])
 
 [resource]
-abilities = Array[ASAbility]([ExtResource("8_strike"), ExtResource("9_bow"), ExtResource("10_katana")])
+abilities = Array[ASAbility]([ExtResource("8_strike"), ExtResource("9_bow"), ExtResource("10_katana"), ExtResource("11_fall")])
 attribute_set = SubResource("PlayerAttributes")
 custom_fields = Array[ASContainerField]([SubResource("Inventory")])

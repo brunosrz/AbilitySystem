@@ -20,6 +20,9 @@ const SPRINT_STAMINA_COST := 2.8
 const SPRINT_ABILITY := preload("res://resources/abilities/movement/sprint.tres")
 const JUMP_ABILITY := preload("res://resources/abilities/movement/jump.tres")
 const STAMINA_REGENERATION := preload("res://resources/effects/stamina_regeneration.tres")
+const MOVEMENT_GROUNDED_TAG := &"State.Movement.Grounded"
+const MOVEMENT_JUMPING_TAG := &"State.Movement.Jumping"
+const MOVEMENT_FALLING_TAG := &"State.Movement.Falling"
 @onready var sprite: AnimatedSprite2D = $CharacterSprite
 @onready var nameplate: Label = $Nameplate
 @onready var ability_component: ASComponent = $ASComponent
@@ -44,6 +47,8 @@ var _stamina_regeneration_active := false
 var animation_catalog: Array[Dictionary] = []
 var sprint_ability: ASAbility
 var jump_ability: ASAbility
+var fall_ability: ASAbility
+var animation_abilities: Dictionary = {}
 
 
 func configure_fighter(
@@ -52,7 +57,7 @@ func configure_fighter(
 	color: Color,
 	local_match: bool,
 	animation_names: Array[String],
-	animation_abilities: Dictionary,
+	p_animation_abilities: Dictionary,
 	p_animation_catalog: Array[Dictionary]
 ) -> void:
 	set_meta("fighter_index", fighter_index)
@@ -76,6 +81,7 @@ func configure_fighter(
 		return
 	attribute_set = container.attribute_set
 	animation_catalog = p_animation_catalog
+	animation_abilities = p_animation_abilities
 	sprint_ability = SPRINT_ABILITY
 	jump_ability = JUMP_ABILITY
 	if not container.has_ability(sprint_ability):
@@ -86,6 +92,12 @@ func configure_fighter(
 		container.add_effect(STAMINA_REGENERATION)
 	ability_component.unlock_ability_by_resource(sprint_ability)
 	ability_component.unlock_ability_by_resource(jump_ability)
+	fall_ability = _find_catalog_ability(container, &"Ability.Movement.Fall")
+	if fall_ability == null:
+		push_error("PlayerFighter ASContainer must catalog the fall ability.")
+		return
+	ability_component.unlock_ability_by_resource(fall_ability)
+	_set_movement_state(MOVEMENT_GROUNDED_TAG)
 	var inventory_items: Array = container.get_custom_field(&"inventory", [])
 	if inventory_items.is_empty():
 		push_error("PlayerFighter requires an ASContainer inventory array.")
@@ -153,17 +165,23 @@ func _on_component_ability_failed(ability_name: StringName, reason: String) -> v
 	ability_failed.emit(ability_name, reason)
 
 
-func play_animation(animation_name: String, animation_catalog: Array[Dictionary]) -> void:
-	if not sprite.sprite_frames.has_animation(animation_name):
+func play_animation(animation_name: String, catalog: Array[Dictionary]) -> void:
+	var sprite_animation := "jump" if animation_name == "fall" else animation_name
+	if not sprite.sprite_frames.has_animation(sprite_animation):
 		return
-	if sprite.animation == animation_name and sprite.is_playing():
+	if sprite.animation == sprite_animation and sprite.is_playing():
+		last_animation = animation_name
 		return
-	for entry: Dictionary in animation_catalog:
-		if entry.get("name") == animation_name:
+	var animation_ability := fall_ability if animation_name == "fall" else animation_abilities.get(animation_name) as ASAbility
+	if animation_ability == null:
+		push_error("PlayerFighter has no ASAbility for animation: " + animation_name)
+		return
+	for entry: Dictionary in catalog:
+		if entry.get("name") == sprite_animation:
 			sprite.position.y = 22.0 - float(entry.get("frame_height", 0.0))
 			break
-	sprite.play(animation_name)
-	last_animation = animation_name
+	if ability_component.try_activate_ability_by_resource(animation_ability):
+		last_animation = animation_name
 
 
 func update_motion(
@@ -178,6 +196,7 @@ func update_motion(
 	maximum_x: float,
 	animation_catalog: Array[Dictionary]
 ) -> void:
+	var was_on_floor := is_on_floor()
 	if _dash_time_remaining > 0.0:
 		_dash_time_remaining = maxf(0.0, _dash_time_remaining - delta)
 		velocity = _dash_direction * _dash_speed
@@ -194,32 +213,57 @@ func update_motion(
 	if is_sliding:
 		velocity.x = axis * WALK_SPEED * 1.65
 	sprite.speed_scale = 1.65 if is_sliding else 1.45 if is_sprinting else 1.2
-	if not is_on_floor():
+	if not was_on_floor:
 		velocity.y += GRAVITY * delta
 	move_and_slide()
 	position.x = clampf(position.x, minimum_x, maximum_x)
-	if is_on_floor() and not attacking:
-		if is_sliding:
-			play_animation("slide", animation_catalog)
-		elif crouching:
-			play_animation("crouch_walk" if absf(axis) > 0.1 else "bow_crouch_idle" if equipped_item != null and equipped_item.id == &"bow" else "crouch_idle", animation_catalog)
-		elif absf(axis) > 0.1:
-			var move_animation := "run"
-			if equipped_item != null:
-				if equipped_item.id == &"katana":
-					move_animation = "katana_run"
-				elif equipped_item.id == &"sword":
-					move_animation = "sword_run"
-				elif equipped_item.id == &"bow":
-					move_animation = "bow_draw_walk"
-				elif equipped_item.id == &"pistol":
-					move_animation = "running_aiming"
-			play_animation(move_animation, animation_catalog)
-		elif not previewing:
-			var idle_animation := "idle"
-			if equipped_item != null and equipped_item.id in [&"katana", &"sword", &"bow"]:
-				idle_animation = str(equipped_item.id) + "_idle"
-			play_animation(idle_animation, animation_catalog)
+	if is_on_floor():
+		_set_movement_state(MOVEMENT_GROUNDED_TAG)
+		if not was_on_floor:
+			if not attacking:
+				play_animation("land", animation_catalog)
+			return
+		if not attacking and last_animation == "land" and sprite.is_playing():
+			return
+	elif velocity.y < 0.0:
+		_set_movement_state(MOVEMENT_JUMPING_TAG)
+		if not attacking and not last_animation.begins_with("jump"):
+			play_animation("jump_new", animation_catalog)
+	else:
+		_set_movement_state(MOVEMENT_FALLING_TAG)
+		if not attacking:
+			play_animation("fall", animation_catalog)
+	if not is_on_floor() or attacking:
+		return
+	if is_sliding:
+		play_animation("slide", animation_catalog)
+	elif crouching:
+		play_animation("crouch_walk" if absf(axis) > 0.1 else "bow_crouch_idle" if equipped_item != null and equipped_item.id == &"bow" else "crouch_idle", animation_catalog)
+	elif absf(axis) > 0.1:
+		var move_animation := "run"
+		if equipped_item != null:
+			if equipped_item.id == &"katana":
+				move_animation = "katana_run"
+			elif equipped_item.id == &"sword":
+				move_animation = "sword_run"
+			elif equipped_item.id == &"bow":
+				move_animation = "bow_draw_walk"
+			elif equipped_item.id == &"pistol":
+				move_animation = "running_aiming"
+		play_animation(move_animation, animation_catalog)
+	elif not previewing:
+		var idle_animation := "idle"
+		if equipped_item != null and equipped_item.id in [&"katana", &"sword", &"bow"]:
+			idle_animation = str(equipped_item.id) + "_idle"
+		play_animation(idle_animation, animation_catalog)
+
+
+func _set_movement_state(state_tag: StringName) -> void:
+	for movement_tag: StringName in [MOVEMENT_GROUNDED_TAG, MOVEMENT_JUMPING_TAG, MOVEMENT_FALLING_TAG]:
+		if movement_tag != state_tag and ability_component.has_tag(movement_tag):
+			ability_component.remove_tag(movement_tag)
+	if not ability_component.has_tag(state_tag):
+		ability_component.add_tag(state_tag)
 
 
 func prepare_movement_ability(direction: Vector2) -> void:
@@ -256,6 +300,7 @@ func begin_jump_ability() -> void:
 	if not is_on_floor():
 		return
 	velocity.y = JUMP_SPEED
+	_set_movement_state(MOVEMENT_JUMPING_TAG)
 	play_animation("jump_left" if absf(velocity.x) > 0.01 else "jump_new", animation_catalog)
 
 

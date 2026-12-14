@@ -604,10 +604,6 @@ func _physics_process(delta: float) -> void:
 		if jump_requested:
 			body.activate_jump_ability()
 		body.update_motion(delta, direction, false, fighter["is_attacking"], fighter["is_previewing"], sprinting, fighter["equipped_item"], bounds.x, bounds.y, animation_catalog)
-		if body.is_on_floor() and body.position.y > float(fighter["floor"]) - 8.0 and not fighter["is_attacking"]:
-			if fighter["last_animation"] == "jump" or fighter["last_animation"] == "jump_new":
-				fighter["is_previewing"] = true
-				_play_animation(fighter_index, "land")
 
 
 func _physics_process_singleplayer(delta: float) -> void:
@@ -1470,7 +1466,7 @@ func _play_animation(fighter_index: int, animation_name: String) -> void:
 	if fighter_index >= fighters.size():
 		return
 	var body: PlayerFighter = fighters[fighter_index]["body"]
-	if not body.sprite.sprite_frames.has_animation(animation_name):
+	if animation_name != "fall" and not body.sprite.sprite_frames.has_animation(animation_name):
 		return
 	body.play_animation(animation_name, animation_catalog)
 	fighters[fighter_index]["last_animation"] = animation_name
@@ -1483,7 +1479,11 @@ func _on_animation_finished(fighter_index: int) -> void:
 	fighters[fighter_index]["active_attack"] = ""
 	fighters[fighter_index]["is_previewing"] = false
 	if fighter_index == selected_fighter:
-		_play_animation(fighter_index, "idle")
+		var body: PlayerFighter = fighters[fighter_index]["body"]
+		if body.is_on_floor():
+			_play_animation(fighter_index, "idle")
+		elif body.velocity.y >= 0.0:
+			_play_animation(fighter_index, "fall")
 
 
 func _on_ability_activated(_spec: Object, fighter_index: int) -> void:
@@ -1493,9 +1493,11 @@ func _on_ability_activated(_spec: Object, fighter_index: int) -> void:
 		return
 	var ability_spec := _spec as ASAbilitySpec
 	var ability: ASAbility = ability_spec.get_ability() as ASAbility if ability_spec != null else null
-	if ability != null and ability.ability_tag in [&"Ability.Movement.Sprint", &"Ability.Movement.Jump"]:
+	if ability != null and ability.ability_tag in [&"Ability.Movement.Sprint", &"Ability.Movement.Jump", &"Ability.Movement.Fall"]:
 		return
-	var attack_kind := str(fighters[fighter_index].get("pending_attack", "strike"))
+	var attack_kind := str(fighters[fighter_index].get("pending_attack", ""))
+	if attack_kind.is_empty():
+		return
 	if attack_kind in ["dash", "roll_quick"]:
 		var body := fighters[fighter_index].body as PlayerFighter
 		fighters[fighter_index].pending_attack = ""

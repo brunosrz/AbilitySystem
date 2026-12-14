@@ -2172,7 +2172,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_x5r5v")
 }],
-"loop": 0,
+"loop": 1,
 "name": &"jump",
 "speed": 8.0
 }, {
@@ -2195,7 +2195,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_i6dq2")
 }],
-"loop": 0,
+"loop": 1,
 "name": &"jump_left",
 "speed": 8.0
 }, {
@@ -2218,7 +2218,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_uhxp5")
 }],
-"loop": 0,
+"loop": 1,
 "name": &"jump_new",
 "speed": 8.0
 }, {
