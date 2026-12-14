@@ -629,7 +629,7 @@ func _physics_process_singleplayer(delta: float) -> void:
 			axis = Input.get_axis("move_left", "move_right")
 			jump = Input.is_action_just_pressed("jump")
 			crouching = Input.is_action_pressed("move_down") and body.is_on_floor()
-			sprint_requested = not fighter.is_attacking and absf(axis) > 0.01 and Input.is_action_pressed("sprint")
+			sprint_requested = not fighter.is_attacking and not crouching and absf(axis) > 0.01 and Input.is_action_pressed("sprint")
 			if axis != 0.0:
 				fighter.is_previewing = false
 				if not fighter.is_attacking and fighter.equipped_item == null:
