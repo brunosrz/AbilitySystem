@@ -830,7 +830,7 @@ func _physics_process_online(delta: float) -> void:
 		var jump := online_jump_pending
 		online_jump_pending = false
 		var local_fighter: Dictionary = fighters[selected_fighter]
-		var sprinting := Input.is_action_pressed("sprint") and absf(axis) > 0.01 and not local_fighter.is_attacking
+		var sprinting: bool = Input.is_action_pressed("sprint") and absf(axis) > 0.01 and not local_fighter.is_attacking
 		await GameManager.send_input(axis, jump, "", Vector2.RIGHT, sprinting)
 	for fighter: Dictionary in fighters:
 		var body: CharacterBody2D = fighter["body"]
