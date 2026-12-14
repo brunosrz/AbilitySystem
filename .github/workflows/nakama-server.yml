@@ -1,0 +1,201 @@
+name: 🎮 Nakama Server Build and Distribution
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  runtime-tests:
+    name: 🧪 Runtime TypeScript
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: server
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7.0.1
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v6.5.0
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: server/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci --ignore-scripts
+
+      - name: Type-check, compile, and run unit tests
+        run: npm test
+
+  integration-tests:
+    name: 🧩 Nakama and PostgreSQL Integration
+    needs: [runtime-tests]
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: server
+    env:
+      NAKAMA_SERVER_KEY: defaultkey
+      NAKAMA_DB_PASSWORD: ci-only-not-a-secret
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7.0.1
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v6.5.0
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: server/package-lock.json
+
+      - name: Install dependencies and compile runtime
+        run: npm ci --ignore-scripts && npm run build
+
+      - name: Start Nakama and PostgreSQL
+        run: docker compose up -d --build
+
+      - name: Verify health and authenticated RPCs
+        run: |
+          set -euo pipefail
+          for attempt in $(seq 1 60); do
+            if curl --fail --silent http://127.0.0.1:7350/healthcheck >/dev/null; then
+              break
+            fi
+            if [[ "$attempt" == 60 ]]; then
+              docker compose logs
+              exit 1
+            fi
+            sleep 3
+          done
+          npm run test:integration
+
+      - name: Stop integration stack
+        if: always()
+        run: docker compose down -v
+
+  container-build:
+    name: 🐳 Validate Nakama runtime image
+    if: github.ref != 'refs/heads/master' || (github.event_name != 'push' && github.event_name != 'workflow_dispatch')
+    needs: [runtime-tests, integration-tests]
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7.0.1
+
+      - name: Build image for CI validation
+        run: |
+          npm --prefix server ci --ignore-scripts
+          npm --prefix server run build
+          docker build --platform linux/amd64 --file server/Dockerfile --tag ability-system-nakama:test server
+
+  server-package:
+    name: 📦 Package Nakama server source
+    needs: [runtime-tests, integration-tests]
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7.0.1
+
+      - name: Assemble standalone server distribution
+        shell: bash
+        run: |
+          set -euo pipefail
+          package="dist/ability-system-nakama-server-${GITHUB_SHA}"
+          mkdir -p "$package"
+          cp -R server/src server/test server/deploy server/nakama-runtime "$package/"
+          cp server/Dockerfile server/docker-compose.yml server/package.json server/package-lock.json server/tsconfig.json server/.env.example server/README.md "$package/"
+          cp LICENSE "$package/"
+          (cd dist && zip -qr "ability-system-nakama-server-${GITHUB_SHA}.zip" "ability-system-nakama-server-${GITHUB_SHA}")
+
+      - name: Upload server distribution
+        uses: actions/upload-artifact@v7
+        with:
+          name: NakamaServer-${{ github.sha }}
+          path: dist/ability-system-nakama-server-${{ github.sha }}.zip
+          if-no-files-found: error
+
+  deploy-aws:
+    name: ☁️ Deploy Nakama to AWS EC2
+    if: github.event_name == 'push' && github.ref == 'refs/heads/master' || github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/master'
+    needs: [runtime-tests, integration-tests]
+    runs-on: ubuntu-24.04
+    environment: production
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      AWS_REGION: ${{ vars.AWS_REGION }}
+      EC2_INSTANCE_ID: ${{ vars.AWS_EC2_INSTANCE_ID }}
+      ECR_REPOSITORY: ${{ vars.AWS_ECR_REPOSITORY }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7.0.1
+
+      - name: Verify deployment configuration
+        env:
+          AWS_ROLE_ARN: ${{ secrets.AWS_DEPLOY_ROLE_ARN }}
+        run: |
+          set -euo pipefail
+          test -n "$AWS_ROLE_ARN" || { echo "Missing AWS_DEPLOY_ROLE_ARN secret" >&2; exit 1; }
+          test -n "$AWS_REGION" || { echo "Missing AWS_REGION variable" >&2; exit 1; }
+          test -n "$ECR_REPOSITORY" || { echo "Missing AWS_ECR_REPOSITORY variable" >&2; exit 1; }
+          test -n "$EC2_INSTANCE_ID" || { echo "Missing AWS_EC2_INSTANCE_ID variable" >&2; exit 1; }
+
+      - name: Configure AWS credentials through OIDC
+        uses: aws-actions/configure-aws-credentials@v6.3.2
+        with:
+          role-to-assume: ${{ secrets.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Login to Amazon ECR
+        id: ecr
+        uses: aws-actions/amazon-ecr-login@v2.2.0
+
+      - name: Build, distribute, and deploy the immutable server image
+        shell: bash
+        env:
+          REGISTRY: ${{ steps.ecr.outputs.registry }}
+        run: |
+          set -euo pipefail
+          test -n "$REGISTRY" || { echo "Missing ECR registry" >&2; exit 1; }
+          image_uri="$REGISTRY/$ECR_REPOSITORY:$GITHUB_SHA"
+          if aws ecr describe-images --repository-name "$ECR_REPOSITORY" --image-ids "imageTag=$GITHUB_SHA" >/dev/null 2>&1; then
+            echo "Reusing immutable runtime image $image_uri"
+          else
+            npm --prefix server ci --ignore-scripts
+            npm --prefix server run build
+            docker build --platform linux/amd64 --file server/Dockerfile --tag "$image_uri" server
+            docker push "$image_uri"
+          fi
+
+          script_payload="$(base64 -w0 server/deploy/bootstrap-instance.sh)"
+          remote_script="set -eu
+          printf '%s' '$script_payload' | base64 -d > /tmp/ability-system-nakama-bootstrap.sh
+          chmod 700 /tmp/ability-system-nakama-bootstrap.sh
+          AWS_REGION='$AWS_REGION' IMAGE_URI='$image_uri' GIT_SHA='$GITHUB_SHA' bash /tmp/ability-system-nakama-bootstrap.sh"
+          parameters="$(jq -cn --arg script "$remote_script" '{commands: [$script]}')"
+          command_id="$(aws ssm send-command \
+            --instance-ids "$EC2_INSTANCE_ID" \
+            --document-name AWS-RunShellScript \
+            --comment "AbilitySystem Nakama ${GITHUB_SHA}" \
+            --parameters "$parameters" \
+            --query 'Command.CommandId' --output text)"
+          for attempt in $(seq 1 60); do
+            status="$(aws ssm list-command-invocations --command-id "$command_id" --details --query 'CommandInvocations[0].Status' --output text)"
+            case "$status" in
+              Success)
+                aws ssm get-command-invocation --command-id "$command_id" --instance-id "$EC2_INSTANCE_ID" --query StandardOutputContent --output text
+                exit 0
+                ;;
+              Failed|Cancelled|TimedOut)
+                aws ssm get-command-invocation --command-id "$command_id" --instance-id "$EC2_INSTANCE_ID" --output json
+                exit 1
+                ;;
+            esac
+            if (( attempt < 60 )); then sleep 5; fi
+          done
+          echo "Timed out waiting for SSM deployment command $command_id" >&2
+          exit 1

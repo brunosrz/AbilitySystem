@@ -1,0 +1,113 @@
+name: 🎮 Arena Fighter Build and Distribution
+
+on:
+  workflow_call:
+  push:
+    tags:
+      - "arena-fighter-v*"
+
+permissions:
+  contents: write
+  actions: read
+
+concurrency:
+  group: arena-fighter-${{ github.ref }}
+  cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/arena-fighter-v') }}
+
+jobs:
+  build:
+    name: 🕹️ Export game builds
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout game and dependencies
+        uses: actions/checkout@v7.0.1
+        with:
+          submodules: recursive
+
+      - name: Import pinned versions
+        shell: bash
+        run: grep -v '^#' deps.env | grep -v '^$' >> "$GITHUB_ENV"
+
+      - name: Download latest published Ability System plugin package
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          tag="$(gh release view --repo brunosrz/AbilitySystem --json tagName --jq .tagName)"
+          [[ -n "$tag" ]] || { echo "No published Ability System release was found." >&2; exit 1; }
+          gh release download "$tag" \
+            --repo brunosrz/AbilitySystem \
+            --pattern "ability-system+${tag}.gdextension.zip" \
+            --dir "$RUNNER_TEMP/plugin"
+          mkdir -p demo/addons
+          unzip -q "$RUNNER_TEMP/plugin/ability-system+${tag}.gdextension.zip" -d demo/addons
+          test -f demo/addons/ability_system/ability_system.gdextension
+
+      - name: Install Godot and export templates
+        shell: bash
+        run: |
+          set -euo pipefail
+          release_url="${GODOT_RELEASES_URL}/${GAME_GODOT_VERSION}-${GAME_GODOT_STATUS}"
+          godot_archive="Godot_v${GAME_GODOT_VERSION_FOR_EXPORT}_linux.x86_64.zip"
+          templates_archive="Godot_v${GAME_GODOT_VERSION_FOR_EXPORT}_export_templates.tpz"
+          curl --fail --silent --show-error --location "${release_url}/${godot_archive}" --output godot.zip
+          curl --fail --silent --show-error --location "${release_url}/${templates_archive}" --output export_templates.tpz
+          unzip -q godot.zip
+          mv "Godot_v${GAME_GODOT_VERSION_FOR_EXPORT}_linux.x86_64" godot.x86_64
+          chmod +x godot.x86_64
+          template_dir="$HOME/.local/share/godot/export_templates/${GAME_GODOT_VERSION}.${GAME_GODOT_STATUS}"
+          mkdir -p "$template_dir" "$RUNNER_TEMP/godot-export-templates"
+          unzip -q export_templates.tpz -d "$RUNNER_TEMP/godot-export-templates"
+          find "$RUNNER_TEMP/godot-export-templates" -type f -exec cp {} "$template_dir/" \;
+
+      - name: Import project and validate the game scene
+        run: |
+          ./godot.x86_64 --headless --editor --path demo --quit
+          ./godot.x86_64 --headless --path demo --scene res://tests/extension_smoke.tscn
+          ./godot.x86_64 --headless --path demo --scene res://tests/persistent_snapshot_smoke.tscn
+          ./godot.x86_64 --headless --path demo --scene res://tests/singleplayer_smoke.tscn
+
+      - name: Export Linux, Windows, and macOS clients
+        shell: bash
+        env:
+          RELEASE_TAG: ${{ github.ref_type == 'tag' && github.ref_name || github.sha }}
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          ./godot.x86_64 --headless --path demo --export-release "Linux" "$GITHUB_WORKSPACE/dist/ArenaFighter-${RELEASE_TAG}-linux-x86_64"
+          ./godot.x86_64 --headless --path demo --export-release "Windows Desktop" "$GITHUB_WORKSPACE/dist/ArenaFighter-${RELEASE_TAG}-windows-x86_64.exe"
+          ./godot.x86_64 --headless --path demo --export-release "macOS" "$GITHUB_WORKSPACE/dist/ArenaFighter-${RELEASE_TAG}-macos-universal.zip"
+          (cd dist && zip -q "ArenaFighter-${RELEASE_TAG}-linux-x86_64.zip" "ArenaFighter-${RELEASE_TAG}-linux-x86_64")
+
+      - name: Upload game distributions
+        uses: actions/upload-artifact@v7
+        with:
+          name: ArenaFighter-${{ github.ref_type == 'tag' && github.ref_name || github.sha }}
+          path: dist/ArenaFighter-*
+          if-no-files-found: error
+
+  publish-release:
+    name: 🚀 Publish Arena Fighter release
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/arena-fighter-v')
+    needs: [build]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - name: Download game distributions
+        uses: actions/download-artifact@v7
+        with:
+          name: ArenaFighter-${{ github.ref_name }}
+          path: dist
+
+      - name: Publish GitHub release with game builds
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh release create "$GITHUB_REF_NAME" dist/ArenaFighter-* \
+            --repo "$GITHUB_REPOSITORY" \
+            --title "Arena Fighter ${GITHUB_REF_NAME#arena-fighter-}" \
+            --generate-notes
