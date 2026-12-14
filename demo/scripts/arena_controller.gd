@@ -170,6 +170,14 @@ func _build_fighters() -> void:
 		fighter_container.name = "Fighters"
 		add_child(fighter_container)
 	var fighter_limit := GameManager.local_capacity if local_mode else FIGHTERS.size()
+	for fighter_index in range(fighter_limit, FIGHTERS.size()):
+		var inactive_body := fighter_container.get_node_or_null("Fighter%d" % (fighter_index + 1)) as PlayerFighter
+		if inactive_body == null:
+			continue
+		inactive_body.visible = false
+		var inactive_collision := inactive_body.get_node_or_null("CollisionShape2D") as CollisionShape2D
+		if inactive_collision != null:
+			inactive_collision.set_deferred("disabled", true)
 	for fighter_index in range(fighter_limit):
 		var data: Dictionary = FIGHTERS[fighter_index]
 		var body := fighter_container.get_node_or_null("Fighter%d" % (fighter_index + 1)) as PlayerFighter
