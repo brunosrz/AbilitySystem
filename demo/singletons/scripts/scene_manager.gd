@@ -15,6 +15,11 @@ var quit_confirmation_dialog: PanelContainer = menu_control.get_node("QuitConfir
 
 
 func _ready():
+	Input.set_custom_mouse_cursor(
+		preload("res://assets/ui/kenney/cursors/cursor_arrow.png"),
+		Input.CURSOR_ARROW,
+		Vector2(2, 2)
+	)
 	GlobalEvents.scene_push_requested.connect(_on_scene_push_requested)
 	GlobalEvents.scene_pop_requested.connect(_on_scene_pop_requested)
 	GlobalEvents.game_state_updated.connect(_on_game_state_updated)

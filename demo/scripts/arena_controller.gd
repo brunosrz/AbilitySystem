@@ -169,7 +169,8 @@ func _build_fighters() -> void:
 		fighter_container = Node2D.new()
 		fighter_container.name = "Fighters"
 		add_child(fighter_container)
-	for fighter_index in range(FIGHTERS.size()):
+	var fighter_limit := GameManager.local_capacity if local_mode else FIGHTERS.size()
+	for fighter_index in range(fighter_limit):
 		var data: Dictionary = FIGHTERS[fighter_index]
 		var body := fighter_container.get_node_or_null("Fighter%d" % (fighter_index + 1)) as PlayerFighter
 		if body == null:
@@ -182,7 +183,15 @@ func _build_fighters() -> void:
 		var display_name := str(data["name"])
 		if local_mode:
 			display_name = GameManager.local_player_name if fighter_index == 0 else "Bot %d" % fighter_index
-		body.configure_fighter(fighter_index, display_name, data["color"], local_mode, animation_names, animation_abilities)
+		body.configure_fighter(
+			fighter_index,
+			display_name,
+			data["color"],
+			local_mode,
+			animation_names,
+			animation_abilities,
+			animation_catalog
+		)
 		var sprite := body.sprite
 		sprite_animation_offset(sprite)
 		body.animation_finished.connect(_on_animation_finished.bind(fighter_index))
@@ -577,14 +586,16 @@ func _physics_process(delta: float) -> void:
 		var fighter: Dictionary = fighters[fighter_index]
 		var body: PlayerFighter = fighter["body"]
 		var direction: float = Input.get_axis("move_left", "move_right") if fighter_index == selected_fighter and not fighter["is_attacking"] else 0.0
-		var jump: bool = fighter_index == selected_fighter and not fighter["is_attacking"] and Input.is_action_just_pressed("jump")
+		var jump_requested: bool = fighter_index == selected_fighter and not fighter["is_attacking"] and Input.is_action_just_pressed("jump")
 		var sprint_requested: bool = fighter_index == selected_fighter and not fighter["is_attacking"] and absf(direction) > 0.01 and Input.is_action_pressed("sprint")
 		var bounds: Vector2 = fighter["bounds"]
 		if direction != 0.0:
 			fighter["is_previewing"] = false
 			body.sprite.flip_h = direction < 0.0
 		var sprinting := body.update_stamina(delta, sprint_requested)
-		body.update_motion(delta, direction, jump, false, fighter["is_attacking"], fighter["is_previewing"], sprinting, fighter["equipped_item"], bounds.x, bounds.y, animation_catalog)
+		if jump_requested:
+			body.activate_jump_ability()
+		body.update_motion(delta, direction, false, fighter["is_attacking"], fighter["is_previewing"], sprinting, fighter["equipped_item"], bounds.x, bounds.y, animation_catalog)
 		if body.is_on_floor() and body.position.y > float(fighter["floor"]) - 8.0 and not fighter["is_attacking"]:
 			if fighter["last_animation"] == "jump" or fighter["last_animation"] == "jump_new":
 				fighter["is_previewing"] = true
@@ -655,7 +666,9 @@ func _physics_process_singleplayer(delta: float) -> void:
 		var sprinting := body.update_stamina(delta, sprint_requested)
 		if fighter_index > 0:
 			body.set_meta("bot_stamina", body.attribute_set.get_attribute_value("Stamina"))
-		body.update_motion(delta, axis, jump, crouching, fighter.is_attacking, fighter.is_previewing, sprinting, fighter.equipped_item, 48.0, 1232.0, animation_catalog)
+		if jump:
+			body.activate_jump_ability()
+		body.update_motion(delta, axis, crouching, fighter.is_attacking, fighter.is_previewing, sprinting, fighter.equipped_item, 48.0, 1232.0, animation_catalog)
 	_update_local_camera(delta)
 	var elapsed_seconds := int(maxf(0.0, local_elapsed))
 	match_status_label.text = "%02d:%02d" % [elapsed_seconds / 60, elapsed_seconds % 60]
@@ -961,7 +974,10 @@ func _on_network_notice(notice: Dictionary) -> void:
 				_play_animation(fighter_index, attack_animation)
 				if notice.get("attack") == "arrow":
 					var direction := aim_direction.normalized()
-					_show_network_arrow(fighters[fighter_index].body.global_position, direction, int(notice.get("projectileId", 0)))
+					var body := fighters[fighter_index].body as PlayerFighter
+					_show_network_arrow(
+						_weapon_muzzle_position(body, direction), direction, int(notice.get("projectileId", 0))
+					)
 				break
 
 
@@ -977,17 +993,10 @@ func _show_network_arrow(origin: Vector2, direction: Vector2, projectile_id: int
 	if projectile_id > 0:
 		network_projectiles[projectile_id] = visual
 		visual.tree_exiting.connect(func() -> void: network_projectiles.erase(projectile_id))
-	visual.global_position = origin + Vector2(0, -15) + direction * 25.0
+	visual.global_position = origin + direction * 9.0
 	var tween := create_tween()
 	tween.tween_property(visual, "position", visual.position + direction * 420.0, 420.0 / 650.0)
 	tween.tween_callback(visual.queue_free)
-
-
-func _action_key(action: StringName) -> String:
-	for event: InputEvent in InputMap.action_get_events(action):
-		if event is InputEventKey:
-			return event.as_text_physical_keycode()
-	return str(action)
 
 
 func _show_controls_hint() -> void:
@@ -996,37 +1005,74 @@ func _show_controls_hint() -> void:
 	controls_hint_shown = true
 	var panel := PanelContainer.new()
 	panel.name = "ControlsHint"
-	panel.position = Vector2(350, 65)
-	panel.custom_minimum_size = Vector2(580, 0)
+	panel.position = Vector2(204, 600)
+	panel.custom_minimum_size = Vector2(872, 58)
 	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.08, 0.08, 0.09, 0.92)
+	style.bg_color = Color(0.07, 0.08, 0.09, 0.9)
+	style.border_color = Color(0.76, 0.8, 0.83, 0.55)
+	style.set_border_width_all(1)
 	style.set_corner_radius_all(8)
-	style.content_margin_left = 14
-	style.content_margin_right = 14
-	style.content_margin_top = 10
-	style.content_margin_bottom = 10
+	style.content_margin_left = 10
+	style.content_margin_right = 10
+	style.content_margin_top = 7
+	style.content_margin_bottom = 7
 	panel.add_theme_stylebox_override("panel", style)
-	var label := Label.new()
-	label.name = "Label"
-	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	label.add_theme_font_override("font", preload("res://assets/fonts/sourcesans.otf"))
-	label.add_theme_font_size_override("font_size", 17)
-	label.add_theme_constant_override("line_spacing", 4)
-	label.text = tr("GAME_CONTROLS_COMMON") % [_action_key(&"move_left"), _action_key(&"move_right"), _action_key(&"jump"), _action_key(&"attack"), _action_key(&"sprint"), _action_key(&"dash")]
-	label.text = label.text.replace("   •   ", "\n")
-	if local_mode:
-		var local_hint := tr("GAME_CONTROLS_LOCAL") % [_action_key(&"move_down"), _action_key(&"equip_previous"), _action_key(&"equip_next")]
-		label.text += "\n" + local_hint.replace("   •   ", "\n")
-	var gamepad_hint := tr("GAME_CONTROLS_GAMEPAD").replace(" • RB", "\nRB").replace(" • A/LB", "\nA/LB")
-	label.text += "\n\n" + gamepad_hint
-	panel.add_child(label)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 12)
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	panel.add_child(row)
+	var gamepad := not Input.get_connected_joypads().is_empty()
+	var hints: Array[Dictionary]
+	if gamepad:
+		hints = [
+			{"title": tr("GAME_HINT_MOVE"), "icons": ["xbox_stick_l.png"]},
+			{"title": tr("GAME_HINT_JUMP"), "icons": ["xbox_button_a.png"]},
+			{"title": tr("GAME_HINT_ATTACK"), "icons": ["xbox_rb.png"]},
+			{"title": tr("GAME_HINT_SPRINT"), "icons": ["xbox_rt.png"]},
+			{"title": tr("GAME_HINT_DASH"), "icons": ["xbox_button_x.png"]},
+		]
+	else:
+		hints = [
+			{"title": tr("GAME_HINT_MOVE"), "icons": ["keyboard_a.png", "keyboard_d.png"]},
+			{"title": tr("GAME_HINT_JUMP"), "icons": ["keyboard_space.png"]},
+			{"title": tr("GAME_HINT_ATTACK"), "icons": ["mouse_left.png"]},
+			{"title": tr("GAME_HINT_SPRINT"), "icons": ["mouse_right.png", "keyboard_shift.png"]},
+			{"title": tr("GAME_HINT_DASH"), "icons": ["keyboard_q.png"]},
+		]
+	for hint: Dictionary in hints:
+		var title := str(hint.get("title", ""))
+		var icon_names: Array = hint.get("icons", [])
+		_add_control_hint(row, title, icon_names)
 	get_node("MatchHUD").add_child(panel)
 	var tween := create_tween()
 	tween.tween_interval(7.0)
 	tween.tween_property(panel, "modulate:a", 0.0, 0.5)
 	tween.tween_callback(panel.queue_free)
+
+
+func _add_control_hint(row: HBoxContainer, title: String, icon_names: Array) -> void:
+	var card := HBoxContainer.new()
+	card.add_theme_constant_override("separation", 5)
+	card.alignment = BoxContainer.ALIGNMENT_CENTER
+	for icon_name: String in icon_names:
+		var icon := TextureRect.new()
+		icon.texture = load("res://assets/ui/kenney/input_prompts/" + icon_name) as Texture2D
+		icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		icon.custom_minimum_size = Vector2(24, 30)
+		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		if icon_name == "keyboard_space.png":
+			icon.custom_minimum_size.x = 42
+		card.add_child(icon)
+	var label := Label.new()
+	label.text = title
+	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	label.add_theme_font_override("font", preload("res://assets/fonts/sourcesans.otf"))
+	label.add_theme_font_size_override("font_size", 15)
+	label.add_theme_color_override("font_color", Color("e3e8ec"))
+	card.add_child(label)
+	row.add_child(card)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -1103,7 +1149,8 @@ func _bot_aim_direction(origin: Vector2, target: Vector2, accuracy_roll: float, 
 
 func _aim_direction(fighter_index: int) -> Vector2:
 	var fighter: Dictionary = fighters[fighter_index]
-	var origin: Vector2 = fighter.body.global_position + Vector2(0, -15)
+	var body := fighter.body as PlayerFighter
+	var origin := _weapon_muzzle_position(body, Vector2.LEFT if body.sprite.flip_h else Vector2.RIGHT)
 	if local_mode and fighter_index != selected_fighter:
 		var target: Variant = fighter.body.get_meta("bot_target", null)
 		if is_instance_valid(target):
@@ -1115,6 +1162,13 @@ func _aim_direction(fighter_index: int) -> Vector2:
 	if direction.is_zero_approx():
 		return Vector2.LEFT if fighter.sprite.flip_h else Vector2.RIGHT
 	return direction
+
+
+func _weapon_muzzle_position(body: PlayerFighter, direction: Vector2) -> Vector2:
+	var socket := body.get_node("WeaponSocket") as Marker2D
+	var offset := socket.position
+	offset.x = absf(offset.x) * (-1.0 if direction.x < 0.0 else 1.0)
+	return body.to_global(offset)
 
 
 func _activate_strike() -> void:
@@ -1237,8 +1291,13 @@ func _activate_fighter_dash(fighter_index: int) -> void:
 	if ability == null:
 		return
 	fighter.pending_attack = ability_name
-	if not fighter.component.try_activate_ability_by_resource(ability):
+	var direction := Input.get_axis("move_left", "move_right") if fighter_index == selected_fighter else signf(body.velocity.x)
+	if is_zero_approx(direction):
+		direction = -1.0 if body.sprite.flip_h else 1.0
+	body.prepare_movement_ability(Vector2(direction, 0.0))
+	if not fighter.component.try_activate_ability_by_resource(ability, body):
 		fighter.pending_attack = ""
+		body.cancel_movement_ability()
 		if fighter_index == selected_fighter:
 			message_label.text = tr("GAME_ABILITY_UNAVAILABLE")
 
@@ -1329,7 +1388,7 @@ func _on_attack_frame_changed(fighter_index: int) -> void:
 		var projectile: Area2D = ATTACK_PROJECTILE_SCENE.instantiate()
 		add_child(projectile)
 		var direction: Vector2 = fighter.get("attack_direction", Vector2.RIGHT)
-		projectile.global_position = fighter.body.global_position + Vector2(0, -15) + direction * 25.0
+		projectile.global_position = _weapon_muzzle_position(fighter.body as PlayerFighter, direction) + direction * 9.0
 		var projectile_item: FighterItemDefinition = preload("res://resources/items/arrow.tres") if attack_kind == "arrow" else item
 		projectile.configure(fighter_index, fighter.component, _attack_package(projectile_item), item.attack_range, true, direction, self)
 		projectile.hit.connect(_on_delivery_hit)
@@ -1357,8 +1416,8 @@ func _on_attack_frame_changed(fighter_index: int) -> void:
 func _register_local_death(fighter: Dictionary) -> void:
 	fighter.deaths += 1
 	fighter.component.remove_effect_by_tag(&"Effect.Damage.Bleeding")
+	fighter.respawns = maxi(0, fighter.respawns - 1)
 	if fighter.respawns > 0:
-		fighter.respawns -= 1
 		fighter.health = MAX_HEALTH
 		fighter.attributes.set_attribute_base_value("Health", MAX_HEALTH)
 		fighter.knockdown_until = 0
@@ -1420,12 +1479,13 @@ func _on_ability_activated(_spec: Object, fighter_index: int) -> void:
 		return
 	if fighters[fighter_index].is_previewing:
 		return
+	var ability_spec := _spec as ASAbilitySpec
+	var ability: ASAbility = ability_spec.get_ability() as ASAbility if ability_spec != null else null
+	if ability != null and ability.ability_tag in [&"Ability.Movement.Sprint", &"Ability.Movement.Jump"]:
+		return
 	var attack_kind := str(fighters[fighter_index].get("pending_attack", "strike"))
 	if attack_kind in ["dash", "roll_quick"]:
 		var body := fighters[fighter_index].body as PlayerFighter
-		var direction: float = Input.get_axis("move_left", "move_right") if fighter_index == selected_fighter else signf(body.velocity.x)
-		var roll := attack_kind == "roll_quick"
-		body.start_dash(Vector2(direction, 0.0), animation_catalog, attack_kind, 540.0 if roll else PlayerFighter.DASH_SPEED, 0.24 if roll else PlayerFighter.DASH_DURATION)
 		fighters[fighter_index].pending_attack = ""
 		body.delay_stamina_regeneration()
 		return

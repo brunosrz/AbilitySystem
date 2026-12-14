@@ -494,8 +494,8 @@ function applyAttackHit(dispatcher: nkruntime.MatchDispatcher, target: PlayerSta
 	dispatcher.broadcastMessage(OP_NOTICE, JSON.stringify({kind: "hit", userId: target.userId, attackerId, attack: attackKind, knockdownTicks: rule.knockdownTicks}));
 	if (target.health <= 0) {
 		target.deaths += 1;
+		target.respawns = Math.max(0, target.respawns - 1);
 		if (target.respawns > 0) {
-			target.respawns -= 1;
 			target.health = MAX_HEALTH;
 			target.knockdownTicks = 0;
 			target.x = target.team === 1 ? 1120 : 160;

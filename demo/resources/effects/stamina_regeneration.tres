@@ -1,0 +1,12 @@
+[gd_resource type="ASEffect" format=3]
+
+[resource]
+effect_name = "Stamina Regeneration"
+effect_tag = &"Effect.Stamina.Regeneration"
+duration_policy = 2
+period = 0.05
+modifiers = 1
+modifiers/0/attribute = &"Stamina"
+modifiers/0/operation = 0
+modifiers/0/magnitude = 0.4
+modifiers/0/use_custom_magnitude = false

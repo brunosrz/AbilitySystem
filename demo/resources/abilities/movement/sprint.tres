@@ -1,0 +1,7 @@
+[gd_resource type="ASAbility" format=3]
+
+[resource]
+ability_name = "Sprint"
+ability_tag = &"Ability.Movement.Sprint"
+cooldown_duration = 0.1
+costs = Array[Dictionary]([{"attribute": &"Stamina", "amount": 2.8}])

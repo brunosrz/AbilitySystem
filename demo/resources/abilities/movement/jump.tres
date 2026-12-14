@@ -1,0 +1,15 @@
+[gd_resource type="ASAbility" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/gameplay/cues/jump_ability_cue.gd" id="1_jump"]
+
+[sub_resource type="Resource" id="JumpCue"]
+script = ExtResource("1_jump")
+cue_name = "Jump Movement"
+cue_tag = &"Cue.Movement.Jump"
+event_type = 1
+
+[resource]
+ability_name = "Jump"
+ability_tag = &"Ability.Movement.Jump"
+cooldown_duration = 0.12
+cues = Array[ASCue]([SubResource("JumpCue")])

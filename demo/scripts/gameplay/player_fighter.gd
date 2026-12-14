@@ -12,11 +12,14 @@ const WALK_SPEED := 228.0
 const JUMP_SPEED := -870.0
 const GRAVITY := 1320.0
 const SPRINT_SPEED_MULTIPLIER := 1.5
-const SPRINT_STAMINA_PER_SECOND := 18.0
-const STAMINA_REGEN_PER_SECOND := 8.0
 const STAMINA_REGEN_DELAY := 0.8
 const DASH_SPEED := 780.0
 const DASH_DURATION := 0.22
+const SPRINT_COST_INTERVAL := 0.12
+const SPRINT_STAMINA_COST := 2.8
+const SPRINT_ABILITY := preload("res://resources/abilities/movement/sprint.tres")
+const JUMP_ABILITY := preload("res://resources/abilities/movement/jump.tres")
+const STAMINA_REGENERATION := preload("res://resources/effects/stamina_regeneration.tres")
 @onready var sprite: AnimatedSprite2D = $CharacterSprite
 @onready var nameplate: Label = $Nameplate
 @onready var ability_component: ASComponent = $ASComponent
@@ -34,6 +37,13 @@ var _stamina_regen_delay_remaining := 0.0
 var _dash_time_remaining := 0.0
 var _dash_direction := Vector2.RIGHT
 var _dash_speed := DASH_SPEED
+var _prepared_movement_direction := Vector2.RIGHT
+var _sprint_cost_remaining := 0.0
+var _sprint_exhausted := false
+var _stamina_regeneration_active := false
+var animation_catalog: Array[Dictionary] = []
+var sprint_ability: ASAbility
+var jump_ability: ASAbility
 
 
 func configure_fighter(
@@ -42,7 +52,8 @@ func configure_fighter(
 	color: Color,
 	local_match: bool,
 	animation_names: Array[String],
-	animation_abilities: Dictionary
+	animation_abilities: Dictionary,
+	p_animation_catalog: Array[Dictionary]
 ) -> void:
 	set_meta("fighter_index", fighter_index)
 	add_to_group("fighters")
@@ -64,6 +75,17 @@ func configure_fighter(
 		push_error("PlayerFighter requires an ASContainer with an attribute set.")
 		return
 	attribute_set = container.attribute_set
+	animation_catalog = p_animation_catalog
+	sprint_ability = SPRINT_ABILITY
+	jump_ability = JUMP_ABILITY
+	if not container.has_ability(sprint_ability):
+		container.add_ability(sprint_ability)
+	if not container.has_ability(jump_ability):
+		container.add_ability(jump_ability)
+	if not container.has_effect(STAMINA_REGENERATION):
+		container.add_effect(STAMINA_REGENERATION)
+	ability_component.unlock_ability_by_resource(sprint_ability)
+	ability_component.unlock_ability_by_resource(jump_ability)
 	var inventory_items: Array = container.get_custom_field(&"inventory", [])
 	if inventory_items.is_empty():
 		push_error("PlayerFighter requires an ASContainer inventory array.")
@@ -147,7 +169,6 @@ func play_animation(animation_name: String, animation_catalog: Array[Dictionary]
 func update_motion(
 	delta: float,
 	axis: float,
-	jump_requested: bool,
 	crouching: bool,
 	attacking: bool,
 	previewing: bool,
@@ -173,10 +194,6 @@ func update_motion(
 	if is_sliding:
 		velocity.x = axis * WALK_SPEED * 1.65
 	sprite.speed_scale = 1.65 if is_sliding else 1.45 if is_sprinting else 1.2
-	if jump_requested and is_on_floor():
-		velocity.y = JUMP_SPEED
-		if not attacking:
-			play_animation("jump_left" if absf(axis) > 0.01 else "jump_new", animation_catalog)
 	if not is_on_floor():
 		velocity.y += GRAVITY * delta
 	move_and_slide()
@@ -205,45 +222,77 @@ func update_motion(
 			play_animation(idle_animation, animation_catalog)
 
 
-func start_dash(
-	direction: Vector2,
-	animation_catalog: Array[Dictionary],
-	animation_name: String = "dash",
-	speed: float = DASH_SPEED,
-	duration: float = DASH_DURATION
-) -> void:
-	if direction.is_zero_approx():
-		direction = Vector2.LEFT if sprite.flip_h else Vector2.RIGHT
-	_dash_direction = direction.normalized()
+func prepare_movement_ability(direction: Vector2) -> void:
+	_prepared_movement_direction = direction.normalized() if not direction.is_zero_approx() else Vector2.LEFT if sprite.flip_h else Vector2.RIGHT
+
+
+func cancel_movement_ability() -> void:
+	_prepared_movement_direction = Vector2.LEFT if sprite.flip_h else Vector2.RIGHT
+
+
+func begin_movement_ability(animation_name: StringName, speed: float, duration: float) -> void:
+	_dash_direction = _prepared_movement_direction
 	_dash_time_remaining = duration
 	sprite.flip_h = _dash_direction.x < 0.0
 	sprite.speed_scale = 2.4
-	if not is_on_floor() and animation_name == "dash":
-		animation_name = "air_spin"
+	if not is_on_floor() and animation_name == &"dash":
+		animation_name = &"air_spin"
 	_dash_speed = speed
-	play_animation(animation_name, animation_catalog)
+	play_animation(str(animation_name), animation_catalog)
+	delay_stamina_regeneration()
 
 
 func is_dashing() -> bool:
 	return _dash_time_remaining > 0.0
 
 
+func activate_jump_ability() -> bool:
+	if not is_on_floor():
+		return false
+	return ability_component.try_activate_ability_by_resource(jump_ability, self)
+
+
+func begin_jump_ability() -> void:
+	if not is_on_floor():
+		return
+	velocity.y = JUMP_SPEED
+	play_animation("jump_left" if absf(velocity.x) > 0.01 else "jump_new", animation_catalog)
+
+
 func update_stamina(delta: float, sprint_requested: bool) -> bool:
 	var current := float(attribute_set.get_attribute_value("Stamina"))
-	var can_sprint := sprint_requested and current > 0.0
+	_sprint_cost_remaining = maxf(0.0, _sprint_cost_remaining - delta)
+	if not sprint_requested:
+		_sprint_exhausted = false
+	if current < SPRINT_STAMINA_COST:
+		_sprint_exhausted = true
+	var can_sprint := sprint_requested and not _sprint_exhausted and current >= SPRINT_STAMINA_COST
 	if can_sprint:
-		attribute_set.set_attribute_base_value(
-			"Stamina", maxf(0.0, current - SPRINT_STAMINA_PER_SECOND * delta)
-		)
-		_stamina_regen_delay_remaining = STAMINA_REGEN_DELAY
+		if _sprint_cost_remaining <= 0.0:
+			if ability_component.try_activate_ability_by_resource(sprint_ability, self):
+				_sprint_cost_remaining = SPRINT_COST_INTERVAL
+			else:
+				can_sprint = false
+	if can_sprint:
+		delay_stamina_regeneration()
 		return true
 	_stamina_regen_delay_remaining = maxf(0.0, _stamina_regen_delay_remaining - delta)
 	if _stamina_regen_delay_remaining <= 0.0 and current < MAX_STAMINA:
-		attribute_set.set_attribute_base_value(
-			"Stamina", minf(MAX_STAMINA, current + STAMINA_REGEN_PER_SECOND * delta)
-		)
+		if not _stamina_regeneration_active:
+			ability_component.apply_effect_by_tag(&"Effect.Stamina.Regeneration", 1.0, self)
+			_stamina_regeneration_active = true
+	elif current >= MAX_STAMINA:
+		_stop_stamina_regeneration()
 	return false
 
 
 func delay_stamina_regeneration() -> void:
 	_stamina_regen_delay_remaining = STAMINA_REGEN_DELAY
+	_stop_stamina_regeneration()
+
+
+func _stop_stamina_regeneration() -> void:
+	if not _stamina_regeneration_active:
+		return
+	ability_component.remove_effect_by_tag(&"Effect.Stamina.Regeneration")
+	_stamina_regeneration_active = false
