@@ -27,7 +27,7 @@ def _sha256(path: Path) -> str:
 def _run_git(root: Path, *arguments: str) -> str:
     return subprocess.run(
         ["git", *arguments], cwd=root, check=True, capture_output=True, text=True
-    ).stdout.strip()
+    ).stdout.rstrip("\n")
 
 
 def create_manifest(
@@ -67,6 +67,7 @@ def create_manifest(
         state, revision, path = match.groups()
         if state != " ":
             raise ValueError(f"dependency submodule is not at its pin: {path}")
+        path = re.sub(r" \([^()]*\)$", "", path)
         submodules[path] = revision
 
     manifest: dict[str, Any] = {

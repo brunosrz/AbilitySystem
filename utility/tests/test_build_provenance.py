@@ -114,6 +114,61 @@ class ModuleManifestTests(unittest.TestCase):
         self.assertEqual(manifest["build"]["platform"], "linux")
         self.assertEqual(manifest["files"][0]["path"], "engine.bin")
 
+    def test_preserves_first_submodule_status_marker(self) -> None:
+        dependency = Path(self.temporary_directory.name) / "dependency"
+        dependency.mkdir()
+        subprocess.run(["git", "init", "-q", str(dependency)], check=True)
+        subprocess.run(
+            ["git", "-C", str(dependency), "config", "user.name", "Test"],
+            check=True,
+        )
+        subprocess.run(
+            [
+                "git",
+                "-C",
+                str(dependency),
+                "config",
+                "user.email",
+                "test@example.com",
+            ],
+            check=True,
+        )
+        (dependency / "dependency.txt").write_text("dependency\n", encoding="utf-8")
+        subprocess.run(
+            ["git", "-C", str(dependency), "add", "dependency.txt"], check=True
+        )
+        subprocess.run(
+            ["git", "-C", str(dependency), "commit", "-qm", "fixture"],
+            check=True,
+        )
+        subprocess.run(
+            [
+                "git",
+                "-C",
+                str(self.root),
+                "-c",
+                "protocol.file.allow=always",
+                "submodule",
+                "add",
+                "-q",
+                str(dependency),
+                "vendor/dependency",
+            ],
+            check=True,
+        )
+        subprocess.run(
+            ["git", "-C", str(self.root), "add", ".gitmodules", "vendor"],
+            check=True,
+        )
+        subprocess.run(
+            ["git", "-C", str(self.root), "commit", "-qm", "add dependency"],
+            check=True,
+        )
+
+        manifest_path = self._create_manifest()
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        self.assertIn("vendor/dependency", manifest["submodule_commits"])
+
     def test_rejects_artifact_changed_after_manifest_creation(self) -> None:
         self._create_manifest()
         (self.artifact_dir / "engine.bin").write_bytes(b"modified")

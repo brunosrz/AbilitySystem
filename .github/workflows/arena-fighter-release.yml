@@ -41,7 +41,7 @@ jobs:
             --pattern "ability-system+${tag}.gdextension.zip" \
             --dir "$RUNNER_TEMP/plugin"
           mkdir -p demo/addons
-          unzip -q "$RUNNER_TEMP/plugin/ability-system+${tag}.gdextension.zip" -d demo/addons
+          unzip -q -o "$RUNNER_TEMP/plugin/ability-system+${tag}.gdextension.zip" -d demo/addons
           test -f demo/addons/ability_system/ability_system.gdextension
 
       - name: Install Godot and export templates
