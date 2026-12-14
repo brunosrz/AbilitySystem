@@ -11,7 +11,7 @@ extends BTAction
 @export var ranged_range: float = 420.0
 @export var jump_height_threshold: float = 105.0
 @export var jump_approach_distance: float = 130.0
-@export var jump_cooldown_seconds: float = 0.35
+@export var jump_cooldown_seconds: float = 0.9
 
 
 func _tick(delta: float) -> Status:
@@ -68,6 +68,7 @@ func _tick(delta: float) -> Status:
 	if (
 		jump_cooldown <= 0.0
 		and bot.is_on_floor()
+		and target.is_on_floor()
 		and target.global_position.y < bot.global_position.y - jump_height_threshold
 		and absf(horizontal_distance) <= jump_approach_distance
 	):
