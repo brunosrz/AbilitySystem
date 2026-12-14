@@ -244,6 +244,7 @@ func _build_fighters() -> void:
 				"is_attacking": false,
 				"active_attack": "",
 				"attack_delivered": false,
+				"attack_animation_timeout": 0.0,
 				"pending_attack_animation": "",
 				"combo_index": 0,
 				"hitboxes": {},
@@ -574,6 +575,12 @@ func _layout_hud_cards(teams: Array[int]) -> void:
 
 func _physics_process(delta: float) -> void:
 	_update_message_position()
+	for fighter_index in range(fighters.size()):
+		var fighter: Dictionary = fighters[fighter_index]
+		if fighter.is_attacking:
+			fighter.attack_animation_timeout = float(fighter.attack_animation_timeout) - delta
+			if float(fighter.attack_animation_timeout) <= 0.0:
+				_finish_attack_animation(fighter_index, true)
 	if online_mode:
 		await _physics_process_online(delta)
 		return
@@ -1473,18 +1480,27 @@ func _play_animation(fighter_index: int, animation_name: String) -> void:
 
 
 func _on_animation_finished(fighter_index: int) -> void:
-	if fighter_index >= fighters.size():
+	_finish_attack_animation(fighter_index, false)
+
+
+func _finish_attack_animation(fighter_index: int, force_reset: bool) -> void:
+	if fighter_index < 0 or fighter_index >= fighters.size():
 		return
-	fighters[fighter_index]["is_attacking"] = false
-	fighters[fighter_index]["active_attack"] = ""
-	fighters[fighter_index]["is_previewing"] = false
+	var fighter: Dictionary = fighters[fighter_index]
+	if not fighter.is_attacking:
+		return
+	fighter.is_attacking = false
+	fighter.active_attack = ""
+	fighter.attack_animation_timeout = 0.0
+	fighter.is_previewing = false
+	var body: PlayerFighter = fighter.body
+	if force_reset and body.sprite.is_playing():
+		body.sprite.stop()
 	if fighter_index == selected_fighter:
-		var body: PlayerFighter = fighters[fighter_index]["body"]
 		if body.is_on_floor():
 			_play_animation(fighter_index, "idle")
 		elif body.velocity.y >= 0.0:
 			_play_animation(fighter_index, "fall")
-
 
 func _on_ability_activated(_spec: Object, fighter_index: int) -> void:
 	if fighter_index >= fighters.size():
@@ -1511,8 +1527,13 @@ func _on_ability_activated(_spec: Object, fighter_index: int) -> void:
 	var animation := str(fighters[fighter_index].get("pending_attack_animation", ATTACK_ANIMATION))
 	fighters[fighter_index].pending_attack_animation = ""
 	var sprite: AnimatedSprite2D = fighters[fighter_index].sprite
+	var animation_duration := 1.0
 	if sprite.sprite_frames.has_animation(animation):
 		sprite.sprite_frames.set_animation_loop(animation, false)
+		var frame_rate := sprite.sprite_frames.get_animation_speed(animation) * sprite.speed_scale
+		if frame_rate > 0.0:
+			animation_duration = float(sprite.sprite_frames.get_frame_count(animation)) / frame_rate
+	fighters[fighter_index].attack_animation_timeout = clampf(animation_duration + 0.4, 0.6, 3.5)
 	fighters[fighter_index].body.delay_stamina_regeneration()
 	_play_animation(fighter_index, animation)
 	message_label.text = tr("GAME_ABILITY_USED") % [fighters[fighter_index].name_label.text, attack_kind]
