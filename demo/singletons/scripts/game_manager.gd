@@ -262,12 +262,12 @@ func send_room_command(op_code: int, payload: Dictionary) -> void:
 		await socket.send_match_state_async(match_id, op_code, JSON.stringify(payload))
 
 
-func send_input(axis: float, jump: bool, attack: String = "", aim: Vector2 = Vector2.RIGHT) -> void:
+func send_input(axis: float, jump: bool, attack: String = "", aim: Vector2 = Vector2.RIGHT, sprint: bool = false) -> void:
 	if socket == null or match_id.is_empty():
 		return
 	_input_sequence += 1
 	await socket.send_match_state_async(match_id, OP_INPUT, JSON.stringify({
-		"sequence": _input_sequence, "axis": axis, "jump": jump, "attack": attack, "aimX": aim.x, "aimY": aim.y,
+		"sequence": _input_sequence, "axis": axis, "jump": jump, "attack": attack, "aimX": aim.x, "aimY": aim.y, "sprint": sprint,
 	}))
 
 

@@ -45,6 +45,7 @@ type PlayerState = {
 	velocityY: number;
 	health: number;
 	stamina: number;
+	staminaRegenDelayTicks: number;
 	deaths: number;
 	respawns: number;
 	eliminated: boolean;
@@ -56,6 +57,7 @@ type PlayerState = {
 	lastInputSequence: number;
 	lastAttackTick: number;
 	moveAxis: number;
+	sprintRequested: boolean;
 	jumpRequested: boolean;
 	attackRequested: string;
 	aimX: number;
@@ -408,6 +410,7 @@ function newPlayer(presence: nkruntime.Presence): PlayerState {
 		velocityY: 0,
 		health: MAX_HEALTH,
 		stamina: 100,
+		staminaRegenDelayTicks: 0,
 		deaths: 0,
 		respawns: 3,
 		eliminated: false,
@@ -419,6 +422,7 @@ function newPlayer(presence: nkruntime.Presence): PlayerState {
 		lastInputSequence: -1,
 		lastAttackTick: -1000,
 		moveAxis: 0,
+		sprintRequested: false,
 		jumpRequested: false,
 		attackRequested: "",
 		aimX: 1,
@@ -649,6 +653,7 @@ const matchLoop = function(_ctx: nkruntime.Context, logger: nkruntime.Logger, _n
 				}
 			sender.lastInputSequence = sequence;
 			sender.moveAxis = axis;
+			sender.sprintRequested = input.sprint === true;
 			sender.jumpRequested = input.jump === true;
 			if (input.attack === "strike" || input.attack === "arrow") {
 				sender.attackRequested = input.attack;
@@ -680,11 +685,21 @@ const matchLoop = function(_ctx: nkruntime.Context, logger: nkruntime.Logger, _n
 			}
 			for (const player of players) {
 				const incapacitated = player.eliminated || player.knockdownTicks > 0;
+				const pendingRule = ATTACK_RULES[player.attackRequested];
+				const startingAttack = Boolean(pendingRule && tick >= player.nextAttackTick && tick >= player.attackUntilTick && player.stamina >= pendingRule.cost);
+				const attacking = tick < player.attackUntilTick || startingAttack;
+				const sprinting = !incapacitated && !attacking && player.sprintRequested && Math.abs(player.moveAxis) > 0.01 && player.stamina > 0;
 				if (!incapacitated) {
-					const pendingRule = ATTACK_RULES[player.attackRequested];
-					const startingAttack = pendingRule && tick >= player.nextAttackTick && tick >= player.attackUntilTick && player.stamina >= pendingRule.cost;
-					const speedFactor = tick < player.attackUntilTick || startingAttack ? 0.5 : 1;
+					const speedFactor = attacking ? 0.5 : sprinting ? 1.5 : 1;
 					player.x = Math.max(20, Math.min(1260, player.x + player.moveAxis * 240 * speedFactor / TICK_RATE));
+				}
+				if (sprinting) {
+					player.stamina = Math.max(0, player.stamina - 1.8);
+					player.staminaRegenDelayTicks = 8;
+				} else if (player.staminaRegenDelayTicks > 0) {
+					player.staminaRegenDelayTicks -= 1;
+				} else {
+					player.stamina = Math.min(100, player.stamina + 0.8);
 				}
 				if (player.grounded && player.y < 0) {
 					const supported = (ARENA_PLATFORMS[state.arenaId] || []).some(
@@ -715,7 +730,6 @@ const matchLoop = function(_ctx: nkruntime.Context, logger: nkruntime.Logger, _n
 					player.grounded = true;
 				}
 				player.velocityY = player.grounded ? 0 : player.velocityY + 1100 / TICK_RATE;
-				player.stamina = Math.min(100, player.stamina + 0.35);
 				player.invulnerableTicks = Math.max(0, player.invulnerableTicks - 1);
 				if (incapacitated || !player.attackRequested || tick < player.nextAttackTick || tick < player.attackUntilTick) {
 					player.attackRequested = "";
@@ -728,6 +742,7 @@ const matchLoop = function(_ctx: nkruntime.Context, logger: nkruntime.Logger, _n
 					continue;
 				}
 				player.stamina -= rule.cost;
+				player.staminaRegenDelayTicks = 8;
 				player.lastAttackTick = tick;
 				player.nextAttackTick = tick + rule.cooldownTicks;
 				player.attackUntilTick = tick + rule.durationTicks;
