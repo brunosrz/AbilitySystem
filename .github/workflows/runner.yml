@@ -1,4 +1,5 @@
 name: 🔗 CI/CD Runner
+
 on:
   push:
     branches: ["master", "tests", "dev"]
@@ -11,18 +12,26 @@ on:
       build_modules:
         description: "Build Engine Modules"
         type: boolean
-        default: true
+        default: false
       build_gdextension:
         description: "Build GDExtension"
         type: boolean
-        default: true
+        default: false
+      build_demo:
+        description: "Build and distribute Arena Fighter"
+        type: boolean
+        default: false
+      build_server:
+        description: "Build, distribute, and deploy Nakama"
+        type: boolean
+        default: false
       publish_release:
-        description: "Publish the approved version after all checks and artifacts succeed"
+        description: "Publish the approved plugin version after all checks and artifacts succeed"
         type: boolean
         default: false
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}-${{ github.event_name == 'workflow_dispatch' && inputs.publish_release == true && github.run_id || 'shared' }}
+  group: ${{ github.workflow }}-${{ github.ref }}-${{ github.event_name == 'workflow_dispatch' && github.run_id || 'shared' }}
   cancel-in-progress: ${{ !(github.event_name == 'workflow_dispatch' && inputs.publish_release == true) }}
 
 permissions:
@@ -30,8 +39,123 @@ permissions:
   actions: read
 
 jobs:
+  detect-changes:
+    name: 🔎 Detect Changed Components
+    runs-on: ubuntu-24.04
+    outputs:
+      plugin: ${{ steps.detect.outputs.plugin }}
+      module: ${{ steps.detect.outputs.module }}
+      gdextension: ${{ steps.detect.outputs.gdextension }}
+      demo: ${{ steps.detect.outputs.demo }}
+      server: ${{ steps.detect.outputs.server }}
+      publish_release: ${{ steps.detect.outputs.publish_release }}
+    steps:
+      - name: Checkout commit range
+        uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Classify changed paths
+        id: detect
+        shell: bash
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BEFORE_SHA: ${{ github.event.before }}
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          MERGE_BASE_SHA: ${{ github.event.merge_group.base_sha }}
+          HEAD_SHA: ${{ github.sha }}
+          INPUT_BUILD_MODULES: ${{ inputs.build_modules }}
+          INPUT_BUILD_GDEXTENSION: ${{ inputs.build_gdextension }}
+          INPUT_BUILD_DEMO: ${{ inputs.build_demo }}
+          INPUT_BUILD_SERVER: ${{ inputs.build_server }}
+          INPUT_PUBLISH_RELEASE: ${{ inputs.publish_release }}
+        run: |
+          set -euo pipefail
+
+          plugin=false
+          module=false
+          gdextension=false
+          demo=false
+          server=false
+          publish_release=false
+
+          if [[ "$EVENT_NAME" == "workflow_dispatch" ]]; then
+            [[ "$INPUT_BUILD_MODULES" == "true" ]] && module=true
+            [[ "$INPUT_BUILD_GDEXTENSION" == "true" ]] && gdextension=true
+            if [[ "$INPUT_PUBLISH_RELEASE" == "true" ]]; then
+              module=true
+              gdextension=true
+            fi
+            [[ "$module" == "true" || "$gdextension" == "true" ]] && plugin=true
+            [[ "$INPUT_BUILD_DEMO" == "true" ]] && demo=true
+            [[ "$INPUT_BUILD_SERVER" == "true" ]] && server=true
+            [[ "$INPUT_PUBLISH_RELEASE" == "true" ]] && publish_release=true
+          else
+            base_sha="$BEFORE_SHA"
+            if [[ "$EVENT_NAME" == "pull_request" ]]; then
+              base_sha="$PR_BASE_SHA"
+            elif [[ "$EVENT_NAME" == "merge_group" ]]; then
+              base_sha="$MERGE_BASE_SHA"
+            fi
+
+            if [[ -z "$base_sha" || "$base_sha" =~ ^0+$ ]]; then
+              changed_files="$(git ls-files)"
+            else
+              changed_files="$(git diff --name-only "$base_sha" "$HEAD_SHA")"
+            fi
+
+            while IFS= read -r path; do
+              [[ -n "$path" ]] || continue
+              case "$path" in
+                src/*|addons/ability_system/*|gdextension/*|godot-cpp|godot-cpp/*|utility/*|SConstruct|SConscript|.gitmodules)
+                  plugin=true
+                  ;;
+              esac
+              case "$path" in
+                demo/*)
+                  demo=true
+                  ;;
+              esac
+              case "$path" in
+                server/*)
+                  server=true
+                  ;;
+              esac
+            done <<< "$changed_files"
+
+            if grep -qx 'deps.env' <<< "$changed_files"; then
+              if [[ -z "$base_sha" || "$base_sha" =~ ^0+$ ]]; then
+                dependency_changes="$(git show "$HEAD_SHA:deps.env" | sed 's/^/+/' )"
+              else
+                dependency_changes="$(git diff "$base_sha" "$HEAD_SHA" -- deps.env)"
+              fi
+              if grep -Eq '^[+-](PROJECT_ID|PLUGIN_VER|MODULE_NAME|GODOT_VERSION|GODOT_STATUS|GODOT_VERSION_FOR_EXPORT|GODOT_RELEASES_URL|GODOT_GDEXTENSION_API_VERSION|ZYRIS_[A-Z_]+|PROJECT_INTEGRATION_[A-Z_]+|SCONS_VERSION|PYTHON_VERSION|FLOAT_PRECISION|JAVA_VERSION|NDK_[A-Z_]+|EM_VERSION)=' <<< "$dependency_changes"; then
+                plugin=true
+              fi
+              if grep -Eq '^[+-](GAME_GODOT_[A-Z_]+|GODOT_RELEASES_URL)=' <<< "$dependency_changes"; then
+                demo=true
+              fi
+            fi
+
+            if [[ "$plugin" == "true" ]]; then
+              module=true
+              gdextension=true
+            fi
+          fi
+
+          {
+            echo "plugin=$plugin"
+            echo "module=$module"
+            echo "gdextension=$gdextension"
+            echo "demo=$demo"
+            echo "server=$server"
+            echo "publish_release=$publish_release"
+          } >> "$GITHUB_OUTPUT"
+          printf 'Changed components: plugin=%s module=%s gdextension=%s demo=%s server=%s\n' "$plugin" "$module" "$gdextension" "$demo" "$server"
+
   pre-commit:
     name: ⚙️ Pre-commit
+    needs: [detect-changes]
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -46,12 +170,14 @@ jobs:
         run: python -m pre_commit run --all-files
 
   init-version:
-    name: 🏁 Init Version
+    name: 🏁 Init Plugin Version
+    if: needs.detect-changes.outputs.plugin == 'true'
+    needs: [detect-changes]
     runs-on: ubuntu-latest
     outputs:
       name-prefix: ${{ steps.init.outputs.name-prefix }}
       plugin-version: ${{ steps.init.outputs.plugin-version }}
-      publish-release: ${{ github.event_name == 'workflow_dispatch' && inputs.publish_release == true }}
+      publish-release: ${{ needs.detect-changes.outputs.publish_release }}
     steps:
       - name: Checkout
         uses: actions/checkout@v7.0.1
@@ -62,16 +188,17 @@ jobs:
         uses: ./.github/actions/init-version
 
   tests:
-    name: 🧪 Tests
-    needs: [pre-commit, init-version]
+    name: 🧪 Plugin Tests
+    if: needs.detect-changes.outputs.plugin == 'true'
+    needs: [detect-changes, pre-commit, init-version]
     uses: ./.github/workflows/all_tests.yml
 
   module-builds:
     name: 🏗️ Module Builds
     if: |
-      (github.event_name != 'workflow_dispatch' || inputs.build_modules == true) &&
+      needs.detect-changes.outputs.module == 'true' &&
       !contains(github.event.head_commit.message, '[module skip]')
-    needs: [pre-commit, init-version]
+    needs: [detect-changes, pre-commit, init-version]
     uses: ./.github/workflows/all_module_builds.yml
     with:
       plugin-version: ${{ needs.init-version.outputs.plugin-version }}
@@ -79,25 +206,22 @@ jobs:
   gdextension-builds:
     name: 🧩 GDExtension Builds
     if: |
-      (github.event_name != 'workflow_dispatch' || inputs.build_gdextension == true) &&
+      needs.detect-changes.outputs.gdextension == 'true' &&
       !contains(github.event.head_commit.message, '[gdextension skip]')
-    needs: [pre-commit, init-version]
+    needs: [detect-changes, pre-commit, init-version]
     uses: ./.github/workflows/all_gdextension_builds.yml
     with:
       plugin-version: ${{ needs.init-version.outputs.plugin-version }}
 
   package-plugin:
     name: 📦 Package Plugin
-    if: |
-      always() &&
-      needs.init-version.result == 'success' &&
-      needs.gdextension-builds.result == 'success'
-    needs: [init-version, gdextension-builds]
+    if: needs.detect-changes.outputs.plugin == 'true' && needs.gdextension-builds.result == 'success'
+    needs: [detect-changes, init-version, gdextension-builds]
     uses: ./.github/workflows/package_plugin.yml
     with:
       tag_name: ${{ github.ref_name }}
       plugin_version: ${{ needs.init-version.outputs.plugin-version }}
-      is_release: ${{ github.event_name == 'workflow_dispatch' && inputs.publish_release == true }}
+      is_release: ${{ needs.detect-changes.outputs.publish_release == 'true' }}
 
   post-release:
     name: 🚀 Final Delivery (GitHub Release)
@@ -106,80 +230,56 @@ jobs:
       contents: write
       actions: read
     if: |
-      always() &&
+      needs.detect-changes.outputs.publish_release == 'true' &&
       needs.init-version.result == 'success' &&
       needs.tests.result == 'success' &&
       needs.package-plugin.result == 'success' &&
       needs.module-builds.result == 'success'
-    needs: [init-version, tests, module-builds, package-plugin]
+    needs: [detect-changes, init-version, tests, module-builds, package-plugin]
     steps:
       - name: Checkout
         uses: actions/checkout@v7.0.1
 
       - name: Import dependency versions
         shell: bash
-        run: |
-          grep -v '^#' deps.env | grep -v '^$' >> "$GITHUB_ENV"
+        run: grep -v '^#' deps.env | grep -v '^$' >> "$GITHUB_ENV"
 
-      - name: Download all matching Artifacts
+      - name: Download all matching artifacts
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          mkdir -p out
-          mkdir -p temp
-          # Fetch all artifacts for the current run
-          ARTIFACTS=$(gh api repos/${{ github.repository }}/actions/runs/${{ github.run_id }}/artifacts)
-
-          # Download all matching artifacts
-          echo $ARTIFACTS | jq -c '.artifacts[]' | while read i; do
-            NAME=$(echo $i | jq -r '.name')
-            ID=$(echo $i | jq -r '.id')
-
-            if [[ "$NAME" == "${{ env.PROJECT_ID }}+v"* ]]; then
-              # Group templates
-              if [[ "$NAME" == *"template_debug"* ]] || [[ "$NAME" == *"template_release"* ]]; then
-                GROUP_NAME="${NAME/template_debug/templates}"
-                GROUP_NAME="${GROUP_NAME/template_release/templates}"
-
-                echo "Downloading template artifact: $NAME into $GROUP_NAME"
-                mkdir -p "temp/$GROUP_NAME"
-                gh api repos/${{ github.repository }}/actions/artifacts/$ID/zip > "temp_zip.zip"
-                unzip -q -o temp_zip.zip -d "temp/$GROUP_NAME/"
-                rm temp_zip.zip
-              else
-                FILENAME="$NAME"
-                if [[ "$FILENAME" != *.zip ]]; then
-                  FILENAME="$FILENAME.zip"
-                fi
-                echo "Downloading artifact: $NAME as $FILENAME"
-                gh api repos/${{ github.repository }}/actions/artifacts/$ID/zip > "out/$FILENAME"
-              fi
+          set -euo pipefail
+          mkdir -p out temp
+          artifacts="$(gh api "repos/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}/artifacts")"
+          while IFS= read -r item; do
+            name="$(jq -r '.name' <<< "$item")"
+            id="$(jq -r '.id' <<< "$item")"
+            [[ "$name" == "${PROJECT_ID}+v"* ]] || continue
+            if [[ "$name" == *template_debug* || "$name" == *template_release* ]]; then
+              group="${name/template_debug/templates}"
+              group="${group/template_release/templates}"
+              mkdir -p "temp/$group"
+              gh api "repos/${GITHUB_REPOSITORY}/actions/artifacts/${id}/zip" > artifact.zip
+              unzip -q -o artifact.zip -d "temp/$group/"
+              rm artifact.zip
             else
-              echo "Skipping artifact: $NAME"
+              filename="$name"
+              [[ "$filename" == *.zip ]] || filename="${filename}.zip"
+              gh api "repos/${GITHUB_REPOSITORY}/actions/artifacts/${id}/zip" > "out/$filename"
             fi
-          done
+          done < <(jq -c '.artifacts[]' <<< "$artifacts")
 
-      - name: Package Grouped Templates
+      - name: Package grouped templates
         shell: bash
         run: |
-          for d in temp/*; do
-            if [ -d "$d" ]; then
-              cd "$d"
-              zip -r "../../out/$(basename "$d").zip" *
-              cd ../..
-            fi
+          set -euo pipefail
+          for dir in temp/*; do
+            [[ -d "$dir" ]] || continue
+            (cd "$dir" && zip -rq "../../out/$(basename "$dir").zip" .)
           done
-          rm -rf temp
-
-      - name: List Artifacts for Verification
-        shell: bash
-        run: |
-          echo "Files ready for delivery:"
-          ls -R out/
 
       - name: Create draft release with verified artifacts
-        if: ${{ needs.init-version.outputs.publish-release == 'true' }}
         env:
           GH_TOKEN: ${{ github.token }}
           RELEASE_VERSION: ${{ needs.init-version.outputs.plugin-version }}
@@ -191,10 +291,7 @@ jobs:
             exit 1
           fi
           mapfile -d '' -t assets < <(find out -maxdepth 1 -type f -name '*.zip' -print0 | sort -z)
-          if [[ ${#assets[@]} -eq 0 ]]; then
-            echo "::error::No release artifacts were produced."
-            exit 1
-          fi
+          [[ ${#assets[@]} -gt 0 ]] || { echo "::error::No release artifacts were produced."; exit 1; }
           gh release create "$tag" "${assets[@]}" \
             --repo "$GITHUB_REPOSITORY" \
             --target "$GITHUB_SHA" \
@@ -202,3 +299,22 @@ jobs:
             --generate-notes \
             --draft
           gh release edit "$tag" --repo "$GITHUB_REPOSITORY" --draft=false
+
+  demo-flow:
+    name: 🎮 Arena Fighter Build and Distribution
+    if: needs.detect-changes.outputs.demo == 'true'
+    needs: [detect-changes, pre-commit]
+    uses: ./.github/workflows/arena-fighter-release.yml
+    permissions:
+      contents: write
+      actions: read
+
+  server-flow:
+    name: ☁️ Nakama Build and Distribution
+    if: needs.detect-changes.outputs.server == 'true'
+    needs: [detect-changes, pre-commit]
+    uses: ./.github/workflows/nakama-server.yml
+    permissions:
+      contents: read
+      actions: read
+      id-token: write
