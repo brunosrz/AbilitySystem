@@ -119,12 +119,29 @@ script=""
         with self.assertRaisesRegex(ValueError, "targets Godot 4.7"):
             validate_package(self.package_dir)
 
-    def test_rejects_plugin_metadata_without_a_script_field(self) -> None:
+    def test_accepts_native_plugin_without_a_gdscript_entry_point(self) -> None:
+        self._write(
+            "plugin.cfg",
+            """[plugin]
+name="AbilitySystem"
+version="0.1.0"
+godot="4.6"
+icon="icons/test.svg"
+""",
+        )
+
+        self.assertEqual(
+            len(validate_package(self.package_dir)), len(EXPECTED_LIBRARY_KEYS)
+        )
+
+    def test_rejects_a_missing_declared_plugin_script(self) -> None:
         plugin_config = self.package_dir / "plugin.cfg"
-        content = plugin_config.read_text(encoding="utf-8").replace('script=""\n', "")
+        content = plugin_config.read_text(encoding="utf-8") + (
+            'script="res://addons/ability_system/plugin.gd"\n'
+        )
         plugin_config.write_text(content, encoding="utf-8")
 
-        with self.assertRaisesRegex(ValueError, "plugin.cfg is missing plugin.script"):
+        with self.assertRaisesRegex(ValueError, "plugin script is missing or empty"):
             validate_package(self.package_dir)
 
     def test_rejects_an_unreferenced_binary(self) -> None:
