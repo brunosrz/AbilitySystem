@@ -78,7 +78,9 @@ jobs:
 
   container-build:
     name: 🐳 Validate Nakama runtime image
-    if: github.ref != 'refs/heads/master' || (github.event_name != 'push' && github.event_name != 'workflow_dispatch')
+    if: >-
+      !(github.event_name == 'push' && (github.ref == 'refs/heads/master' || github.ref == 'refs/heads/nakama-demo')) &&
+      !(github.event_name == 'workflow_dispatch' && (github.ref == 'refs/heads/master' || github.ref == 'refs/heads/nakama-demo'))
     needs: [runtime-tests, integration-tests]
     runs-on: ubuntu-24.04
     steps:
@@ -119,7 +121,9 @@ jobs:
 
   deploy-aws:
     name: ☁️ Deploy Nakama to AWS EC2
-    if: github.event_name == 'push' && github.ref == 'refs/heads/master' || github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/master'
+    if: >-
+      (github.event_name == 'push' && (github.ref == 'refs/heads/master' || github.ref == 'refs/heads/nakama-demo')) ||
+      (github.event_name == 'workflow_dispatch' && (github.ref == 'refs/heads/master' || github.ref == 'refs/heads/nakama-demo'))
     needs: [runtime-tests, integration-tests]
     runs-on: ubuntu-24.04
     environment: production
@@ -130,6 +134,7 @@ jobs:
       AWS_REGION: ${{ vars.AWS_REGION }}
       EC2_INSTANCE_ID: ${{ vars.AWS_EC2_INSTANCE_ID }}
       ECR_REPOSITORY: ${{ vars.AWS_ECR_REPOSITORY }}
+      NAKAMA_DOMAIN: ${{ vars.NAKAMA_DOMAIN }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7.0.1
@@ -181,9 +186,10 @@ jobs:
             --instance-ids "$EC2_INSTANCE_ID" \
             --document-name AWS-RunShellScript \
             --comment "AbilitySystem Nakama ${GITHUB_SHA}" \
+            --timeout-seconds 1200 \
             --parameters "$parameters" \
             --query 'Command.CommandId' --output text)"
-          for attempt in $(seq 1 60); do
+          for attempt in $(seq 1 240); do
             status="$(aws ssm list-command-invocations --command-id "$command_id" --details --query 'CommandInvocations[0].Status' --output text)"
             case "$status" in
               Success)
@@ -195,7 +201,22 @@ jobs:
                 exit 1
                 ;;
             esac
-            if (( attempt < 60 )); then sleep 5; fi
+            if (( attempt < 240 )); then sleep 5; fi
           done
           echo "Timed out waiting for SSM deployment command $command_id" >&2
+          exit 1
+
+      - name: Verify public Nakama health endpoint
+        shell: bash
+        run: |
+          set -euo pipefail
+          domain="${NAKAMA_DOMAIN:?Missing NAKAMA_DOMAIN environment variable}"
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent --show-error --max-time 10 "https://${domain}/healthcheck" >/dev/null; then
+              echo "Nakama is healthy at https://${domain}"
+              exit 0
+            fi
+            if (( attempt < 30 )); then sleep 10; fi
+          done
+          echo "Nakama did not become healthy at https://${domain}/healthcheck" >&2
           exit 1

@@ -17,6 +17,8 @@ services:
   nakama:
     image: ${NAKAMA_IMAGE:?NAKAMA_IMAGE is required}
     restart: unless-stopped
+    ports:
+      - "127.0.0.1:7350:7350"
     depends_on:
       postgres:
         condition: service_healthy

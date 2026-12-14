@@ -41,6 +41,11 @@ for command in aws jq npm podman; do
   command -v "$command" >/dev/null || { echo "Required command not found: $command" >&2; exit 127; }
 done
 
+if ! git diff --quiet HEAD -- server || [[ -n "$(git ls-files --others --exclude-standard server)" ]]; then
+  echo "Refusing to deploy: server/ has uncommitted or untracked files. Commit and push the server changes first." >&2
+  exit 1
+fi
+
 aws_args=(--region "$region")
 if [[ -n "${AWS_PROFILE:-}" ]]; then
   aws_args+=(--profile "$AWS_PROFILE")
@@ -56,11 +61,15 @@ git_sha="$(git rev-parse HEAD)"
 registry="${account_id}.dkr.ecr.${region}.amazonaws.com"
 image_uri="${registry}/${repository}:${git_sha}"
 
-if aws ecr describe-images "${aws_args[@]}" \
+if image_description="$(aws ecr describe-images "${aws_args[@]}" \
   --repository-name "$repository" \
-  --image-ids "imageTag=${git_sha}" >/dev/null 2>&1; then
+  --image-ids "imageTag=${git_sha}" 2>&1)"; then
   echo "Reusing immutable runtime image ${image_uri}"
 else
+  if [[ "$image_description" != *ImageNotFoundException* ]]; then
+    printf '%s\n' "$image_description" >&2
+    exit 1
+  fi
   npm --prefix server ci --ignore-scripts
   npm --prefix server run build
   aws ecr get-login-password "${aws_args[@]}" \
@@ -76,12 +85,13 @@ command_id="$(aws ssm send-command \
   --instance-ids "$instance_id" \
   --document-name AWS-RunShellScript \
   --comment "AbilitySystem Nakama ${git_sha}" \
+  --timeout-seconds 1200 \
   --parameters "$parameters" \
   --query 'Command.CommandId' \
   --output text)"
 
 echo "Waiting for SSM deployment ${command_id}..."
-for attempt in $(seq 1 60); do
+for attempt in $(seq 1 240); do
   status="$(aws ssm list-command-invocations \
     "${aws_args[@]}" \
     --command-id "$command_id" \
@@ -108,7 +118,7 @@ for attempt in $(seq 1 60); do
       exit 1
       ;;
   esac
-  if ((attempt < 60)); then sleep 5; fi
+  if ((attempt < 240)); then sleep 5; fi
 done
 
 echo "Timed out waiting for SSM deployment command ${command_id}" >&2

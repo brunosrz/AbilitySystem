@@ -43,4 +43,16 @@ install_config_file "$assets_dir/Caddyfile" "$app_dir/Caddyfile"
 cd "$app_dir"
 docker compose --env-file .env -f compose.yml pull
 docker compose --env-file .env -f compose.yml up -d --remove-orphans
-docker image prune -f
+for attempt in $(seq 1 60); do
+  if curl --fail --silent --max-time 5 http://127.0.0.1:7350/healthcheck >/dev/null; then
+    docker compose --env-file .env -f compose.yml ps
+    docker image prune -f
+    exit 0
+  fi
+  if ((attempt == 60)); then
+    docker compose --env-file .env -f compose.yml ps --all >&2
+    docker compose --env-file .env -f compose.yml logs --tail=100 nakama postgres caddy >&2
+    exit 1
+  fi
+  sleep 5
+done

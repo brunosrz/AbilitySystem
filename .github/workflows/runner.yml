@@ -2,7 +2,7 @@ name: 🔗 CI/CD Runner
 
 on:
   push:
-    branches: ["master", "tests", "dev"]
+    branches: ["master", "tests", "dev", "nakama-demo"]
   pull_request:
     branches: ["**"]
   merge_group:

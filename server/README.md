@@ -358,7 +358,9 @@ Keep the environment name at `production`.
 Keep the ECR repository name at `ability-system-nakama`.
 
 Create a GitHub Actions Environment named `production`.
-Restrict it to the default branch used for production releases.
+The deployment workflow uses it for pushes to `master` and `nakama-demo` and
+for an explicit manual dispatch on either branch. If branch protection is
+enabled for the environment, allow both branches.
 Add the `GitHubDeployRoleArn` output as the `AWS_DEPLOY_ROLE_ARN` secret.
 Set `AWS_REGION` to `us-east-2`.
 Set `AWS_ECR_REPOSITORY` to `ability-system-nakama`.
@@ -368,18 +370,24 @@ Do not add static `AWS_ACCESS_KEY_ID` or `AWS_SECRET_ACCESS_KEY` secrets.
 The workflow validates all four values before requesting an OIDC role session.
 An empty or incorrect value causes the deployment job to stop before deployment.
 The IAM trust policy restricts the production deploy path to this repository's
-`production` environment. Configure that GitHub environment to allow only the
-branches intended to deploy; the workflow itself deploys server changes pushed
-to any branch.
+`production` environment. Pull requests run the server checks but never deploy.
 Keep the production role permissions limited to the one ECR repository and EC2 instance.
-For a manual terminal-triggered deploy through the same GitHub OIDC role, use
-`gh workflow run nakama-server.yml --repo brunosrz/AbilitySystem --ref nakama-demo`,
-then watch its run with
-`gh run watch "$(gh run list --repo brunosrz/AbilitySystem --workflow nakama-server.yml --branch nakama-demo --limit 1 --json databaseId --jq '.[0].databaseId')" --repo brunosrz/AbilitySystem --exit-status`.
+Pushes that change `server/` on `master` or `nakama-demo` automatically run the
+server checks and deploy the tested image. Pull requests run checks only.
+To start the same tested deploy manually through GitHub OIDC, select the server
+input on the root workflow:
+
+```bash
+gh workflow run runner.yml --repo brunosrz/AbilitySystem --ref nakama-demo \
+  -f build_server=true
+gh run watch "$(gh run list --repo brunosrz/AbilitySystem --workflow runner.yml \
+  --branch nakama-demo --limit 1 --json databaseId --jq '.[0].databaseId')" \
+  --repo brunosrz/AbilitySystem --exit-status
+```
 
 ## Deployment lifecycle
 
-A push to the default branch runs unit, container, and Nakama/PostgreSQL integration checks before the deploy job.
+A push to `master` or `nakama-demo` runs unit and Nakama/PostgreSQL integration checks before the deploy job.
 The workflow compiles `src/main.ts` into the Nakama runtime bundle.
 It builds the container from `heroiclabs/nakama:3.42.0`.
 It tags the image with the workflow commit SHA.
