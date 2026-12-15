@@ -1,0 +1,11 @@
+[gd_resource type="ASAbility" load_steps=2 format=3]
+
+[sub_resource type="ASCueAnimation" id="AnimationCue"]
+cue_name = "BowDrawShoot Animation"
+node_name = &"CharacterSprite"
+animation_name = "bow_draw_shoot"
+
+[resource]
+ability_name = "BowDrawShoot"
+ability_tag = &"Ability.Bow.Attack"
+cues = Array[ASCue]([SubResource("AnimationCue")])

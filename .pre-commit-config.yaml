@@ -3,10 +3,10 @@ default_language_version:
 
 exclude: |
   (?x)^(
+    (?:.*/)?addons/.*|
     .*godot-cpp/.*|
-    .*icons/.*|
-    .*addons/ability_system/icons/.*|
-    .*demo/.*|
+    .*src/limboai/.*|
+    .*demo/vendor/nakama-godot/.*|
     .*src/tests/doctest.h|
     .*doc/source/classes/.*
   )$
@@ -42,6 +42,25 @@ repos:
         types_or: [text]
         exclude: (?x)^(.*\.md*)$
 
+      - id: validate-caddyfile
+        name: validate-caddyfile
+        language: python
+        entry: python utility/validate_caddyfile.py
+        files: ^server/deploy/Caddyfile$
+
+      - id: validate-compose
+        name: validate-compose
+        language: python
+        entry: python utility/validate_compose.py
+        files: ^server/(docker-compose\.yml|deploy/docker-compose\.aws\.yml)$
+
+      - id: svgo
+        name: svgo
+        language: node
+        entry: svgo --multipass --quiet --final-newline --config=utility/svgo.config.mjs
+        additional_dependencies: [svgo@4.1.0]
+        files: \.svg$
+
   - repo: https://github.com/pre-commit/mirrors-prettier
     rev: v4.0.0-alpha.8
     hooks:
@@ -54,6 +73,34 @@ repos:
       - id: check-executables-have-shebangs
       - id: check-shebang-scripts-are-executable
         exclude: (SConstruct|.*\.py|.*\.sh)$
+      - id: check-yaml
+        files: ^(server/(docker-compose\.yml|deploy/docker-compose\.aws\.yml)|\.github/workflows/nakama-server\.yml)$
+
+  - repo: https://github.com/shenxianpeng/hadolint-pre-commit
+    rev: v2.15.1.1
+    hooks:
+      - id: hadolint
+        files: ^server/Dockerfile$
+
+  - repo: local
+    hooks:
+      - id: shellcheck
+        name: shellcheck
+        language: python
+        entry: python utility/validate_shell.py
+        files: ^server/deploy/.*\.sh$
+
+  - repo: https://github.com/aws-cloudformation/cfn-lint
+    rev: v1.60.1
+    hooks:
+      - id: cfn-lint
+        files: ^server/deploy/(ec2|github-oidc)\.yaml$
+
+  - repo: https://github.com/rhysd/actionlint
+    rev: v1.7.12
+    hooks:
+      - id: actionlint
+        files: ^\.github/workflows/nakama-server\.yml$
 
   - repo: https://github.com/pre-commit/mirrors-clang-format
     rev: v21.1.7

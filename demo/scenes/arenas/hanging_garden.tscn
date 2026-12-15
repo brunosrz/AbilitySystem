@@ -1,0 +1,100 @@
+[gd_scene format=3 uid="uid://clf8kw50w54oq"]
+
+[ext_resource type="Texture2D" uid="uid://bgigbmap4bsp5" path="res://assets/arenas/hanging_garden/far.png" id="tex_far"]
+[ext_resource type="Texture2D" uid="uid://c6lnmimrchq43" path="res://assets/arenas/hanging_garden/middle.png" id="tex_middle"]
+[ext_resource type="Texture2D" uid="uid://d1suuj8vj0cte" path="res://assets/arenas/hanging_garden/platforms.png" id="tex_platforms"]
+[ext_resource type="Texture2D" uid="uid://cwjdv17owim1s" path="res://assets/arenas/hanging_garden/sky.png" id="tex_sky"]
+
+[sub_resource type="AtlasTexture" id="LeftPlatformArt"]
+atlas = ExtResource("tex_platforms")
+region = Rect2(40, 100, 760, 390)
+
+[sub_resource type="AtlasTexture" id="RightPlatformArt"]
+atlas = ExtResource("tex_platforms")
+region = Rect2(850, 100, 800, 390)
+
+[sub_resource type="AtlasTexture" id="FloorPlatformArt"]
+atlas = ExtResource("tex_platforms")
+region = Rect2(0, 430, 1672, 500)
+
+[sub_resource type="RectangleShape2D" id="FloorShape"]
+size = Vector2(1206, 72)
+
+[sub_resource type="RectangleShape2D" id="PlatformShape1"]
+size = Vector2(318, 24)
+
+[sub_resource type="RectangleShape2D" id="PlatformShape2"]
+size = Vector2(322, 24)
+
+[node name="Arena_hanging_garden" type="Node2D" unique_id=757688912]
+
+[node name="SkyLayer" type="Parallax2D" parent="." unique_id=390566118]
+z_index = -13
+scroll_scale = Vector2(0, 0)
+repeat_size = Vector2(1280, 0)
+
+[node name="Artwork" type="Sprite2D" parent="SkyLayer" unique_id=750448238]
+scale = Vector2(0.76555, 0.76555)
+texture = ExtResource("tex_sky")
+centered = false
+
+[node name="FarLayer" type="Parallax2D" parent="." unique_id=1578063226]
+z_index = -12
+scroll_scale = Vector2(0.045, 0.035)
+repeat_size = Vector2(1280, 0)
+
+[node name="Artwork" type="Sprite2D" parent="FarLayer" unique_id=1489068896]
+scale = Vector2(0.76555, 0.76555)
+texture = ExtResource("tex_far")
+centered = false
+
+[node name="MiddleLayer" type="Parallax2D" parent="." unique_id=876738685]
+z_index = -11
+scroll_scale = Vector2(0.12, 0.08)
+repeat_size = Vector2(1280, 0)
+
+[node name="Artwork" type="Sprite2D" parent="MiddleLayer" unique_id=682168717]
+scale = Vector2(0.76555, 0.76555)
+texture = ExtResource("tex_middle")
+centered = false
+
+[node name="PlatformArt" type="Node2D" parent="." unique_id=80802845]
+z_index = -1
+
+[node name="LeftPlatform" type="Sprite2D" parent="PlatformArt" unique_id=2069976936]
+position = Vector2(86, 248)
+scale = Vector2(0.65, 0.65)
+texture = SubResource("LeftPlatformArt")
+centered = false
+
+[node name="RightPlatform" type="Sprite2D" parent="PlatformArt" unique_id=1728255241]
+position = Vector2(700, 283)
+scale = Vector2(0.65, 0.65)
+texture = SubResource("RightPlatformArt")
+centered = false
+
+[node name="GroundPlatform" type="Sprite2D" parent="PlatformArt" unique_id=831008197]
+position = Vector2(0, 431)
+scale = Vector2(0.76555, 0.76555)
+texture = SubResource("FloorPlatformArt")
+centered = false
+
+[node name="Floor" type="StaticBody2D" parent="." unique_id=999141087]
+position = Vector2(642, 564)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Floor" unique_id=966873984]
+shape = SubResource("FloorShape")
+
+[node name="Platform1" type="StaticBody2D" parent="." unique_id=1317644096]
+position = Vector2(312, 337)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Platform1" unique_id=207219109]
+one_way_collision = true
+shape = SubResource("PlatformShape1")
+
+[node name="Platform2" type="StaticBody2D" parent="." unique_id=522070693]
+position = Vector2(991, 372)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Platform2" unique_id=645744113]
+one_way_collision = true
+shape = SubResource("PlatformShape2")

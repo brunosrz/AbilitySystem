@@ -93,7 +93,7 @@ ASComponent *ASAbilitySpec::get_owner() const {
 
 bool ASAbilitySpec::tick(float p_delta) {
 	if (ability.is_null()) {
-		return true;
+		return false;
 	}
 
 	if (ability->get_duration_policy() == ASAbility::POLICY_DURATION) {
@@ -105,7 +105,7 @@ bool ASAbilitySpec::tick(float p_delta) {
 		return true;
 	}
 
-	return false;
+	return ability->get_duration_policy() == ASAbility::POLICY_INFINITE;
 }
 
 TypedArray<ASAbilitySpec> ASAbilitySpec::get_sub_specs() const {
@@ -172,20 +172,31 @@ void ASAbilitySpec::activate(Object *p_target_node) {
 		owner->add_tag(owned_tags[i]);
 	}
 
-	// 5. Trigger Cues
-	if (tag != StringName()) {
-		owner->try_activate_cue_by_tag(tag, Dictionary(), p_target_node);
-	}
+	// 5. Start configured cues. Active cues retain their runtime spec so the
+	// exact same instance receives OnRemove when this ability ends.
+	auto start_cue = [&](const Ref<ASCue> &p_cue) {
+		if (p_cue.is_null() || p_cue->get_event_type() == ASCue::ON_REMOVE || !owner->can_activate_cue_by_resource(p_cue)) {
+			return;
+		}
+		Ref<ASCueSpec> cue_spec;
+		cue_spec.instantiate();
+		cue_spec->init_manual(p_cue, owner, Dictionary());
+		cue_spec->set_target_node(p_target_node);
+		owner->_execute_cue_with_spec(p_cue->get_cue_tag(), cue_spec);
+		if (p_cue->get_event_type() == ASCue::ON_ACTIVE) {
+			active_cue_specs.push_back(cue_spec);
+		}
+	};
 
+	Ref<ASCue> ability_tag_cue = tag != StringName() ? owner->get_cue_resource(tag) : Ref<ASCue>();
+	if (ability_tag_cue.is_valid()) {
+		start_cue(ability_tag_cue);
+	}
 	TypedArray<ASCue> cues = ability->get_cues();
 	for (int i = 0; i < cues.size(); i++) {
 		Ref<ASCue> cue = cues[i];
-		if (cue.is_valid()) {
-			Ref<ASCueSpec> cue_spec;
-			cue_spec.instantiate();
-			cue_spec->init_manual(cue, owner, Dictionary());
-			cue_spec->set_target_node(p_target_node);
-			owner->_execute_cue_with_spec(tag, cue_spec);
+		if (cue != ability_tag_cue) {
+			start_cue(cue);
 		}
 	}
 
@@ -196,6 +207,40 @@ void ASAbilitySpec::deactivate() {
 	ASComponent *owner = get_owner();
 	ERR_FAIL_NULL(owner);
 	ERR_FAIL_COND(ability.is_null());
+
+	// Stop active cues first so their OnRemove behavior still has the target and
+	// node registrations available, and never mutate the shared cue resource.
+	for (int i = active_cue_specs.size() - 1; i >= 0; i--) {
+		Ref<ASCueSpec> cue_spec = active_cue_specs[i];
+		if (cue_spec.is_valid() && cue_spec->get_event_type() != ASCue::ON_REMOVE && cue_spec->get_cue().is_valid()) {
+			cue_spec->set_event_type_override(ASCue::ON_REMOVE);
+			owner->_execute_cue_with_spec(cue_spec->get_cue()->get_cue_tag(), cue_spec);
+		}
+	}
+	active_cue_specs.clear();
+
+	auto execute_remove_cue = [&](const Ref<ASCue> &p_cue) {
+		if (p_cue.is_null() || p_cue->get_event_type() != ASCue::ON_REMOVE || !owner->can_activate_cue_by_resource(p_cue)) {
+			return;
+		}
+		Ref<ASCueSpec> cue_spec;
+		cue_spec.instantiate();
+		cue_spec->init_manual(p_cue, owner, Dictionary());
+		cue_spec->set_event_type_override(ASCue::ON_REMOVE);
+		owner->_execute_cue_with_spec(p_cue->get_cue_tag(), cue_spec);
+	};
+	StringName tag = ability->get_ability_tag();
+	Ref<ASCue> ability_tag_cue = tag != StringName() ? owner->get_cue_resource(tag) : Ref<ASCue>();
+	if (ability_tag_cue.is_valid()) {
+		execute_remove_cue(ability_tag_cue);
+	}
+	TypedArray<ASCue> cues = ability->get_cues();
+	for (int i = 0; i < cues.size(); i++) {
+		Ref<ASCue> cue = cues[i];
+		if (cue != ability_tag_cue) {
+			execute_remove_cue(cue);
+		}
+	}
 
 	// 1. Remove effects created by this ability instance
 	for (int i = 0; i < active_effects.size(); i++) {
@@ -208,23 +253,8 @@ void ASAbilitySpec::deactivate() {
 	for (int i = 0; i < owned_tags.size(); i++) {
 		owner->remove_tag(owned_tags[i]);
 	}
-
-	// 3. Trigger Cues (removal)
-	StringName tag = ability->get_ability_tag();
-	if (tag != StringName()) {
-		owner->try_activate_cue_by_tag(tag);
-	}
-
-	TypedArray<ASCue> cues = ability->get_cues();
-	for (int i = 0; i < cues.size(); i++) {
-		Ref<ASCue> cue = cues[i];
-		if (cue.is_valid()) {
-			Ref<ASCueSpec> cue_spec;
-			cue_spec.instantiate();
-			cue_spec->init_manual(cue, owner, Dictionary());
-			owner->_execute_cue_with_spec(tag, cue_spec);
-		}
-	}
+	sub_specs.clear();
+	current_phase_index = -1;
 
 	ability->GDVIRTUAL_CALL(_on_end_ability, owner, this);
 }

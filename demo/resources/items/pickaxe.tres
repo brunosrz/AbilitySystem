@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="FighterItemDefinition" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/gameplay/item_definition.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/weapons/pickaxe_pixel.png" id="2"]
+
+[ext_resource type="ASEffect" path="res://resources/effects/damage/pickaxe.tres" id="3_damage"]
+[ext_resource type="ASEffect" path="res://resources/effects/knockdown.tres" id="5_knockdown"]
+[resource]
+script = ExtResource("1")
+id = &"pickaxe"
+display_name = "Picareta"
+icon = ExtResource("2")
+stamina_cost = 18.0
+cooldown = 1.2
+attack_range = 100.0
+damage_effect = ExtResource("3_damage")
+knockdown_effect = ExtResource("5_knockdown")
+animation = &"mining"

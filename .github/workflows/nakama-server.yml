@@ -78,7 +78,9 @@ jobs:
 
   container-build:
     name: 🐳 Validate Nakama runtime image
-    if: github.ref != 'refs/heads/master' || (github.event_name != 'push' && github.event_name != 'workflow_dispatch')
+    if: >-
+      !(github.event_name == 'push' && (github.ref == 'refs/heads/master' || github.ref == 'refs/heads/nakama-demo')) &&
+      !(github.event_name == 'workflow_dispatch' && (github.ref == 'refs/heads/master' || github.ref == 'refs/heads/nakama-demo'))
     needs: [runtime-tests, integration-tests]
     runs-on: ubuntu-24.04
     steps:
@@ -119,9 +121,14 @@ jobs:
 
   deploy-aws:
     name: ☁️ Deploy Nakama to AWS EC2
-    if: github.event_name == 'push' && github.ref == 'refs/heads/master' || github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/master'
+    if: >-
+      (github.event_name == 'push' && (github.ref == 'refs/heads/master' || github.ref == 'refs/heads/nakama-demo')) ||
+      (github.event_name == 'workflow_dispatch' && (github.ref == 'refs/heads/master' || github.ref == 'refs/heads/nakama-demo'))
     needs: [runtime-tests, integration-tests]
     runs-on: ubuntu-24.04
+    concurrency:
+      group: nakama-production-${{ github.sha }}
+      cancel-in-progress: false
     environment: production
     permissions:
       contents: read
@@ -130,16 +137,16 @@ jobs:
       AWS_REGION: ${{ vars.AWS_REGION }}
       EC2_INSTANCE_ID: ${{ vars.AWS_EC2_INSTANCE_ID }}
       ECR_REPOSITORY: ${{ vars.AWS_ECR_REPOSITORY }}
+      AWS_DEPLOY_ROLE_ARN: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+      NAKAMA_DOMAIN: ${{ vars.NAKAMA_DOMAIN }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7.0.1
 
       - name: Verify deployment configuration
-        env:
-          AWS_ROLE_ARN: ${{ secrets.AWS_DEPLOY_ROLE_ARN }}
         run: |
           set -euo pipefail
-          test -n "$AWS_ROLE_ARN" || { echo "Missing AWS_DEPLOY_ROLE_ARN secret" >&2; exit 1; }
+          test -n "$AWS_DEPLOY_ROLE_ARN" || { echo "Missing AWS_DEPLOY_ROLE_ARN environment variable" >&2; exit 1; }
           test -n "$AWS_REGION" || { echo "Missing AWS_REGION variable" >&2; exit 1; }
           test -n "$ECR_REPOSITORY" || { echo "Missing AWS_ECR_REPOSITORY variable" >&2; exit 1; }
           test -n "$EC2_INSTANCE_ID" || { echo "Missing AWS_EC2_INSTANCE_ID variable" >&2; exit 1; }
@@ -147,7 +154,7 @@ jobs:
       - name: Configure AWS credentials through OIDC
         uses: aws-actions/configure-aws-credentials@v6.3.2
         with:
-          role-to-assume: ${{ secrets.AWS_DEPLOY_ROLE_ARN }}
+          role-to-assume: ${{ env.AWS_DEPLOY_ROLE_ARN }}
           aws-region: ${{ env.AWS_REGION }}
 
       - name: Login to Amazon ECR
@@ -168,7 +175,13 @@ jobs:
             npm --prefix server ci --ignore-scripts
             npm --prefix server run build
             docker build --platform linux/amd64 --file server/Dockerfile --tag "$image_uri" server
-            docker push "$image_uri"
+            if ! docker push "$image_uri"; then
+              if aws ecr describe-images --repository-name "$ECR_REPOSITORY" --image-ids "imageTag=$GITHUB_SHA" >/dev/null 2>&1; then
+                echo "Another deploy published the immutable image $image_uri; reusing it."
+              else
+                exit 1
+              fi
+            fi
           fi
 
           script_payload="$(base64 -w0 server/deploy/bootstrap-instance.sh)"
@@ -181,9 +194,10 @@ jobs:
             --instance-ids "$EC2_INSTANCE_ID" \
             --document-name AWS-RunShellScript \
             --comment "AbilitySystem Nakama ${GITHUB_SHA}" \
+            --timeout-seconds 1200 \
             --parameters "$parameters" \
             --query 'Command.CommandId' --output text)"
-          for attempt in $(seq 1 60); do
+          for attempt in $(seq 1 240); do
             status="$(aws ssm list-command-invocations --command-id "$command_id" --details --query 'CommandInvocations[0].Status' --output text)"
             case "$status" in
               Success)
@@ -195,7 +209,22 @@ jobs:
                 exit 1
                 ;;
             esac
-            if (( attempt < 60 )); then sleep 5; fi
+            if (( attempt < 240 )); then sleep 5; fi
           done
           echo "Timed out waiting for SSM deployment command $command_id" >&2
+          exit 1
+
+      - name: Verify public Nakama health endpoint
+        shell: bash
+        run: |
+          set -euo pipefail
+          domain="${NAKAMA_DOMAIN:?Missing NAKAMA_DOMAIN environment variable}"
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent --show-error --max-time 10 "https://${domain}/healthcheck" >/dev/null; then
+              echo "Nakama is healthy at https://${domain}"
+              exit 0
+            fi
+            if (( attempt < 30 )); then sleep 10; fi
+          done
+          echo "Nakama did not become healthy at https://${domain}/healthcheck" >&2
           exit 1

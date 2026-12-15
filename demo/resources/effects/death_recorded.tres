@@ -1,0 +1,16 @@
+[gd_resource type="ASEffect" format=3]
+
+[resource]
+events_on_apply = Array[StringName]([&"Event.Match.DeathRecorded"] )
+effect_name = "Death Recorded"
+effect_tag = &"Effect.Match.DeathRecorded"
+duration_policy = 0
+modifiers = 2
+modifiers/0/attribute = &"Deaths"
+modifiers/0/operation = 0
+modifiers/0/magnitude = 1.0
+modifiers/0/use_custom_magnitude = false
+modifiers/1/attribute = &"Lives"
+modifiers/1/operation = 0
+modifiers/1/magnitude = -1.0
+modifiers/1/use_custom_magnitude = false

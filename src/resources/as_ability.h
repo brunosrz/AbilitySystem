@@ -63,6 +63,7 @@ class ASAbilitySpec;
 class ASAbility : public Resource {
 	GDCLASS(ASAbility, Resource);
 	friend class ASAbilitySpec;
+	friend class ASComponent;
 
 public:
 	enum DurationPolicy {
@@ -161,6 +162,8 @@ protected:
 	TypedArray<ASAbility> sub_abilities;
 	TypedArray<StringName> sub_abilities_auto_activate;
 	TypedArray<ASAbility> phases;
+
+	bool has_valid_activation_tag_state(ASComponent *p_owner) const;
 
 public:
 	// Duration methods

@@ -2,6 +2,10 @@ name: 📦 Package Plugin
 
 on:
   workflow_call:
+    outputs:
+      plugin_artifact_name:
+        description: Name of the plugin artifact produced by this workflow.
+        value: ${{ jobs.package.outputs.plugin_artifact_name }}
     inputs:
       tag_name:
         required: true
@@ -17,6 +21,8 @@ jobs:
   package:
     name: 📦 Package Plugin
     runs-on: ubuntu-latest
+    outputs:
+      plugin_artifact_name: ${{ steps.artifact.outputs.name }}
     permissions:
       contents: write
       actions: read
@@ -31,6 +37,11 @@ jobs:
         shell: bash
         run: |
           grep -v '^#' deps.env | grep -v '^$' >> "$GITHUB_ENV"
+
+      - name: Set plugin artifact name
+        id: artifact
+        shell: bash
+        run: echo "name=${PROJECT_ID}+v${{ inputs.plugin_version }}.gdextension.zip" >> "$GITHUB_OUTPUT"
 
       - name: Download GDExtension build outputs
         uses: actions/download-artifact@v7
@@ -97,5 +108,5 @@ jobs:
       - name: Upload Final Plugin Artifact
         uses: actions/upload-artifact@v7
         with:
-          name: ${{ env.PROJECT_ID }}+v${{ inputs.plugin_version }}.gdextension.zip
+          name: ${{ steps.artifact.outputs.name }}
           path: out/addons/

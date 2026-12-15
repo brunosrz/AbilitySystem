@@ -1,0 +1,11 @@
+[gd_resource type="ASAbility" load_steps=2 format=3]
+
+[sub_resource type="ASCueAnimation" id="AnimationCue"]
+cue_name = "Land Animation"
+node_name = &"CharacterSprite"
+animation_name = "land"
+
+[resource]
+ability_name = "Land"
+ability_tag = &"Ability.Fist.Land"
+cues = Array[ASCue]([SubResource("AnimationCue")])

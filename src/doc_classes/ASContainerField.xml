@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="ASContainerField" inherits="Resource" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../../../doc/class.xsd">
+	<brief_description>
+		A named, typed custom data field stored by an [ASContainer].
+	</brief_description>
+	<description>
+		[ASContainerField] lets projects extend an archetype with data owned by the game, without adding a new native Ability System property for each use case. Select a Variant type, configure a Resource class filter for object values or array elements, and assign a value of that type.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="is_value_compatible" qualifiers="const">
+			<return type="bool" />
+			<param index="0" name="value" type="Variant" />
+			<description>
+				Returns whether [param value] matches the selected value type and Resource filter.
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="array_element_type" type="int" setter="set_array_element_type" getter="get_array_element_type">
+			Variant type index required for every element when [member value_type] is the Array type (28).
+		</member>
+		<member name="array_resource_class" type="String" setter="set_array_resource_class" getter="get_array_resource_class">
+			Resource class allowed for array elements when [member array_element_type] is the Object type (24). The editor picker filters to this class and its subclasses.
+		</member>
+		<member name="field_name" type="StringName" setter="set_field_name" getter="get_field_name" default="&amp;&quot;&quot;">
+			Unique key used to access this field from its [ASContainer].
+		</member>
+		<member name="resource_class" type="String" setter="set_resource_class" getter="get_resource_class">
+			Resource class allowed when [member value_type] is the Object type (24). The editor picker filters to this class and its subclasses.
+		</member>
+		<member name="value" type="Variant" setter="set_value" getter="get_value" default="null">
+			Field data. The Inspector presents this property using the selected type and Resource filter.
+		</member>
+		<member name="value_type" type="int" setter="set_value_type" getter="get_value_type" default="0">
+			Variant type index selected for [member value]. Changing this resets the value to the new type's default. The Inspector displays the corresponding Variant type name.
+		</member>
+	</members>
+</class>

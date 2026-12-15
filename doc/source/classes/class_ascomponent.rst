@@ -250,6 +250,8 @@ Methods
    +--------------------------------------------------------------------------+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
    | |void|                                                                   | :ref:`start_cooldown<class_ASComponent_method_start_cooldown>`\ (\ ability_tag\: ``StringName``, duration\: ``float``, tags\: :ref:`Array<class_Array>`\[``StringName``\]\ )                                    |
    +--------------------------------------------------------------------------+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+   | |void|                                                                   | :ref:`stop_montage<class_ASComponent_method_stop_montage>`\ (\ target\: ``Node`` = null\ )                                                                                                                      |
+   +--------------------------------------------------------------------------+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
    | |void|                                                                   | :ref:`tick<class_ASComponent_method_tick>`\ (\ delta\: ``float``\ )                                                                                                                                             |
    +--------------------------------------------------------------------------+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
    | ``bool``                                                                 | :ref:`try_activate_ability_by_resource<class_ASComponent_method_try_activate_ability_by_resource>`\ (\ ability\: :ref:`ASAbility<class_ASAbility>`, target_node\: ``Object`` = null, parent_id\: ``int`` = 0\ ) |
@@ -512,7 +514,7 @@ Adds a unique instance of the attribute set to this component.
 
 |void| **add_tag**\ (\ tag\: ``StringName``\ ) :ref:`🔗<class_ASComponent_method_add_tag>`
 
-Adds a tag to the actor.
+Adds a tag to the actor. Active abilities whose activation tag conditions are no longer valid are canceled immediately through their normal end lifecycle.
 
 .. rst-class:: classref-item-separator
 
@@ -1638,7 +1640,7 @@ Removes all active effects that match the given tag.
 
 |void| **remove_tag**\ (\ tag\: ``StringName``\ ) :ref:`🔗<class_ASComponent_method_remove_tag>`
 
-Removes a tag.
+Removes a tag. Active abilities whose required conditions become false are canceled immediately through their normal end lifecycle.
 
 .. rst-class:: classref-item-separator
 
@@ -1725,6 +1727,18 @@ Registers the node to be used for audio (AudioStreamPlayer).
 |void| **start_cooldown**\ (\ ability_tag\: ``StringName``, duration\: ``float``, tags\: :ref:`Array<class_Array>`\[``StringName``\]\ ) :ref:`🔗<class_ASComponent_method_start_cooldown>`
 
 Manually starts a cooldown with a specific tag and duration.
+
+.. rst-class:: classref-item-separator
+
+----
+
+.. _class_ASComponent_method_stop_montage:
+
+.. rst-class:: classref-method
+
+|void| **stop_montage**\ (\ target\: ``Node`` = null\ ) :ref:`🔗<class_ASComponent_method_stop_montage>`
+
+Stops an animation on a registered target node. Animation cues use this when an active animation cue is removed.
 
 .. rst-class:: classref-item-separator
 

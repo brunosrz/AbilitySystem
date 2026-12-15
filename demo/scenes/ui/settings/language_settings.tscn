@@ -1,0 +1,39 @@
+[gd_scene load_steps=5 format=3 uid="uid://bey3t3k4biaww"]
+
+[ext_resource type="Script" uid="uid://ci3jqxl6vok2l" path="res://scripts/ui/settings/locate/language_options.gd" id="1"]
+[ext_resource type="FontFile" uid="uid://bx2rlcexvq8ft" path="res://assets/fonts/sourcesans.otf" id="2"]
+[ext_resource type="StyleBox" uid="uid://ccucsa8kk57ft" path="res://resources/button_focus.tres" id="3"]
+[ext_resource type="StyleBox" uid="uid://bej76kq62gywe" path="res://resources/button_normal.tres" id="4"]
+
+[node name="LanguageSettings" type="VBoxContainer"]
+custom_minimum_size = Vector2(560, 0)
+theme_override_constants/separation = 10
+
+[node name="LanguageOptionsContainer" type="VBoxContainer" parent="."]
+layout_mode = 2
+theme_override_constants/separation = 10
+script = ExtResource("1")
+
+[node name="ENGLISH_Button" type="Button" parent="LanguageOptionsContainer"]
+custom_minimum_size = Vector2(0, 31)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("2")
+theme_override_styles/focus = ExtResource("3")
+theme_override_styles/hover_pressed = ExtResource("3")
+theme_override_styles/hover = ExtResource("3")
+theme_override_styles/pressed = ExtResource("3")
+theme_override_styles/normal = ExtResource("4")
+text = "UI_LANGUAGE_ENGLISH"
+metadata/locale = "en"
+
+[node name="PORTUGUESE_Button" type="Button" parent="LanguageOptionsContainer"]
+custom_minimum_size = Vector2(0, 31)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("2")
+theme_override_styles/focus = ExtResource("3")
+theme_override_styles/hover_pressed = ExtResource("3")
+theme_override_styles/hover = ExtResource("3")
+theme_override_styles/pressed = ExtResource("3")
+theme_override_styles/normal = ExtResource("4")
+text = "UI_LANGUAGE_PORTUGUESE"
+metadata/locale = "pt_BR"

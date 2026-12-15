@@ -342,7 +342,7 @@ Sets the total expected duration for this instance. This value is used as the re
 
 ``bool`` **tick**\ (\ delta\: ``float``\ ) :ref:`🔗<class_ASAbilitySpec_method_tick>`
 
-Advances the internal timers of the spec. Returns true if the duration has expired or the ability logic has signaled completion.
+Advances the internal timers of the spec. Returns true while a duration ability has time remaining or while an infinite ability remains active. Returns false for expired, instant, or invalid abilities.
 
 .. |virtual| replace:: :abbr:`virtual (This method should typically be overridden by the user to have any effect.)`
 .. |required| replace:: :abbr:`required (This method is required to be overridden when extending its base class.)`

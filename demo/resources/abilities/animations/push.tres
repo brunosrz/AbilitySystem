@@ -1,0 +1,11 @@
+[gd_resource type="ASAbility" load_steps=2 format=3]
+
+[sub_resource type="ASCueAnimation" id="AnimationCue"]
+cue_name = "Push Animation"
+node_name = &"CharacterSprite"
+animation_name = "push"
+
+[resource]
+ability_name = "Push"
+ability_tag = &"Ability.Interaction.Push"
+cues = Array[ASCue]([SubResource("AnimationCue")])

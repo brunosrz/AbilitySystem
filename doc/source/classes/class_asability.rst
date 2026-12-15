@@ -307,7 +307,7 @@ If true, triggers custom magnitude calculation for duration.
 - |void| **set_activation_blocked_all_tags**\ (\ value\: :ref:`Array<class_Array>`\[``StringName``\]\ )
 - :ref:`Array<class_Array>`\[``StringName``\] **get_activation_blocked_all_tags**\ (\ )
 
-Ability cannot activate if owner has **all** of these tags simultaneously (AND logic).
+Ability cannot activate while the owner has **all** of these tags simultaneously (AND logic). If this condition becomes true while the ability is active, :ref:`ASComponent<class_ASComponent>` cancels the ability and runs its normal cleanup lifecycle.
 
 .. rst-class:: classref-item-separator
 
@@ -324,7 +324,7 @@ Ability cannot activate if owner has **all** of these tags simultaneously (AND l
 - |void| **set_activation_blocked_any_tags**\ (\ value\: :ref:`Array<class_Array>`\[``StringName``\]\ )
 - :ref:`Array<class_Array>`\[``StringName``\] **get_activation_blocked_any_tags**\ (\ )
 
-Ability cannot activate if owner has **any** of these tags (OR logic).
+Ability cannot activate while the owner has **any** of these tags (OR logic). If this condition becomes true while the ability is active, :ref:`ASComponent<class_ASComponent>` cancels the ability and runs its normal cleanup lifecycle.
 
 .. rst-class:: classref-item-separator
 

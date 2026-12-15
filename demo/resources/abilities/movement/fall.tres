@@ -1,0 +1,16 @@
+[gd_resource type="ASAbility" load_steps=2 format=3]
+
+[sub_resource type="ASCueAnimation" id="FallAnimation"]
+cue_name = "Fall Animation"
+cue_tag = &"Cue.Movement.Fall"
+node_name = &"CharacterSprite"
+animation_name = "fall"
+event_type = 1
+
+[resource]
+ability_name = "Fall"
+ability_tag = &"Ability.Movement.Fall"
+ability_duration_policy = 2
+activation_required_all_tags = Array[StringName]([&"State.Movement.Falling"])
+activation_blocked_any_tags = Array[StringName]([&"State.Movement.Grounded", &"State.Action.Attacking", &"State.Status.KnockedDown", &"State.Status.Eliminated"])
+cues = Array[ASCue]([SubResource("FallAnimation")])

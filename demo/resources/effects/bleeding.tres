@@ -1,0 +1,16 @@
+[gd_resource type="ASEffect" format=3]
+
+[resource]
+events_on_apply = Array[StringName]([&"Event.Combat.Bleeding.Applied"] )
+effect_name = "Bleeding"
+effect_tag = &"Effect.Damage.Bleeding"
+duration_policy = 1
+duration_magnitude = 3.0
+period = 1.0
+stacking_policy = 1
+granted_tags = Array[StringName]([&"State.Status.Bleeding"])
+modifiers = 1
+modifiers/0/attribute = &"Health"
+modifiers/0/operation = 0
+modifiers/0/magnitude = -2.0
+modifiers/0/use_custom_magnitude = false

@@ -1,0 +1,11 @@
+[gd_resource type="ASAbility" load_steps=2 format=3]
+
+[sub_resource type="ASCueAnimation" id="AnimationCue"]
+cue_name = "ClimbSideLegacy Animation"
+node_name = &"CharacterSprite"
+animation_name = "climb_side_legacy"
+
+[resource]
+ability_name = "ClimbSideLegacy"
+ability_tag = &"Ability.Fist.ClimbSideLegacy"
+cues = Array[ASCue]([SubResource("AnimationCue")])

@@ -78,6 +78,7 @@ private:
 	float level = 1.0f;
 	float magnitude = 0.0f;
 	Dictionary extra_data;
+	int event_type_override = -1;
 
 public:
 	// IMPORTANT: Constructor and Destructor must be in .cpp to allow Ref<T> with forward declarations
@@ -97,6 +98,8 @@ public:
 	// --- Cue ---
 	void set_cue(Ref<ASCue> p_cue);
 	Ref<ASCue> get_cue() const;
+	void set_event_type_override(int p_event_type) { event_type_override = p_event_type; }
+	int get_event_type() const;
 
 	// --- Source / Target ---
 	void set_source_asc(ASComponent *p_asc);

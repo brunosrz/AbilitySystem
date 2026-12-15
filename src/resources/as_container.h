@@ -33,6 +33,7 @@
 #ifdef ABILITY_SYSTEM_GDEXTENSION
 #include "src/resources/as_ability.h"
 #include "src/resources/as_attribute_set.h"
+#include "src/resources/as_container_field.h"
 #include "src/resources/as_cue.h"
 #include "src/resources/as_effect.h"
 #include <godot_cpp/classes/resource.hpp>
@@ -42,6 +43,7 @@
 #include "core/variant/typed_array.h"
 #include "modules/ability_system/resources/as_ability.h"
 #include "modules/ability_system/resources/as_attribute_set.h"
+#include "modules/ability_system/resources/as_container_field.h"
 #include "modules/ability_system/resources/as_cue.h"
 #include "modules/ability_system/resources/as_effect.h"
 #endif
@@ -78,6 +80,9 @@ private:
 	// Event tags this archetype is subscribed to.
 	TypedArray<StringName> events;
 
+	// Extensible, typed data fields owned by this archetype.
+	TypedArray<ASContainerField> custom_fields;
+
 protected:
 	static void _bind_methods();
 
@@ -101,6 +106,15 @@ public:
 	// Events (Subscription)
 	void set_events(const TypedArray<StringName> &p_events);
 	TypedArray<StringName> get_events() const;
+
+	// Custom typed fields.
+	void set_custom_fields(const TypedArray<ASContainerField> &p_fields);
+	TypedArray<ASContainerField> get_custom_fields() const;
+	void add_custom_field(const Ref<ASContainerField> &p_field);
+	bool has_custom_field(const StringName &p_name) const;
+	Variant get_custom_field(const StringName &p_name, const Variant &p_default = Variant()) const;
+	bool set_custom_field_value(const StringName &p_name, const Variant &p_value);
+	void remove_custom_field(const StringName &p_name);
 
 	// Dynamic modification
 	void add_ability(const Ref<ASAbility> &p_ability);

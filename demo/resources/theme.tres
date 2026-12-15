@@ -1,0 +1,180 @@
+[gd_resource type="Theme" format=3 uid="uid://b7lw5pyoteu6t"]
+
+[ext_resource type="FontFile" uid="uid://bx2rlcexvq8ft" path="res://assets/fonts/sourcesans.otf" id="1_font"]
+[ext_resource type="StyleBox" uid="uid://clbbsxi0r0l6k" path="res://resources/panel.tres" id="2_panel"]
+[ext_resource type="StyleBox" uid="uid://5qc4dawypfba" path="res://resources/panel2.tres" id="3_panel_inset"]
+[ext_resource type="StyleBox" uid="uid://bej76kq62gywe" path="res://resources/button_normal.tres" id="4_button"]
+[ext_resource type="StyleBox" uid="uid://ccucsa8kk57ft" path="res://resources/button_focus.tres" id="5_button_focus"]
+
+[sub_resource type="StyleBoxFlat" id="ButtonDisabled"]
+bg_color = Color(0.12, 0.12, 0.125, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.19, 0.19, 0.195, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="ButtonPressed"]
+bg_color = Color(0.105882, 0.105882, 0.109804, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.32, 0.31, 0.29, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="SliderFill"]
+bg_color = Color(0.48, 0.43, 0.35, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="SliderTrack"]
+bg_color = Color(0.2, 0.2, 0.205, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.28, 0.28, 0.285, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="FieldFocus"]
+content_margin_left = 12.0
+content_margin_top = 8.0
+content_margin_right = 12.0
+content_margin_bottom = 8.0
+bg_color = Color(0.09, 0.09, 0.095, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.66, 0.58, 0.43, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="ScrollThumb"]
+bg_color = Color(0.38, 0.38, 0.39, 1)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+
+[resource]
+default_font = ExtResource("1_font")
+default_font_size = 18
+AcceptDialog/styles/panel = ExtResource("3_panel_inset")
+Button/colors/font_color = Color(0.9, 0.89, 0.86, 1)
+Button/colors/font_disabled_color = Color(0.55, 0.54, 0.52, 1)
+Button/colors/font_focus_color = Color(0.98, 0.97, 0.94, 1)
+Button/colors/font_hover_color = Color(0.98, 0.97, 0.94, 1)
+Button/colors/font_hover_pressed_color = Color(0.98, 0.97, 0.94, 1)
+Button/colors/font_pressed_color = Color(0.98, 0.97, 0.94, 1)
+Button/constants/h_separation = 10
+Button/font_sizes/font_size = 18
+Button/styles/disabled = SubResource("ButtonDisabled")
+Button/styles/focus = ExtResource("5_button_focus")
+Button/styles/hover = ExtResource("5_button_focus")
+Button/styles/hover_pressed = SubResource("ButtonPressed")
+Button/styles/normal = ExtResource("4_button")
+Button/styles/pressed = SubResource("ButtonPressed")
+CheckBox/colors/font_color = Color(0.87, 0.86, 0.83, 1)
+CheckBox/colors/font_disabled_color = Color(0.55, 0.54, 0.52, 1)
+CheckBox/colors/font_hover_color = Color(0.98, 0.97, 0.94, 1)
+CheckBox/colors/font_pressed_color = Color(0.9, 0.89, 0.86, 1)
+CheckBox/font_sizes/font_size = 18
+CheckButton/colors/font_color = Color(0.87, 0.86, 0.83, 1)
+CheckButton/colors/font_disabled_color = Color(0.55, 0.54, 0.52, 1)
+CheckButton/colors/font_hover_color = Color(0.98, 0.97, 0.94, 1)
+CheckButton/colors/font_pressed_color = Color(0.9, 0.89, 0.86, 1)
+CheckButton/font_sizes/font_size = 18
+HSlider/styles/grabber_area = SubResource("SliderFill")
+HSlider/styles/grabber_area_highlight = SubResource("SliderFill")
+HSlider/styles/slider = SubResource("SliderTrack")
+ItemList/colors/font_color = Color(0.87, 0.86, 0.83, 1)
+ItemList/colors/font_hovered_color = Color(0.98, 0.97, 0.94, 1)
+ItemList/colors/font_selected_color = Color(0.98, 0.97, 0.94, 1)
+ItemList/colors/selection_color = Color(0.28, 0.27, 0.25, 1)
+ItemList/font_sizes/font_size = 17
+ItemList/styles/focus = ExtResource("5_button_focus")
+ItemList/styles/panel = ExtResource("3_panel_inset")
+Label/colors/font_color = Color(0.87, 0.86, 0.83, 1)
+Label/colors/font_shadow_color = Color(0, 0, 0, 0.45)
+Label/constants/line_spacing = 3
+Label/font_sizes/font_size = 18
+LineEdit/colors/caret_color = Color(0.78, 0.7, 0.55, 1)
+LineEdit/colors/font_color = Color(0.9, 0.89, 0.86, 1)
+LineEdit/colors/font_placeholder_color = Color(0.57, 0.56, 0.54, 1)
+LineEdit/colors/font_selected_color = Color(0.98, 0.97, 0.94, 1)
+LineEdit/colors/selection_color = Color(0.48, 0.4, 0.27, 0.55)
+LineEdit/font_sizes/font_size = 18
+LineEdit/styles/focus = SubResource("FieldFocus")
+LineEdit/styles/normal = ExtResource("3_panel_inset")
+LineEdit/styles/read_only = SubResource("ButtonDisabled")
+OptionButton/colors/font_color = Color(0.9, 0.89, 0.86, 1)
+OptionButton/colors/font_disabled_color = Color(0.55, 0.54, 0.52, 1)
+OptionButton/colors/font_hover_color = Color(0.98, 0.97, 0.94, 1)
+OptionButton/colors/font_pressed_color = Color(0.98, 0.97, 0.94, 1)
+OptionButton/constants/h_separation = 10
+OptionButton/font_sizes/font_size = 18
+OptionButton/styles/disabled = SubResource("ButtonDisabled")
+OptionButton/styles/focus = ExtResource("5_button_focus")
+OptionButton/styles/hover = ExtResource("5_button_focus")
+OptionButton/styles/hover_pressed = SubResource("ButtonPressed")
+OptionButton/styles/normal = ExtResource("4_button")
+OptionButton/styles/pressed = SubResource("ButtonPressed")
+Panel/styles/panel = ExtResource("2_panel")
+PanelContainer/styles/panel = ExtResource("3_panel_inset")
+PopupMenu/colors/font_color = Color(0.87, 0.86, 0.83, 1)
+PopupMenu/colors/font_disabled_color = Color(0.55, 0.54, 0.52, 1)
+PopupMenu/colors/font_hover_color = Color(0.98, 0.97, 0.94, 1)
+PopupMenu/styles/hover = ExtResource("5_button_focus")
+PopupMenu/styles/panel = ExtResource("3_panel_inset")
+ProgressBar/font_sizes/font_size = 16
+ProgressBar/styles/background = SubResource("ButtonDisabled")
+ProgressBar/styles/fill = ExtResource("5_button_focus")
+RichTextLabel/colors/default_color = Color(0.87, 0.86, 0.83, 1)
+RichTextLabel/colors/font_shadow_color = Color(0, 0, 0, 0.45)
+RichTextLabel/font_sizes/normal_font_size = 18
+ScrollBar/styles/grabber = SubResource("ScrollThumb")
+ScrollBar/styles/grabber_highlight = ExtResource("5_button_focus")
+ScrollBar/styles/grabber_pressed = ExtResource("5_button_focus")
+ScrollBar/styles/scroll = SubResource("SliderTrack")
+ScrollBar/styles/scroll_focus = SubResource("SliderTrack")
+ScrollContainer/styles/panel = SubResource("ButtonDisabled")
+TabBar/colors/font_selected_color = Color(0.98, 0.97, 0.94, 1)
+TabBar/colors/font_unselected_color = Color(0.64, 0.63, 0.61, 1)
+TabBar/font_sizes/font_size = 17
+TabContainer/styles/panel = ExtResource("3_panel_inset")
+TabContainer/styles/tab_hovered = ExtResource("5_button_focus")
+TabContainer/styles/tab_selected = ExtResource("5_button_focus")
+TabContainer/styles/tab_unselected = ExtResource("4_button")
+TextEdit/colors/caret_color = Color(0.78, 0.7, 0.55, 1)
+TextEdit/colors/font_color = Color(0.9, 0.89, 0.86, 1)
+TextEdit/colors/font_placeholder_color = Color(0.57, 0.56, 0.54, 1)
+TextEdit/colors/font_selected_color = Color(0.98, 0.97, 0.94, 1)
+TextEdit/colors/selection_color = Color(0.48, 0.4, 0.27, 0.55)
+TextEdit/font_sizes/font_size = 18
+TextEdit/styles/focus = SubResource("FieldFocus")
+TextEdit/styles/normal = ExtResource("3_panel_inset")
+Tree/colors/font_color = Color(0.87, 0.86, 0.83, 1)
+Tree/colors/font_selected_color = Color(0.98, 0.97, 0.94, 1)
+Tree/colors/selection_color = Color(0.28, 0.27, 0.25, 1)
+Tree/font_sizes/title_button_font_size = 18
+Tree/styles/focus = ExtResource("5_button_focus")
+Tree/styles/panel = ExtResource("3_panel_inset")
+VSlider/styles/grabber_area = SubResource("SliderFill")
+VSlider/styles/grabber_area_highlight = SubResource("SliderFill")
+VSlider/styles/slider = SubResource("SliderTrack")

@@ -2,7 +2,7 @@ name: 🔗 CI/CD Runner
 
 on:
   push:
-    branches: ["master", "tests", "dev"]
+    branches: ["master", "tests", "dev", "nakama-demo"]
   pull_request:
     branches: ["**"]
   merge_group:
@@ -100,8 +100,15 @@ jobs:
 
             if [[ -z "$base_sha" || "$base_sha" =~ ^0+$ ]]; then
               changed_files="$(git ls-files)"
-            else
+            elif git cat-file -e "${base_sha}^{commit}" 2>/dev/null \
+              && git merge-base --is-ancestor "$base_sha" "$HEAD_SHA"; then
               changed_files="$(git diff --name-only "$base_sha" "$HEAD_SHA")"
+            else
+              # A force-push or a concurrently updated branch can make the
+              # event's BEFORE_SHA unreachable from the checked-out head.
+              # Classify the head commit in that case instead of failing the
+              # entire workflow on an unknown Git object.
+              changed_files="$(git diff-tree --no-commit-id --name-only -r "$HEAD_SHA")"
             fi
 
             while IFS= read -r path; do
@@ -302,9 +309,15 @@ jobs:
 
   demo-flow:
     name: 🎮 Arena Fighter Build and Distribution
-    if: needs.detect-changes.outputs.demo == 'true'
-    needs: [detect-changes, pre-commit]
+    if: |
+      always() &&
+      needs.detect-changes.outputs.demo == 'true' &&
+      needs.pre-commit.result == 'success' &&
+      (needs.detect-changes.outputs.plugin != 'true' || needs.package-plugin.result == 'success')
+    needs: [detect-changes, pre-commit, package-plugin]
     uses: ./.github/workflows/arena-fighter-release.yml
+    with:
+      plugin_artifact_name: ${{ needs.package-plugin.outputs.plugin_artifact_name }}
     permissions:
       contents: write
       actions: read

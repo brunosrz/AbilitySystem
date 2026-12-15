@@ -12,28 +12,12 @@ on:
       zyris_version:
         required: true
         type: string
+      zyris_revision:
+        required: true
+        type: string
       plugin_version:
         required: true
         type: string
-  workflow_dispatch:
-    inputs:
-      target:
-        required: true
-        type: string
-        default: "template_release"
-      arch:
-        required: true
-        type: string
-        default: "wasm32"
-      zyris_version:
-        required: true
-        type: string
-        default: "4.2" # Placeholder, adjust as needed
-      plugin_version:
-        required: true
-        type: string
-        default: "0.1" # Placeholder, adjust as needed
-
 jobs:
   build:
     name: 🏗️ Module Build (Web, ${{ inputs.target }}, ${{ inputs.arch }})
@@ -53,7 +37,7 @@ jobs:
         uses: actions/checkout@v7.0.1
         with:
           repository: ${{ env.ZYRIS_REPO }}
-          ref: ${{ env.ZYRIS_BRANCH }}
+          ref: ${{ inputs.zyris_revision }}
           path: zyris
 
       - name: Install AbilitySystem module sources
@@ -103,12 +87,6 @@ jobs:
           PLUGIN_VER=$(echo "${{ inputs.plugin_version }}" | tr '-' '.')
           ZYRIS_VER=$(echo "${{ inputs.zyris_version }}" | tr '-' '.')
 
-          # Module part
-          MODULE_PART=""
-          if [ "${{ inputs.module }}" = "mono" ]; then
-            MODULE_PART="dotnet."
-          fi
-
           mkdir -p out/artifact
 
           # Web builds generate .js and .wasm files. We package them together.
@@ -116,13 +94,29 @@ jobs:
           find zyris/bin/ -maxdepth 1 \( -name "*.js" -o -name "*.wasm" \) -not -path '*/.*' -exec cp {} out/artifact/ \;
 
           if [ "$(ls -A out/artifact)" ]; then
-            echo "artifact_name=${PROJECT_ID}+v${PLUGIN_VER}.zyris-${ZYRIS_VER}.${MODULE_PART}${{ inputs.target }}.web.${{ inputs.arch }}" >> $GITHUB_ENV
+            echo "artifact_name=${PROJECT_ID}+v${PLUGIN_VER}.zyris-${ZYRIS_VER}.${{ inputs.target }}.web.${{ inputs.arch }}" >> $GITHUB_ENV
           else
             echo "::error::Web binaries (.js, .wasm) not found"
             ls -F zyris/bin/
             exit 1
           fi
           echo "artifact_path=out/artifact/" >> $GITHUB_ENV
+
+      - name: Record and verify native module artifact provenance
+        shell: bash
+        run: |
+          actual_revision=$(git -C zyris rev-parse HEAD)
+          if [ "$actual_revision" != "${{ inputs.zyris_revision }}" ]; then
+            echo "::error::Zyris checkout does not match the setup job revision"
+            exit 1
+          fi
+          python utility/create_module_manifest.py out/artifact \
+            --platform web \
+            --architecture "${{ inputs.arch }}" \
+            --target "${{ inputs.target }}" \
+            --module "standard" \
+            --zyris-version "${{ inputs.zyris_version }}" \
+            --zyris-revision "${{ inputs.zyris_revision }}"
 
       - name: Upload Zyris Binary (with Module)
         uses: actions/upload-artifact@v7

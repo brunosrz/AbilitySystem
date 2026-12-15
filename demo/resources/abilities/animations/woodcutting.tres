@@ -1,0 +1,11 @@
+[gd_resource type="ASAbility" load_steps=2 format=3]
+
+[sub_resource type="ASCueAnimation" id="AnimationCue"]
+cue_name = "Woodcutting Animation"
+node_name = &"CharacterSprite"
+animation_name = "woodcutting"
+
+[resource]
+ability_name = "Woodcutting"
+ability_tag = &"Ability.Axe.Chop"
+cues = Array[ASCue]([SubResource("AnimationCue")])

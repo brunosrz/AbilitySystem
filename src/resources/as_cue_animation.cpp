@@ -44,13 +44,20 @@ using namespace godot;
 #endif
 
 void ASCueAnimation::execute(Ref<ASCueSpec> p_spec) {
+	if (p_spec.is_null()) {
+		return;
+	}
 	ASComponent *asc = p_spec->get_target_asc();
 	if (!asc) {
 		return;
 	}
 
-	// Play animation using the component's play_montage method
-	if (!animation_name.is_empty()) {
+	if (!animation_name.is_empty() && p_spec->get_event_type() == ON_REMOVE) {
+		Node *target = asc->get_node_ptr(get_node_name());
+		if (asc->is_montage_playing(animation_name, target)) {
+			asc->stop_montage(target);
+		}
+	} else if (!animation_name.is_empty() && p_spec->get_event_type() != ON_REMOVE) {
 		Node *target = asc->get_node_ptr(get_node_name());
 		asc->play_montage(animation_name, target);
 	}

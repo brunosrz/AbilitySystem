@@ -48,6 +48,7 @@
 #include "src/resources/as_attribute.h"
 #include "src/resources/as_attribute_set.h"
 #include "src/resources/as_container.h"
+#include "src/resources/as_container_field.h"
 #include "src/resources/as_cue.h"
 #include "src/resources/as_cue_animation.h"
 #include "src/resources/as_cue_audio.h"
@@ -93,6 +94,7 @@
 #include "modules/ability_system/resources/as_attribute.h"
 #include "modules/ability_system/resources/as_attribute_set.h"
 #include "modules/ability_system/resources/as_container.h"
+#include "modules/ability_system/resources/as_container_field.h"
 #include "modules/ability_system/resources/as_cue.h"
 #include "modules/ability_system/resources/as_cue_animation.h"
 #include "modules/ability_system/resources/as_cue_audio.h"
@@ -147,6 +149,7 @@ void initialize_ability_system_module(ModuleInitializationLevel p_level) {
 		GDREGISTER_CLASS(ASAbility);
 		GDREGISTER_CLASS(ASAbilityPhase);
 		GDREGISTER_CLASS(ASAbilitySpec);
+		GDREGISTER_CLASS(ASContainerField);
 		GDREGISTER_CLASS(ASContainer);
 		GDREGISTER_CLASS(ASStateSnapshot);
 		GDREGISTER_CLASS(ASAttribute);

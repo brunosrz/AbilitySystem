@@ -164,6 +164,13 @@ Ref<ASCue> ASCueSpec::get_cue() const {
 	return Ref<ASCue>(cue);
 }
 
+int ASCueSpec::get_event_type() const {
+	if (event_type_override >= 0) {
+		return event_type_override;
+	}
+	return cue.is_valid() ? cue->get_event_type() : 0;
+}
+
 void ASCueSpec::set_effect_spec(Ref<ASEffectSpec> p_spec) {
 	effect_spec = p_spec;
 }

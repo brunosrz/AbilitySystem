@@ -4,7 +4,7 @@
 		Archetype blueprint for an actor.
 	</brief_description>
 	<description>
-		[ASContainer] stores the catalog of abilities, initial effects, and the attribute set configuration for an entity.
+		[ASContainer] stores the catalog of abilities, initial effects, and the attribute set configuration for an entity. It also stores custom typed fields for game-specific data such as inventory, progression, or loadout configuration.
 	</description>
 	<tutorials>
 	</tutorials>
@@ -23,11 +23,26 @@
 				Adds a cue resource to the container's catalog.
 			</description>
 		</method>
+		<method name="add_custom_field">
+			<return type="void" />
+			<param index="0" name="field" type="ASContainerField" />
+			<description>
+				Adds or replaces a custom field with the same name.
+			</description>
+		</method>
 		<method name="add_effect">
 			<return type="void" />
 			<param index="0" name="effect" type="ASEffect" />
 			<description>
 				Adds an effect resource to the initial effects list.
+			</description>
+		</method>
+		<method name="get_custom_field" qualifiers="const">
+			<return type="Variant" />
+			<param index="0" name="field_name" type="StringName" />
+			<param index="1" name="default_value" type="Variant" default="null" />
+			<description>
+				Returns the value of a custom field, or [param default_value] when the field is not present.
 			</description>
 		</method>
 		<method name="has_ability" qualifiers="const">
@@ -51,11 +66,33 @@
 				Check if the container's catalog includes the specific [ASCue] resource reference.
 			</description>
 		</method>
+		<method name="has_custom_field" qualifiers="const">
+			<return type="bool" />
+			<param index="0" name="field_name" type="StringName" />
+			<description>
+				Returns [code]true[/code] if a custom field with [param field_name] exists.
+			</description>
+		</method>
 		<method name="has_effect" qualifiers="const">
 			<return type="bool" />
 			<param index="0" name="effect" type="ASEffect" />
 			<description>
-				Returns true if the specified effect resource is present in the container.
+				Returns true if the specified effect resource is present in the initial effects list or in a typed custom field. Custom fields allow reusable effect catalogs without applying those effects automatically when the container is loaded.
+			</description>
+		</method>
+		<method name="remove_custom_field">
+			<return type="void" />
+			<param index="0" name="field_name" type="StringName" />
+			<description>
+				Removes the custom field with [param field_name].
+			</description>
+		</method>
+		<method name="set_custom_field_value">
+			<return type="bool" />
+			<param index="0" name="field_name" type="StringName" />
+			<param index="1" name="value" type="Variant" />
+			<description>
+				Sets the value of an existing custom field. Returns [code]false[/code] when the field is missing or the value does not match its configured type and resource filter.
 			</description>
 		</method>
 	</methods>
@@ -68,6 +105,9 @@
 		</member>
 		<member name="cues" type="ASCue[]" setter="set_cues" getter="get_cues" default="[]">
 			Audiovisual cues for this archetype.
+		</member>
+		<member name="custom_fields" type="ASContainerField[]" setter="set_custom_fields" getter="get_custom_fields" default="[]">
+			Game-specific typed data fields. Each entry can hold any Variant type; resources and arrays can be filtered by resource class.
 		</member>
 		<member name="effects" type="ASEffect[]" setter="set_effects" getter="get_effects" default="[]">
 			Initial effects applied on startup.

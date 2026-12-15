@@ -43,6 +43,7 @@ Resources
     class_asattribute
     class_asattributeset
     class_ascontainer
+    class_ascontainerfield
     class_ascue
     class_ascueanimation
     class_ascueaudio

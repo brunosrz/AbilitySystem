@@ -1,0 +1,36 @@
+[gd_resource type="ASAbility" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/gameplay/cues/movement_ability_cue.gd" id="1_movement"]
+
+[sub_resource type="ASCue" id="MovementCue"]
+script = ExtResource("1_movement")
+cue_name = "Dash Movement"
+cue_tag = &"Cue.Movement.Dash"
+event_type = 1
+movement_speed = 780.0
+movement_duration = 0.22
+
+[sub_resource type="ASCueAnimation" id="DashAnimationCue"]
+cue_name = "Dash Animation"
+node_name = &"CharacterSprite"
+activation_blocked_any_tags = Array[StringName]([&"State.Movement.Airborne"])
+event_type = 1
+animation_name = "dash"
+
+[sub_resource type="ASCueAnimation" id="AirSpinAnimationCue"]
+cue_name = "Air Spin Animation"
+node_name = &"CharacterSprite"
+activation_required_any_tags = Array[StringName]([&"State.Movement.Airborne"])
+event_type = 1
+animation_name = "air_spin"
+
+[resource]
+ability_name = "Dash"
+ability_tag = &"Ability.Fist.Dash"
+ability_duration_policy = 1
+ability_duration = 0.22
+cooldown_duration = 1.1
+costs = Array[Dictionary]([{"attribute": &"Stamina", "amount": 20.0}])
+activation_owned_tags = Array[StringName]([&"State.Movement.Dashing"])
+activation_blocked_any_tags = Array[StringName]([&"State.Action.Attacking", &"State.Status.KnockedDown", &"State.Status.Eliminated"])
+cues = Array[ASCue]([SubResource("MovementCue"), SubResource("DashAnimationCue"), SubResource("AirSpinAnimationCue")])

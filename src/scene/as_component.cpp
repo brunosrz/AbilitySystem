@@ -223,6 +223,7 @@ void ASComponent::_bind_methods() {
 
 	// --- Montage API ---
 	ClassDB::bind_method(D_METHOD("play_montage", "name", "target"), &ASComponent::play_montage, DEFVAL(Variant()));
+	ClassDB::bind_method(D_METHOD("stop_montage", "target"), &ASComponent::stop_montage, DEFVAL(Variant()));
 	ClassDB::bind_method(D_METHOD("is_montage_playing", "name", "target"), &ASComponent::is_montage_playing, DEFVAL(Variant()));
 	ClassDB::bind_method(D_METHOD("play_sound", "sound", "target"), &ASComponent::play_sound, DEFVAL(Variant()));
 
@@ -523,6 +524,7 @@ void ASComponent::add_tag(const StringName &p_tag) {
 					break;
 			}
 
+			_cancel_abilities_invalidated_by_tag_state();
 			_handle_ability_triggers(p_tag, ASAbility::TRIGGER_ON_TAG_ADDED);
 			emit_signal("tag_changed", p_tag, true);
 		}
@@ -554,6 +556,7 @@ void ASComponent::remove_tag(const StringName &p_tag) {
 					break;
 			}
 
+			_cancel_abilities_invalidated_by_tag_state();
 			_handle_ability_triggers(p_tag, ASAbility::TRIGGER_ON_TAG_REMOVED);
 			emit_signal("tag_changed", p_tag, false);
 		}
@@ -569,10 +572,71 @@ void ASComponent::remove_all_tags() {
 	}
 	TypedArray<StringName> tags = get_tags();
 	owned_tags->clear();
+	_cancel_abilities_invalidated_by_tag_state();
 	for (int i = 0; i < tags.size(); i++) {
 		emit_signal("tag_changed", (StringName)tags[i], false);
 		_handle_ability_triggers((StringName)tags[i], ASAbility::TRIGGER_ON_TAG_REMOVED);
 	}
+}
+
+void ASComponent::_cancel_abilities_invalidated_by_tag_state() {
+	Vector<Ref<ASAbilitySpec>> active_snapshot = active_abilities;
+	for (int i = active_snapshot.size() - 1; i >= 0; i--) {
+		Ref<ASAbilitySpec> spec = active_snapshot[i];
+		if (spec.is_null() || !spec->get_is_active() || active_abilities.find(spec) == -1) {
+			continue;
+		}
+		Ref<ASAbility> ability = spec->get_ability();
+		if (ability.is_valid() && !ability->has_valid_activation_tag_state(this)) {
+			_end_ability_spec(spec, true);
+		}
+	}
+}
+
+void ASComponent::_end_ability_spec(const Ref<ASAbilitySpec> &p_spec, bool p_cancelled) {
+	if (p_spec.is_null() || !p_spec->get_is_active()) {
+		return;
+	}
+	Ref<ASAbility> ability = p_spec->get_ability();
+	if (ability.is_null()) {
+		p_spec->set_is_active(false);
+		int active_index = active_abilities.find(p_spec);
+		if (active_index != -1) {
+			active_abilities.remove_at(active_index);
+		}
+		return;
+	}
+
+	// Mark inactive and detach before callbacks. Removing owned tags or executing
+	// cues can re-enter cancellation; this makes the lifecycle exactly once.
+	p_spec->set_is_active(false);
+	int active_index = active_abilities.find(p_spec);
+	if (active_index != -1) {
+		active_abilities.remove_at(active_index);
+	}
+	TypedArray<ASAbilitySpec> sub_specs = p_spec->get_sub_specs();
+	for (int i = sub_specs.size() - 1; i >= 0; i--) {
+		Ref<ASAbilitySpec> sub_spec = sub_specs[i];
+		if (sub_spec.is_valid() && sub_spec->get_is_active()) {
+			_end_ability_spec(sub_spec, true);
+		}
+	}
+
+	ability->end_ability(this, p_spec);
+	_record_ability_event(ability->get_ability_tag(), p_cancelled ? "Canceled" : "Finished", nullptr, p_spec->get_level());
+	TypedArray<StringName> end_events = ability->get_events_on_end();
+	for (int i = 0; i < end_events.size(); i++) {
+		dispatch_event(end_events[i]);
+	}
+	ObjectID parent_id = p_spec->get_parent_id();
+	if (parent_id.is_valid()) {
+		Object *parent_object = ObjectDB::get_instance(parent_id);
+		ASAbilitySpec *parent_spec = Object::cast_to<ASAbilitySpec>(parent_object);
+		if (parent_spec) {
+			parent_spec->remove_sub_spec(p_spec);
+		}
+	}
+	emit_signal("ability_ended", p_spec, p_cancelled);
 }
 
 bool ASComponent::has_tag(const StringName &p_tag) const {
@@ -743,24 +807,11 @@ void ASComponent::_process_abilities(float p_delta) {
 			continue;
 		}
 
-		if (spec->tick(p_delta)) {
-			Ref<ASAbility> ability = spec->get_ability();
-			ability->end_ability(this, spec);
-			spec->set_is_active(false);
-
-			StringName status = "Finished";
-			_record_ability_event(ability->get_ability_tag(), status, nullptr, spec->get_level());
-
-			// Must re-find index as the list might have changed due to end_ability triggers
-			current_idx = active_abilities.find(spec);
-			if (current_idx != -1) {
-				active_abilities.remove_at(current_idx);
-			}
-
-			emit_signal("ability_ended", spec, false);
+		if (!spec->tick(p_delta)) {
+			ObjectID parent_id = spec->get_parent_id();
+			_end_ability_spec(spec, false);
 
 			// Phase Transition logic: if this was a phase, try starting the next one.
-			ObjectID parent_id = spec->get_parent_id();
 			if (parent_id.is_valid()) {
 				// Clean up this spec from parent's sub-specs first
 				Object *p_obj = ObjectDB::get_instance(parent_id);
@@ -795,29 +846,24 @@ void ASComponent::_process_abilities(float p_delta) {
 								if (next_phase->can_activate_ability(this, next_spec)) {
 									// Mark as sub-spec
 									parent_spec->add_sub_spec(next_spec);
+									next_spec->set_is_active(true);
 									next_phase->activate_ability(this, next_spec, nullptr);
 									emit_signal("ability_activated", next_spec);
 
-									// If instant, we might need another phase
 									if (next_phase->get_duration_policy() == ASAbility::POLICY_INSTANT) {
-										next_phase->end_ability(this, next_spec);
-										next_spec->set_is_active(false);
-										emit_signal("ability_ended", next_spec, false);
+										_end_ability_spec(next_spec, false);
 										parent_spec->remove_sub_spec(next_spec);
 										// Continue loop to check for another phase
 										phase_started = true;
+									} else {
+										active_abilities.push_back(next_spec);
+										_cancel_abilities_invalidated_by_tag_state();
 									}
 								}
 							}
 						}
 					}
 				}
-			}
-
-			// Emit events on end
-			TypedArray<StringName> end_events = ability->get_events_on_end();
-			for (int j = 0; j < end_events.size(); j++) {
-				dispatch_event(end_events[j]);
 			}
 		}
 	}
@@ -947,18 +993,10 @@ bool ASComponent::has_active_effect_by_resource(const Ref<ASEffect> &p_effect) c
 }
 
 void ASComponent::cancel_all_abilities() {
-	for (int i = active_abilities.size() - 1; i >= 0; i--) {
-		Ref<ASAbilitySpec> spec = active_abilities[i];
-		if (spec.is_valid() && spec->get_is_active()) {
-			Ref<ASAbility> ability = spec->get_ability();
-			if (ability.is_valid()) {
-				ability->end_ability(this, spec);
-				spec->set_is_active(false);
-				emit_signal("ability_ended", spec, true);
-			}
-		}
+	Vector<Ref<ASAbilitySpec>> active_snapshot = active_abilities;
+	for (int i = active_snapshot.size() - 1; i >= 0; i--) {
+		_end_ability_spec(active_snapshot[i], true);
 	}
-	active_abilities.clear();
 }
 
 void ASComponent::apply_container(Ref<ASContainer> p_container, int p_lvl) {
@@ -1187,20 +1225,20 @@ bool ASComponent::try_activate_ability_by_tag(const StringName &p_tag, Object *p
 						}
 
 						spec->set_is_active(true);
-						ability->activate_ability(this, spec);
-						if (ability->get_duration_policy() != ASAbility::POLICY_INSTANT) {
-							active_abilities.push_back(spec);
-						} else {
-							ability->end_ability(this, spec);
-							spec->set_is_active(false);
-							emit_signal("ability_ended", spec, false);
-						}
+						ability->activate_ability(this, spec, p_target_node);
 						emit_signal("ability_activated", spec);
+						_record_ability_event(ability->get_ability_tag(), "Started", Object::cast_to<Node>(p_target_node), spec->get_level());
 
-						// Emit events on activate
 						TypedArray<StringName> activate_events = ability->get_events_on_activate();
 						for (int j = 0; j < activate_events.size(); j++) {
 							dispatch_event(activate_events[j]);
+						}
+
+						if (ability->get_duration_policy() != ASAbility::POLICY_INSTANT) {
+							active_abilities.push_back(spec);
+							_cancel_abilities_invalidated_by_tag_state();
+						} else {
+							_end_ability_spec(spec, false);
 						}
 
 						success = true;
@@ -1222,13 +1260,12 @@ bool ASComponent::try_activate_ability_by_tag(const StringName &p_tag, Object *p
 }
 
 void ASComponent::cancel_ability_by_tag(const StringName &p_tag) {
-	for (int i = active_abilities.size() - 1; i >= 0; i--) {
-		Ref<ASAbilitySpec> spec = active_abilities[i];
-		if (spec->get_ability()->get_ability_tag() == p_tag) {
-			spec->get_ability()->end_ability(this, spec);
-			spec->set_is_active(false);
-			active_abilities.remove_at(i);
-			emit_signal("ability_ended", spec, true);
+	Vector<Ref<ASAbilitySpec>> active_snapshot = active_abilities;
+	for (int i = active_snapshot.size() - 1; i >= 0; i--) {
+		Ref<ASAbilitySpec> spec = active_snapshot[i];
+		Ref<ASAbility> ability = spec.is_valid() ? spec->get_ability() : Ref<ASAbility>();
+		if (ability.is_valid() && ability->get_ability_tag() == p_tag) {
+			_end_ability_spec(spec, true);
 		}
 	}
 }
@@ -1311,10 +1348,9 @@ bool ASComponent::try_activate_ability_by_resource(const Ref<ASAbility> &p_abili
 
 						if (first_phase->get_duration_policy() != ASAbility::POLICY_INSTANT) {
 							active_abilities.push_back(phase_spec);
+							_cancel_abilities_invalidated_by_tag_state();
 						} else {
-							first_phase->end_ability(this, phase_spec);
-							phase_spec->set_is_active(false);
-							emit_signal("ability_ended", phase_spec, false);
+							_end_ability_spec(phase_spec, false);
 							spec->remove_sub_spec(phase_spec);
 						}
 					}
@@ -1324,19 +1360,16 @@ bool ASComponent::try_activate_ability_by_resource(const Ref<ASAbility> &p_abili
 			p_ability->activate_ability(this, spec, p_target_node);
 			emit_signal("ability_activated", spec);
 			_record_ability_event(p_ability->get_ability_tag(), "Started", Object::cast_to<Node>(p_target_node), spec->get_level());
-
-			if (p_ability->get_duration_policy() != ASAbility::POLICY_INSTANT) {
-				active_abilities.push_back(spec);
-			} else {
-				p_ability->end_ability(this, spec);
-				spec->set_is_active(false);
-				emit_signal("ability_ended", spec, false);
-			}
-
-			// Emit events on activate
 			TypedArray<StringName> activate_events = p_ability->get_events_on_activate();
 			for (int j = 0; j < activate_events.size(); j++) {
 				dispatch_event(activate_events[j]);
+			}
+
+			if (p_ability->get_duration_policy() != ASAbility::POLICY_INSTANT) {
+				active_abilities.push_back(spec);
+				_cancel_abilities_invalidated_by_tag_state();
+			} else {
+				_end_ability_spec(spec, false);
 			}
 
 			// Handle Auto-activate sub-abilities
@@ -1365,23 +1398,11 @@ bool ASComponent::try_activate_ability_by_resource(const Ref<ASAbility> &p_abili
 
 void ASComponent::cancel_ability_by_resource(const Ref<ASAbility> &p_ability) {
 	ERR_FAIL_COND(p_ability.is_null());
-	for (int i = active_abilities.size() - 1; i >= 0; i--) {
-		Ref<ASAbilitySpec> spec = active_abilities[i];
-		if (spec->get_ability() == p_ability) {
-			// Cascade cancel sub-specs
-			TypedArray<ASAbilitySpec> subs = spec->get_sub_specs();
-			for (int j = 0; j < subs.size(); j++) {
-				Ref<ASAbilitySpec> sub = subs[j];
-				if (sub.is_valid()) {
-					cancel_ability_by_resource(sub->get_ability());
-				}
-			}
-
-			p_ability->end_ability(this, spec);
-			spec->set_is_active(false);
-			_record_ability_event(p_ability->get_ability_tag(), "Canceled", nullptr, spec->get_level());
-			active_abilities.remove_at(i);
-			emit_signal("ability_ended", spec, true);
+	Vector<Ref<ASAbilitySpec>> active_snapshot = active_abilities;
+	for (int i = active_snapshot.size() - 1; i >= 0; i--) {
+		Ref<ASAbilitySpec> spec = active_snapshot[i];
+		if (spec.is_valid() && spec->get_ability() == p_ability) {
+			_end_ability_spec(spec, true);
 		}
 	}
 }
@@ -1887,29 +1908,35 @@ void ASComponent::cancel_cue_by_tag(const StringName &p_tag) {
 
 void ASComponent::cancel_cue_by_resource(const Ref<ASCue> &p_cue) {
 	ERR_FAIL_COND(p_cue.is_null());
-	Ref<ASCueSpec> spec;
-	spec.instantiate();
-	spec->init_manual(p_cue, this, Dictionary());
-	// Manually trigger REMOVE event
-	if (p_cue->get_event_type() == ASCue::ON_ACTIVE || p_cue->get_event_type() == ASCue::ON_REMOVE) {
-		p_cue->set_event_type(ASCue::ON_REMOVE);
-		p_cue->execute(spec);
+	Vector<Ref<ASCueSpec>> active_snapshot = active_cues;
+	for (int i = active_snapshot.size() - 1; i >= 0; i--) {
+		Ref<ASCueSpec> spec = active_snapshot[i];
+		if (spec.is_valid() && spec->get_cue() == p_cue) {
+			spec->set_event_type_override(ASCue::ON_REMOVE);
+			_execute_cue_with_spec(p_cue->get_cue_tag(), spec);
+		}
 	}
 }
 
 void ASComponent::_execute_cue_with_spec(const StringName &p_tag, Ref<ASCueSpec> p_spec) {
+	if (p_spec.is_null()) {
+		return;
+	}
 	emit_signal("tag_event_received", p_tag, p_spec->get_extra_data());
 	Ref<ASCue> cue = p_spec->get_cue();
 	if (cue.is_valid()) {
-		if (cue->get_event_type() == ASCue::ON_ACTIVE) {
-			active_cues.push_back(p_spec);
-			_record_cue_event(p_tag, "Played", (Node *)p_spec->get_source_asc());
-		} else if (cue->get_event_type() == ASCue::ON_REMOVE) {
-			for (int i = active_cues.size() - 1; i >= 0; i--) {
-				if (active_cues[i]->get_cue() == cue) {
-					active_cues.remove_at(i);
-				}
+		int event_type = p_spec->get_event_type();
+		if (event_type == ASCue::ON_ACTIVE) {
+			if (active_cues.find(p_spec) == -1) {
+				active_cues.push_back(p_spec);
 			}
+			_record_cue_event(p_tag, "Played", (Node *)p_spec->get_source_asc());
+		} else if (event_type == ASCue::ON_REMOVE) {
+			int active_index = active_cues.find(p_spec);
+			if (active_index != -1) {
+				active_cues.remove_at(active_index);
+			}
+			_record_cue_event(p_tag, "Removed", (Node *)p_spec->get_source_asc());
 		}
 		cue->execute(p_spec);
 	}
@@ -2154,6 +2181,22 @@ void ASComponent::play_montage(const StringName &p_name, Node *p_target) {
 		as2->play(p_name);
 	} else if (AnimatedSprite3D *as3 = Object::cast_to<AnimatedSprite3D>(p_target)) {
 		as3->play(p_name);
+	}
+}
+
+void ASComponent::stop_montage(Node *p_target) {
+	if (!p_target) {
+		p_target = animation_player_node;
+	}
+	if (!p_target) {
+		return;
+	}
+	if (AnimationPlayer *ap = Object::cast_to<AnimationPlayer>(p_target)) {
+		ap->stop();
+	} else if (AnimatedSprite2D *as2 = Object::cast_to<AnimatedSprite2D>(p_target)) {
+		as2->stop();
+	} else if (AnimatedSprite3D *as3 = Object::cast_to<AnimatedSprite3D>(p_target)) {
+		as3->stop();
 	}
 }
 

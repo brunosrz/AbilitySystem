@@ -64,6 +64,8 @@ void ASContainer::_bind_methods() {
 
 	ClassDB::bind_method(D_METHOD("set_events", "events"), &ASContainer::set_events);
 	ClassDB::bind_method(D_METHOD("get_events"), &ASContainer::get_events);
+	ClassDB::bind_method(D_METHOD("set_custom_fields", "custom_fields"), &ASContainer::set_custom_fields);
+	ClassDB::bind_method(D_METHOD("get_custom_fields"), &ASContainer::get_custom_fields);
 
 	ClassDB::bind_method(D_METHOD("has_ability", "ability"), &ASContainer::has_ability);
 	ClassDB::bind_method(D_METHOD("has_effect", "effect"), &ASContainer::has_effect);
@@ -73,12 +75,18 @@ void ASContainer::_bind_methods() {
 	ClassDB::bind_method(D_METHOD("add_ability", "ability"), &ASContainer::add_ability);
 	ClassDB::bind_method(D_METHOD("add_effect", "effect"), &ASContainer::add_effect);
 	ClassDB::bind_method(D_METHOD("add_cue", "cue"), &ASContainer::add_cue);
+	ClassDB::bind_method(D_METHOD("add_custom_field", "field"), &ASContainer::add_custom_field);
+	ClassDB::bind_method(D_METHOD("has_custom_field", "field_name"), &ASContainer::has_custom_field);
+	ClassDB::bind_method(D_METHOD("get_custom_field", "field_name", "default_value"), &ASContainer::get_custom_field, DEFVAL(Variant()));
+	ClassDB::bind_method(D_METHOD("set_custom_field_value", "field_name", "value"), &ASContainer::set_custom_field_value);
+	ClassDB::bind_method(D_METHOD("remove_custom_field", "field_name"), &ASContainer::remove_custom_field);
 
 	ADD_PROPERTY(PropertyInfo(Variant::ARRAY, "abilities", PROPERTY_HINT_ARRAY_TYPE, "ASAbility"), "set_abilities", "get_abilities");
 	ADD_PROPERTY(PropertyInfo(Variant::OBJECT, "attribute_set", PROPERTY_HINT_RESOURCE_TYPE, "ASAttributeSet"), "set_attribute_set", "get_attribute_set");
 	ADD_PROPERTY(PropertyInfo(Variant::ARRAY, "effects", PROPERTY_HINT_ARRAY_TYPE, "ASEffect"), "set_effects", "get_effects");
 	ADD_PROPERTY(PropertyInfo(Variant::ARRAY, "cues", PROPERTY_HINT_ARRAY_TYPE, "ASCue"), "set_cues", "get_cues");
 	ADD_PROPERTY(PropertyInfo(Variant::ARRAY, "events", PROPERTY_HINT_ARRAY_TYPE, "StringName"), "set_events", "get_events");
+	ADD_PROPERTY(PropertyInfo(Variant::ARRAY, "custom_fields", PROPERTY_HINT_ARRAY_TYPE, "ASContainerField"), "set_custom_fields", "get_custom_fields");
 }
 
 void ASContainer::set_abilities(const TypedArray<ASAbility> &p_abilities) {
@@ -126,6 +134,81 @@ TypedArray<StringName> ASContainer::get_events() const {
 	return events;
 }
 
+void ASContainer::set_custom_fields(const TypedArray<ASContainerField> &p_fields) {
+	custom_fields.clear();
+	for (int i = 0; i < p_fields.size(); i++) {
+		add_custom_field(p_fields[i]);
+	}
+}
+
+TypedArray<ASContainerField> ASContainer::get_custom_fields() const {
+	return custom_fields;
+}
+
+void ASContainer::add_custom_field(const Ref<ASContainerField> &p_field) {
+	if (p_field.is_null() || p_field->get_field_name().is_empty()) {
+		return;
+	}
+	for (int i = 0; i < custom_fields.size(); i++) {
+		Ref<ASContainerField> existing = custom_fields[i];
+		if (existing.is_valid() && existing->get_field_name() == p_field->get_field_name()) {
+			custom_fields[i] = p_field;
+			emit_changed();
+			return;
+		}
+	}
+	custom_fields.push_back(p_field);
+	emit_changed();
+}
+
+bool ASContainer::has_custom_field(const StringName &p_name) const {
+	for (int i = 0; i < custom_fields.size(); i++) {
+		Ref<ASContainerField> field = custom_fields[i];
+		if (field.is_valid() && field->get_field_name() == p_name) {
+			return true;
+		}
+	}
+	return false;
+}
+
+Variant ASContainer::get_custom_field(const StringName &p_name, const Variant &p_default) const {
+	for (int i = 0; i < custom_fields.size(); i++) {
+		Ref<ASContainerField> field = custom_fields[i];
+		if (field.is_valid() && field->get_field_name() == p_name) {
+			return field->get_value();
+		}
+	}
+	return p_default;
+}
+
+bool ASContainer::set_custom_field_value(const StringName &p_name, const Variant &p_value) {
+	for (int i = 0; i < custom_fields.size(); i++) {
+		Ref<ASContainerField> field = custom_fields[i];
+		if (field.is_valid() && field->get_field_name() == p_name) {
+			if (!field->is_value_compatible(p_value)) {
+				return false;
+			}
+			field->set_value(p_value);
+			return true;
+		}
+	}
+	return false;
+}
+
+void ASContainer::remove_custom_field(const StringName &p_name) {
+	bool removed = false;
+	for (int i = custom_fields.size() - 1; i >= 0; i--) {
+		Ref<ASContainerField> field = custom_fields[i];
+		if (field.is_valid() && field->get_field_name() == p_name) {
+			custom_fields.remove_at(i);
+			removed = true;
+		}
+	}
+	if (removed) {
+		emit_changed();
+	}
+}
+
 bool ASContainer::has_ability(const Ref<ASAbility> &p_ability) const {
 	for (int i = 0; i < abilities.size(); i++) {
 		if (abilities[i] == p_ability) {
@@ -145,9 +228,35 @@ bool ASContainer::has_ability(const Ref<ASAbility> &p_ability) const {
 }
 
 bool ASContainer::has_effect(const Ref<ASEffect> &p_effect) const {
+	if (p_effect.is_null()) {
+		return false;
+	}
 	for (int i = 0; i < effects.size(); i++) {
 		if (effects[i] == p_effect) {
 			return true;
+		}
+	}
+	// Typed custom fields can hold reusable catalogs without applying those
+	// effects as initial effects when the container is loaded.
+	for (int i = 0; i < custom_fields.size(); i++) {
+		Ref<ASContainerField> field = custom_fields[i];
+		if (field.is_null()) {
+			continue;
+		}
+		Variant value = field->get_value();
+		if (value.get_type() == Variant::OBJECT) {
+			Ref<ASEffect> custom_effect = value;
+			if (custom_effect == p_effect) {
+				return true;
+			}
+		} else if (value.get_type() == Variant::ARRAY) {
+			Array catalog = value;
+			for (int j = 0; j < catalog.size(); j++) {
+				Ref<ASEffect> custom_effect = catalog[j];
+				if (custom_effect == p_effect) {
+					return true;
+				}
+			}
 		}
 	}
 	return false;

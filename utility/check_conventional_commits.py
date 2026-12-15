@@ -25,7 +25,14 @@ def main() -> int:
 
     try:
         output = subprocess.check_output(
-            ["git", "log", "--format=%s", f"{base_sha}..{head_sha}"], text=True
+            [
+                "git",
+                "log",
+                "--no-merges",
+                "--format=%s",
+                f"{base_sha}..{head_sha}",
+            ],
+            text=True,
         )
     except subprocess.CalledProcessError as error:
         print(f"Could not read pull request commit subjects: {error}", file=sys.stderr)

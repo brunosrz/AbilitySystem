@@ -17,6 +17,7 @@ def get_doc_classes():
         "ASBridgeState",
         "ASComponent",
         "ASContainer",
+        "ASContainerField",
         "ASCue",
         "ASCueAnimation",
         "ASCueAudio",

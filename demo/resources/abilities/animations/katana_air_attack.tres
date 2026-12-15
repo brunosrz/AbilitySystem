@@ -1,0 +1,11 @@
+[gd_resource type="ASAbility" load_steps=2 format=3]
+
+[sub_resource type="ASCueAnimation" id="AnimationCue"]
+cue_name = "KatanaAirAttack Animation"
+node_name = &"CharacterSprite"
+animation_name = "katana_air_attack"
+
+[resource]
+ability_name = "KatanaAirAttack"
+ability_tag = &"Ability.Katana.AirAttack"
+cues = Array[ASCue]([SubResource("AnimationCue")])

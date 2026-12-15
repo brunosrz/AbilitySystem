@@ -23,7 +23,7 @@ Description
 
 
 
-Create a .tres resource of this type, set the :ref:`animation_name<class_ASCueAnimation_property_animation_name>` property, and add it to your :ref:`ASAbility<class_ASAbility>`'s :ref:`ASAbility.cues<class_ASAbility_property_cues>` list. When the ability is activated, the animation will play on the target node.
+Create a .tres resource of this type, set the :ref:`animation_name<class_ASCueAnimation_property_animation_name>` property, and add it to your :ref:`ASAbility<class_ASAbility>`'s :ref:`ASAbility.cues<class_ASAbility_property_cues>` list. :ref:`ASCue.ON_EXECUTE<class_ASCue_constant_ON_EXECUTE>` plays a one-shot animation cue. :ref:`ASCue.ON_ACTIVE<class_ASCue_constant_ON_ACTIVE>` plays while the ability is active and stops the same animation on :ref:`ASCue.ON_REMOVE<class_ASCue_constant_ON_REMOVE>`, unless another animation has replaced it on the target.
 
 
 
