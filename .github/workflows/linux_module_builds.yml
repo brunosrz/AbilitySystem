@@ -121,7 +121,7 @@ jobs:
         uses: stefanzweifel/git-auto-commit-action@v7
         with:
           branch: ${{ github.ref_name }}
-          commit_message: "docs: synchronize XML class reference [ci skip]"
+          commit_message: "docs: synchronize XML class reference"
           file_pattern: "src/doc_classes/*.xml doc/source/classes/*.rst"
 
       - name: Save .scons_cache
