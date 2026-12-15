@@ -18,19 +18,19 @@
 		</method>
 	</methods>
 	<members>
-		<member name="array_element_type" type="int" setter="set_array_element_type" getter="get_array_element_type" default="0">
+		<member name="array_element_type" type="int" setter="set_array_element_type" getter="get_array_element_type">
 			Variant type index required for every element when [member value_type] is the Array type (28).
 		</member>
-		<member name="array_resource_class" type="String" setter="set_array_resource_class" getter="get_array_resource_class" default="&quot;Resource&quot;">
+		<member name="array_resource_class" type="String" setter="set_array_resource_class" getter="get_array_resource_class">
 			Resource class allowed for array elements when [member array_element_type] is the Object type (24). The editor picker filters to this class and its subclasses.
 		</member>
 		<member name="field_name" type="StringName" setter="set_field_name" getter="get_field_name" default="&amp;&quot;&quot;">
 			Unique key used to access this field from its [ASContainer].
 		</member>
-		<member name="resource_class" type="String" setter="set_resource_class" getter="get_resource_class" default="&quot;Resource&quot;">
+		<member name="resource_class" type="String" setter="set_resource_class" getter="get_resource_class">
 			Resource class allowed when [member value_type] is the Object type (24). The editor picker filters to this class and its subclasses.
 		</member>
-		<member name="value" type="Variant" setter="set_value" getter="get_value">
+		<member name="value" type="Variant" setter="set_value" getter="get_value" default="null">
 			Field data. The Inspector presents this property using the selected type and Resource filter.
 		</member>
 		<member name="value_type" type="int" setter="set_value_type" getter="get_value_type" default="0">

@@ -220,8 +220,6 @@ Methods
    +--------------------------------------------------------------------------+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
    | |void|                                                                   | :ref:`play_montage<class_ASComponent_method_play_montage>`\ (\ name\: ``StringName``, target\: ``Node`` = null\ )                                                                                               |
    +--------------------------------------------------------------------------+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-   | |void|                                                                   | :ref:`stop_montage<class_ASComponent_method_stop_montage>`\ (\ target\: ``Node`` = null\ )                                                                                                                      |
-   +--------------------------------------------------------------------------+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
    | |void|                                                                   | :ref:`play_sound<class_ASComponent_method_play_sound>`\ (\ sound\: ``AudioStream``, target\: ``Node`` = null\ )                                                                                                 |
    +--------------------------------------------------------------------------+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
    | |void|                                                                   | :ref:`register_cue_resource<class_ASComponent_method_register_cue_resource>`\ (\ cue\: :ref:`ASCue<class_ASCue>`\ )                                                                                             |
@@ -251,6 +249,8 @@ Methods
    | |void|                                                                   | :ref:`set_audio_player<class_ASComponent_method_set_audio_player>`\ (\ node\: ``Node``\ )                                                                                                                       |
    +--------------------------------------------------------------------------+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
    | |void|                                                                   | :ref:`start_cooldown<class_ASComponent_method_start_cooldown>`\ (\ ability_tag\: ``StringName``, duration\: ``float``, tags\: :ref:`Array<class_Array>`\[``StringName``\]\ )                                    |
+   +--------------------------------------------------------------------------+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+   | |void|                                                                   | :ref:`stop_montage<class_ASComponent_method_stop_montage>`\ (\ target\: ``Node`` = null\ )                                                                                                                      |
    +--------------------------------------------------------------------------+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
    | |void|                                                                   | :ref:`tick<class_ASComponent_method_tick>`\ (\ delta\: ``float``\ )                                                                                                                                             |
    +--------------------------------------------------------------------------+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
@@ -1550,18 +1550,6 @@ Plays a montage (animation) on a specific target node.
 
 ----
 
-.. _class_ASComponent_method_stop_montage:
-
-.. rst-class:: classref-method
-
-|void| **stop_montage**\ (\ target\: ``Node`` = null\ ) :ref:`🔗<class_ASComponent_method_stop_montage>`
-
-Stops an animation on a registered target node. Animation cues use this when an active animation cue is removed.
-
-.. rst-class:: classref-item-separator
-
-----
-
 .. _class_ASComponent_method_play_sound:
 
 .. rst-class:: classref-method
@@ -1739,6 +1727,18 @@ Registers the node to be used for audio (AudioStreamPlayer).
 |void| **start_cooldown**\ (\ ability_tag\: ``StringName``, duration\: ``float``, tags\: :ref:`Array<class_Array>`\[``StringName``\]\ ) :ref:`🔗<class_ASComponent_method_start_cooldown>`
 
 Manually starts a cooldown with a specific tag and duration.
+
+.. rst-class:: classref-item-separator
+
+----
+
+.. _class_ASComponent_method_stop_montage:
+
+.. rst-class:: classref-method
+
+|void| **stop_montage**\ (\ target\: ``Node`` = null\ ) :ref:`🔗<class_ASComponent_method_stop_montage>`
+
+Stops an animation on a registered target node. Animation cues use this when an active animation cue is removed.
 
 .. rst-class:: classref-item-separator
 

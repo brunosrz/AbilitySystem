@@ -620,13 +620,6 @@
 				Plays a montage (animation) on a specific target node.
 			</description>
 		</method>
-		<method name="stop_montage">
-			<return type="void" />
-			<param index="0" name="target" type="Node" default="null" />
-			<description>
-				Stops an animation on a registered target node. Animation cues use this when an active animation cue is removed.
-			</description>
-		</method>
 		<method name="play_sound">
 			<return type="void" />
 			<param index="0" name="sound" type="AudioStream" />
@@ -734,6 +727,13 @@
 			<param index="2" name="tags" type="StringName[]" />
 			<description>
 				Manually starts a cooldown with a specific tag and duration.
+			</description>
+		</method>
+		<method name="stop_montage">
+			<return type="void" />
+			<param index="0" name="target" type="Node" default="null" />
+			<description>
+				Stops an animation on a registered target node. Animation cues use this when an active animation cue is removed.
 			</description>
 		</method>
 		<method name="tick">

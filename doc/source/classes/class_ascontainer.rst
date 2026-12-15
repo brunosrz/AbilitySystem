@@ -36,11 +36,11 @@ Properties
    +------------------------------------------------------------------------------+----------------------------------------------------------------+--------+
    | :ref:`Array<class_Array>`\[:ref:`ASCue<class_ASCue>`\]                       | :ref:`cues<class_ASContainer_property_cues>`                   | ``[]`` |
    +------------------------------------------------------------------------------+----------------------------------------------------------------+--------+
+   | :ref:`Array<class_Array>`\[:ref:`ASContainerField<class_ASContainerField>`\] | :ref:`custom_fields<class_ASContainer_property_custom_fields>` | ``[]`` |
+   +------------------------------------------------------------------------------+----------------------------------------------------------------+--------+
    | :ref:`Array<class_Array>`\[:ref:`ASEffect<class_ASEffect>`\]                 | :ref:`effects<class_ASContainer_property_effects>`             | ``[]`` |
    +------------------------------------------------------------------------------+----------------------------------------------------------------+--------+
    | :ref:`Array<class_Array>`\[``StringName``\]                                  | :ref:`events<class_ASContainer_property_events>`               | ``[]`` |
-   +------------------------------------------------------------------------------+----------------------------------------------------------------+--------+
-   | :ref:`Array<class_Array>`\[:ref:`ASContainerField<class_ASContainerField>`\] | :ref:`custom_fields<class_ASContainer_property_custom_fields>` | ``[]`` |
    +------------------------------------------------------------------------------+----------------------------------------------------------------+--------+
 
 .. rst-class:: classref-reftable-group
@@ -58,15 +58,9 @@ Methods
    +-------------+---------------------------------------------------------------------------------------------------------------------------------------------------+
    | |void|      | :ref:`add_custom_field<class_ASContainer_method_add_custom_field>`\ (\ field\: :ref:`ASContainerField<class_ASContainerField>`\ )                 |
    +-------------+---------------------------------------------------------------------------------------------------------------------------------------------------+
-   | ``Variant`` | :ref:`get_custom_field<class_ASContainer_method_get_custom_field>`\ (\ field_name\: ``StringName``, default_value\: ``Variant`` = null\ ) |const| |
-   +-------------+---------------------------------------------------------------------------------------------------------------------------------------------------+
-   | ``bool``    | :ref:`has_custom_field<class_ASContainer_method_has_custom_field>`\ (\ field_name\: ``StringName``\ ) |const|                                     |
-   +-------------+---------------------------------------------------------------------------------------------------------------------------------------------------+
-   | |void|      | :ref:`remove_custom_field<class_ASContainer_method_remove_custom_field>`\ (\ field_name\: ``StringName``\ )                                       |
-   +-------------+---------------------------------------------------------------------------------------------------------------------------------------------------+
-   | ``bool``    | :ref:`set_custom_field_value<class_ASContainer_method_set_custom_field_value>`\ (\ field_name\: ``StringName``, value\: ``Variant``\ )            |
-   +-------------+---------------------------------------------------------------------------------------------------------------------------------------------------+
    | |void|      | :ref:`add_effect<class_ASContainer_method_add_effect>`\ (\ effect\: :ref:`ASEffect<class_ASEffect>`\ )                                            |
+   +-------------+---------------------------------------------------------------------------------------------------------------------------------------------------+
+   | ``Variant`` | :ref:`get_custom_field<class_ASContainer_method_get_custom_field>`\ (\ field_name\: ``StringName``, default_value\: ``Variant`` = null\ ) |const| |
    +-------------+---------------------------------------------------------------------------------------------------------------------------------------------------+
    | ``bool``    | :ref:`has_ability<class_ASContainer_method_has_ability>`\ (\ ability\: :ref:`ASAbility<class_ASAbility>`\ ) |const|                               |
    +-------------+---------------------------------------------------------------------------------------------------------------------------------------------------+
@@ -74,7 +68,13 @@ Methods
    +-------------+---------------------------------------------------------------------------------------------------------------------------------------------------+
    | ``bool``    | :ref:`has_cue_resource<class_ASContainer_method_has_cue_resource>`\ (\ cue\: :ref:`ASCue<class_ASCue>`\ ) |const|                                 |
    +-------------+---------------------------------------------------------------------------------------------------------------------------------------------------+
+   | ``bool``    | :ref:`has_custom_field<class_ASContainer_method_has_custom_field>`\ (\ field_name\: ``StringName``\ ) |const|                                     |
+   +-------------+---------------------------------------------------------------------------------------------------------------------------------------------------+
    | ``bool``    | :ref:`has_effect<class_ASContainer_method_has_effect>`\ (\ effect\: :ref:`ASEffect<class_ASEffect>`\ ) |const|                                    |
+   +-------------+---------------------------------------------------------------------------------------------------------------------------------------------------+
+   | |void|      | :ref:`remove_custom_field<class_ASContainer_method_remove_custom_field>`\ (\ field_name\: ``StringName``\ )                                       |
+   +-------------+---------------------------------------------------------------------------------------------------------------------------------------------------+
+   | ``bool``    | :ref:`set_custom_field_value<class_ASContainer_method_set_custom_field_value>`\ (\ field_name\: ``StringName``, value\: ``Variant``\ )            |
    +-------------+---------------------------------------------------------------------------------------------------------------------------------------------------+
 
 .. rst-class:: classref-section-separator
@@ -137,6 +137,23 @@ Audiovisual cues for this archetype.
 
 ----
 
+.. _class_ASContainer_property_custom_fields:
+
+.. rst-class:: classref-property
+
+:ref:`Array<class_Array>`\[:ref:`ASContainerField<class_ASContainerField>`\] **custom_fields** = ``[]`` :ref:`🔗<class_ASContainer_property_custom_fields>`
+
+.. rst-class:: classref-property-setget
+
+- |void| **set_custom_fields**\ (\ value\: :ref:`Array<class_Array>`\[:ref:`ASContainerField<class_ASContainerField>`\]\ )
+- :ref:`Array<class_Array>`\[:ref:`ASContainerField<class_ASContainerField>`\] **get_custom_fields**\ (\ )
+
+Game-specific typed data fields. Each entry can hold any Variant type; resources and arrays can be filtered by resource class.
+
+.. rst-class:: classref-item-separator
+
+----
+
 .. _class_ASContainer_property_effects:
 
 .. rst-class:: classref-property
@@ -166,23 +183,6 @@ Initial effects applied on startup.
 - :ref:`Array<class_Array>`\[``StringName``\] **get_events**\ (\ )
 
 List of events associated with this container that can be dispatched or heard.
-
-.. rst-class:: classref-item-separator
-
-----
-
-.. _class_ASContainer_property_custom_fields:
-
-.. rst-class:: classref-property
-
-:ref:`Array<class_Array>`\[:ref:`ASContainerField<class_ASContainerField>`\] **custom_fields** = ``[]`` :ref:`🔗<class_ASContainer_property_custom_fields>`
-
-.. rst-class:: classref-property-setget
-
-- |void| **set_custom_fields**\ (\ value\: :ref:`Array<class_Array>`\[:ref:`ASContainerField<class_ASContainerField>`\]\ )
-- :ref:`Array<class_Array>`\[:ref:`ASContainerField<class_ASContainerField>`\] **get_custom_fields**\ (\ )
-
-Game-specific typed data fields. Each entry can hold any Variant type; resources and arrays can be filtered by resource class.
 
 .. rst-class:: classref-section-separator
 
@@ -229,54 +229,6 @@ Adds or replaces a custom field with the same name.
 
 ----
 
-.. _class_ASContainer_method_get_custom_field:
-
-.. rst-class:: classref-method
-
-``Variant`` **get_custom_field**\ (\ field_name\: ``StringName``, default_value\: ``Variant`` = null\ ) |const| :ref:`🔗<class_ASContainer_method_get_custom_field>`
-
-Returns the value of a custom field, or ``default_value`` when the field is not present.
-
-.. rst-class:: classref-item-separator
-
-----
-
-.. _class_ASContainer_method_has_custom_field:
-
-.. rst-class:: classref-method
-
-``bool`` **has_custom_field**\ (\ field_name\: ``StringName``\ ) |const| :ref:`🔗<class_ASContainer_method_has_custom_field>`
-
-Returns ``true`` if a custom field with ``field_name`` exists.
-
-.. rst-class:: classref-item-separator
-
-----
-
-.. _class_ASContainer_method_remove_custom_field:
-
-.. rst-class:: classref-method
-
-|void| **remove_custom_field**\ (\ field_name\: ``StringName``\ ) :ref:`🔗<class_ASContainer_method_remove_custom_field>`
-
-Removes the custom field with ``field_name``.
-
-.. rst-class:: classref-item-separator
-
-----
-
-.. _class_ASContainer_method_set_custom_field_value:
-
-.. rst-class:: classref-method
-
-``bool`` **set_custom_field_value**\ (\ field_name\: ``StringName``, value\: ``Variant``\ ) :ref:`🔗<class_ASContainer_method_set_custom_field_value>`
-
-Sets the value of an existing custom field. Returns ``false`` when the field is missing or the value does not match its configured type and resource filter.
-
-.. rst-class:: classref-item-separator
-
-----
-
 .. _class_ASContainer_method_add_effect:
 
 .. rst-class:: classref-method
@@ -284,6 +236,18 @@ Sets the value of an existing custom field. Returns ``false`` when the field is 
 |void| **add_effect**\ (\ effect\: :ref:`ASEffect<class_ASEffect>`\ ) :ref:`🔗<class_ASContainer_method_add_effect>`
 
 Adds an effect resource to the initial effects list.
+
+.. rst-class:: classref-item-separator
+
+----
+
+.. _class_ASContainer_method_get_custom_field:
+
+.. rst-class:: classref-method
+
+``Variant`` **get_custom_field**\ (\ field_name\: ``StringName``, default_value\: ``Variant`` = null\ ) |const| :ref:`🔗<class_ASContainer_method_get_custom_field>`
+
+Returns the value of a custom field, or ``default_value`` when the field is not present.
 
 .. rst-class:: classref-item-separator
 
@@ -325,6 +289,18 @@ Check if the container's catalog includes the specific :ref:`ASCue<class_ASCue>`
 
 ----
 
+.. _class_ASContainer_method_has_custom_field:
+
+.. rst-class:: classref-method
+
+``bool`` **has_custom_field**\ (\ field_name\: ``StringName``\ ) |const| :ref:`🔗<class_ASContainer_method_has_custom_field>`
+
+Returns ``true`` if a custom field with ``field_name`` exists.
+
+.. rst-class:: classref-item-separator
+
+----
+
 .. _class_ASContainer_method_has_effect:
 
 .. rst-class:: classref-method
@@ -332,6 +308,30 @@ Check if the container's catalog includes the specific :ref:`ASCue<class_ASCue>`
 ``bool`` **has_effect**\ (\ effect\: :ref:`ASEffect<class_ASEffect>`\ ) |const| :ref:`🔗<class_ASContainer_method_has_effect>`
 
 Returns true if the specified effect resource is present in the initial effects list or in a typed custom field. Custom fields allow reusable effect catalogs without applying those effects automatically when the container is loaded.
+
+.. rst-class:: classref-item-separator
+
+----
+
+.. _class_ASContainer_method_remove_custom_field:
+
+.. rst-class:: classref-method
+
+|void| **remove_custom_field**\ (\ field_name\: ``StringName``\ ) :ref:`🔗<class_ASContainer_method_remove_custom_field>`
+
+Removes the custom field with ``field_name``.
+
+.. rst-class:: classref-item-separator
+
+----
+
+.. _class_ASContainer_method_set_custom_field_value:
+
+.. rst-class:: classref-method
+
+``bool`` **set_custom_field_value**\ (\ field_name\: ``StringName``, value\: ``Variant``\ ) :ref:`🔗<class_ASContainer_method_set_custom_field_value>`
+
+Sets the value of an existing custom field. Returns ``false`` when the field is missing or the value does not match its configured type and resource filter.
 
 .. |virtual| replace:: :abbr:`virtual (This method should typically be overridden by the user to have any effect.)`
 .. |required| replace:: :abbr:`required (This method is required to be overridden when extending its base class.)`

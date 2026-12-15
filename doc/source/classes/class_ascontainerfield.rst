@@ -29,19 +29,19 @@ Properties
 .. table::
    :widths: auto
 
-   +----------------+-----------------------------------------------------------------------------------+----------------+
-   | ``int``        | :ref:`array_element_type<class_ASContainerField_property_array_element_type>`     | ``0``          |
-   +----------------+-----------------------------------------------------------------------------------+----------------+
-   | ``String``     | :ref:`array_resource_class<class_ASContainerField_property_array_resource_class>` | ``"Resource"`` |
-   +----------------+-----------------------------------------------------------------------------------+----------------+
-   | ``StringName`` | :ref:`field_name<class_ASContainerField_property_field_name>`                     | ``&""``        |
-   +----------------+-----------------------------------------------------------------------------------+----------------+
-   | ``String``     | :ref:`resource_class<class_ASContainerField_property_resource_class>`             | ``"Resource"`` |
-   +----------------+-----------------------------------------------------------------------------------+----------------+
-   | ``Variant``    | :ref:`value<class_ASContainerField_property_value>`                               |                |
-   +----------------+-----------------------------------------------------------------------------------+----------------+
-   | ``int``        | :ref:`value_type<class_ASContainerField_property_value_type>`                     | ``0``          |
-   +----------------+-----------------------------------------------------------------------------------+----------------+
+   +----------------+-----------------------------------------------------------------------------------+----------+
+   | ``int``        | :ref:`array_element_type<class_ASContainerField_property_array_element_type>`     |          |
+   +----------------+-----------------------------------------------------------------------------------+----------+
+   | ``String``     | :ref:`array_resource_class<class_ASContainerField_property_array_resource_class>` |          |
+   +----------------+-----------------------------------------------------------------------------------+----------+
+   | ``StringName`` | :ref:`field_name<class_ASContainerField_property_field_name>`                     | ``&""``  |
+   +----------------+-----------------------------------------------------------------------------------+----------+
+   | ``String``     | :ref:`resource_class<class_ASContainerField_property_resource_class>`             |          |
+   +----------------+-----------------------------------------------------------------------------------+----------+
+   | ``Variant``    | :ref:`value<class_ASContainerField_property_value>`                               | ``null`` |
+   +----------------+-----------------------------------------------------------------------------------+----------+
+   | ``int``        | :ref:`value_type<class_ASContainerField_property_value_type>`                     | ``0``    |
+   +----------------+-----------------------------------------------------------------------------------+----------+
 
 .. rst-class:: classref-reftable-group
 
@@ -68,7 +68,7 @@ Property Descriptions
 
 .. rst-class:: classref-property
 
-``int`` **array_element_type** = ``0`` :ref:`🔗<class_ASContainerField_property_array_element_type>`
+``int`` **array_element_type** :ref:`🔗<class_ASContainerField_property_array_element_type>`
 
 .. rst-class:: classref-property-setget
 
@@ -85,7 +85,7 @@ Variant type index required for every element when :ref:`value_type<class_ASCont
 
 .. rst-class:: classref-property
 
-``String`` **array_resource_class** = ``"Resource"`` :ref:`🔗<class_ASContainerField_property_array_resource_class>`
+``String`` **array_resource_class** :ref:`🔗<class_ASContainerField_property_array_resource_class>`
 
 .. rst-class:: classref-property-setget
 
@@ -119,7 +119,7 @@ Unique key used to access this field from its :ref:`ASContainer<class_ASContaine
 
 .. rst-class:: classref-property
 
-``String`` **resource_class** = ``"Resource"`` :ref:`🔗<class_ASContainerField_property_resource_class>`
+``String`` **resource_class** :ref:`🔗<class_ASContainerField_property_resource_class>`
 
 .. rst-class:: classref-property-setget
 
@@ -136,7 +136,7 @@ Resource class allowed when :ref:`value_type<class_ASContainerField_property_val
 
 .. rst-class:: classref-property
 
-``Variant`` **value** :ref:`🔗<class_ASContainerField_property_value>`
+``Variant`` **value** = ``null`` :ref:`🔗<class_ASContainerField_property_value>`
 
 .. rst-class:: classref-property-setget
 
