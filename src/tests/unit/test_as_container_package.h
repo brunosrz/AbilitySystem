@@ -118,6 +118,26 @@ TEST_CASE("[ASContainer] ability catalog") {
 		// Var 3: Get effects list reflects it
 		CHECK_MESSAGE(container->get_effects().size() >= 1, "Effects array must contain at least the added effect.");
 	}
+
+	SUBCASE("typed custom fields can register reusable effect catalogs") {
+		Ref<ASEffect> regeneration;
+		regeneration.instantiate();
+		regeneration->set_effect_tag(StringName("Effect.Stamina.Regeneration"));
+
+		Ref<ASContainerField> effect_catalog;
+		effect_catalog.instantiate();
+		effect_catalog->set_field_name(StringName("effect_catalog"));
+		effect_catalog->set_value_type(Variant::ARRAY);
+		effect_catalog->set_array_element_type(Variant::OBJECT);
+		effect_catalog->set_array_resource_class("ASEffect");
+		Array effects;
+		effects.push_back(regeneration);
+		effect_catalog->set_value(effects);
+		container->add_custom_field(effect_catalog);
+
+		CHECK(container->has_effect(regeneration));
+		CHECK(container->get_effects().is_empty());
+	}
 }
 
 TEST_CASE("[ASContainer] apply_container to ASComponent initializes state") {

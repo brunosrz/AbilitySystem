@@ -1,6 +1,6 @@
 extends Node
 
-const REQUIRED_CLASSES := ["ASComponent", "ASAbility", "ASStateSnapshot", "BTPlayer"]
+const REQUIRED_CLASSES := ["ASComponent", "ASAbility", "ASStateSnapshot", "ASContainerField", "BTPlayer"]
 
 
 func _ready() -> void:

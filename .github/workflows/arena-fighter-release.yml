@@ -2,6 +2,12 @@ name: 🎮 Arena Fighter Build and Distribution
 
 on:
   workflow_call:
+    inputs:
+      plugin_artifact_name:
+        description: Plugin package artifact from this workflow run, when the plugin changed with the game.
+        required: false
+        type: string
+        default: ""
   push:
     tags:
       - "arena-fighter-v*"
@@ -18,6 +24,7 @@ jobs:
   build:
     name: 🕹️ Export game builds
     runs-on: ubuntu-24.04
+    timeout-minutes: 45
     steps:
       - name: Checkout game and dependencies
         uses: actions/checkout@v7.0.1
@@ -28,7 +35,24 @@ jobs:
         shell: bash
         run: grep -v '^#' deps.env | grep -v '^$' >> "$GITHUB_ENV"
 
+      - name: Download plugin package built from this commit
+        if: inputs.plugin_artifact_name != ''
+        uses: actions/download-artifact@v7
+        with:
+          name: ${{ inputs.plugin_artifact_name }}
+          path: ${{ runner.temp }}/plugin
+
+      - name: Install plugin package built from this commit
+        if: inputs.plugin_artifact_name != ''
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -f "$RUNNER_TEMP/plugin/ability_system/ability_system.gdextension"
+          mkdir -p demo/addons
+          cp -a "$RUNNER_TEMP/plugin/ability_system" demo/addons/
+
       - name: Download latest published Ability System plugin package
+        if: inputs.plugin_artifact_name == ''
         env:
           GH_TOKEN: ${{ github.token }}
         shell: bash
@@ -62,11 +86,22 @@ jobs:
           find "$RUNNER_TEMP/godot-export-templates" -type f -exec cp {} "$template_dir/" \;
 
       - name: Import project and validate the game scene
+        shell: bash
         run: |
-          ./godot.x86_64 --headless --editor --path demo --quit
-          ./godot.x86_64 --headless --path demo --scene res://tests/extension_smoke.tscn
-          ./godot.x86_64 --headless --path demo --scene res://tests/persistent_snapshot_smoke.tscn
-          ./godot.x86_64 --headless --path demo --scene res://tests/singleplayer_smoke.tscn
+          set -euo pipefail
+          run_godot() {
+            if timeout --signal=TERM --kill-after=15s 300s ./godot.x86_64 "$@"; then
+              return 0
+            else
+              local status=$?
+              echo "::error::Godot validation command failed or exceeded five minutes (exit ${status})." >&2
+              exit "$status"
+            fi
+          }
+          run_godot --headless --editor --path demo --quit
+          run_godot --headless --path demo --scene res://tests/extension_smoke.tscn
+          run_godot --headless --path demo --scene res://tests/persistent_snapshot_smoke.tscn
+          run_godot --headless --path demo --scene res://tests/singleplayer_smoke.tscn
 
       - name: Export Linux, Windows, and macOS clients
         shell: bash

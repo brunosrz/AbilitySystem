@@ -331,7 +331,7 @@ Check if the container's catalog includes the specific :ref:`ASCue<class_ASCue>`
 
 ``bool`` **has_effect**\ (\ effect\: :ref:`ASEffect<class_ASEffect>`\ ) |const| :ref:`🔗<class_ASContainer_method_has_effect>`
 
-Returns true if the specified effect resource is present in the container.
+Returns true if the specified effect resource is present in the initial effects list or in a typed custom field. Custom fields allow reusable effect catalogs without applying those effects automatically when the container is loaded.
 
 .. |virtual| replace:: :abbr:`virtual (This method should typically be overridden by the user to have any effect.)`
 .. |required| replace:: :abbr:`required (This method is required to be overridden when extending its base class.)`

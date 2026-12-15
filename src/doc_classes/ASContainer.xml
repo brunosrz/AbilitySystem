@@ -92,7 +92,7 @@
 			<return type="bool" />
 			<param index="0" name="effect" type="ASEffect" />
 			<description>
-				Returns true if the specified effect resource is present in the container.
+				Returns true if the specified effect resource is present in the initial effects list or in a typed custom field. Custom fields allow reusable effect catalogs without applying those effects automatically when the container is loaded.
 			</description>
 		</method>
 	</methods>

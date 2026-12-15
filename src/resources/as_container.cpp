@@ -228,9 +228,35 @@ bool ASContainer::has_ability(const Ref<ASAbility> &p_ability) const {
 }
 
 bool ASContainer::has_effect(const Ref<ASEffect> &p_effect) const {
+	if (p_effect.is_null()) {
+		return false;
+	}
 	for (int i = 0; i < effects.size(); i++) {
 		if (effects[i] == p_effect) {
 			return true;
+		}
+	}
+	// Typed custom fields can hold reusable catalogs without applying those
+	// effects as initial effects when the container is loaded.
+	for (int i = 0; i < custom_fields.size(); i++) {
+		Ref<ASContainerField> field = custom_fields[i];
+		if (field.is_null()) {
+			continue;
+		}
+		Variant value = field->get_value();
+		if (value.get_type() == Variant::OBJECT) {
+			Ref<ASEffect> custom_effect = value;
+			if (custom_effect == p_effect) {
+				return true;
+			}
+		} else if (value.get_type() == Variant::ARRAY) {
+			Array catalog = value;
+			for (int j = 0; j < catalog.size(); j++) {
+				Ref<ASEffect> custom_effect = catalog[j];
+				if (custom_effect == p_effect) {
+					return true;
+				}
+			}
 		}
 	}
 	return false;
