@@ -1,4 +1,4 @@
-[gd_resource type="ASAbility" load_steps=3 format=3]
+[gd_resource type="ASAbility" load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://scripts/gameplay/cues/movement_ability_cue.gd" id="1_movement"]
 
@@ -7,13 +7,22 @@ script = ExtResource("1_movement")
 cue_name = "Quick Roll Movement"
 cue_tag = &"Cue.Movement.RollQuick"
 event_type = 1
-animation_name = &"roll_quick"
 movement_speed = 540.0
 movement_duration = 0.24
+
+[sub_resource type="ASCueAnimation" id="RollAnimationCue"]
+cue_name = "Quick Roll Animation"
+node_name = &"CharacterSprite"
+event_type = 1
+animation_name = "roll_quick"
 
 [resource]
 ability_name = "RollQuick"
 ability_tag = &"Ability.Fist.RollQuick"
+ability_duration_policy = 1
+ability_duration = 0.24
 cooldown_duration = 0.8
 costs = Array[Dictionary]([{"attribute": &"Stamina", "amount": 14.0}])
-cues = Array[ASCue]([SubResource("MovementCue")])
+activation_owned_tags = Array[StringName]([&"State.Movement.Rolling"])
+activation_blocked_any_tags = Array[StringName]([&"State.Movement.Airborne", &"State.Action.Attacking", &"State.Status.KnockedDown", &"State.Status.Eliminated"])
+cues = Array[ASCue]([SubResource("MovementCue"), SubResource("RollAnimationCue")])

@@ -28,7 +28,7 @@
 			<return type="void" />
 			<param index="0" name="tag" type="StringName" />
 			<description>
-				Adds a tag to the actor.
+				Adds a tag to the actor. Active abilities whose activation tag conditions are no longer valid are canceled immediately through their normal end lifecycle.
 			</description>
 		</method>
 		<method name="apply_container">
@@ -620,6 +620,13 @@
 				Plays a montage (animation) on a specific target node.
 			</description>
 		</method>
+		<method name="stop_montage">
+			<return type="void" />
+			<param index="0" name="target" type="Node" default="null" />
+			<description>
+				Stops an animation on a registered target node. Animation cues use this when an active animation cue is removed.
+			</description>
+		</method>
 		<method name="play_sound">
 			<return type="void" />
 			<param index="0" name="sound" type="AudioStream" />
@@ -674,7 +681,7 @@
 			<return type="void" />
 			<param index="0" name="tag" type="StringName" />
 			<description>
-				Removes a tag.
+				Removes a tag. Active abilities whose required conditions become false are canceled immediately through their normal end lifecycle.
 			</description>
 		</method>
 		<method name="request_activate_ability">

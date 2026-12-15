@@ -194,19 +194,7 @@ void ASAbility::_bind_methods() {
 bool ASAbility::can_activate_ability(ASComponent *p_owner, const Ref<ASAbilitySpec> &p_spec) const {
 	ERR_FAIL_NULL_V(p_owner, false);
 
-	if (!p_owner->get_owned_tags()->has_all_tags(activation_required_all_tags)) {
-		return false;
-	}
-
-	if (!activation_required_any_tags.is_empty() && !p_owner->get_owned_tags()->has_any_tags(activation_required_any_tags)) {
-		return false;
-	}
-
-	if (p_owner->get_owned_tags()->has_any_tags(activation_blocked_any_tags)) {
-		return false;
-	}
-
-	if (!activation_blocked_all_tags.is_empty() && p_owner->get_owned_tags()->has_all_tags(activation_blocked_all_tags)) {
+	if (!has_valid_activation_tag_state(p_owner)) {
 		return false;
 	}
 
@@ -229,6 +217,26 @@ bool ASAbility::can_activate_ability(ASComponent *p_owner, const Ref<ASAbilitySp
 		}
 	}
 
+	return true;
+}
+
+bool ASAbility::has_valid_activation_tag_state(ASComponent *p_owner) const {
+	if (!p_owner || p_owner->get_owned_tags().is_null()) {
+		return false;
+	}
+	Ref<ASTagSpec> tags = p_owner->get_owned_tags();
+	if (!tags->has_all_tags(activation_required_all_tags)) {
+		return false;
+	}
+	if (!activation_required_any_tags.is_empty() && !tags->has_any_tags(activation_required_any_tags)) {
+		return false;
+	}
+	if (tags->has_any_tags(activation_blocked_any_tags)) {
+		return false;
+	}
+	if (!activation_blocked_all_tags.is_empty() && tags->has_all_tags(activation_blocked_all_tags)) {
+		return false;
+	}
 	return true;
 }
 

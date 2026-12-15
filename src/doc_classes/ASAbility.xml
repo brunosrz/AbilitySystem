@@ -165,10 +165,10 @@
 			If true, triggers custom magnitude calculation for duration.
 		</member>
 		<member name="activation_blocked_all_tags" type="StringName[]" setter="set_activation_blocked_all_tags" getter="get_activation_blocked_all_tags" default="[]">
-			Ability cannot activate if owner has [b]all[/b] of these tags simultaneously (AND logic).
+			Ability cannot activate while the owner has [b]all[/b] of these tags simultaneously (AND logic). If this condition becomes true while the ability is active, [ASComponent] cancels the ability and runs its normal cleanup lifecycle.
 		</member>
 		<member name="activation_blocked_any_tags" type="StringName[]" setter="set_activation_blocked_any_tags" getter="get_activation_blocked_any_tags" default="[]">
-			Ability cannot activate if owner has [b]any[/b] of these tags (OR logic).
+			Ability cannot activate while the owner has [b]any[/b] of these tags (OR logic). If this condition becomes true while the ability is active, [ASComponent] cancels the ability and runs its normal cleanup lifecycle.
 		</member>
 		<member name="activation_cancel_tags" type="StringName[]" setter="set_activation_cancel_tags" getter="get_activation_cancel_tags" default="[]">
 			Tags of active abilities that will be canceled when this ability activates.

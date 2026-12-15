@@ -6,7 +6,7 @@
 	<description>
 		[ASCueAnimation] is a specialized cue that automatically plays animations when triggered. It works with [AnimationPlayer], [AnimatedSprite2D], and [AnimatedSprite3D] nodes provided to the [ASComponent].
 
-		Create a .tres resource of this type, set the [member animation_name] property, and add it to your [ASAbility]'s [member ASAbility.cues] list. When the ability is activated, the animation will play on the target node.
+		Create a .tres resource of this type, set the [member animation_name] property, and add it to your [ASAbility]'s [member ASAbility.cues] list. [constant ASCue.ON_EXECUTE] plays a one-shot animation cue. [constant ASCue.ON_ACTIVE] plays while the ability is active and stops the same animation on [constant ASCue.ON_REMOVE], unless another animation has replaced it on the target.
 
 		[b]Example:[/b]
 		[codeblocks]

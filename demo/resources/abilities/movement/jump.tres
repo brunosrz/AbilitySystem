@@ -12,4 +12,6 @@ event_type = 1
 ability_name = "Jump"
 ability_tag = &"Ability.Movement.Jump"
 cooldown_duration = 0.12
+activation_required_all_tags = Array[StringName]([&"State.Movement.Grounded"])
+activation_blocked_any_tags = Array[StringName]([&"State.Action.Attacking", &"State.Status.KnockedDown", &"State.Status.Eliminated"])
 cues = Array[ASCue]([SubResource("JumpCue")])

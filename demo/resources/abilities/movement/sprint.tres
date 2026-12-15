@@ -4,4 +4,5 @@
 ability_name = "Sprint"
 ability_tag = &"Ability.Movement.Sprint"
 cooldown_duration = 0.1
+activation_blocked_any_tags = Array[StringName]([&"State.Action.Attacking", &"State.Status.KnockedDown", &"State.Status.Eliminated"])
 costs = Array[Dictionary]([{"attribute": &"Stamina", "amount": 2.8}])

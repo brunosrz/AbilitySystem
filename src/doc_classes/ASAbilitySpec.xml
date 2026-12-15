@@ -149,7 +149,7 @@
 			<return type="bool" />
 			<param index="0" name="delta" type="float" />
 			<description>
-				Advances the internal timers of the spec. Returns true if the duration has expired or the ability logic has signaled completion.
+				Advances the internal timers of the spec. Returns true while a duration ability has time remaining or while an infinite ability remains active. Returns false for expired, instant, or invalid abilities.
 			</description>
 		</method>
 	</methods>

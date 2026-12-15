@@ -31,8 +31,10 @@
 #pragma once
 
 #ifdef ABILITY_SYSTEM_GDEXTENSION
+#include "src/core/as_cue_spec.h"
 #include "src/resources/as_ability.h"
 #else
+#include "modules/ability_system/core/as_cue_spec.h"
 #include "modules/ability_system/resources/as_ability.h"
 #endif
 
@@ -70,6 +72,7 @@ private:
 	int level = 1;
 	ObjectID owner_id;
 	Vector<Ref<ASEffectSpec>> active_effects;
+	Vector<Ref<ASCueSpec>> active_cue_specs;
 
 	float total_duration = 0.0f;
 	float duration_remaining = 0.0f;

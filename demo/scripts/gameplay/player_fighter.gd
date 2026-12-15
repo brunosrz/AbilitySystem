@@ -3,8 +3,7 @@ extends CharacterBody2D
 
 signal ability_activated(spec: Object)
 signal ability_failed(ability_name: StringName, reason: String)
-signal animation_finished
-signal attack_frame_changed
+signal ability_ended(spec: Object, was_cancelled: bool)
 
 const MAX_HEALTH := 60.0
 const MAX_STAMINA := 100.0
@@ -22,6 +21,7 @@ const JUMP_ABILITY := preload("res://resources/abilities/movement/jump.tres")
 const MOVEMENT_GROUNDED_TAG := &"State.Movement.Grounded"
 const MOVEMENT_JUMPING_TAG := &"State.Movement.Jumping"
 const MOVEMENT_FALLING_TAG := &"State.Movement.Falling"
+const MOVEMENT_AIRBORNE_TAG := &"State.Movement.Airborne"
 @onready var sprite: AnimatedSprite2D = $CharacterSprite
 @onready var nameplate: Label = $Nameplate
 @onready var ability_component: ASComponent = $ASComponent
@@ -165,9 +165,8 @@ func configure_fighter(
 			ability_component.unlock_ability_by_resource(animation_ability)
 
 	ability_component.ability_activated.connect(_on_component_ability_activated)
+	ability_component.ability_ended.connect(_on_component_ability_ended)
 	ability_component.ability_failed.connect(_on_component_ability_failed)
-	sprite.animation_finished.connect(func() -> void: animation_finished.emit())
-	sprite.frame_changed.connect(func() -> void: attack_frame_changed.emit())
 
 
 func _find_catalog_ability(container: ASContainer, ability_tag: StringName) -> ASAbility:
@@ -188,12 +187,16 @@ func _on_component_ability_activated(spec: Object) -> void:
 	ability_activated.emit(spec)
 
 
+func _on_component_ability_ended(spec: Object, was_cancelled: bool) -> void:
+	ability_ended.emit(spec, was_cancelled)
+
+
 func _on_component_ability_failed(ability_name: StringName, reason: String) -> void:
 	ability_failed.emit(ability_name, reason)
 
 
 func play_animation(animation_name: String, catalog: Array[Dictionary]) -> void:
-	var sprite_animation := "jump" if animation_name == "fall" else animation_name
+	var sprite_animation := animation_name
 	if not sprite.sprite_frames.has_animation(sprite_animation):
 		return
 	if sprite.animation == sprite_animation and sprite.is_playing():
@@ -286,9 +289,11 @@ func update_motion(
 
 
 func _set_movement_state(state_tag: StringName) -> void:
-	for movement_tag: StringName in [MOVEMENT_GROUNDED_TAG, MOVEMENT_JUMPING_TAG, MOVEMENT_FALLING_TAG]:
+	for movement_tag: StringName in [MOVEMENT_GROUNDED_TAG, MOVEMENT_AIRBORNE_TAG, MOVEMENT_JUMPING_TAG, MOVEMENT_FALLING_TAG]:
 		if movement_tag != state_tag and ability_component.has_tag(movement_tag):
 			ability_component.remove_tag(movement_tag)
+	if state_tag in [MOVEMENT_JUMPING_TAG, MOVEMENT_FALLING_TAG] and not ability_component.has_tag(MOVEMENT_AIRBORNE_TAG):
+		ability_component.add_tag(MOVEMENT_AIRBORNE_TAG)
 	if not ability_component.has_tag(state_tag):
 		ability_component.add_tag(state_tag)
 
@@ -301,16 +306,18 @@ func cancel_movement_ability() -> void:
 	_prepared_movement_direction = Vector2.LEFT if sprite.flip_h else Vector2.RIGHT
 
 
-func begin_movement_ability(animation_name: StringName, speed: float, duration: float) -> void:
+func begin_movement_ability(speed: float, duration: float) -> void:
 	_dash_direction = _prepared_movement_direction
 	_dash_time_remaining = duration
 	sprite.flip_h = _dash_direction.x < 0.0
 	sprite.speed_scale = 2.4
-	if not is_on_floor() and animation_name == &"dash":
-		animation_name = &"air_spin"
 	_dash_speed = speed
-	play_animation(str(animation_name), animation_catalog)
 	delay_stamina_regeneration()
+
+
+func end_movement_ability() -> void:
+	_dash_time_remaining = 0.0
+	velocity.x = 0.0
 
 
 func is_dashing() -> bool:
@@ -356,7 +363,6 @@ func begin_jump_ability() -> void:
 		return
 	velocity.y = JUMP_SPEED
 	_set_movement_state(MOVEMENT_JUMPING_TAG)
-	play_animation("jump_left" if absf(velocity.x) > 0.01 else "jump_new", animation_catalog)
 
 
 func update_stamina(delta: float, sprint_requested: bool) -> bool:

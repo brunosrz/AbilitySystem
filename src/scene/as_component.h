@@ -289,6 +289,7 @@ public:
 
 	// --- Montage API ---
 	void play_montage(const StringName &p_name, Node *p_target = nullptr);
+	void stop_montage(Node *p_target = nullptr);
 	bool is_montage_playing(const StringName &p_name, Node *p_target = nullptr) const;
 	void play_sound(Ref<AudioStream> p_sound, Node *p_target = nullptr);
 
@@ -336,6 +337,8 @@ protected:
 	// --- Internal Per-Tick Processing ---
 	void _process_effects(float p_delta);
 	void _process_abilities(float p_delta);
+	void _cancel_abilities_invalidated_by_tag_state();
+	void _end_ability_spec(const Ref<ASAbilitySpec> &p_spec, bool p_cancelled);
 	void _process_cooldowns(float p_delta);
 	void _remove_effect_at_index(int p_idx);
 	void _handle_ability_triggers(const StringName &p_tag, ASAbility::TriggerType p_type);

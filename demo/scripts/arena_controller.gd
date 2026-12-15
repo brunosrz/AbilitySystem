@@ -202,14 +202,13 @@ func _build_fighters() -> void:
 		)
 		var sprite := body.sprite
 		sprite_animation_offset(sprite)
-		body.animation_finished.connect(_on_animation_finished.bind(fighter_index))
-		body.attack_frame_changed.connect(_on_attack_frame_changed.bind(fighter_index))
 		var name_label: Label = body.nameplate
 		var ability_component: ASComponent = body.ability_component
 		var strike: ASAbility = body.strike_ability
 		var arrow: ASAbility = body.arrow_ability
 		var katana: ASAbility = body.katana_ability
 		body.ability_activated.connect(_on_ability_activated.bind(fighter_index))
+		body.ability_ended.connect(_on_ability_ended.bind(fighter_index))
 		body.ability_failed.connect(_on_ability_failed.bind(fighter_index))
 		var initial_inventory: Dictionary = body.get_meta("inventory", {})
 		if local_mode and fighter_index > 0:
@@ -244,7 +243,6 @@ func _build_fighters() -> void:
 				"is_attacking": false,
 				"active_attack": "",
 				"attack_delivered": false,
-				"attack_animation_timeout": 0.0,
 				"pending_attack_animation": "",
 				"combo_index": 0,
 				"hitboxes": {},
@@ -575,12 +573,6 @@ func _layout_hud_cards(teams: Array[int]) -> void:
 
 func _physics_process(delta: float) -> void:
 	_update_message_position()
-	for fighter_index in range(fighters.size()):
-		var fighter: Dictionary = fighters[fighter_index]
-		if fighter.is_attacking:
-			fighter.attack_animation_timeout = float(fighter.attack_animation_timeout) - delta
-			if float(fighter.attack_animation_timeout) <= 0.0:
-				_finish_attack_animation(fighter_index, true)
 	if online_mode:
 		await _physics_process_online(delta)
 		return
@@ -590,9 +582,10 @@ func _physics_process(delta: float) -> void:
 	for fighter_index in range(fighters.size()):
 		var fighter: Dictionary = fighters[fighter_index]
 		var body: PlayerFighter = fighter["body"]
-		var direction: float = Input.get_axis("move_left", "move_right") if fighter_index == selected_fighter and not fighter["is_attacking"] else 0.0
-		var jump_requested: bool = fighter_index == selected_fighter and not fighter["is_attacking"] and Input.is_action_just_pressed("jump")
-		var sprint_requested: bool = fighter_index == selected_fighter and not fighter["is_attacking"] and absf(direction) > 0.01 and Input.is_action_pressed("sprint")
+		var is_attacking := _fighter_is_attacking(fighter)
+		var direction: float = Input.get_axis("move_left", "move_right") if fighter_index == selected_fighter and not is_attacking else 0.0
+		var jump_requested: bool = fighter_index == selected_fighter and not is_attacking and Input.is_action_just_pressed("jump")
+		var sprint_requested: bool = fighter_index == selected_fighter and not is_attacking and absf(direction) > 0.01 and Input.is_action_pressed("sprint")
 		var bounds: Vector2 = fighter["bounds"]
 		if direction != 0.0:
 			fighter["is_previewing"] = false
@@ -600,7 +593,7 @@ func _physics_process(delta: float) -> void:
 		var sprinting := body.update_stamina(delta, sprint_requested)
 		if jump_requested:
 			body.activate_jump_ability()
-		body.update_motion(delta, direction, false, fighter["is_attacking"], fighter["is_previewing"], sprinting, fighter["equipped_item"], bounds.x, bounds.y, animation_catalog)
+		body.update_motion(delta, direction, false, is_attacking, fighter["is_previewing"], sprinting, fighter["equipped_item"], bounds.x, bounds.y, animation_catalog)
 
 
 func _physics_process_singleplayer(delta: float) -> void:
@@ -643,14 +636,14 @@ func _physics_process_singleplayer(delta: float) -> void:
 			axis = Input.get_axis("move_left", "move_right")
 			jump = Input.is_action_just_pressed("jump")
 			crouching = Input.is_action_pressed("move_down") and body.is_on_floor()
-			sprint_requested = not fighter.is_attacking and absf(axis) > 0.01 and Input.is_action_pressed("sprint")
+			sprint_requested = not _fighter_is_attacking(fighter) and absf(axis) > 0.01 and Input.is_action_pressed("sprint")
 			if axis != 0.0:
 				fighter.is_previewing = false
-				if not fighter.is_attacking and fighter.equipped_item == null:
+				if not _fighter_is_attacking(fighter) and fighter.equipped_item == null:
 					fighter.sprite.flip_h = axis < 0.0
 		else:
 			axis = float(body.get_meta("bot_axis", 0.0))
-			if absf(axis) > 0.01 and not fighter.is_attacking:
+			if absf(axis) > 0.01 and not _fighter_is_attacking(fighter):
 				fighter.sprite.flip_h = axis < 0.0
 			jump = bool(body.get_meta("bot_jump", false))
 			body.set_meta("bot_jump", false)
@@ -658,15 +651,15 @@ func _physics_process_singleplayer(delta: float) -> void:
 			if not bot_attack.is_empty():
 				body.set_meta("bot_attack", "")
 				_activate_fighter_attack(fighter_index, bot_attack)
-			sprint_requested = bool(body.get_meta("bot_sprint", false)) and not fighter.is_attacking and absf(axis) > 0.01
-		if fighter_index == selected_fighter and fighter.equipped_item != null and not fighter.is_attacking:
+			sprint_requested = bool(body.get_meta("bot_sprint", false)) and not _fighter_is_attacking(fighter) and absf(axis) > 0.01
+		if fighter_index == selected_fighter and fighter.equipped_item != null and not _fighter_is_attacking(fighter):
 			var aim_direction := _aim_direction(fighter_index)
 			if absf(aim_direction.x) > 0.01:
 				fighter.sprite.flip_h = aim_direction.x < 0.0
 		var sprinting := body.update_stamina(delta, sprint_requested)
 		if jump:
 			body.activate_jump_ability()
-		body.update_motion(delta, axis, crouching, fighter.is_attacking, fighter.is_previewing, sprinting, fighter.equipped_item, 48.0, 1232.0, animation_catalog)
+		body.update_motion(delta, axis, crouching, _fighter_is_attacking(fighter), fighter.is_previewing, sprinting, fighter.equipped_item, 48.0, 1232.0, animation_catalog)
 	_update_local_camera(delta)
 	var elapsed_seconds := int(maxf(0.0, local_elapsed))
 	match_status_label.text = "%02d:%02d" % [floori(float(elapsed_seconds) / 60.0), elapsed_seconds % 60]
@@ -840,7 +833,7 @@ func _physics_process_online(delta: float) -> void:
 		var dash := online_dash_pending
 		online_dash_pending = false
 		var local_fighter: Dictionary = fighters[selected_fighter]
-		var sprinting: bool = Input.is_action_pressed("sprint") and absf(axis) > 0.01 and not local_fighter.is_attacking
+		var sprinting: bool = Input.is_action_pressed("sprint") and absf(axis) > 0.01 and not _fighter_is_attacking(local_fighter)
 		await GameManager.send_input(axis, jump, "", _aim_direction(selected_fighter), sprinting, dash)
 	for fighter: Dictionary in fighters:
 		var body: CharacterBody2D = fighter["body"]
@@ -1239,12 +1232,6 @@ func _select_attack_animation(fighter_index: int, attack_kind: String) -> String
 
 func _attack_ability(fighter_index: int, attack_kind: String, animation_name: String) -> ASAbility:
 	var fighter: Dictionary = fighters[fighter_index]
-	if attack_kind == "strike" and animation_name == "punch_jab":
-		return fighter.strike
-	if attack_kind == "arrow" and animation_name == "bow_draw_shoot":
-		return fighter.arrow
-	if attack_kind == "katana" and animation_name == "katana_attack_sheathe":
-		return fighter.katana
 	var cache_key := "%s:%s" % [attack_kind, animation_name]
 	var cached := fighter.item_abilities.get(cache_key) as ASAbility
 	if cached != null:
@@ -1257,12 +1244,40 @@ func _attack_ability(fighter_index: int, attack_kind: String, animation_name: St
 	ability.ability_name = "%s %s" % [item.display_name, animation_name.replace("_", " ").capitalize()]
 	ability.ability_tag = StringName("Ability.Fighter.%d.%s.%s" % [fighter_index + 1, str(item.id).capitalize(), animation_name.capitalize()])
 	ability.cooldown_duration = item.cooldown
+	ability.ability_duration_policy = ASAbility.POLICY_DURATION
+	var animation_duration := 0.75
+	var impact_duration := 0.25
+	var sprite := fighter.body.sprite as AnimatedSprite2D
+	if sprite.sprite_frames.has_animation(animation_name):
+		sprite.sprite_frames.set_animation_loop(animation_name, false)
+		var frame_rate := sprite.sprite_frames.get_animation_speed(animation_name) * sprite.speed_scale
+		if frame_rate > 0.0:
+			animation_duration = float(sprite.sprite_frames.get_frame_count(animation_name)) / frame_rate
+		impact_duration = animation_duration * item.impact_frame_fraction
+	ability.ability_duration = maxf(0.1, animation_duration)
+	ability.activation_owned_tags = [&"State.Action.Attacking"]
+	ability.activation_blocked_any_tags = [&"State.Status.KnockedDown", &"State.Status.Eliminated"]
 	var ability_costs: Array[Dictionary] = [{"attribute": &"Stamina", "amount": item.stamina_cost}]
 	ability.costs = ability_costs
+	var cancellation_tags: Array[StringName] = []
+	for other_ability: ASAbility in fighter.item_abilities.values():
+		if other_ability != null and other_ability.ability_tag != ability.ability_tag:
+			cancellation_tags.append(other_ability.ability_tag)
+	ability.activation_cancel_tags = cancellation_tags
 	for cue: ASCue in ability.cues:
 		var animation_cue := cue as ASCueAnimation
 		if animation_cue != null:
 			animation_cue.animation_name = animation_name
+			animation_cue.event_type = ASCue.ON_ACTIVE
+	var windup_phase := ASAbility.new()
+	windup_phase.ability_name = "%s windup" % ability.ability_name
+	windup_phase.ability_tag = &"Ability.Fighter.Attack.Windup"
+	windup_phase.ability_duration_policy = ASAbility.POLICY_DURATION
+	windup_phase.ability_duration = maxf(0.04, impact_duration)
+	var delivery_phase := ASAbility.new()
+	delivery_phase.ability_name = "%s delivery" % ability.ability_name
+	delivery_phase.ability_tag = &"Ability.Fighter.Attack.Delivery"
+	ability.phases = [windup_phase, delivery_phase]
 	fighter.component.get_container().add_ability(ability)
 	fighter.component.unlock_ability_by_resource(ability)
 	fighter.item_abilities[cache_key] = ability
@@ -1273,7 +1288,7 @@ func _activate_fighter_attack(fighter_index: int, attack_kind: String, animation
 	if fighter_index < 0 or fighter_index >= fighters.size():
 		return
 	var fighter: Dictionary = fighters[fighter_index]
-	if fighter.eliminated or fighter.is_attacking or (fighter.component as ASComponent).has_tag(&"State.Status.KnockedDown"):
+	if fighter.eliminated or _fighter_is_attacking(fighter) or (fighter.component as ASComponent).has_tag(&"State.Status.KnockedDown"):
 		return
 	if animation_name.is_empty():
 		animation_name = _select_attack_animation(fighter_index, attack_kind)
@@ -1300,7 +1315,7 @@ func _activate_fighter_dash(fighter_index: int) -> void:
 		return
 	var fighter: Dictionary = fighters[fighter_index]
 	var body := fighter.body as PlayerFighter
-	if fighter.eliminated or fighter.is_attacking or body.is_dashing():
+	if fighter.eliminated or _fighter_is_attacking(fighter) or body.is_dashing():
 		return
 	var roll_requested := Input.is_action_pressed("move_down") and body.is_on_floor()
 	var ability_name := "roll_quick" if roll_requested else "dash"
@@ -1376,20 +1391,18 @@ func _on_delivery_hit(target_body: Node2D, _attacker_index: int) -> void:
 	message_label.text = tr("GAME_HIT_CONFIRMED") % target.name_label.text
 
 
-func _on_attack_frame_changed(fighter_index: int) -> void:
+func _deliver_attack(fighter_index: int) -> void:
 	if not local_mode or fighter_index >= fighters.size():
 		return
 	var fighter: Dictionary = fighters[fighter_index]
-	if not fighter.is_attacking or fighter.attack_delivered or fighter.active_attack.is_empty():
+	if not _fighter_is_attacking(fighter) or fighter.attack_delivered or fighter.active_attack.is_empty():
 		return
-	var sprite: AnimatedSprite2D = fighter.sprite
-	var frames := sprite.sprite_frames.get_frame_count(sprite.animation)
 	var attack_kind: String = fighter.active_attack
 	var item: FighterItemDefinition = fist_item if attack_kind == "strike" else fighter.items.get("bow" if attack_kind == "arrow" else attack_kind)
-	if item == null or sprite.frame < maxi(1, floori(frames * item.impact_frame_fraction)):
+	if item == null:
 		return
 	fighter.attack_delivered = true
-	var facing := -1.0 if sprite.flip_h else 1.0
+	var facing := -1.0 if fighter.sprite.flip_h else 1.0
 	if attack_kind in ["arrow", "pistol"]:
 		var projectile: Area2D = ATTACK_PROJECTILE_SCENE.instantiate()
 		add_child(projectile)
@@ -1477,31 +1490,6 @@ func _play_animation(fighter_index: int, animation_name: String) -> void:
 		return
 	body.play_animation(animation_name, animation_catalog)
 	fighters[fighter_index]["last_animation"] = animation_name
-
-
-func _on_animation_finished(fighter_index: int) -> void:
-	_finish_attack_animation(fighter_index, false)
-
-
-func _finish_attack_animation(fighter_index: int, force_reset: bool) -> void:
-	if fighter_index < 0 or fighter_index >= fighters.size():
-		return
-	var fighter: Dictionary = fighters[fighter_index]
-	if not fighter.is_attacking:
-		return
-	fighter.is_attacking = false
-	fighter.active_attack = ""
-	fighter.attack_animation_timeout = 0.0
-	fighter.is_previewing = false
-	var body: PlayerFighter = fighter.body
-	if force_reset and body.sprite.is_playing():
-		body.sprite.stop()
-	if fighter_index == selected_fighter:
-		if body.is_on_floor():
-			_play_animation(fighter_index, "idle")
-		elif body.velocity.y >= 0.0:
-			_play_animation(fighter_index, "fall")
-
 func _on_ability_activated(_spec: Object, fighter_index: int) -> void:
 	if fighter_index >= fighters.size():
 		return
@@ -1509,6 +1497,11 @@ func _on_ability_activated(_spec: Object, fighter_index: int) -> void:
 		return
 	var ability_spec := _spec as ASAbilitySpec
 	var ability: ASAbility = ability_spec.get_ability() as ASAbility if ability_spec != null else null
+	if ability != null and ability.ability_tag == &"Ability.Fighter.Attack.Delivery":
+		_deliver_attack(fighter_index)
+		return
+	if ability != null and ability.ability_tag == &"Ability.Fighter.Attack.Windup":
+		return
 	if ability != null and ability.ability_tag in [&"Ability.Movement.Sprint", &"Ability.Movement.Jump", &"Ability.Movement.Fall"]:
 		return
 	var attack_kind := str(fighters[fighter_index].get("pending_attack", ""))
@@ -1524,19 +1517,31 @@ func _on_ability_activated(_spec: Object, fighter_index: int) -> void:
 	fighters[fighter_index].pending_attack = ""
 	fighters[fighter_index].active_attack = attack_kind
 	fighters[fighter_index].attack_delivered = false
-	var animation := str(fighters[fighter_index].get("pending_attack_animation", ATTACK_ANIMATION))
 	fighters[fighter_index].pending_attack_animation = ""
-	var sprite: AnimatedSprite2D = fighters[fighter_index].sprite
-	var animation_duration := 1.0
-	if sprite.sprite_frames.has_animation(animation):
-		sprite.sprite_frames.set_animation_loop(animation, false)
-		var frame_rate := sprite.sprite_frames.get_animation_speed(animation) * sprite.speed_scale
-		if frame_rate > 0.0:
-			animation_duration = float(sprite.sprite_frames.get_frame_count(animation)) / frame_rate
-	fighters[fighter_index].attack_animation_timeout = clampf(animation_duration + 0.4, 0.6, 3.5)
 	fighters[fighter_index].body.delay_stamina_regeneration()
-	_play_animation(fighter_index, animation)
 	message_label.text = tr("GAME_ABILITY_USED") % [fighters[fighter_index].name_label.text, attack_kind]
+
+
+func _fighter_is_attacking(fighter: Dictionary) -> bool:
+	var component := fighter.get("component") as ASComponent
+	if component != null:
+		return component.has_tag(&"State.Action.Attacking")
+	return bool(fighter.get("is_attacking", false))
+
+
+func _on_ability_ended(spec: Object, _was_cancelled: bool, fighter_index: int) -> void:
+	if fighter_index >= fighters.size():
+		return
+	var ability_spec := spec as ASAbilitySpec
+	var ability: ASAbility = ability_spec.get_ability() as ASAbility if ability_spec != null else null
+	if ability == null or not ability.activation_owned_tags.has(&"State.Action.Attacking"):
+		return
+	var fighter: Dictionary = fighters[fighter_index]
+	fighter.is_attacking = false
+	fighter.active_attack = ""
+	fighter.attack_delivered = false
+	fighter.pending_attack = ""
+	fighter.pending_attack_animation = ""
 
 
 func _on_ability_failed(ability_name: StringName, reason: String, fighter_index: int) -> void:

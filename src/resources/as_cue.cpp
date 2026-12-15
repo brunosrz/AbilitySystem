@@ -144,7 +144,11 @@ void ASCue::set_activation_blocked_all_tags(const TypedArray<StringName> &p_tags
 
 void ASCue::execute(Ref<ASCueSpec> p_spec) {
 	// Try script virtual callbacks
-	switch (get_event_type()) {
+	if (p_spec.is_null()) {
+		return;
+	}
+
+	switch (p_spec->get_event_type()) {
 		case ON_EXECUTE:
 			GDVIRTUAL_CALL(_on_execute, p_spec);
 			break;
