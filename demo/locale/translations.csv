@@ -273,8 +273,8 @@ GAME_PASSWORD,Password,Senha
 GAME_PASSWORD_HINT,At least 8 characters,Pelo menos 8 caracteres
 GAME_NICKNAME,Nickname (no spaces),Nickname (sem espaços)
 GAME_NICKNAME_HINT,player_name,nome_jogador
-GAME_BIRTH_DATE,Date of birth (YYYY-MM-DD),Data de nascimento (AAAA-MM-DD)
-GAME_BIRTH_DATE_HINT,2000-01-31,2000-01-31
+GAME_BIRTH_DATE,Date of birth (DD/MM/YYYY),Data de nascimento (DD/MM/AAAA)
+GAME_BIRTH_DATE_HINT,DD/MM/YYYY,DD/MM/AAAA
 GAME_LOGIN,Sign in,Entrar
 GAME_CREATE_ACCOUNT,Create account,Criar conta
 GAME_PRIVACY_NOTE,Nickname is public. Date of birth stays private on the server.,O nickname é público. A data de nascimento fica privada no servidor.
@@ -297,7 +297,7 @@ GAME_START_MATCH,Start match (host),Iniciar partida (anfitrião)
 GAME_BACK_TO_LOBBY,Back to lobby,Voltar ao lobby
 GAME_ACCEPT_INVITE,Accept invitation,Aceitar convite recebido
 GAME_INVALID_CREDENTIAL_FIELDS,Enter an email and a password with at least 8 characters.,Informe e-mail e senha com pelo menos 8 caracteres.
-GAME_INVALID_REGISTRATION_FIELDS,Use a nickname without spaces and a date in YYYY-MM-DD format.,Use nickname sem espaços e data de nascimento AAAA-MM-DD.
+GAME_INVALID_REGISTRATION_FIELDS,Use a nickname without spaces and a valid date in DD/MM/YYYY format.,Use nickname sem espaços e uma data válida no formato DD/MM/AAAA.
 GAME_CONNECTING,Connecting to the server…,Conectando ao servidor…
 GAME_CONNECTED,Connected as %s. Invite friends or join a room.,Conectado como %s. Convide amigos ou entre em uma sala.
 GAME_ROOM_JOINED,In the room. Everyone must be ready before the host starts.,Na sala. Todos precisam marcar pronto antes do anfitrião iniciar.

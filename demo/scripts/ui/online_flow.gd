@@ -224,6 +224,8 @@ func _build_auth_form() -> void:
 	signup_fields.visible = false
 	nickname_field = _line_edit(signup_fields, "GAME_NICKNAME", "GAME_NICKNAME_HINT")
 	birth_date_field = _line_edit(signup_fields, "GAME_BIRTH_DATE", "GAME_BIRTH_DATE_HINT")
+	birth_date_field.max_length = 10
+	birth_date_field.text_changed.connect(_on_birth_date_changed)
 	var actions := VBoxContainer.new()
 	actions.add_theme_constant_override("separation", 8)
 	auth_form.add_child(actions)
@@ -263,10 +265,10 @@ func _build_profile_form() -> void:
 	profile_record_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	profile_record_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	profile_panel.add_child(profile_record_label)
-	var multiplayer := Button.new()
-	multiplayer.text = tr("GAME_GO_TO_MULTIPLAYER")
-	multiplayer.pressed.connect(_on_profile_multiplayer_pressed)
-	profile_panel.add_child(multiplayer)
+	var multiplayer_button := Button.new()
+	multiplayer_button.text = tr("GAME_GO_TO_MULTIPLAYER")
+	multiplayer_button.pressed.connect(_on_profile_multiplayer_pressed)
+	profile_panel.add_child(multiplayer_button)
 	var back := Button.new()
 	back.text = tr("GAME_BACK")
 	back.pressed.connect(_return_to_main_menu)
@@ -384,9 +386,8 @@ func _build_match_form() -> void:
 	players_label = Label.new()
 	players_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	match_panel.add_child(players_label)
-	var ready := Button.new()
-	ready.text = tr("GAME_READY")
-	ready_button = ready
+	ready_button = Button.new()
+	ready_button.text = tr("GAME_READY")
 	ready_button.visible = false
 	ready_button.pressed.connect(_on_ready_pressed)
 	match_panel.add_child(ready_button)
@@ -536,28 +537,68 @@ func _on_register_pressed() -> void:
 	await _authenticate(true)
 
 
+func _on_birth_date_changed(new_text: String) -> void:
+	var digits := ""
+	for character in new_text:
+		if character >= "0" and character <= "9" and digits.length() < 8:
+			digits += character
+
+	var formatted_date := digits
+	if digits.length() > 2:
+		formatted_date = "%s/%s" % [digits.substr(0, 2), digits.substr(2)]
+	if digits.length() > 4:
+		formatted_date = "%s/%s/%s" % [digits.substr(0, 2), digits.substr(2, 2), digits.substr(4)]
+	if birth_date_field.text != formatted_date:
+		var digits_before_caret := 0
+		for index in range(mini(birth_date_field.caret_column, new_text.length())):
+			var character := new_text.substr(index, 1)
+			if character >= "0" and character <= "9":
+				digits_before_caret += 1
+		birth_date_field.text = formatted_date
+		var caret_position := digits_before_caret
+		if digits_before_caret > 2:
+			caret_position += 1
+		if digits_before_caret > 4:
+			caret_position += 1
+		birth_date_field.caret_column = mini(formatted_date.length(), caret_position)
+
+
 func _authenticate(create: bool) -> void:
 	var email_pattern := RegEx.new()
 	email_pattern.compile("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$")
 	if email_pattern.search(email_field.text.strip_edges()) == null or password_field.text.length() < 8:
 		status_label.text = tr("GAME_INVALID_CREDENTIAL_FIELDS")
 		return
-	if create:
+	var birth_date_iso := ""
+	if create or not birth_date_field.text.strip_edges().is_empty():
 		var nickname_pattern := RegEx.new()
 		nickname_pattern.compile("^[A-Za-z0-9_]{3,24}$")
-		if nickname_pattern.search(nickname_field.text) == null:
+		if create and nickname_pattern.search(nickname_field.text) == null:
 			status_label.text = tr("GAME_INVALID_REGISTRATION_FIELDS")
 			return
 		var birth_date_pattern := RegEx.new()
-		birth_date_pattern.compile("^\\d{4}-\\d{2}-\\d{2}$")
+		birth_date_pattern.compile("^\\d{2}/\\d{2}/\\d{4}$")
 		if birth_date_pattern.search(birth_date_field.text.strip_edges()) == null:
 			status_label.text = tr("GAME_INVALID_REGISTRATION_FIELDS")
 			return
+		var date_parts := birth_date_field.text.split("/")
+		var day := int(date_parts[0])
+		var month := int(date_parts[1])
+		var year := int(date_parts[2])
+		var days_in_month := [31, 29 if _is_leap_year(year) else 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
+		if year < 1 or month < 1 or month > 12 or day < 1 or day > days_in_month[month - 1]:
+			status_label.text = tr("GAME_INVALID_REGISTRATION_FIELDS")
+			return
+		birth_date_iso = "%04d-%02d-%02d" % [year, month, day]
 	status_label.text = tr("GAME_CONNECTING")
 	continue_button.disabled = true
 	signup_toggle.disabled = true
 	var error_message: String = await GameManager.authenticate(
-		email_field.text, password_field.text, nickname_field.text, birth_date_field.text, create
+		email_field.text,
+		password_field.text,
+		nickname_field.text,
+		birth_date_iso,
+		create
 	)
 	continue_button.disabled = false
 	signup_toggle.disabled = false
@@ -567,6 +608,10 @@ func _authenticate(create: bool) -> void:
 	status_label.text = tr("GAME_CONNECTED") % GameManager.username
 	_set_view("profile")
 	_refresh_profile()
+
+
+func _is_leap_year(year: int) -> bool:
+	return year % 400 == 0 or (year % 4 == 0 and year % 100 != 0)
 
 
 func _refresh_rooms() -> void:
