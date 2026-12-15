@@ -100,8 +100,15 @@ jobs:
 
             if [[ -z "$base_sha" || "$base_sha" =~ ^0+$ ]]; then
               changed_files="$(git ls-files)"
-            else
+            elif git cat-file -e "${base_sha}^{commit}" 2>/dev/null \
+              && git merge-base --is-ancestor "$base_sha" "$HEAD_SHA"; then
               changed_files="$(git diff --name-only "$base_sha" "$HEAD_SHA")"
+            else
+              # A force-push or a concurrently updated branch can make the
+              # event's BEFORE_SHA unreachable from the checked-out head.
+              # Classify the head commit in that case instead of failing the
+              # entire workflow on an unknown Git object.
+              changed_files="$(git diff-tree --no-commit-id --name-only -r "$HEAD_SHA")"
             fi
 
             while IFS= read -r path; do
