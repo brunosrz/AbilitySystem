@@ -2,7 +2,11 @@ extends Panel
 
 const UIStyle = preload("res://scripts/ui/common/interface_style.gd")
 
-const FOCUS_SCALE := 1.06
+const BUTTON_SIZE := Vector2(300, 48)
+const FOCUSED_SIZE := Vector2(318, 56)
+const BUTTON_FONT_SIZE := 18
+const FOCUSED_FONT_SIZE := 20
+const FOCUS_DURATION := 0.24
 
 const ONLINE_FLOW_SCENE := "res://scenes/ui/online_flow.tscn"
 
@@ -21,8 +25,9 @@ func _ready() -> void:
 		button.mouse_entered.connect(button.grab_focus)
 		button.focus_entered.connect(_animate_menu_focus.bind(button, true))
 		button.focus_exited.connect(_animate_menu_focus.bind(button, false))
-		button.resized.connect(_center_button_pivot.bind(button))
-		_center_button_pivot(button)
+		button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		button.custom_minimum_size = BUTTON_SIZE
+		button.add_theme_font_size_override("font_size", BUTTON_FONT_SIZE)
 		button.focus_neighbor_top = button.get_path_to(_menu_neighbor(button, -1))
 		button.focus_neighbor_bottom = button.get_path_to(_menu_neighbor(button, 1))
 	GlobalEvents.game_state_updated.connect(_on_game_state_updated)
@@ -31,19 +36,24 @@ func _ready() -> void:
 	singleplayer_button.call_deferred("grab_focus")
 
 
-func _center_button_pivot(button: Button) -> void:
-	button.pivot_offset = button.size * 0.5
-
-
 func _animate_menu_focus(button: Button, focused: bool) -> void:
 	if button.has_meta("focus_tween"):
 		var previous: Tween = button.get_meta("focus_tween")
 		if previous != null:
 			previous.kill()
-	var tween := button.create_tween()
-	tween.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-	tween.tween_property(button, "scale", Vector2.ONE * (FOCUS_SCALE if focused else 1.0), 0.12)
+	var target_size := FOCUSED_SIZE if focused else BUTTON_SIZE
+	var target_font := FOCUSED_FONT_SIZE if focused else BUTTON_FONT_SIZE
+	var current_font := button.get_theme_font_size("font_size")
+	var tween := button.create_tween().set_parallel(true)
+	tween.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
+	# Animate the minimum size so VBoxContainer moves the neighboring buttons.
+	tween.tween_property(button, "custom_minimum_size", target_size, FOCUS_DURATION)
+	tween.tween_method(_set_button_font_size.bind(button), float(current_font), float(target_font), FOCUS_DURATION)
 	button.set_meta("focus_tween", tween)
+
+
+func _set_button_font_size(font_size: float, button: Button) -> void:
+	button.add_theme_font_size_override("font_size", roundi(font_size))
 
 
 func _menu_neighbor(button: Button, direction: int) -> Button:
