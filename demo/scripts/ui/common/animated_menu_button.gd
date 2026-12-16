@@ -4,6 +4,8 @@ extends Button
 var animation_player: AnimationPlayer
 
 func _ready() -> void:
+	resized.connect(_center_pivot)
+	_center_pivot()
 	clip_text = false
 	alignment = HORIZONTAL_ALIGNMENT_CENTER
 	text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
@@ -16,6 +18,10 @@ func _ready() -> void:
 	focus_exited.connect(_on_focus_exited)
 
 
+func _center_pivot() -> void:
+	pivot_offset = size * 0.5
+
+
 func _build_compact_animation() -> void:
 	animation_player = AnimationPlayer.new()
 	animation_player.name = "AnimationPlayer"
@@ -23,8 +29,9 @@ func _build_compact_animation() -> void:
 	var library := AnimationLibrary.new()
 	var animation := Animation.new()
 	animation.length = 0.36
-	var tracks := ["custom_minimum_size", "theme_override_font_sizes/font_size"]
-	var values := [[Vector2(204, 40), Vector2(210, 43)], [18, 19]]
+	# Scale the rendered text continuously instead of stepping integer font sizes.
+	var tracks := ["custom_minimum_size", "scale"]
+	var values := [[Vector2(204, 40), Vector2(210, 43)], [Vector2.ONE, Vector2(1.01, 1.01)]]
 	for i in range(tracks.size()):
 		var track := animation.add_track(Animation.TYPE_VALUE)
 		animation.track_set_path(track, NodePath(".:" + tracks[i]))

@@ -165,10 +165,10 @@ func _apply_browser_control_layout() -> void:
 
 	for control in _get_all_controls(root_column):
 		if control is Button and control.has_meta("back_action"):
-			control.add_theme_stylebox_override("normal", UIStyle.box(Color("#65504a"), Color("#a58b7e")))
-			control.add_theme_stylebox_override("hover", UIStyle.box(Color("#795e54"), Color("#d4b5a3")))
-			control.add_theme_stylebox_override("pressed", UIStyle.box(Color("#493a35"), Color("#a58b7e")))
-			var focus := UIStyle.box(Color("#795e54"), Color("#f0eee5"))
+			control.add_theme_stylebox_override("normal", UIStyle.box(Color("#783d40"), Color("#b16b6b")))
+			control.add_theme_stylebox_override("hover", UIStyle.box(Color("#914c50"), Color("#e1a19a")))
+			control.add_theme_stylebox_override("pressed", UIStyle.box(Color("#592c30"), Color("#b16b6b")))
+			var focus := UIStyle.box(Color("#914c50"), Color("#f0eee5"))
 			focus.set_border_width_all(2)
 			control.add_theme_stylebox_override("focus", focus)
 
@@ -248,7 +248,6 @@ func _build_auth_form() -> void:
 	back.text = tr("GAME_BACK")
 	back.set_meta("back_action", true)
 	back.pressed.connect(_return_to_main_menu)
-	actions.add_child(back)
 	continue_button = Button.new()
 	continue_button.text = tr("GAME_CONTINUE")
 	continue_button.pressed.connect(_on_continue_pressed)
@@ -256,6 +255,7 @@ func _build_auth_form() -> void:
 	var spacer := Control.new()
 	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	actions.add_child(spacer)
+	actions.add_child(back)
 	signup_toggle = Button.new()
 	signup_toggle.text = tr("GAME_CREATE_ACCOUNT")
 	signup_toggle.pressed.connect(_toggle_signup_mode)
