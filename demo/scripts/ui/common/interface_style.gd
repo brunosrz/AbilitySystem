@@ -1,12 +1,13 @@
 extends RefCounted
 
-const SURFACE := Color("#233447")
-const INSET := Color("#142231")
-const BORDER := Color("#48627a")
-const TEXT := Color("#f5ead2")
-const MUTED := Color("#b7cce0")
-const ACCENT := Color("#83c7ff")
-const BLUE := Color("#b0ddff")
+# Deep slate surfaces leave the arena artwork visible around the content.
+const SURFACE := Color("#26343d")
+const INSET := Color("#18252e")
+const BORDER := Color("#455a65")
+const TEXT := Color("#f1e8d6")
+const MUTED := Color("#b5c3c9")
+const ACCENT := Color("#e5bd78")
+const BLUE := Color("#8fc5d7")
 
 static func box(fill: Color, border: Color, radius: int = 10, padding: int = 12) -> StyleBoxFlat:
 	var style := StyleBoxFlat.new()
@@ -22,9 +23,9 @@ static func box(fill: Color, border: Color, radius: int = 10, padding: int = 12)
 
 
 static func button_style(button: Button, primary: bool = false) -> void:
-	var normal := box(ACCENT if primary else Color("#30485e"), ACCENT if primary else BORDER)
-	var hover := box(Color("#b6e0ff") if primary else Color("#344d65"), ACCENT if primary else BLUE)
-	var pressed := box(Color("#62a9e5") if primary else INSET, ACCENT)
+	var normal := box(ACCENT if primary else Color("#30434d"), ACCENT if primary else BORDER)
+	var hover := box(Color("#f2d39a") if primary else Color("#384d58"), ACCENT if primary else BLUE)
+	var pressed := box(Color("#cfa463") if primary else INSET, ACCENT)
 	var focus := box(Color.TRANSPARENT, BLUE)
 	focus.draw_center = false
 	focus.set_border_width_all(2)

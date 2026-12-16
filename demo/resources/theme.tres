@@ -7,31 +7,31 @@
 [ext_resource type="StyleBox" uid="uid://ccucsa8kk57ft" path="res://resources/button_focus.tres" id="5_button_focus"]
 
 [sub_resource type="StyleBoxFlat" id="ButtonDisabled"]
-bg_color = Color(0.11, 0.17, 0.23, 1)
+bg_color = Color(0.094, 0.145, 0.18, 1)
 border_width_left = 1
 border_width_top = 1
 border_width_right = 1
 border_width_bottom = 1
-border_color = Color(0.23, 0.33, 0.42, 1)
+border_color = Color(0.24, 0.33, 0.37, 1)
 corner_radius_top_left = 6
 corner_radius_top_right = 6
 corner_radius_bottom_right = 6
 corner_radius_bottom_left = 6
 
 [sub_resource type="StyleBoxFlat" id="ButtonPressed"]
-bg_color = Color(0.13, 0.23, 0.32, 1)
+bg_color = Color(0.15, 0.24, 0.28, 1)
 border_width_left = 1
 border_width_top = 1
 border_width_right = 1
 border_width_bottom = 1
-border_color = Color(0.40, 0.63, 0.80, 1)
+border_color = Color(0.56, 0.77, 0.84, 1)
 corner_radius_top_left = 6
 corner_radius_top_right = 6
 corner_radius_bottom_right = 6
 corner_radius_bottom_left = 6
 
 [sub_resource type="StyleBoxFlat" id="SliderFill"]
-bg_color = Color(0.40, 0.70, 0.92, 1)
+bg_color = Color(0.80, 0.63, 0.36, 1)
 corner_radius_top_left = 4
 corner_radius_top_right = 4
 corner_radius_bottom_right = 4
@@ -59,7 +59,7 @@ border_width_left = 2
 border_width_top = 2
 border_width_right = 2
 border_width_bottom = 2
-border_color = Color(0.55, 0.79, 1.0, 1)
+border_color = Color(0.56, 0.77, 0.84, 1)
 corner_radius_top_left = 6
 corner_radius_top_right = 6
 corner_radius_bottom_right = 6
@@ -114,7 +114,7 @@ Label/colors/font_color = Color(0.96, 0.92, 0.83, 1)
 Label/colors/font_shadow_color = Color(0, 0, 0, 0.45)
 Label/constants/line_spacing = 3
 Label/font_sizes/font_size = 18
-LineEdit/colors/caret_color = Color(0.60, 0.82, 1.0, 1)
+LineEdit/colors/caret_color = Color(0.56, 0.77, 0.84, 1)
 LineEdit/colors/font_color = Color(0.96, 0.92, 0.83, 1)
 LineEdit/colors/font_placeholder_color = Color(0.63, 0.72, 0.80, 1)
 LineEdit/colors/font_selected_color = Color(0.98, 0.97, 0.94, 1)
@@ -161,7 +161,7 @@ TabContainer/styles/panel = ExtResource("3_panel_inset")
 TabContainer/styles/tab_hovered = ExtResource("5_button_focus")
 TabContainer/styles/tab_selected = ExtResource("5_button_focus")
 TabContainer/styles/tab_unselected = ExtResource("4_button")
-TextEdit/colors/caret_color = Color(0.60, 0.82, 1.0, 1)
+TextEdit/colors/caret_color = Color(0.56, 0.77, 0.84, 1)
 TextEdit/colors/font_color = Color(0.96, 0.92, 0.83, 1)
 TextEdit/colors/font_placeholder_color = Color(0.63, 0.72, 0.80, 1)
 TextEdit/colors/font_selected_color = Color(0.98, 0.97, 0.94, 1)
