@@ -53,7 +53,7 @@ func _ready() -> void:
 	add_child(backdrop)
 	move_child(backdrop, 0)
 	var panel := $PanelContainer as PanelContainer
-	panel.add_theme_stylebox_override("panel", UIStyle.box(UIStyle.INSET, UIStyle.BORDER, 12, 0))
+	panel.add_theme_stylebox_override("panel", UIStyle.illuminated_surface())
 	var margin := $PanelContainer/Margin as MarginContainer
 	for side in ["left", "right", "top", "bottom"]:
 		margin.add_theme_constant_override("margin_" + side, 24)

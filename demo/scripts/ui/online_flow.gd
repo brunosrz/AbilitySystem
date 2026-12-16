@@ -93,7 +93,7 @@ func _build_interface() -> void:
 	var center := CenterContainer.new()
 	outer.add_child(center)
 	card_panel = PanelContainer.new()
-	card_panel.add_theme_stylebox_override("panel", UIStyle.box(UIStyle.SURFACE, UIStyle.BORDER, 16, 24))
+	card_panel.add_theme_stylebox_override("panel", UIStyle.illuminated_surface())
 	center.add_child(card_panel)
 	var scroll := ScrollContainer.new()
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -102,7 +102,7 @@ func _build_interface() -> void:
 	var content_margin := MarginContainer.new()
 	content_margin.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	for side in ["left", "right", "top", "bottom"]:
-		content_margin.add_theme_constant_override("margin_" + side, 8)
+		content_margin.add_theme_constant_override("margin_" + side, 24)
 	scroll.add_child(content_margin)
 	root_column = VBoxContainer.new()
 	root_column.add_theme_constant_override("separation", 20)

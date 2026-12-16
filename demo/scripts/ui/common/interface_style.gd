@@ -22,9 +22,28 @@ static func box(fill: Color, border: Color, radius: int = 10, padding: int = 12)
 	return style
 
 
+static func illuminated_surface() -> StyleBoxTexture:
+	var surface := StyleBoxTexture.new()
+	surface.texture = preload("res://resources/interface_surface.svg")
+	# Preserve the corners while stretching the broad light across the panel.
+	for side in [SIDE_LEFT, SIDE_TOP, SIDE_RIGHT, SIDE_BOTTOM]:
+		surface.set_texture_margin(side, 16)
+		surface.set_content_margin(side, 0)
+	return surface
+
+
+static func control_surface() -> StyleBoxTexture:
+	var surface := StyleBoxTexture.new()
+	surface.texture = preload("res://resources/interface_control.svg")
+	for side in [SIDE_LEFT, SIDE_TOP, SIDE_RIGHT, SIDE_BOTTOM]:
+		surface.set_texture_margin(side, 12)
+		surface.set_content_margin(side, 12 if side in [SIDE_LEFT, SIDE_RIGHT] else 8)
+	return surface
+
+
 static func button_style(button: Button, _primary: bool = false) -> void:
 	# A contrasting outline and a restrained fill identify keyboard and controller focus.
-	var normal := box(Color("#283842"), BORDER)
+	var normal := control_surface()
 	var hover := box(Color("#405660"), BLUE)
 	var pressed := box(Color("#536772"), BLUE)
 	var focus := box(Color("#465760"), Color("#e6ecea"))
