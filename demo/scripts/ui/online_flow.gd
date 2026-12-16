@@ -285,20 +285,37 @@ func _build_lobby_form() -> void:
 	lobby_panel = VBoxContainer.new()
 	lobby_panel.name = "LobbyPanel"
 	root_column.add_child(lobby_panel)
-	var tabs := TabContainer.new()
-	tabs.add_theme_constant_override("side_margin", 12)
-	tabs.add_theme_stylebox_override("panel", UIStyle.box(Color.TRANSPARENT, Color.TRANSPARENT, 0, 12))
-	tabs.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	lobby_panel.add_child(tabs)
+	var tab_bar := HBoxContainer.new()
+	tab_bar.add_theme_constant_override("separation", 12)
+	lobby_panel.add_child(tab_bar)
+	var pages := Control.new()
+	pages.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	lobby_panel.add_child(pages)
 	var rooms := VBoxContainer.new()
-	rooms.name = tr("GAME_PUBLIC_ROOMS")
-	tabs.add_child(rooms)
 	var create_tab := VBoxContainer.new()
-	create_tab.name = tr("GAME_CREATE_ROOM")
-	tabs.add_child(create_tab)
 	var friends_tab := VBoxContainer.new()
-	friends_tab.name = tr("GAME_FRIENDS_INVITES")
-	tabs.add_child(friends_tab)
+	var tab_pages: Array[Control] = [rooms, create_tab, friends_tab]
+	var group := ButtonGroup.new()
+	var tab_scene := preload("res://scenes/ui/components/animated_menu_button.tscn")
+	var titles := ["GAME_PUBLIC_ROOMS", "GAME_CREATE_ROOM", "GAME_FRIENDS_INVITES"]
+	for index in range(tab_pages.size()):
+		var page := tab_pages[index]
+		pages.add_child(page)
+		page.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		page.visible = index == 0
+		var tab := tab_scene.instantiate() as Button
+		tab.set("compact", true)
+		tab.text = tr(titles[index])
+		tab.toggle_mode = true
+		tab.button_group = group
+		tab.button_pressed = index == 0
+		UIStyle.button_style(tab)
+		tab.toggled.connect(func(on: bool) -> void:
+			if on:
+				for candidate in tab_pages:
+					candidate.visible = candidate == page
+		)
+		tab_bar.add_child(tab)
 	var room_heading := Label.new()
 	room_heading.text = tr("GAME_PUBLIC_ROOMS")
 	UIStyle.heading(room_heading)
