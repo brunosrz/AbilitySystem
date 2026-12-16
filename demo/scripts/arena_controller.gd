@@ -1063,6 +1063,24 @@ func _add_control_hint(row: HBoxContainer, title: String, icon_names: Array) -> 
 	card.add_theme_constant_override("separation", 5)
 	card.alignment = BoxContainer.ALIGNMENT_CENTER
 	for icon_name: String in icon_names:
+		if icon_name.begins_with("keyboard_"):
+			var key_panel := PanelContainer.new()
+			key_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			var key := Label.new()
+			var key_name := icon_name.trim_prefix("keyboard_").trim_suffix(".png").to_upper()
+			key.text = key_name
+			key.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			key.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+			key.add_theme_font_size_override("font_size", 17)
+			key.add_theme_color_override("font_color", Color("18202a"))
+			var keycap := StyleBoxFlat.new()
+			keycap.bg_color = Color("f3e7c9")
+			keycap.set_corner_radius_all(5)
+			key_panel.add_theme_stylebox_override("panel", keycap)
+			key_panel.custom_minimum_size = Vector2(30 if key_name.length() == 1 else 68, 30)
+			key_panel.add_child(key)
+			card.add_child(key_panel)
+			continue
 		var icon := TextureRect.new()
 		icon.texture = load("res://assets/ui/kenney/input_prompts/" + icon_name) as Texture2D
 		icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST

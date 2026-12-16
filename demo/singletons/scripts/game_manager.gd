@@ -161,7 +161,7 @@ func authenticate(email: String, password: String, nickname: String, birth_date:
 	var port := int(ProjectSettings.get_setting("nakama/port", 7350))
 	var scheme := str(ProjectSettings.get_setting("nakama/scheme", "http"))
 	var server_key := str(ProjectSettings.get_setting("nakama/server_key", "defaultkey"))
-	client = Nakama.create_client(server_key, host, port, scheme)
+	client = Nakama.create_client(server_key, host, port, scheme, 3, NakamaLogger.LOG_LEVEL.ERROR)
 	var auth_username: Variant = nickname if create else null
 	session = await client.authenticate_email_async(email.strip_edges(), password, auth_username, create)
 	if session.is_exception():
@@ -223,6 +223,8 @@ func list_rooms(capacity: int = 0, arena_id: String = "") -> Dictionary:
 
 
 func create_room(room_name: String, capacity: int, arena_id: String, private_room: bool) -> String:
+	if room_name.strip_edges().is_empty():
+		return tr("GAME_ROOM_NAME_REQUIRED")
 	var result: Variant = await _rpc_async(ROOM_CREATE_RPC, {
 		"name": room_name, "capacity": capacity, "arenaId": arena_id, "private": private_room,
 	})

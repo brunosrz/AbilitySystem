@@ -283,6 +283,7 @@ GAME_REFRESH_ROOMS,Refresh rooms,Atualizar salas
 GAME_CREATE_ROOM,Create a room,Criar sala
 GAME_ROOM_NAME,Room name,Nome da sala
 GAME_ROOM_NAME_HINT,Forest room,Sala da mata
+GAME_ROOM_NAME_REQUIRED,Enter a room name with up to 28 letters or numbers.,Informe um nome de sala com até 28 letras ou números.
 GAME_PLAYER_COUNT,%d players,%d jogadores
 GAME_PRIVATE_ROOM,Private,Privada
 GAME_CREATE_AND_JOIN,Create room and join,Criar sala e entrar

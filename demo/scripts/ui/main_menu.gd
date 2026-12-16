@@ -1,5 +1,7 @@
 extends Panel
 
+const UIStyle = preload("res://scripts/ui/common/interface_style.gd")
+
 const ONLINE_FLOW_SCENE := "res://scenes/ui/online_flow.tscn"
 
 @onready var singleplayer_button: Button = $CenterContainer/MenuColumn/MainButtons/SingleplayerButton
@@ -10,6 +12,9 @@ const ONLINE_FLOW_SCENE := "res://scenes/ui/online_flow.tscn"
 
 
 func _ready() -> void:
+	UIStyle.button_style(singleplayer_button, true)
+	for button: Button in [multiplayer_button, account_button, options_button, exit_button]:
+		UIStyle.button_style(button)
 	for button in [singleplayer_button, multiplayer_button, account_button, options_button, exit_button]:
 		button.mouse_entered.connect(_on_button_mouse_entered)
 	GlobalEvents.game_state_updated.connect(_on_game_state_updated)

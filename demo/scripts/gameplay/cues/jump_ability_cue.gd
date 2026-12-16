@@ -2,7 +2,7 @@ extends ASCue
 
 
 func _on_active(spec: ASCueSpec) -> void:
-	var fighter := spec.target_node as PlayerFighter
-	if fighter == null:
+	var fighter: Node = spec.target_node as Node
+	if fighter == null or not fighter.has_method(&"begin_jump_ability"):
 		return
-	fighter.begin_jump_ability()
+	fighter.call(&"begin_jump_ability")
