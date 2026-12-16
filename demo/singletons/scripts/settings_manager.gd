@@ -471,16 +471,8 @@ func _apply_reduce_screen_shake(_enabled: bool) -> void:
 
 func _apply_ui_scale_preset(preset_name: String) -> void:
 	var scale_factor: float = 1.0
-	match preset_name:
-		"small":
-			scale_factor = 0.75
-		"medium":
-			scale_factor = 1.0
-		"large":
-			scale_factor = 1.25
-		_:
-			push_warning("Preset de ui desconhecido: " + preset_name)
-			return
+	var presets := {"small": 0.75, "medium": 1.0, "large": 1.25, "larger": 1.5, "extra_large": 1.75, "largest": 2.0}
+	scale_factor = float(presets.get(preset_name, 1.0))
 
 	get_window().content_scale_factor = scale_factor
 	print("Escala da ui ajustada para: ", preset_name, " (", scale_factor, ")")

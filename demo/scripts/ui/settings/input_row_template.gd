@@ -11,12 +11,16 @@ var action_name: String
 
 
 func _ready() -> void:
-	pass
+	var style = preload("res://scripts/ui/common/interface_style.gd")
+	for button: Button in [key_button, controller_button, mouse_button]:
+		style.button_style(button)
 
 
 func set_action_name(name: String) -> void:
 	action_name = name
-	action_label.text = tr("UI_INPUT_ACTION_" + name.to_upper())
+	var key := "UI_INPUT_ACTION_" + name.to_upper()
+	var translated := tr(key)
+	action_label.text = translated if translated != key else name.replace("_", " ").capitalize()
 
 
 func update_bindings(bindings: Array) -> void:

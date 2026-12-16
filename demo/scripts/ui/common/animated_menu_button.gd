@@ -9,10 +9,6 @@ func _ready() -> void:
 		_build_compact_animation()
 		toggled.connect(_on_toggled)
 		mouse_entered.connect(grab_focus)
-		if button_pressed:
-			animation_player.play("focus")
-			animation_player.seek(0.24, true)
-			animation_player.pause()
 	focus_entered.connect(_on_focus_entered)
 	focus_exited.connect(_on_focus_exited)
 
@@ -42,13 +38,9 @@ func _on_focus_entered() -> void:
 
 
 func _on_focus_exited() -> void:
-	if compact and button_pressed:
-		return
 	animation_player.play("focus", -1.0, -1.0, true)
 
 
-func _on_toggled(on: bool) -> void:
-	if on:
-		animation_player.play("focus", -1.0, 1.0)
-	elif not has_focus():
-		animation_player.play("focus", -1.0, -1.0, true)
+func _on_toggled(_on: bool) -> void:
+	# Persistent selection uses the pressed style; only navigation focus grows.
+	pass

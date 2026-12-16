@@ -87,8 +87,13 @@ func _ready() -> void:
 		button.focus_mode = Control.FOCUS_ALL
 		UIStyle.button_style(button)
 		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		button.add_theme_stylebox_override("pressed", UIStyle.box(Color("#596870"), UIStyle.FOCUS, 8))
-		button.add_theme_stylebox_override("hover_pressed", UIStyle.box(Color("#596870"), UIStyle.FOCUS, 8))
+		button.add_theme_stylebox_override("pressed", UIStyle.box(Color("#46565e"), UIStyle.BORDER, 8))
+		button.add_theme_stylebox_override("hover_pressed", UIStyle.box(Color("#46565e"), UIStyle.BORDER, 8))
+	# Wheel scrolling belongs to the content area. Do not let it change a selector
+	# or slider while the user is scrolling through settings.
+	for control in _content.find_children("*", "Control", true, false):
+		if control is OptionButton or control is Range:
+			control.gui_input.connect(_prevent_wheel_edit.bind(control))
 	# Footer actions retain a visible surface in every state.
 	UIStyle.button_style(_back_button)
 	UIStyle.button_style(_apply_button)
@@ -127,6 +132,16 @@ func _ready() -> void:
 	GlobalEvents.request_loading_language_changed.emit()
 
 	_update_category_buttons_modulate(_video_modulate)
+
+
+func _prevent_wheel_edit(event: InputEvent, control: Control) -> void:
+	if event is InputEventMouseButton and event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN, MOUSE_BUTTON_WHEEL_LEFT, MOUSE_BUTTON_WHEEL_RIGHT]:
+		# Forward wheel events to the enclosing scroll container.
+		var scroll := $PanelContainer/Margin/Box/ContentHBox/ScrollContent as ScrollContainer
+		if event.pressed:
+			var direction := 1.0 if event.button_index == MOUSE_BUTTON_WHEEL_DOWN else -1.0
+			scroll.scroll_vertical += int(direction * 48.0 * event.factor)
+		control.accept_event()
 
 
 func _on_visibility_changed() -> void:

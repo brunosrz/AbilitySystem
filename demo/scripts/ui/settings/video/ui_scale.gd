@@ -14,42 +14,12 @@ func _ready() -> void:
 
 
 func _on_ui_scale_option_button_item_selected(index: int) -> void:
-	var ui_scale_value: float
-	match index:
-		0:
-			ui_scale_value = 1.0
-		1:
-			ui_scale_value = 1.25
-		2:
-			ui_scale_value = 1.5
-		3:
-			ui_scale_value = 1.75
-		4:
-			ui_scale_value = 2.0
-		_:
-			ui_scale_value = 1.0
-
-	GlobalEvents.setting_changed.emit({"video": {"ui_scale": ui_scale_value}})
+	GlobalEvents.setting_changed.emit({"ui_scale_preset": ["medium", "large", "larger", "extra_large", "largest"][index]})
 
 
 func _on_loading_settings_changed(settings: Dictionary) -> void:
-	if settings.has("video") and settings["video"].has("ui_scale"):
-		var ui_scale_value: float = settings["video"]["ui_scale"]
-		var selected_index: int = -1
-		match ui_scale_value:
-			1.0:
-				selected_index = 0
-			1.25:
-				selected_index = 1
-			1.5:
-				selected_index = 2
-			1.75:
-				selected_index = 3
-			2.0:
-				selected_index = 4
-
-		if selected_index != -1 and option_button.selected != selected_index:
-			option_button.select(selected_index)
+	var presets := ["medium", "large", "larger", "extra_large", "largest"]
+	option_button.select(maxi(0, presets.find(settings.get("ui_scale_preset", "medium"))))
 
 
 func _on_mouse_entered_control(control_node: Control) -> void:

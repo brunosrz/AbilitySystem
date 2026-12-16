@@ -9,6 +9,7 @@ var _pending_rebind: Dictionary = {}
 func _ready() -> void:
 	GlobalEvents.loading_input_map_changed.connect(_update_ui)
 	reset_button.pressed.connect(_on_reset_button_pressed)
+	preload("res://scripts/ui/common/interface_style.gd").button_style(reset_button)
 
 	GlobalEvents.request_loading_input_map_changed.emit()
 
@@ -17,7 +18,8 @@ func _update_ui(input_map_data: Dictionary) -> void:
 	_pending_rebind = {}
 
 	for child in input_actions_container.get_children():
-		if child.name != "Header" and child.name != "HSeparator":
+		if child.name != "Header":
+			input_actions_container.remove_child(child)
 			child.queue_free()
 
 	for category_key in input_map_data:
@@ -49,8 +51,13 @@ func _on_remap_requested(action: String, input_type: String, row: Node) -> void:
 	_pending_rebind = {"action": action, "input_type": input_type}
 
 
-func _unhandled_input(event: InputEvent) -> void:
+func _input(event: InputEvent) -> void:
 	if _pending_rebind.is_empty():
+		return
+
+	if event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE:
+		get_viewport().set_input_as_handled()
+		_cancel_pending_rebind()
 		return
 
 	if (
