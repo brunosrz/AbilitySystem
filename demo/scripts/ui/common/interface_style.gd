@@ -22,19 +22,22 @@ static func box(fill: Color, border: Color, radius: int = 10, padding: int = 12)
 	return style
 
 
-static func button_style(button: Button, primary: bool = false) -> void:
-	var normal := box(ACCENT if primary else Color("#30434d"), ACCENT if primary else BORDER)
-	var hover := box(Color("#f2d39a") if primary else Color("#384d58"), ACCENT if primary else BLUE)
-	var pressed := box(Color("#cfa463") if primary else INSET, ACCENT)
-	var focus := box(Color.TRANSPARENT, BLUE)
-	focus.draw_center = false
+static func button_style(button: Button, _primary: bool = false) -> void:
+	# Godot draws the focus style over the current button state. A filled
+	# focus style keeps keyboard and controller selection immediately visible.
+	var normal := box(Color("#30434d"), BORDER)
+	var hover := box(Color("#405660"), BLUE)
+	var pressed := box(Color("#536772"), BLUE)
+	var focus := box(ACCENT, Color("#ffe1a5"))
 	focus.set_border_width_all(2)
 	button.add_theme_stylebox_override("normal", normal)
 	button.add_theme_stylebox_override("hover", hover)
 	button.add_theme_stylebox_override("pressed", pressed)
 	button.add_theme_stylebox_override("focus", focus)
-	for key in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
-		button.add_theme_color_override(key, INSET if primary else TEXT)
+	button.add_theme_color_override("font_color", TEXT)
+	button.add_theme_color_override("font_hover_color", TEXT)
+	button.add_theme_color_override("font_pressed_color", TEXT)
+	button.add_theme_color_override("font_focus_color", INSET)
 	button.custom_minimum_size.y = maxf(button.custom_minimum_size.y, 44)
 
 

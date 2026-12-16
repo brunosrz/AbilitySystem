@@ -12,14 +12,22 @@ const ONLINE_FLOW_SCENE := "res://scenes/ui/online_flow.tscn"
 
 
 func _ready() -> void:
-	UIStyle.button_style(singleplayer_button, true)
-	for button: Button in [multiplayer_button, account_button, options_button, exit_button]:
+	for button: Button in [singleplayer_button, multiplayer_button, account_button, options_button, exit_button]:
 		UIStyle.button_style(button)
 	for button in [singleplayer_button, multiplayer_button, account_button, options_button, exit_button]:
 		button.mouse_entered.connect(_on_button_mouse_entered)
+		button.mouse_entered.connect(button.grab_focus)
+		button.focus_neighbor_top = button.get_path_to(_menu_neighbor(button, -1))
+		button.focus_neighbor_bottom = button.get_path_to(_menu_neighbor(button, 1))
 	GlobalEvents.game_state_updated.connect(_on_game_state_updated)
 	GameManager.connection_changed.connect(_on_connection_changed)
 	_refresh_account_button()
+	singleplayer_button.call_deferred("grab_focus")
+
+
+func _menu_neighbor(button: Button, direction: int) -> Button:
+	var buttons: Array[Button] = [singleplayer_button, multiplayer_button, account_button, options_button, exit_button]
+	return buttons[posmod(buttons.find(button) + direction, buttons.size())]
 
 
 func _exit_tree() -> void:
@@ -87,3 +95,4 @@ func _on_game_state_updated(state_data: Dictionary) -> void:
 	visible = state_data.get("new_state", "") == GameManager.GameState.keys()[GameManager.GameState.MENU]
 	if visible:
 		_refresh_account_button()
+		singleplayer_button.call_deferred("grab_focus")
