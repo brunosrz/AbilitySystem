@@ -7,7 +7,7 @@ const BORDER := Color("#5d525f")
 const TEXT := Color("#f3ece4")
 const MUTED := Color("#c0b7c1")
 const ACCENT := Color("#e5b975")
-const BLUE := Color("#bda7d2")
+const FOCUS := Color("#bda7d2")
 
 static func box(fill: Color, border: Color, radius: int = 10, padding: int = 12) -> StyleBoxFlat:
 	var style := StyleBoxFlat.new()
@@ -44,8 +44,8 @@ static func control_surface() -> StyleBoxTexture:
 static func button_style(button: Button, _primary: bool = false) -> void:
 	# A contrasting outline and a restrained fill identify keyboard and controller focus.
 	var normal := control_surface()
-	var hover := box(Color("#514652"), BLUE)
-	var pressed := box(Color("#615265"), BLUE)
+	var hover := box(Color("#514652"), FOCUS)
+	var pressed := box(Color("#615265"), FOCUS)
 	var focus := box(Color("#514652"), Color("#eee4ee"))
 	focus.set_border_width_all(2)
 	button.add_theme_stylebox_override("normal", normal)

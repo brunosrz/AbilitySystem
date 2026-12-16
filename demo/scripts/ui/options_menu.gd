@@ -84,10 +84,10 @@ func _ready() -> void:
 		button.focus_mode = Control.FOCUS_ALL
 		button.add_theme_stylebox_override("normal", UIStyle.box(Color.TRANSPARENT, Color.TRANSPARENT, 6))
 		button.add_theme_stylebox_override("hover", UIStyle.box(Color("#403b45"), UIStyle.BORDER, 6))
-		var focus := UIStyle.box(Color.TRANSPARENT, UIStyle.BLUE, 6)
+		var focus := UIStyle.box(Color.TRANSPARENT, UIStyle.FOCUS, 6)
 		focus.set_border_width_all(2)
 		button.add_theme_stylebox_override("focus", focus)
-		button.add_theme_stylebox_override("pressed", UIStyle.box(Color("#514652"), UIStyle.BLUE, 6))
+		button.add_theme_stylebox_override("pressed", UIStyle.box(Color("#514652"), UIStyle.FOCUS, 6))
 		button.add_theme_color_override("font_color", UIStyle.TEXT)
 		button.add_theme_color_override("font_hover_color", UIStyle.TEXT)
 		button.add_theme_color_override("font_focus_color", UIStyle.TEXT)
@@ -134,7 +134,7 @@ func _update_category_buttons_modulate(active_modulate: ColorRect) -> void:
 		if modulate_rect == active_modulate:
 			normal.border_color = Color.TRANSPARENT
 			normal.border_width_left = 3
-			normal.border_color = UIStyle.BLUE
+			normal.border_color = UIStyle.FOCUS
 		button.add_theme_stylebox_override("normal", normal)
 
 
