@@ -54,6 +54,29 @@ func _ready() -> void:
 	move_child(backdrop, 0)
 	var panel := $PanelContainer as PanelContainer
 	panel.add_theme_stylebox_override("panel", UIStyle.illuminated_surface())
+	# ScrollContainer has its own theme panel. Keep it transparent and pad its
+	# content and category list independently of the outer panel.
+	var scroll_content := $PanelContainer/Margin/Box/ContentHBox/ScrollContent as ScrollContainer
+	var scroll_list := $PanelContainer/Margin/Box/ContentHBox/ScrollList as ScrollContainer
+	for scroll in [scroll_content, scroll_list]:
+		scroll.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
+	var content_margin := MarginContainer.new()
+	content_margin.name = "ContentMargin"
+	for side in ["left", "right", "top", "bottom"]:
+		content_margin.add_theme_constant_override("margin_" + side, 16)
+	var category_content := scroll_content.get_node("CategoryContent")
+	scroll_content.remove_child(category_content)
+	scroll_content.add_child(content_margin)
+	content_margin.add_child(category_content)
+	content_margin.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var list_margin := MarginContainer.new()
+	list_margin.name = "ListMargin"
+	for side in ["left", "right", "top", "bottom"]:
+		list_margin.add_theme_constant_override("margin_" + side, 12)
+	var category_list := scroll_list.get_node("CategoryList")
+	scroll_list.remove_child(category_list)
+	scroll_list.add_child(list_margin)
+	list_margin.add_child(category_list)
 	var margin := $PanelContainer/Margin as MarginContainer
 	for side in ["left", "right", "top", "bottom"]:
 		margin.add_theme_constant_override("margin_" + side, 24)
