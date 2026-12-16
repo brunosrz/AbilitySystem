@@ -1,7 +1,9 @@
-[gd_scene load_steps=3 format=3 uid="uid://cgrv6f7vj3l3g"]
+[gd_scene load_steps=4 format=3 uid="uid://cgrv6f7vj3l3g"]
 
 [ext_resource type="Script" path="res://scripts/ui/main_menu.gd" id="1"]
 [ext_resource type="Texture2D" path="res://assets/arenas/forest_ruins/sky.png" id="2"]
+
+[ext_resource type="PackedScene" path="res://scenes/ui/components/animated_menu_button.tscn" id="3"]
 
 [node name="MainMenu" type="Panel"]
 process_mode = 3
@@ -61,31 +63,23 @@ layout_mode = 2
 size_flags_horizontal = 4
 theme_override_constants/separation = 12
 
-[node name="SingleplayerButton" type="Button" parent="CenterContainer/MenuColumn/MainButtons"]
-custom_minimum_size = Vector2(300, 48)
+[node name="SingleplayerButton" parent="CenterContainer/MenuColumn/MainButtons" instance=ExtResource("3")]
 layout_mode = 2
 text = "GAME_SINGLEPLAYER"
 
-[node name="MultiplayerButton" type="Button" parent="CenterContainer/MenuColumn/MainButtons"]
-custom_minimum_size = Vector2(300, 48)
+[node name="MultiplayerButton" parent="CenterContainer/MenuColumn/MainButtons" instance=ExtResource("3")]
 layout_mode = 2
 text = "GAME_PLAY_ONLINE"
 
-[node name="AccountButton" type="Button" parent="CenterContainer/MenuColumn/MainButtons"]
-custom_minimum_size = Vector2(300, 48)
-size_flags_horizontal = 1
+[node name="AccountButton" parent="CenterContainer/MenuColumn/MainButtons" instance=ExtResource("3")]
 layout_mode = 2
 text = "GAME_ACCOUNT"
 
-[node name="OptionsButton" type="Button" parent="CenterContainer/MenuColumn/MainButtons"]
-custom_minimum_size = Vector2(300, 48)
-size_flags_horizontal = 1
+[node name="OptionsButton" parent="CenterContainer/MenuColumn/MainButtons" instance=ExtResource("3")]
 layout_mode = 2
 text = "UI_OPTIONS"
 
-[node name="ExitButton" type="Button" parent="CenterContainer/MenuColumn/MainButtons"]
-custom_minimum_size = Vector2(300, 48)
-size_flags_horizontal = 1
+[node name="ExitButton" parent="CenterContainer/MenuColumn/MainButtons" instance=ExtResource("3")]
 layout_mode = 2
 text = "UI_EXIT"
 
