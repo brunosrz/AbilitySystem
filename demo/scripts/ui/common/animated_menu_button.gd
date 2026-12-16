@@ -1,56 +1,80 @@
 extends Button
 
+const MOTION_SHADER := preload("res://resources/menu_button_motion.gdshader")
+const DURATION := 0.30
+
 @export var compact := false
-var animation_player: AnimationPlayer
+var _motion_material: ShaderMaterial
+var _motion: Tween
+var _emphasis := 0.0
+var _wave: Tween
+var _displacement := Vector2.ZERO
+
 
 func _ready() -> void:
-	resized.connect(_center_pivot)
-	_center_pivot()
 	clip_text = false
 	alignment = HORIZONTAL_ALIGNMENT_CENTER
 	text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
-	animation_player = get_node_or_null("AnimationPlayer")
 	if compact:
-		_build_compact_animation()
-		toggled.connect(_on_toggled)
-		mouse_entered.connect(grab_focus)
+		custom_minimum_size = Vector2(204, 40)
+		add_theme_font_size_override("font_size", 18)
+	# A unique material keeps focus transitions independent for each button.
+	_motion_material = ShaderMaterial.new()
+	_motion_material.shader = MOTION_SHADER
+	_motion_material.set_shader_parameter("growth", Vector2(0.035, 0.06) if compact else Vector2(0.045, 0.065))
+	material = _motion_material
+	_set_emphasis(0.0)
+	_set_displacement(Vector2.ZERO)
+	resized.connect(_update_motion_size)
+	_update_motion_size()
+	mouse_entered.connect(grab_focus)
 	focus_entered.connect(_on_focus_entered)
 	focus_exited.connect(_on_focus_exited)
+	get_viewport().gui_focus_changed.connect(_on_gui_focus_changed)
+	if has_focus():
+		_set_emphasis(1.0)
 
 
-func _center_pivot() -> void:
-	pivot_offset = size * 0.5
+func _update_motion_size() -> void:
+	_motion_material.set_shader_parameter("button_size", size)
 
 
-func _build_compact_animation() -> void:
-	animation_player = AnimationPlayer.new()
-	animation_player.name = "AnimationPlayer"
-	add_child(animation_player)
-	var library := AnimationLibrary.new()
-	var animation := Animation.new()
-	animation.length = 0.36
-	# Scale the rendered text continuously instead of stepping integer font sizes.
-	var tracks := ["custom_minimum_size", "scale"]
-	var values := [[Vector2(204, 40), Vector2(210, 43)], [Vector2.ONE, Vector2(1.01, 1.01)]]
-	for i in range(tracks.size()):
-		var track := animation.add_track(Animation.TYPE_VALUE)
-		animation.track_set_path(track, NodePath(".:" + tracks[i]))
-		animation.track_insert_key(track, 0.0, values[i][0], 1.3)
-		animation.track_insert_key(track, 0.36, values[i][1])
-	library.add_animation("focus", animation)
-	animation_player.add_animation_library("", library)
-	custom_minimum_size = Vector2(204, 40)
-	add_theme_font_size_override("font_size", 18)
+func _set_emphasis(value: float) -> void:
+	_emphasis = value
+	_motion_material.set_shader_parameter("emphasis", value)
+
+
+func _animate_emphasis(target: float) -> void:
+	if _motion != null:
+		_motion.kill()
+	_motion = create_tween()
+	_motion.set_trans(Tween.TRANS_SINE)
+	_motion.set_ease(Tween.EASE_IN_OUT)
+	_motion.tween_method(_set_emphasis, _emphasis, target, DURATION)
 
 
 func _on_focus_entered() -> void:
-	animation_player.play("focus", -1.0, 1.0)
+	_animate_emphasis(1.0)
 
 
 func _on_focus_exited() -> void:
-	animation_player.play("focus", -1.0, -1.0, true)
+	_animate_emphasis(0.0)
 
 
-func _on_toggled(_on: bool) -> void:
-	# Persistent selection uses the pressed style; only navigation focus grows.
-	pass
+func _on_gui_focus_changed(focused: Control) -> void:
+	var offset := Vector2.ZERO
+	if focused != null and focused != self and focused.get_parent() == get_parent():
+		var delta := position - focused.position
+		if absf(delta.y) >= absf(delta.x) and absf(delta.y) > 0.0:
+			offset.y = signf(delta.y) * 3.0
+		elif absf(delta.x) > 0.0:
+			offset.x = signf(delta.x) * 5.0
+	if _wave != null:
+		_wave.kill()
+	_wave = create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	_wave.tween_method(_set_displacement, _displacement, offset, DURATION)
+
+
+func _set_displacement(value: Vector2) -> void:
+	_displacement = value
+	_motion_material.set_shader_parameter("displacement", value)

@@ -1,4 +1,4 @@
-extends VBoxContainer
+extends GridContainer
 
 const UIStyle = preload("res://scripts/ui/common/interface_style.gd")
 

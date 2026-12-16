@@ -1,16 +1,16 @@
-[gd_resource type="ASEffect" load_steps=2 format=3]
+[gd_resource type="ASEffect" format=3 uid="uid://vcaecbl1n6mx"]
 
 [sub_resource type="ASCueAnimation" id="KnockdownCue"]
-cue_name = "Knockdown Impact"
-cue_tag = &"Cue.Combat.Hit"
-node_name = &"CharacterSprite"
 animation_name = "hurt"
+cue_name = "Knockdown Impact"
+cue_tag = &"Effect.State.Knockdown"
+node_name = &"CharacterSprite"
 
 [resource]
-cues = Array[ASCue]([SubResource("KnockdownCue")])
-events_on_apply = Array[StringName]([&"Event.Combat.Knockdown.Applied"] )
 effect_name = "Knockdown"
 effect_tag = &"Effect.State.Knockdown"
 duration_policy = 1
 duration_magnitude = 0.65
 granted_tags = Array[StringName]([&"State.Status.KnockedDown"])
+events_on_apply = Array[StringName]([&"Event.Combat.Knockdown.Applied"])
+cues = Array[ASCue]([SubResource("KnockdownCue")])

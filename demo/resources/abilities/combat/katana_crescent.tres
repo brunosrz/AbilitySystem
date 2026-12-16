@@ -1,20 +1,23 @@
-[gd_resource type="ASAbility" load_steps=2 format=3]
+[gd_resource type="ASAbility" format=3 uid="uid://b2w3wp0smy676"]
 
 [sub_resource type="ASCueAnimation" id="KatanaCue"]
-cue_name = "Katana Crescent"
-cue_tag = &"Cue.Katana.Attack"
-node_name = &"CharacterSprite"
 animation_name = "katana_attack_sheathe"
+cue_name = "Katana Crescent"
 event_type = 1
+cue_tag = &"Ability.Katana.Crescent"
+node_name = &"CharacterSprite"
 
 [resource]
 ability_name = "Katana Crescent"
 ability_tag = &"Ability.Katana.Crescent"
-ability_duration_policy = 1
-ability_duration = 0.68
-cooldown_duration = 1.15
-costs = Array[Dictionary]([{"attribute": &"Stamina", "amount": 18.0}])
 activation_owned_tags = Array[StringName]([&"State.Action.Attacking"])
 activation_blocked_any_tags = Array[StringName]([&"State.Status.KnockedDown", &"State.Status.Eliminated"])
 cues = Array[ASCue]([SubResource("KatanaCue")])
 events_on_activate = Array[StringName]([&"Event.Attack.Melee"])
+ability_duration_policy = 1
+ability_duration = 0.68
+cooldown_duration = 1.15
+costs = Array[Dictionary]([{
+"amount": 18.0,
+"attribute": &"Stamina"
+}])

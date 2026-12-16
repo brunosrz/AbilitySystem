@@ -947,6 +947,7 @@ func _return_to_lobby() -> void:
 	GameManager.latest_state = {}
 	GameManager.local_mode = false
 	GlobalEvents.scene_pop_requested.emit()
+	GameManager.set_game_state({"new_state": "FLOW", "reason": "return_from_match"})
 
 
 func _on_network_notice(notice: Dictionary) -> void:

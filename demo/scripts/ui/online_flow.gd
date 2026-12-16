@@ -1,6 +1,5 @@
 extends Control
 
-const Backdrop = preload("res://scripts/ui/common/interface_backdrop.gd")
 const UIStyle = preload("res://scripts/ui/common/interface_style.gd")
 
 const ARENAS := [
@@ -67,12 +66,17 @@ func _ready() -> void:
 	GameManager.invite_received.connect(_on_invite_received)
 	GameManager.friends_presence_changed.connect(_on_friends_presence_changed)
 	GlobalEvents.scene_updated.connect(_on_scene_updated)
+	GameManager.flow_view_requested.connect(_set_view)
+	GameManager.flow_back_requested.connect(_return_to_main_menu)
 	var first_view := initial_view
 	if first_view.is_empty():
 		first_view = "profile" if GameManager.session != null else "singleplayer"
 	if GameManager.session != null:
 		status_label.text = tr("GAME_CONNECTED") % GameManager.username
-	_set_view(first_view)
+	if GameManager.flow_history.is_empty():
+		GameManager.navigate_flow(first_view, true)
+	else:
+		_set_view(first_view)
 	if GameManager.session != null and first_view == "lobby":
 		await _refresh_rooms()
 		await _refresh_friends()
@@ -81,10 +85,6 @@ func _ready() -> void:
 
 
 func _build_interface() -> void:
-	var background := Backdrop.new()
-	background.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	add_child(background)
 	var outer := MarginContainer.new()
 	outer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	for side in ["left", "right", "top", "bottom"]:
@@ -102,12 +102,14 @@ func _build_interface() -> void:
 	card_panel.add_child(scroll)
 	var content_margin := MarginContainer.new()
 	content_margin.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	content_margin.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	for side in ["left", "right", "top", "bottom"]:
 		content_margin.add_theme_constant_override("margin_" + side, 24)
 	scroll.add_child(content_margin)
 	root_column = VBoxContainer.new()
 	root_column.add_theme_constant_override("separation", 20)
 	root_column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	root_column.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	content_margin.add_child(root_column)
 	var header := VBoxContainer.new()
 	header.add_theme_constant_override("separation", 4)
@@ -185,6 +187,7 @@ func _get_all_controls(parent: Node) -> Array[Control]:
 func _build_singleplayer_form() -> void:
 	singleplayer_panel = VBoxContainer.new()
 	singleplayer_panel.name = "SingleplayerPanel"
+	singleplayer_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	singleplayer_panel.add_theme_constant_override("separation", 14)
 	root_column.add_child(singleplayer_panel)
 	var heading := Label.new()
@@ -211,11 +214,20 @@ func _build_singleplayer_form() -> void:
 	continue_local.set_meta("primary", true)
 	continue_local.custom_minimum_size.y = 48
 	continue_local.pressed.connect(_on_singleplayer_continue)
-	singleplayer_panel.add_child(continue_local)
+	var actions := HBoxContainer.new()
+	actions.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	actions.alignment = BoxContainer.ALIGNMENT_BEGIN
+	singleplayer_panel.add_child(actions)
+	continue_local.size_flags_vertical = Control.SIZE_SHRINK_END
+	actions.add_child(continue_local)
+	var spacer := Control.new()
+	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	actions.add_child(spacer)
 	var back := Button.new()
 	back.text = tr("GAME_BACK")
 	back.pressed.connect(_return_to_main_menu)
-	singleplayer_panel.add_child(back)
+	back.size_flags_vertical = Control.SIZE_SHRINK_END
+	actions.add_child(back)
 
 
 func _build_auth_form() -> void:
@@ -534,7 +546,7 @@ func _set_view(view_name: String) -> void:
 
 
 func open_view(view_name: String) -> void:
-	_set_view(view_name)
+	GameManager.navigate_flow(view_name)
 	if view_name == "lobby" and GameManager.session != null:
 		status_label.text = tr("GAME_CONNECTED") % GameManager.username
 		_refresh_rooms()
@@ -558,16 +570,14 @@ func _refresh_profile() -> void:
 
 
 func _return_to_main_menu() -> void:
-	GlobalEvents.request_game_state_change.emit(
-		{
-			"new_state": GameManager.GameState.keys()[GameManager.GameState.MENU],
-			"reason": "return_to_main_menu",
-		}
-	)
+	if not GameManager.flow_history.is_empty() and GameManager.flow_history.back() == "match":
+		await _on_back_to_lobby()
+		return
+	GameManager.back_from_flow()
 
 
 func _on_profile_multiplayer_pressed() -> void:
-	_set_view("lobby")
+	GameManager.navigate_flow("lobby")
 	status_label.text = tr("GAME_CONNECTED") % GameManager.username
 	await _refresh_rooms()
 	await _refresh_friends()
@@ -578,6 +588,7 @@ func _on_singleplayer_continue() -> void:
 	GameManager.configure_singleplayer(
 		singleplayer_capacity.get_selected_id(), arena.id, singleplayer_name.text
 	)
+	GameManager.set_game_state({"new_state": "PLAYING", "reason": "start_match"})
 	GlobalEvents.scene_push_requested.emit("res://scenes/world.tscn")
 
 
@@ -669,7 +680,7 @@ func _authenticate(create: bool) -> void:
 		status_label.text = error_message
 		return
 	status_label.text = tr("GAME_CONNECTED") % GameManager.username
-	_set_view("profile")
+	GameManager.navigate_flow("profile")
 	_refresh_profile()
 
 
@@ -733,7 +744,7 @@ func _add_room_card(room: Dictionary) -> void:
 func _on_room_selected(match_id: String) -> void:
 	var error_message: String = await GameManager.join_room(match_id)
 	if error_message.is_empty():
-		_set_view("match")
+		GameManager.navigate_flow("match")
 		status_label.text = tr("GAME_ROOM_JOINED")
 	else:
 		status_label.text = error_message
@@ -750,7 +761,7 @@ func _on_create_room_pressed() -> void:
 		room_name_field.text.strip_edges(), capacity_select.get_item_id(capacity_select.selected), arena.id, private_check.button_pressed
 	)
 	if error_message.is_empty():
-		_set_view("match")
+		GameManager.navigate_flow("match")
 		status_label.text = tr("GAME_ROOM_CREATED")
 	else:
 		status_label.text = error_message
@@ -834,13 +845,15 @@ func _on_match_state(state: Dictionary) -> void:
 	var phase := str(state.get("phase", ""))
 	GameManager.latest_state = state
 	if phase == "lobby":
-		_set_view("match")
+		if GameManager.flow_history.is_empty() or GameManager.flow_history.back() != "match":
+			GameManager.navigate_flow("match")
 		await _update_lobby(state)
 	elif phase == "countdown":
 		status_label.text = tr("GAME_MATCH_STARTS_IN") % (float(state.get("countdownTicks", 0)) / 10.0)
 		start_button.disabled = true
 		ready_button.disabled = true
 	elif phase == "playing":
+		GameManager.set_game_state({"new_state": "PLAYING", "reason": "start_match"})
 		GlobalEvents.scene_push_requested.emit("res://scenes/world.tscn")
 	elif phase == "finished":
 		var world := get_tree().root.find_child("World", true, false)
@@ -974,7 +987,7 @@ func _winner_name(state: Dictionary) -> String:
 func _on_back_to_lobby() -> void:
 	await GameManager.leave_room()
 	GameManager.latest_state = {}
-	_set_view("lobby")
+	GameManager.back_from_flow()
 	await _refresh_rooms()
 
 

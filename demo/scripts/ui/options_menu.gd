@@ -1,7 +1,6 @@
 extends Panel
 
 const UIStyle = preload("res://scripts/ui/common/interface_style.gd")
-const Backdrop = preload("res://scripts/ui/common/interface_backdrop.gd")
 
 const _ACTIVE_MODULATE_COLOR: Color = Color(0.56, 0.77, 0.84, 0.18)
 const _INACTIVE_MODULATE_COLOR: Color = Color(0.39, 0.39, 0.39, 0.0)
@@ -51,10 +50,6 @@ var _refresh_elapsed := 0.0
 func _ready() -> void:
 	# One content surface over the illustrated background.
 	add_theme_stylebox_override("panel", StyleBoxEmpty.new())
-	var backdrop := Backdrop.new()
-	backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	add_child(backdrop)
-	move_child(backdrop, 0)
 	var panel := $PanelContainer as PanelContainer
 	UIStyle.apply_glass(panel)
 	# ScrollContainer has its own theme panel. Keep it transparent and pad its
@@ -62,6 +57,8 @@ func _ready() -> void:
 	var scroll_content := $PanelContainer/Margin/Box/ContentHBox/ScrollContent as ScrollContainer
 	var scroll_list := $PanelContainer/Margin/Box/ContentHBox/ScrollList as ScrollContainer
 	for scroll in [scroll_content, scroll_list]:
+		# Clip scrolling controls to the viewport, keeping the footer outside it.
+		scroll.clip_contents = true
 		scroll.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
 	var content_margin := MarginContainer.new()
 	content_margin.name = "ContentMargin"
@@ -75,7 +72,7 @@ func _ready() -> void:
 	var list_margin := MarginContainer.new()
 	list_margin.name = "ListMargin"
 	for side in ["left", "right", "top", "bottom"]:
-		list_margin.add_theme_constant_override("margin_" + side, 12)
+		list_margin.add_theme_constant_override("margin_" + side, 18)
 	var category_list := scroll_list.get_node("CategoryList")
 	scroll_list.remove_child(category_list)
 	scroll_list.add_child(list_margin)

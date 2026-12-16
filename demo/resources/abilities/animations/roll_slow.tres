@@ -1,9 +1,10 @@
-[gd_resource type="ASAbility" load_steps=2 format=3]
+[gd_resource type="ASAbility" format=3 uid="uid://bvc3ect1r8ro6"]
 
 [sub_resource type="ASCueAnimation" id="AnimationCue"]
-cue_name = "RollSlow Animation"
-node_name = &"CharacterSprite"
 animation_name = "roll_slow"
+cue_name = "RollSlow Animation"
+cue_tag = &"Ability.Fist.RollSlow"
+node_name = &"CharacterSprite"
 
 [resource]
 ability_name = "RollSlow"

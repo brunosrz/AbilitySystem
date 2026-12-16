@@ -41,6 +41,7 @@ const DEFAULT_SETTINGS = {
 
 var settings: Dictionary = {}
 var display_options: Dictionary = {"monitors": []}
+var _applied_window_settings: Dictionary = {}
 
 @onready var scene_manager: SceneManager = get_node_or_null("/root/SceneManager") as SceneManager
 
@@ -318,16 +319,21 @@ func _apply_all_settings() -> void:
 	)
 	var res_dict = video_settings.get("resolution", DEFAULT_SETTINGS["video"]["resolution"])
 	var resolution := Vector2i(res_dict.x, res_dict.y)
-	if DisplayServer.get_name() != "headless":
+	var requested_window := {
+		"monitor": int(monitor_idx), "mode": int(window_mode), "resolution": resolution
+	}
+	if DisplayServer.get_name() != "headless" and requested_window != _applied_window_settings:
+		# Reapply only when the requested display configuration changes. A user or
+		# window manager may resize the window independently while navigating UI.
 		if DisplayServer.window_get_current_screen() != int(monitor_idx):
 			DisplayServer.window_set_current_screen(int(monitor_idx))
 		if DisplayServer.window_get_mode() != int(window_mode):
 			DisplayServer.window_set_mode(int(window_mode))
-		# Fullscreen uses the monitor size. Only windowed mode accepts a size.
 		if window_mode == DisplayServer.WINDOW_MODE_WINDOWED:
 			if DisplayServer.window_get_size() != resolution:
 				DisplayServer.window_set_size(resolution)
 				_center_window_on_monitor(int(monitor_idx))
+		_applied_window_settings = requested_window
 
 	_apply_field_of_view(
 		video_settings.get("field_of_view", DEFAULT_SETTINGS["video"]["field_of_view"])

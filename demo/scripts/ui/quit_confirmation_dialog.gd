@@ -1,17 +1,12 @@
 extends PanelContainer
 
 const UIStyle = preload("res://scripts/ui/common/interface_style.gd")
-const Backdrop = preload("res://scripts/ui/common/interface_backdrop.gd")
 
 @onready var yes_button: Button = $Center/Card/MarginContainer/VBoxContainer/HBoxContainer/YesButton
 @onready var no_button: Button = $Center/Card/MarginContainer/VBoxContainer/HBoxContainer/NoButton
 
 
 func _ready() -> void:
-	var backdrop := Backdrop.new()
-	backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	add_child(backdrop)
-	move_child(backdrop, 0)
 	UIStyle.apply_glass($Center/Card)
 	UIStyle.button_style(yes_button)
 	UIStyle.button_style(no_button)

@@ -1,6 +1,5 @@
-[gd_scene load_steps=7 format=3 uid="uid://c7ckkfc3bhrkc"]
+[gd_scene format=3 uid="uid://c7ckkfc3bhrkc"]
 
-[ext_resource type="StyleBox" uid="uid://5qc4dawypfba" path="res://resources/panel2.tres" id="1"]
 [ext_resource type="Script" uid="uid://bilndmd1qweqh" path="res://scripts/ui/quit_confirmation_dialog.gd" id="2"]
 [ext_resource type="FontFile" uid="uid://bx2rlcexvq8ft" path="res://assets/fonts/sourcesans.otf" id="3"]
 [ext_resource type="StyleBox" uid="uid://ccucsa8kk57ft" path="res://resources/button_focus.tres" id="4"]
@@ -8,7 +7,7 @@
 
 [sub_resource type="StyleBoxEmpty" id="empty"]
 
-[node name="QuitConfirmationDialog" type="PanelContainer"]
+[node name="QuitConfirmationDialog" type="PanelContainer" unique_id=912065824]
 process_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -16,56 +15,56 @@ anchor_bottom = 1.0
 theme_override_styles/panel = SubResource("empty")
 script = ExtResource("2")
 
-[node name="Center" type="CenterContainer" parent="."]
+[node name="Center" type="CenterContainer" parent="." unique_id=23414765]
 layout_mode = 2
 
-[node name="Card" type="PanelContainer" parent="Center"]
+[node name="Card" type="PanelContainer" parent="Center" unique_id=644194858]
 custom_minimum_size = Vector2(380, 0)
 layout_mode = 2
 
-[node name="MarginContainer" type="MarginContainer" parent="Center/Card"]
+[node name="MarginContainer" type="MarginContainer" parent="Center/Card" unique_id=262462203]
 layout_mode = 2
 theme_override_constants/margin_left = 24
 theme_override_constants/margin_top = 24
 theme_override_constants/margin_right = 24
 theme_override_constants/margin_bottom = 24
 
-[node name="VBoxContainer" type="VBoxContainer" parent="Center/Card/MarginContainer"]
+[node name="VBoxContainer" type="VBoxContainer" parent="Center/Card/MarginContainer" unique_id=832230690]
 layout_mode = 2
 theme_override_constants/separation = 15
 alignment = 1
 
-[node name="Label" type="Label" parent="Center/Card/MarginContainer/VBoxContainer"]
+[node name="Label" type="Label" parent="Center/Card/MarginContainer/VBoxContainer" unique_id=66387059]
 layout_mode = 2
 theme_override_fonts/font = ExtResource("3")
 text = "UI_QUIT_CONFIRMATION_PROMPT"
 horizontal_alignment = 1
 
-[node name="HBoxContainer" type="HBoxContainer" parent="Center/Card/MarginContainer/VBoxContainer"]
+[node name="HBoxContainer" type="HBoxContainer" parent="Center/Card/MarginContainer/VBoxContainer" unique_id=1732844380]
 layout_mode = 2
 theme_override_constants/separation = 20
 alignment = 1
 
-[node name="YesButton" type="Button" parent="Center/Card/MarginContainer/VBoxContainer/HBoxContainer"]
+[node name="YesButton" type="Button" parent="Center/Card/MarginContainer/VBoxContainer/HBoxContainer" unique_id=1114055012]
 custom_minimum_size = Vector2(0, 31)
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_fonts/font = ExtResource("3")
-theme_override_styles/focus = ExtResource("4")
-theme_override_styles/hover_pressed = ExtResource("4")
-theme_override_styles/hover = ExtResource("4")
-theme_override_styles/pressed = ExtResource("4")
 theme_override_styles/normal = ExtResource("5")
+theme_override_styles/pressed = ExtResource("4")
+theme_override_styles/hover = ExtResource("4")
+theme_override_styles/hover_pressed = ExtResource("4")
+theme_override_styles/focus = ExtResource("4")
 text = "UI_YES"
 
-[node name="NoButton" type="Button" parent="Center/Card/MarginContainer/VBoxContainer/HBoxContainer"]
+[node name="NoButton" type="Button" parent="Center/Card/MarginContainer/VBoxContainer/HBoxContainer" unique_id=975543514]
 custom_minimum_size = Vector2(0, 31)
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_fonts/font = ExtResource("3")
-theme_override_styles/focus = ExtResource("4")
-theme_override_styles/hover_pressed = ExtResource("4")
-theme_override_styles/hover = ExtResource("4")
-theme_override_styles/pressed = ExtResource("4")
 theme_override_styles/normal = ExtResource("5")
+theme_override_styles/pressed = ExtResource("4")
+theme_override_styles/hover = ExtResource("4")
+theme_override_styles/hover_pressed = ExtResource("4")
+theme_override_styles/focus = ExtResource("4")
 text = "UI_NO"

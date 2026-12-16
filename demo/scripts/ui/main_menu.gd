@@ -16,7 +16,6 @@ func _ready() -> void:
 		UIStyle.button_style(button)
 	for button in [singleplayer_button, multiplayer_button, account_button, options_button, exit_button]:
 		button.mouse_entered.connect(_on_button_mouse_entered)
-		button.mouse_entered.connect(button.grab_focus)
 		button.focus_neighbor_top = button.get_path_to(_menu_neighbor(button, -1))
 		button.focus_neighbor_bottom = button.get_path_to(_menu_neighbor(button, 1))
 	GlobalEvents.game_state_updated.connect(_on_game_state_updated)
@@ -50,9 +49,10 @@ func _on_account_button_pressed() -> void:
 func _open_flow(view_name: String) -> void:
 	SoundSys.play_sfx_requested.emit("ui_click", "SFX")
 	GameManager.requested_view = view_name
+	GameManager.navigate_flow(view_name, true)
 	GlobalEvents.request_game_state_change.emit(
 		{
-			"new_state": GameManager.GameState.keys()[GameManager.GameState.PLAYING],
+			"new_state": GameManager.GameState.keys()[GameManager.GameState.FLOW],
 			"reason": "open_%s" % view_name,
 		}
 	)
