@@ -148,7 +148,8 @@ func _update_card_size() -> void:
 func _apply_browser_control_layout() -> void:
 	for control in _get_all_controls(root_column):
 		if control is Button and not (control is OptionButton) and not (control is CheckBox):
-			control.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+			if not control.get_parent() is HBoxContainer:
+				control.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 			UIStyle.button_style(control)
 		elif control is LineEdit or control is OptionButton:
 			control.custom_minimum_size.y = 44
@@ -161,6 +162,15 @@ func _apply_browser_control_layout() -> void:
 			UIStyle.button_style(control, true)
 	for primary in [continue_button, ready_button, start_button]:
 		UIStyle.button_style(primary, true)
+
+	for control in _get_all_controls(root_column):
+		if control is Button and control.has_meta("back_action"):
+			control.add_theme_stylebox_override("normal", UIStyle.box(Color("#65504a"), Color("#a58b7e")))
+			control.add_theme_stylebox_override("hover", UIStyle.box(Color("#795e54"), Color("#d4b5a3")))
+			control.add_theme_stylebox_override("pressed", UIStyle.box(Color("#493a35"), Color("#a58b7e")))
+			var focus := UIStyle.box(Color("#795e54"), Color("#f0eee5"))
+			focus.set_border_width_all(2)
+			control.add_theme_stylebox_override("focus", focus)
 
 
 func _get_all_controls(parent: Node) -> Array[Control]:
@@ -231,25 +241,25 @@ func _build_auth_form() -> void:
 	birth_date_field = _line_edit(signup_fields, "GAME_BIRTH_DATE", "GAME_BIRTH_DATE_HINT")
 	birth_date_field.max_length = 10
 	birth_date_field.text_changed.connect(_on_birth_date_changed)
-	var actions := VBoxContainer.new()
+	var actions := HBoxContainer.new()
 	actions.add_theme_constant_override("separation", 12)
 	auth_form.add_child(actions)
+	var back := Button.new()
+	back.text = tr("GAME_BACK")
+	back.set_meta("back_action", true)
+	back.pressed.connect(_return_to_main_menu)
+	actions.add_child(back)
 	continue_button = Button.new()
 	continue_button.text = tr("GAME_CONTINUE")
-	continue_button.custom_minimum_size.y = 48
 	continue_button.pressed.connect(_on_continue_pressed)
 	actions.add_child(continue_button)
+	var spacer := Control.new()
+	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	actions.add_child(spacer)
 	signup_toggle = Button.new()
 	signup_toggle.text = tr("GAME_CREATE_ACCOUNT")
 	signup_toggle.pressed.connect(_toggle_signup_mode)
-	var secondary := HBoxContainer.new()
-	secondary.add_theme_constant_override("separation", 12)
-	actions.add_child(secondary)
-	secondary.add_child(signup_toggle)
-	var back := Button.new()
-	back.text = tr("GAME_BACK")
-	back.pressed.connect(_return_to_main_menu)
-	secondary.add_child(back)
+	actions.add_child(signup_toggle)
 	var note := Label.new()
 	note.text = tr("GAME_PRIVACY_NOTE")
 	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
