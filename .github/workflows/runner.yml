@@ -114,7 +114,7 @@ jobs:
             while IFS= read -r path; do
               [[ -n "$path" ]] || continue
               case "$path" in
-                src/*|addons/ability_system/*|gdextension/*|godot-cpp|godot-cpp/*|utility/*|SConstruct|SConscript|.gitmodules)
+                src/*|addons/ability_system/*|gdextension/*|godot-cpp|godot-cpp/*|limboai|limboai/*|utility/*|SConstruct|SConscript|.gitmodules)
                   plugin=true
                   ;;
               esac
@@ -144,6 +144,10 @@ jobs:
               fi
             fi
 
+            if [[ "$demo" == "true" ]]; then
+              # The game must validate against the extension from this revision.
+              plugin=true
+            fi
             if [[ "$plugin" == "true" ]]; then
               module=true
               gdextension=true

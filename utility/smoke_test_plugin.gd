@@ -5,7 +5,7 @@ extends SceneTree
 
 const PLUGIN_CONFIG := "res://addons/ability_system/plugin.cfg"
 const EXTENSION_CONFIG := "res://addons/ability_system/ability_system.gdextension"
-const REQUIRED_CLASSES := ["ASComponent", "ASAbility", "ASEffect", "ASStateSnapshot", "ASStateCache", "ASStateUtils", "BTPlayer", "LimboHSM"]
+const REQUIRED_CLASSES := ["ASComponent", "ASAbility", "ASContainerField", "ASContainer", "ASEffect", "ASStateSnapshot", "ASStateCache", "ASStateUtils", "BTPlayer", "LimboHSM"]
 
 
 func _initialize() -> void:
