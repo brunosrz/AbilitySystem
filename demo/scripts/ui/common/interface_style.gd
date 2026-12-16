@@ -27,7 +27,7 @@ static func button_style(button: Button, _primary: bool = false) -> void:
 	var normal := box(Color("#283842"), BORDER)
 	var hover := box(Color("#405660"), BLUE)
 	var pressed := box(Color("#536772"), BLUE)
-	var focus := box(Color("#50616a"), ACCENT)
+	var focus := box(Color("#465760"), Color("#e6ecea"))
 	focus.set_border_width_all(2)
 	button.add_theme_stylebox_override("normal", normal)
 	button.add_theme_stylebox_override("hover", hover)

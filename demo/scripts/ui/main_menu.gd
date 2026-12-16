@@ -2,6 +2,8 @@ extends Panel
 
 const UIStyle = preload("res://scripts/ui/common/interface_style.gd")
 
+const FOCUS_SCALE := 1.06
+
 const ONLINE_FLOW_SCENE := "res://scenes/ui/online_flow.tscn"
 
 @onready var singleplayer_button: Button = $CenterContainer/MenuColumn/MainButtons/SingleplayerButton
@@ -17,12 +19,31 @@ func _ready() -> void:
 	for button in [singleplayer_button, multiplayer_button, account_button, options_button, exit_button]:
 		button.mouse_entered.connect(_on_button_mouse_entered)
 		button.mouse_entered.connect(button.grab_focus)
+		button.focus_entered.connect(_animate_menu_focus.bind(button, true))
+		button.focus_exited.connect(_animate_menu_focus.bind(button, false))
+		button.resized.connect(_center_button_pivot.bind(button))
+		_center_button_pivot(button)
 		button.focus_neighbor_top = button.get_path_to(_menu_neighbor(button, -1))
 		button.focus_neighbor_bottom = button.get_path_to(_menu_neighbor(button, 1))
 	GlobalEvents.game_state_updated.connect(_on_game_state_updated)
 	GameManager.connection_changed.connect(_on_connection_changed)
 	_refresh_account_button()
 	singleplayer_button.call_deferred("grab_focus")
+
+
+func _center_button_pivot(button: Button) -> void:
+	button.pivot_offset = button.size * 0.5
+
+
+func _animate_menu_focus(button: Button, focused: bool) -> void:
+	if button.has_meta("focus_tween"):
+		var previous: Tween = button.get_meta("focus_tween")
+		if previous != null:
+			previous.kill()
+	var tween := button.create_tween()
+	tween.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tween.tween_property(button, "scale", Vector2.ONE * (FOCUS_SCALE if focused else 1.0), 0.12)
+	button.set_meta("focus_tween", tween)
 
 
 func _menu_neighbor(button: Button, direction: int) -> Button:

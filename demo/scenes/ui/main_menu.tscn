@@ -59,7 +59,7 @@ layout_mode = 2
 [node name="MainButtons" type="VBoxContainer" parent="CenterContainer/MenuColumn"]
 layout_mode = 2
 size_flags_horizontal = 4
-theme_override_constants/separation = 10
+theme_override_constants/separation = 14
 
 [node name="SingleplayerButton" type="Button" parent="CenterContainer/MenuColumn/MainButtons"]
 custom_minimum_size = Vector2(300, 48)
