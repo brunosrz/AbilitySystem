@@ -349,6 +349,15 @@ própria de Arena Fighter.
 - Evitar aplicar cores saturadas a todos os controles. Usar texto claro e bordas
   discretas para estados em repouso.
 
+### Movimento e seleção
+
+- Listas de botões e abas usam a mesma linguagem do menu inicial. A seleção cresce
+  suavemente em largura, altura e tipografia durante 0,24 s. Os itens vizinhos
+  acompanham a mudança de tamanho pelo contêiner.
+- Em abas, a categoria ativa conserva o contorno claro e o tamanho ampliado até a
+  troca de categoria. O foco de navegação continua visível nos demais itens.
+- Usar AnimationPlayer para a transição e garantir navegação por controle e teclado.
+
 ### Navegação e acessibilidade
 
 - Toda ação deve ser alcançável por teclado e controle, com ordem de foco previsível.

@@ -83,19 +83,12 @@ func _ready() -> void:
 	var margin := $PanelContainer/Margin as MarginContainer
 	for side in ["left", "right", "top", "bottom"]:
 		margin.add_theme_constant_override("margin_" + side, 24)
-	for button: Button in [_video_button, _audio_button, _input_map_button, _language_button, _back_button, _apply_button]:
+	for button: Button in [_video_button, _audio_button, _input_map_button, _language_button]:
 		button.focus_mode = Control.FOCUS_ALL
-		button.add_theme_stylebox_override("normal", UIStyle.box(Color.TRANSPARENT, Color.TRANSPARENT, 6))
-		button.add_theme_stylebox_override("hover", UIStyle.box(Color("#526068"), UIStyle.BORDER, 6))
-		var focus := UIStyle.box(Color.TRANSPARENT, UIStyle.FOCUS, 6)
-		focus.set_border_width_all(2)
-		button.add_theme_stylebox_override("focus", focus)
-		button.add_theme_stylebox_override("pressed", UIStyle.box(Color("#596870"), UIStyle.FOCUS, 6))
-		button.add_theme_color_override("font_color", UIStyle.TEXT)
-		button.add_theme_color_override("font_hover_color", UIStyle.TEXT)
-		button.add_theme_color_override("font_focus_color", UIStyle.TEXT)
-		button.custom_minimum_size.y = 40
-		button.alignment = HORIZONTAL_ALIGNMENT_LEFT if button in [_video_button, _audio_button, _input_map_button, _language_button] else HORIZONTAL_ALIGNMENT_CENTER
+		UIStyle.button_style(button)
+		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		button.add_theme_stylebox_override("pressed", UIStyle.box(Color("#596870"), UIStyle.FOCUS, 8))
+		button.add_theme_stylebox_override("hover_pressed", UIStyle.box(Color("#596870"), UIStyle.FOCUS, 8))
 	# Footer actions retain a visible surface in every state.
 	UIStyle.button_style(_back_button)
 	UIStyle.button_style(_apply_button)
@@ -183,15 +176,9 @@ func _refresh_apply_style() -> void:
 
 func _update_category_buttons_modulate(active_modulate: ColorRect) -> void:
 	for modulate_rect in _category_modulates:
-		# The active category is persistent. Focus is rendered by the button.
 		modulate_rect.visible = false
 		var button := modulate_rect.get_parent() as Button
-		var normal := UIStyle.box(Color.TRANSPARENT, Color.TRANSPARENT, 6)
-		if modulate_rect == active_modulate:
-			normal.border_color = Color.TRANSPARENT
-			normal.border_width_left = 3
-			normal.border_color = UIStyle.FOCUS
-		button.add_theme_stylebox_override("normal", normal)
+		button.button_pressed = modulate_rect == active_modulate
 
 
 func _on_loading_settings_changed(settings_data: Dictionary) -> void:
