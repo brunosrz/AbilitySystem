@@ -1,6 +1,9 @@
 extends Panel
 
-const _ACTIVE_MODULATE_COLOR: Color = Color(0.39, 0.39, 0.39, 0.15)
+const UIStyle = preload("res://scripts/ui/common/interface_style.gd")
+const Backdrop = preload("res://scripts/ui/common/interface_backdrop.gd")
+
+const _ACTIVE_MODULATE_COLOR: Color = Color(0.56, 0.77, 0.84, 0.18)
 const _INACTIVE_MODULATE_COLOR: Color = Color(0.39, 0.39, 0.39, 0.0)
 
 var _tooltip_texts: Dictionary = {
@@ -43,6 +46,35 @@ var _category_modulates: Array[ColorRect]
 
 
 func _ready() -> void:
+	# One content surface over the illustrated background.
+	add_theme_stylebox_override("panel", StyleBoxEmpty.new())
+	var backdrop := Backdrop.new()
+	backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(backdrop)
+	move_child(backdrop, 0)
+	var panel := $PanelContainer as PanelContainer
+	panel.add_theme_stylebox_override("panel", UIStyle.box(UIStyle.INSET, UIStyle.BORDER, 12, 0))
+	var margin := $PanelContainer/Margin as MarginContainer
+	for side in ["left", "right", "top", "bottom"]:
+		margin.add_theme_constant_override("margin_" + side, 24)
+	for button: Button in [_video_button, _audio_button, _input_map_button, _language_button, _back_button, _apply_button]:
+		button.focus_mode = Control.FOCUS_ALL
+		button.add_theme_stylebox_override("normal", UIStyle.box(Color.TRANSPARENT, Color.TRANSPARENT, 6))
+		button.add_theme_stylebox_override("hover", UIStyle.box(Color("#30434d"), UIStyle.BORDER, 6))
+		var focus := UIStyle.box(Color.TRANSPARENT, UIStyle.BLUE, 6)
+		focus.set_border_width_all(2)
+		button.add_theme_stylebox_override("focus", focus)
+		button.add_theme_stylebox_override("pressed", UIStyle.box(Color("#384d58"), UIStyle.BLUE, 6))
+		button.add_theme_color_override("font_color", UIStyle.TEXT)
+		button.add_theme_color_override("font_hover_color", UIStyle.TEXT)
+		button.add_theme_color_override("font_focus_color", UIStyle.TEXT)
+		button.custom_minimum_size.y = 40
+		button.alignment = HORIZONTAL_ALIGNMENT_LEFT if button in [_video_button, _audio_button, _input_map_button, _language_button] else HORIZONTAL_ALIGNMENT_CENTER
+	_apply_button.size_flags_horizontal = Control.SIZE_SHRINK_END
+	_apply_button.custom_minimum_size.x = 160
+	_back_button.custom_minimum_size.x = 160
+	$PanelContainer/Margin/Box/BottomButtonsContainer/VSeparator.hide()
+	$PanelContainer/Margin/Box/ContentHBox/VSeparator.hide()
 	GlobalEvents.game_state_updated.connect(_on_game_state_updated)
 
 	_category_modulates = [_video_modulate, _audio_modulate, _input_modulate, _language_modulate]
@@ -72,10 +104,15 @@ func _ready() -> void:
 
 func _update_category_buttons_modulate(active_modulate: ColorRect) -> void:
 	for modulate_rect in _category_modulates:
+		# The active category is persistent. Focus is rendered by the button.
+		modulate_rect.visible = false
+		var button := modulate_rect.get_parent() as Button
+		var normal := UIStyle.box(Color.TRANSPARENT, Color.TRANSPARENT, 6)
 		if modulate_rect == active_modulate:
-			modulate_rect.color = _ACTIVE_MODULATE_COLOR
-		else:
-			modulate_rect.color = _INACTIVE_MODULATE_COLOR
+			normal.border_color = Color.TRANSPARENT
+			normal.border_width_left = 3
+			normal.border_color = UIStyle.BLUE
+		button.add_theme_stylebox_override("normal", normal)
 
 
 func _on_loading_settings_changed(settings_data: Dictionary) -> void:

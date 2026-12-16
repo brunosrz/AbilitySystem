@@ -316,3 +316,40 @@ A direção de arte define o padrão pretendido, mas sua existência não signif
 revisão visual final das camadas e plataformas já foi concluída.
 
 Cada substituição de asset precisa preservar colisões, camadas, pontos de reaparecimento e leitura do combate.
+
+## Direção de interface e experiência
+
+A interface acompanha a fantasia ilustrada das arenas. A paisagem estabelece a atmosfera
+e a interface oferece uma camada de leitura tranquila. As referências de menus de ação
+e de configurações de jogos orientam a hierarquia e a navegação, preservando a identidade
+própria de Arena Fighter.
+
+### Composição
+
+- Usar a paisagem como fundo, com escurecimento localizado suficiente para ler os textos.
+- Evitar painéis opacos encaixados em outros painéis opacos. Separar grupos por espaço,
+  alinhamento e divisórias discretas.
+- Reservar superfícies para áreas interativas ou conteúdo que precise de contraste.
+- Manter pelo menos 24 unidades de margem nas superfícies principais e 12 nas bordas
+  internas dos controles. Alinhar títulos, campos e ações pela mesma grade.
+- Nas configurações, organizar categorias à esquerda e valores à direita. Manter as
+  ações de voltar e aplicar em uma área própria com botões de largura limitada.
+
+### Cor e estados
+
+- Usar ardósia escura e tons frios de baixa saturação nas superfícies. Escolher os
+  acentos conforme a cena e a função, preservando contraste de texto.
+- Reservar o dourado para foco e ações de destaque. Mostrar o foco atual de forma
+  consistente com mouse, teclado e controle.
+- Distinguir categoria ativa, foco e estado desabilitado. A categoria ativa permanece
+  identificável por um marcador lateral mesmo quando o foco muda.
+- Evitar aplicar cores saturadas a todos os controles. Usar texto claro e bordas
+  discretas para estados em repouso.
+
+### Navegação e acessibilidade
+
+- Toda ação deve ser alcançável por teclado e controle, com ordem de foco previsível.
+- Indicar foco por forma e contorno, além da cor.
+- Manter títulos curtos, campos rotulados e feedback visível após ações.
+- Usar rolagem apenas na região de conteúdo que exceder o espaço disponível.
+- Conferir telas em diferentes resoluções e escalas antes de aprovar mudanças visuais.

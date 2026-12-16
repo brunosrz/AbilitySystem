@@ -30,10 +30,10 @@ anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -460.0
-offset_top = -260.0
-offset_right = 460.0
-offset_bottom = 260.0
+offset_left = -510.0
+offset_top = -300.0
+offset_right = 510.0
+offset_bottom = 300.0
 grow_horizontal = 2
 grow_vertical = 2
 theme_override_styles/panel = ExtResource("3")
@@ -48,7 +48,7 @@ theme_override_constants/margin_bottom = 25
 
 [node name="Box" type="VBoxContainer" parent="PanelContainer/Margin" unique_id=518670792]
 layout_mode = 2
-theme_override_constants/separation = 5
+theme_override_constants/separation = 12
 
 [node name="UPButtons" type="HBoxContainer" parent="PanelContainer/Margin/Box" unique_id=1263480387]
 layout_mode = 2
@@ -118,8 +118,8 @@ size_flags_horizontal = 4
 [node name="CategoryList" type="VBoxContainer" parent="PanelContainer/Margin/Box/ContentHBox/ScrollList" unique_id=82736540]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_constants/separation = 10
-alignment = 1
+theme_override_constants/separation = 6
+alignment = 0
 
 [node name="VideoButton" type="Button" parent="PanelContainer/Margin/Box/ContentHBox/ScrollList/CategoryList" unique_id=771765269]
 custom_minimum_size = Vector2(0, 31)
@@ -269,7 +269,7 @@ layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 0
 layout_direction = 2
-theme_override_constants/separation = 16
+theme_override_constants/separation = 12
 alignment = 2
 
 [node name="BackButton" type="Button" parent="PanelContainer/Margin/Box/BottomButtonsContainer" unique_id=11663369]
@@ -301,8 +301,9 @@ layout_mode = 2
 
 [node name="ApplyButton" type="Button" parent="PanelContainer/Margin/Box/BottomButtonsContainer" unique_id=1321068635]
 layout_mode = 2
-size_flags_horizontal = 3
-focus_mode = 0
+size_flags_horizontal = 0
+custom_minimum_size = Vector2(160, 40)
+focus_mode = 2
 theme_override_fonts/font = ExtResource("4")
 theme_override_styles/normal = ExtResource("6")
 theme_override_styles/pressed = ExtResource("5")

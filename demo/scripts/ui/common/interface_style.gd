@@ -23,12 +23,11 @@ static func box(fill: Color, border: Color, radius: int = 10, padding: int = 12)
 
 
 static func button_style(button: Button, _primary: bool = false) -> void:
-	# Godot draws the focus style over the current button state. A filled
-	# focus style keeps keyboard and controller selection immediately visible.
-	var normal := box(Color("#30434d"), BORDER)
+	# A contrasting outline and a restrained fill identify keyboard and controller focus.
+	var normal := box(Color("#283842"), BORDER)
 	var hover := box(Color("#405660"), BLUE)
 	var pressed := box(Color("#536772"), BLUE)
-	var focus := box(ACCENT, Color("#ffe1a5"))
+	var focus := box(Color("#50616a"), ACCENT)
 	focus.set_border_width_all(2)
 	button.add_theme_stylebox_override("normal", normal)
 	button.add_theme_stylebox_override("hover", hover)
@@ -37,7 +36,7 @@ static func button_style(button: Button, _primary: bool = false) -> void:
 	button.add_theme_color_override("font_color", TEXT)
 	button.add_theme_color_override("font_hover_color", TEXT)
 	button.add_theme_color_override("font_pressed_color", TEXT)
-	button.add_theme_color_override("font_focus_color", INSET)
+	button.add_theme_color_override("font_focus_color", TEXT)
 	button.custom_minimum_size.y = maxf(button.custom_minimum_size.y, 44)
 
 
