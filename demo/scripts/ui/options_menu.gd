@@ -15,6 +15,9 @@ var _tooltip_texts: Dictionary = {
 	"ApplyButton": "Salva as configurações e volta para o menu anterior.",
 }
 var _category_modulates: Array[ColorRect]
+var _saved_settings: Dictionary = {}
+var _saved_inputs: Dictionary = {}
+var _refresh_elapsed := 0.0
 
 @onready var _box: Control = $PanelContainer/Margin/Box
 
@@ -93,6 +96,14 @@ func _ready() -> void:
 		button.add_theme_color_override("font_focus_color", UIStyle.TEXT)
 		button.custom_minimum_size.y = 40
 		button.alignment = HORIZONTAL_ALIGNMENT_LEFT if button in [_video_button, _audio_button, _input_map_button, _language_button] else HORIZONTAL_ALIGNMENT_CENTER
+	# Footer actions retain a visible surface in every state.
+	UIStyle.button_style(_back_button)
+	UIStyle.button_style(_apply_button)
+	for button: Button in [_back_button, _apply_button]:
+		button.add_theme_stylebox_override("pressed", UIStyle.box(Color("#28252c"), UIStyle.FOCUS, 8))
+	visibility_changed.connect(_on_visibility_changed)
+	GlobalEvents.setting_changed.connect(_on_options_edited)
+	GlobalEvents.language_changed.connect(_on_options_edited)
 	_apply_button.size_flags_horizontal = Control.SIZE_SHRINK_END
 	_apply_button.custom_minimum_size.x = 160
 	_back_button.custom_minimum_size.x = 160
@@ -123,6 +134,51 @@ func _ready() -> void:
 	GlobalEvents.request_loading_language_changed.emit()
 
 	_update_category_buttons_modulate(_video_modulate)
+
+
+func _on_visibility_changed() -> void:
+	if visible and is_node_ready():
+		_saved_settings = SettingsManager.settings.duplicate(true)
+		_saved_inputs = _capture_inputs()
+		_refresh_apply_style()
+
+
+func _capture_inputs() -> Dictionary:
+	var result := {}
+	for action in InputMap.get_actions():
+		if not str(action).begins_with("ui_"):
+			var events: Array[String] = []
+			for event in InputMap.action_get_events(action):
+				events.append(event.as_text())
+			result[action] = events
+	return result
+
+
+func _on_options_edited(_change: Dictionary) -> void:
+	# SettingsManager receives the same signal and updates its values synchronously.
+	_refresh_apply_style.call_deferred()
+
+
+func _process(delta: float) -> void:
+	if visible:
+		_refresh_elapsed += delta
+		if _refresh_elapsed >= 0.2:
+			_refresh_elapsed = 0.0
+			_refresh_apply_style()
+
+
+func _refresh_apply_style() -> void:
+	var changed := SettingsManager.settings != _saved_settings or _capture_inputs() != _saved_inputs
+	if _apply_button.get_meta("pending", false) == changed:
+		return
+	_apply_button.set_meta("pending", changed)
+	if changed:
+		var normal := UIStyle.box(Color("#786044"), UIStyle.ACCENT, 8)
+		_apply_button.add_theme_stylebox_override("normal", normal)
+		_apply_button.add_theme_color_override("font_color", Color("#fff1d9"))
+	else:
+		_apply_button.add_theme_stylebox_override("normal", UIStyle.control_surface())
+		_apply_button.add_theme_color_override("font_color", UIStyle.TEXT)
 
 
 func _update_category_buttons_modulate(active_modulate: ColorRect) -> void:
