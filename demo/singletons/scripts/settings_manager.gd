@@ -313,21 +313,21 @@ func _apply_all_settings() -> void:
 
 	var video_settings = settings.get("video", {})
 	var window_mode = video_settings.get("window_mode", DEFAULT_SETTINGS["video"]["window_mode"])
-	DisplayServer.window_set_mode(window_mode)
-	print("Window Mode: ", DisplayServer.window_get_mode())
-
 	var monitor_idx = video_settings.get(
 		"monitor_index", DEFAULT_SETTINGS["video"]["monitor_index"]
 	)
-	if window_mode == DisplayServer.WINDOW_MODE_FULLSCREEN:
-		DisplayServer.window_set_current_screen(monitor_idx)
-	elif window_mode == DisplayServer.WINDOW_MODE_WINDOWED:
-		_center_window_on_monitor(monitor_idx)
-
 	var res_dict = video_settings.get("resolution", DEFAULT_SETTINGS["video"]["resolution"])
-	var resolution = Vector2i(res_dict.x, res_dict.y)
-	if window_mode != DisplayServer.WINDOW_MODE_WINDOWED:
-		DisplayServer.window_set_size(resolution)
+	var resolution := Vector2i(res_dict.x, res_dict.y)
+	if DisplayServer.get_name() != "headless":
+		if DisplayServer.window_get_current_screen() != int(monitor_idx):
+			DisplayServer.window_set_current_screen(int(monitor_idx))
+		if DisplayServer.window_get_mode() != int(window_mode):
+			DisplayServer.window_set_mode(int(window_mode))
+		# Fullscreen uses the monitor size. Only windowed mode accepts a size.
+		if window_mode == DisplayServer.WINDOW_MODE_WINDOWED:
+			if DisplayServer.window_get_size() != resolution:
+				DisplayServer.window_set_size(resolution)
+				_center_window_on_monitor(int(monitor_idx))
 
 	_apply_field_of_view(
 		video_settings.get("field_of_view", DEFAULT_SETTINGS["video"]["field_of_view"])
@@ -404,24 +404,12 @@ func _apply_dynamic_render_scale_mode(_mode: int) -> void:
 	pass
 
 
-func _apply_render_scale_to_viewport(scale_value: float) -> void:
+func _apply_render_scale_to_viewport(_scale_value: float) -> void:
+	# The game SubViewport is owned by its stretching SubViewportContainer.
+	# Its size follows the container when the window changes. Do not assign
+	# size here, which Godot rejects while stretch is enabled.
 	if not scene_manager or not scene_manager.game_viewport:
 		return
-
-	var base_width = DisplayServer.window_get_size().x
-	var base_height = DisplayServer.window_get_size().y
-
-	var new_viewport_width = int(base_width * scale_value)
-	var new_viewport_height = int(base_height * scale_value)
-
-	new_viewport_width = max(1, new_viewport_width)
-	new_viewport_height = max(1, new_viewport_height)
-
-	scene_manager.game_viewport.size = Vector2i(new_viewport_width, new_viewport_height)
-	print(
-		"Resolução de renderização do GameViewport ajustada para: ",
-		scene_manager.game_viewport.size
-	)
 
 
 func _apply_frame_rate_limit_mode(_mode: int) -> void:
