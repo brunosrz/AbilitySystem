@@ -20,13 +20,11 @@ func _build_compact_animation() -> void:
 	var library := AnimationLibrary.new()
 	var animation := Animation.new()
 	animation.length = 0.36
-	var tracks := ["custom_minimum_size", "theme_override_font_sizes/font_size"]
-	var values := [[Vector2(204, 40), Vector2(210, 43)], [18, 19]]
-	for i in range(tracks.size()):
-		var track := animation.add_track(Animation.TYPE_VALUE)
-		animation.track_set_path(track, NodePath(".:" + tracks[i]))
-		animation.track_insert_key(track, 0.0, values[i][0], 1.3)
-		animation.track_insert_key(track, 0.36, values[i][1])
+	# Keep glyph rasterization stable while the container changes size.
+	var track := animation.add_track(Animation.TYPE_VALUE)
+	animation.track_set_path(track, NodePath(".:custom_minimum_size"))
+	animation.track_insert_key(track, 0.0, Vector2(204, 40), 1.3)
+	animation.track_insert_key(track, 0.36, Vector2(210, 43))
 	library.add_animation("focus", animation)
 	animation_player.add_animation_library("", library)
 	custom_minimum_size = Vector2(204, 40)
