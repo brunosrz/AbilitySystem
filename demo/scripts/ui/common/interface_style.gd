@@ -1,13 +1,12 @@
 extends RefCounted
 
-const SURFACE := Color("#171d25")
-const INSET := Color("#10161e")
-const BORDER := Color("#354251")
-const TEXT := Color("#f3eee3")
-const MUTED := Color("#aab8c6")
-const ACCENT := Color("#e5b965")
-const BLUE := Color("#80c6e0")
-
+const SURFACE := Color("#233447")
+const INSET := Color("#142231")
+const BORDER := Color("#48627a")
+const TEXT := Color("#f5ead2")
+const MUTED := Color("#b7cce0")
+const ACCENT := Color("#83c7ff")
+const BLUE := Color("#b0ddff")
 
 static func box(fill: Color, border: Color, radius: int = 10, padding: int = 12) -> StyleBoxFlat:
 	var style := StyleBoxFlat.new()
@@ -23,9 +22,9 @@ static func box(fill: Color, border: Color, radius: int = 10, padding: int = 12)
 
 
 static func button_style(button: Button, primary: bool = false) -> void:
-	var normal := box(ACCENT if primary else SURFACE, ACCENT if primary else BORDER)
-	var hover := box(Color("#f4ce83") if primary else Color("#263544"), ACCENT if primary else BLUE)
-	var pressed := box(Color("#c99b4b") if primary else INSET, ACCENT)
+	var normal := box(ACCENT if primary else Color("#30485e"), ACCENT if primary else BORDER)
+	var hover := box(Color("#b6e0ff") if primary else Color("#344d65"), ACCENT if primary else BLUE)
+	var pressed := box(Color("#62a9e5") if primary else INSET, ACCENT)
 	var focus := box(Color.TRANSPARENT, BLUE)
 	focus.draw_center = false
 	focus.set_border_width_all(2)

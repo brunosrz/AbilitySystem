@@ -1,5 +1,6 @@
 extends Control
 
+const Backdrop = preload("res://scripts/ui/common/interface_backdrop.gd")
 const UIStyle = preload("res://scripts/ui/common/interface_style.gd")
 
 const ARENAS := [
@@ -80,8 +81,7 @@ func _ready() -> void:
 
 
 func _build_interface() -> void:
-	var background := ColorRect.new()
-	background.color = UIStyle.INSET
+	var background := Backdrop.new()
 	background.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(background)
