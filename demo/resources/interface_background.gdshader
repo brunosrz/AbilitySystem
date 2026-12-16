@@ -2,8 +2,8 @@ shader_type canvas_item;
 render_mode unshaded;
 
 uniform sampler2D landscape : source_color, filter_linear_mipmap;
-uniform vec4 shadow : source_color = vec4(0.045, 0.075, 0.105, 1.0);
-uniform vec4 haze : source_color = vec4(0.12, 0.22, 0.27, 1.0);
+uniform vec4 shadow : source_color = vec4(0.09, 0.075, 0.10, 1.0);
+uniform vec4 haze : source_color = vec4(0.25, 0.18, 0.26, 1.0);
 
 void fragment() {
 	vec2 uv = UV;

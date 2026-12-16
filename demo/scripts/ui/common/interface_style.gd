@@ -1,13 +1,13 @@
 extends RefCounted
 
 # Deep slate surfaces leave the arena artwork visible around the content.
-const SURFACE := Color("#26343d")
-const INSET := Color("#18252e")
-const BORDER := Color("#455a65")
-const TEXT := Color("#f1e8d6")
-const MUTED := Color("#b5c3c9")
-const ACCENT := Color("#e5bd78")
-const BLUE := Color("#8fc5d7")
+const SURFACE := Color("#302b34")
+const INSET := Color("#242229")
+const BORDER := Color("#5d525f")
+const TEXT := Color("#f3ece4")
+const MUTED := Color("#c0b7c1")
+const ACCENT := Color("#e5b975")
+const BLUE := Color("#bda7d2")
 
 static func box(fill: Color, border: Color, radius: int = 10, padding: int = 12) -> StyleBoxFlat:
 	var style := StyleBoxFlat.new()
@@ -44,9 +44,9 @@ static func control_surface() -> StyleBoxTexture:
 static func button_style(button: Button, _primary: bool = false) -> void:
 	# A contrasting outline and a restrained fill identify keyboard and controller focus.
 	var normal := control_surface()
-	var hover := box(Color("#405660"), BLUE)
-	var pressed := box(Color("#536772"), BLUE)
-	var focus := box(Color("#465760"), Color("#e6ecea"))
+	var hover := box(Color("#514652"), BLUE)
+	var pressed := box(Color("#615265"), BLUE)
+	var focus := box(Color("#514652"), Color("#eee4ee"))
 	focus.set_border_width_all(2)
 	button.add_theme_stylebox_override("normal", normal)
 	button.add_theme_stylebox_override("hover", hover)

@@ -83,11 +83,11 @@ func _ready() -> void:
 	for button: Button in [_video_button, _audio_button, _input_map_button, _language_button, _back_button, _apply_button]:
 		button.focus_mode = Control.FOCUS_ALL
 		button.add_theme_stylebox_override("normal", UIStyle.box(Color.TRANSPARENT, Color.TRANSPARENT, 6))
-		button.add_theme_stylebox_override("hover", UIStyle.box(Color("#30434d"), UIStyle.BORDER, 6))
+		button.add_theme_stylebox_override("hover", UIStyle.box(Color("#403b45"), UIStyle.BORDER, 6))
 		var focus := UIStyle.box(Color.TRANSPARENT, UIStyle.BLUE, 6)
 		focus.set_border_width_all(2)
 		button.add_theme_stylebox_override("focus", focus)
-		button.add_theme_stylebox_override("pressed", UIStyle.box(Color("#384d58"), UIStyle.BLUE, 6))
+		button.add_theme_stylebox_override("pressed", UIStyle.box(Color("#514652"), UIStyle.BLUE, 6))
 		button.add_theme_color_override("font_color", UIStyle.TEXT)
 		button.add_theme_color_override("font_hover_color", UIStyle.TEXT)
 		button.add_theme_color_override("font_focus_color", UIStyle.TEXT)
