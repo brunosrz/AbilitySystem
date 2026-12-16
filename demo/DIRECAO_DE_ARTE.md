@@ -326,7 +326,10 @@ própria de Arena Fighter.
 
 ### Composição
 
-- Usar a paisagem como fundo, com escurecimento localizado suficiente para ler os textos.
+- Manter a paisagem visível em toda a tela, com contraste localizado para leitura.
+- Usar vidro levemente difuso nos painéis principais. A imagem deve continuar perceptível
+  através do vidro, com preenchimento suficiente para ler os textos. A luz suave no alto
+  à direita ilumina a paisagem e a borda do vidro na mesma posição.
 - Evitar painéis opacos encaixados em outros painéis opacos. Separar grupos por espaço,
   alinhamento e divisórias discretas.
 - Reservar superfícies para áreas interativas ou conteúdo que precise de contraste.
@@ -337,9 +340,9 @@ própria de Arena Fighter.
 
 ### Cor e estados
 
-- Usar ardósia escura e tons frios de baixa saturação nas superfícies. Escolher os
-  acentos conforme a cena e a função, preservando contraste de texto.
-- Reservar o dourado para foco e ações de destaque. Mostrar o foco atual de forma
+- Usar tons neutros de baixa saturação com luminosidade média nas superfícies.
+  Evitar violetas ou azuis dominantes. Escolher acentos conforme a cena e a função.
+- Usar luz quente discreta e reservar o dourado para ações de destaque. Mostrar o foco atual de forma
   consistente com mouse, teclado e controle.
 - Distinguir categoria ativa, foco e estado desabilitado. A categoria ativa permanece
   identificável por um marcador lateral mesmo quando o foco muda.

@@ -56,7 +56,7 @@ func _ready() -> void:
 	add_child(backdrop)
 	move_child(backdrop, 0)
 	var panel := $PanelContainer as PanelContainer
-	panel.add_theme_stylebox_override("panel", UIStyle.illuminated_surface())
+	UIStyle.apply_glass(panel)
 	# ScrollContainer has its own theme panel. Keep it transparent and pad its
 	# content and category list independently of the outer panel.
 	var scroll_content := $PanelContainer/Margin/Box/ContentHBox/ScrollContent as ScrollContainer
@@ -86,11 +86,11 @@ func _ready() -> void:
 	for button: Button in [_video_button, _audio_button, _input_map_button, _language_button, _back_button, _apply_button]:
 		button.focus_mode = Control.FOCUS_ALL
 		button.add_theme_stylebox_override("normal", UIStyle.box(Color.TRANSPARENT, Color.TRANSPARENT, 6))
-		button.add_theme_stylebox_override("hover", UIStyle.box(Color("#403b45"), UIStyle.BORDER, 6))
+		button.add_theme_stylebox_override("hover", UIStyle.box(Color("#526068"), UIStyle.BORDER, 6))
 		var focus := UIStyle.box(Color.TRANSPARENT, UIStyle.FOCUS, 6)
 		focus.set_border_width_all(2)
 		button.add_theme_stylebox_override("focus", focus)
-		button.add_theme_stylebox_override("pressed", UIStyle.box(Color("#514652"), UIStyle.FOCUS, 6))
+		button.add_theme_stylebox_override("pressed", UIStyle.box(Color("#596870"), UIStyle.FOCUS, 6))
 		button.add_theme_color_override("font_color", UIStyle.TEXT)
 		button.add_theme_color_override("font_hover_color", UIStyle.TEXT)
 		button.add_theme_color_override("font_focus_color", UIStyle.TEXT)
@@ -100,7 +100,7 @@ func _ready() -> void:
 	UIStyle.button_style(_back_button)
 	UIStyle.button_style(_apply_button)
 	for button: Button in [_back_button, _apply_button]:
-		button.add_theme_stylebox_override("pressed", UIStyle.box(Color("#28252c"), UIStyle.FOCUS, 8))
+		button.add_theme_stylebox_override("pressed", UIStyle.box(Color("#39434a"), UIStyle.FOCUS, 8))
 	visibility_changed.connect(_on_visibility_changed)
 	GlobalEvents.setting_changed.connect(_on_options_edited)
 	GlobalEvents.language_changed.connect(_on_options_edited)

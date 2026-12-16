@@ -12,7 +12,7 @@ func _ready() -> void:
 	backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(backdrop)
 	move_child(backdrop, 0)
-	$Center/Card.add_theme_stylebox_override("panel", UIStyle.illuminated_surface())
+	UIStyle.apply_glass($Center/Card)
 	UIStyle.button_style(yes_button)
 	UIStyle.button_style(no_button)
 	GlobalEvents.game_state_updated.connect(_on_game_state_updated)

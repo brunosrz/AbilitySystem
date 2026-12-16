@@ -93,7 +93,8 @@ func _build_interface() -> void:
 	var center := CenterContainer.new()
 	outer.add_child(center)
 	card_panel = PanelContainer.new()
-	card_panel.add_theme_stylebox_override("panel", UIStyle.illuminated_surface())
+
+	UIStyle.apply_glass(card_panel)
 	center.add_child(card_panel)
 	var scroll := ScrollContainer.new()
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
