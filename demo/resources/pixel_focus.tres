@@ -1,13 +1,16 @@
-[gd_resource type="StyleBoxFlat" format=3]
+[gd_resource type="StyleBoxTexture" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/ui/kenney/runtime/wood_hover.png" id="1"]
 
 [resource]
-draw_center = false
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.42, 0.25, 0.12, 1)
-expand_margin_left = 3.0
-expand_margin_top = 3.0
-expand_margin_right = 3.0
-expand_margin_bottom = 3.0
+texture = ExtResource("1")
+texture_margin_left = 8.0
+content_margin_left = 12.0
+texture_margin_top = 8.0
+content_margin_top = 8.0
+texture_margin_right = 8.0
+content_margin_right = 12.0
+texture_margin_bottom = 8.0
+content_margin_bottom = 8.0
+modulate_color = Color(1, 1, 1, 1)
+draw_center = true
