@@ -201,7 +201,6 @@ func _build_fighters() -> void:
 			animation_catalog
 		)
 		var sprite := body.sprite
-		sprite_animation_offset(sprite)
 		var name_label: Label = body.nameplate
 		var ability_component: ASComponent = body.ability_component
 		var strike: ASAbility = body.strike_ability
@@ -375,10 +374,6 @@ func find_drop_height(world_x: float, _from_y: float) -> float:
 			if platform_top < landing_height:
 				landing_height = platform_top
 	return landing_height - 28.0
-
-
-func sprite_animation_offset(sprite: AnimatedSprite2D) -> void:
-	sprite.position.y = 22.0 - 48.0
 
 
 func _build_hud() -> void:
@@ -574,8 +569,12 @@ func _layout_hud_cards(teams: Array[int]) -> void:
 func _physics_process(delta: float) -> void:
 	_update_message_position()
 	if online_mode:
+		if Input.is_action_just_pressed("dash"):
+			online_dash_pending = true
 		await _physics_process_online(delta)
 		return
+	if Input.is_action_just_pressed("dash"):
+		_activate_fighter_dash(selected_fighter)
 	if local_mode:
 		_physics_process_singleplayer(delta)
 		return
@@ -652,7 +651,7 @@ func _physics_process_singleplayer(delta: float) -> void:
 				body.set_meta("bot_attack", "")
 				_activate_fighter_attack(fighter_index, bot_attack)
 			sprint_requested = bool(body.get_meta("bot_sprint", false)) and not _fighter_is_attacking(fighter) and absf(axis) > 0.01
-		if fighter_index == selected_fighter and fighter.equipped_item != null and not _fighter_is_attacking(fighter):
+		if fighter_index == selected_fighter and fighter.equipped_item != null and not _fighter_is_attacking(fighter) and not body.is_dashing():
 			var aim_direction := _aim_direction(fighter_index)
 			if absf(aim_direction.x) > 0.01:
 				fighter.sprite.flip_h = aim_direction.x < 0.0
@@ -1116,12 +1115,6 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if event.is_action_pressed("attack"):
 		_activate_strike()
-		return
-	if event.is_action_pressed("dash"):
-		if online_mode:
-			online_dash_pending = true
-		else:
-			_activate_fighter_dash(selected_fighter)
 		return
 	if online_mode and event.is_action_pressed("jump"):
 		online_jump_pending = true

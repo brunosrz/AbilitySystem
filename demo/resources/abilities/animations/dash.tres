@@ -12,7 +12,6 @@ script = ExtResource("1_movement")
 animation_name = "dash"
 cue_name = "Dash Animation"
 event_type = 1
-cue_tag = &"Ability.Fist.Dash"
 node_name = &"CharacterSprite"
 activation_blocked_any_tags = Array[StringName]([&"State.Movement.Airborne"])
 
@@ -20,7 +19,6 @@ activation_blocked_any_tags = Array[StringName]([&"State.Movement.Airborne"])
 animation_name = "air_spin"
 cue_name = "Air Spin Animation"
 event_type = 1
-cue_tag = &"Ability.Fist.Dash"
 node_name = &"CharacterSprite"
 activation_required_any_tags = Array[StringName]([&"State.Movement.Airborne"])
 

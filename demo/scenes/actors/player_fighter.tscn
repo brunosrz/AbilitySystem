@@ -4,6 +4,10 @@
 [ext_resource type="Script" uid="uid://whgp4gxrfs1o" path="res://scripts/gameplay/attack_delivery.gd" id="2_hitbox"]
 [ext_resource type="Script" uid="uid://berassaubletn" path="res://scripts/gameplay/player_fighter.gd" id="3_player"]
 [ext_resource type="ASContainer" path="res://resources/ability_system/player_fighter.tres" id="4_container"]
+[ext_resource type="Shader" path="res://resources/fighter_outline.gdshader" id="5_outline"]
+
+[sub_resource type="ShaderMaterial" id="FighterOutline"]
+shader = ExtResource("5_outline")
 
 [sub_resource type="RectangleShape2D" id="HitboxFistShape"]
 size = Vector2(24, 24)
@@ -148,7 +152,8 @@ shape = SubResource("CapsuleShape2D_player")
 
 [node name="CharacterSprite" type="AnimatedSprite2D" parent="." unique_id=203822563]
 texture_filter = 1
-position = Vector2(0, -26)
+material = SubResource("FighterOutline")
+position = Vector2(0, -21)
 scale = Vector2(2, 2)
 sprite_frames = ExtResource("1_frames")
 animation = &"idle"
