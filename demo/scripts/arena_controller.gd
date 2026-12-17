@@ -48,8 +48,8 @@ var player_health_texts: Array[Label] = []
 var player_stamina_texts: Array[Label] = []
 var player_inventory_slots: Array[Array] = []
 var grayscale_weapon_icons: Dictionary = {}
-var inventory_selected_style: StyleBoxFlat
-var inventory_normal_style: StyleBoxFlat
+var inventory_selected_style: StyleBox
+var inventory_normal_style: StyleBox
 var arena_camera: Camera2D
 var online_mode := false
 var input_send_elapsed := 0.0
@@ -426,8 +426,7 @@ func _build_hud() -> void:
 		health_bar.max_value = MAX_HEALTH
 		health_bar.show_percentage = false
 		health_bar.custom_minimum_size.y = 19
-		var health_fill := StyleBoxFlat.new()
-		health_fill.bg_color = Color("cf665b")
+		var health_fill := preload("res://resources/royal_health.tres")
 		health_bar.add_theme_stylebox_override("fill", health_fill)
 		stats_column.add_child(health_bar)
 		player_health_bars.append(health_bar)
@@ -437,8 +436,7 @@ func _build_hud() -> void:
 		stamina_bar.max_value = 100.0
 		stamina_bar.show_percentage = false
 		stamina_bar.custom_minimum_size.y = 19
-		var stamina_fill := StyleBoxFlat.new()
-		stamina_fill.bg_color = Color("e3ad63")
+		var stamina_fill := preload("res://resources/royal_energy.tres")
 		stamina_bar.add_theme_stylebox_override("fill", stamina_fill)
 		stats_column.add_child(stamina_bar)
 		player_stamina_bars.append(stamina_bar)
@@ -499,13 +497,9 @@ func _update_fighter_hud(index: int, name_text: String, health: float, stamina: 
 		slot.frame.add_theme_stylebox_override("panel", inventory_selected_style if selected and owned else inventory_normal_style)
 
 
-func _inventory_slot_style(selected: bool) -> StyleBoxFlat:
-	var border := StyleBoxFlat.new()
-	border.bg_color = Color(0.12, 0.12, 0.12, 0.8)
-	border.border_color = Color("ffd27a") if selected else Color("55534f")
-	border.set_border_width_all(2 if selected else 1)
-	border.set_corner_radius_all(3)
-	return border
+func _inventory_slot_style(selected: bool) -> StyleBox:
+	return preload("res://resources/royal_slot_selected.tres") if selected else preload("res://resources/royal_slot.tres")
+
 
 func _build_result_overlay(canvas: CanvasLayer) -> void:
 	result_panel = PanelContainer.new()

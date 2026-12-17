@@ -35,7 +35,8 @@ func _animate_emphasis(target: float) -> void:
 
 func _set_emphasis(value: float) -> void:
 	_emphasis = value
-	scale = Vector2.ONE + Vector2(0.025, 0.035) * value
+	# Keep the control inside its container while animating focus.
+	self_modulate = Color.WHITE.lerp(Color(1.12, 1.07, 0.95), value)
 
 
 func _on_focus_entered() -> void:

@@ -12,7 +12,7 @@ static func control_surface() -> StyleBoxTexture:
 	return preload("res://resources/pixel_button.tres")
 
 
-static func button_style(button: Button, _primary: bool = false) -> void:
+static func button_style(button: Button, primary: bool = false) -> void:
 	for state in ["normal", "hover", "pressed", "hover_pressed", "focus"]:
 		var resource: StyleBox
 		match state:
@@ -20,6 +20,8 @@ static func button_style(button: Button, _primary: bool = false) -> void:
 			"hover": resource = preload("res://resources/pixel_hover.tres")
 			"focus": resource = preload("res://resources/pixel_focus.tres")
 			_: resource = preload("res://resources/pixel_pressed.tres")
+		if primary and state == "normal":
+			resource = preload("res://resources/royal_primary.tres")
 		button.add_theme_stylebox_override(state, resource)
 	for color in ["font_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color", "font_focus_color"]:
 		button.add_theme_color_override(color, Color("#1f140d"))

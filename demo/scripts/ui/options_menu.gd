@@ -141,7 +141,7 @@ func _refresh_apply_style() -> void:
 		return
 	_apply_button.set_meta("pending", changed)
 	if changed:
-		var normal := preload("res://resources/pixel_pressed.tres")
+		var normal := preload("res://resources/royal_primary.tres")
 		_apply_button.add_theme_stylebox_override("normal", normal)
 		_apply_button.add_theme_color_override("font_color", Color("#1f140d"))
 	else:
