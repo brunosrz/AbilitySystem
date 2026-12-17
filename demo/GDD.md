@@ -85,7 +85,8 @@ O caminho de console deve permanecer como possibilidade futura e decisão separa
 
 ## 7. Loop principal
 
-O jogador inicia o aplicativo e encontra a tela de conta ou login.
+O jogador inicia no menu principal e escolhe um jogador, jogar online ou opções.
+A partida local pode ser iniciada sem conta. O fluxo online solicita autenticação.
 Após autenticar, o jogador chega ao menu social e à lista de salas.
 O jogador pode procurar um amigo, aceitar pedidos e convidar amigos online.
 O jogador pode escolher uma sala pública disponível ou criar uma sala nova.
@@ -102,7 +103,7 @@ O grupo pode retornar ao lobby, escolher outra arena e jogar novamente.
 
 ## 8. Fluxo de conta
 
-A tela inicial apresenta opções `Criar conta` e `Entrar`.
+O fluxo online apresenta as opções de login e criação de conta. A área de conta também está disponível nas configurações.
 A criação pede nickname, email, senha e data de nascimento.
 O nickname é o nome público usado em salas e na lista de amigos.
 O nickname não pode conter espaços.
@@ -231,13 +232,13 @@ Construções sólidas devem impedir atravessar ou cair através da geometria.
 Decoração sem interação não deve receber colisão desnecessária.
 A arte terá estilo 2D original e não copiará sprites de terceiros.
 
-| Arena               | Camadas | Tema e elementos                                        | Plano jogável                                 |
-| ------------------- | ------: | ------------------------------------------------------- | --------------------------------------------- |
-| Ruínas da Mata      |       5 | Céu, montanhas, copa distante, ruínas, folhagem frontal | Templos baixos e plataformas de pedra         |
-| Porto das Lanternas |       4 | Céu crepuscular, mar, barcos, docas e lanternas         | Cais, caixas e telhados baixos                |
-| Forja Vulcânica     |       3 | Céu de cinzas, paredões, fumaça e brilho de lava        | Passarelas metálicas e plataformas de basalto |
-| Jardim Suspenso     |       5 | Nuvens, ilhas distantes, cachoeiras, árvores e pétalas  | Pontes, plataformas e construções de jardim   |
-| Cripta de Cristal   |       4 | Caverna distante, cristais, ruínas e partículas         | Degraus de pedra e plataformas cristalinas    |
+| Arena               | Tema                              | Plano jogável         |
+| ------------------- | --------------------------------- | --------------------- |
+| Ruínas da Mata      | Céu, montanhas, ruínas e folhagem | Pedra e raízes        |
+| Porto das Lanternas | Água, barcos e lanternas          | Docas                 |
+| Forja Vulcânica     | Rocha, fumaça e lava              | Passarelas de basalto |
+| Jardim Suspenso     | Nuvens e vegetação                | Terraços e pontes     |
+| Cripta de Cristal   | Pedra e cristais                  | Degraus de pedra      |
 
 A camada frontal pode conter folhas, poeira ou partículas sem colisão.
 As plataformas não se movem com o deslocamento de paralaxe.
@@ -250,16 +251,14 @@ A primeira versão deve preferir geometria simples e previsível.
 
 ## 15. Direção de arte e assets
 
-Os quatro personagens usam as mesmas animações de personagem do pacote comprado.
-Cada jogador recebe uma cor de modulação e um identificador visual próprios.
-Os nomes aparecem acima dos personagens e nos painéis laterais da tela.
-O estilo dos cenários será criado para complementar os assets do personagem.
-As imagens originais serão geradas em arquivos PNG por camada.
-As camadas terão transparência e composição consistente entre parallax e arena.
-As superfícies sólidas terão sprite e colisão no mesmo plano de jogo.
-O jogo deve manter silhuetas legíveis contra cada fundo.
-Ataques devem ter efeito visual claro sem encobrir outros jogadores.
-As cinco arenas terão paleta própria, mas compartilharão a mesma leitura de HUD.
+A direção de arte completa está em [DIRECAO_DE_ARTE.md](DIRECAO_DE_ARTE.md).
+O alvo é fantasia pixel art com madeira, pergaminho, ferro e ouro. O protótipo
+usa texturas de madeira e molduras simples. Cantoneiras de ferro e placas
+ornamentadas fazem parte da direção proposta.
+
+Os lutadores usam sprites do pacote de personagem e cores de identificação.
+As arenas separam planos de cenário e plataformas com colisão. Preservar
+silhuetas legíveis e enquadramento livre durante o combate.
 
 ## 16. Combate, atributos e habilidades
 
@@ -321,7 +320,7 @@ Os valores de morte e respawn são atualizados somente pelo servidor.
 
 ## 19. HUD e telas
 
-A tela de conta contém criar conta e login.
+A tela de conta contém criar conta e login e está acessível pelas configurações.
 A tela social mostra perfil, pedidos recebidos, amigos e estado online.
 A tela de salas mostra lista pública, filtros e botão para criar nova sala.
 A tela de lobby mostra arena, participantes, convites e estado pronto.
@@ -509,7 +508,7 @@ Se não existir backup válido, oferecer reset apenas das preferências locais.
 
 ### Arenas e saves
 
-- [x] Cinco arenas possuem entre três e cinco camadas PNG de paralaxe.
+- [x] Cinco arenas possuem planos PNG de cenário e plataformas com colisão.
 - [x] Plataformas e estruturas sólidas ficam no plano de colisão principal.
 - [x] Colliders correspondem às superfícies físicas definidas para as plataformas.
 - [x] O save local persiste perfil/histórico sem armazenar credenciais.

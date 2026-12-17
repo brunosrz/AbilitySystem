@@ -1,7 +1,11 @@
-# Interface Pixel Adventure
+# Interface de fantasia
 
-A interface usa as texturas originais do pacote Kenney UI Pack Pixel Adventure.
-Os estilos em `pixel_*.tres` preservam os cantos com nove regiões. Painéis usam
-molduras azuis detalhadas, botões usam madeira e a seleção usa uma moldura clara.
-O tema global está em `theme.tres`. Use filtragem nearest para preservar os pixels.
-O pacote original e a licença CC0 estão em `assets/ui/kenney/packs/pixel_adventure`.
+A direção visual está em [DIRECAO_DE_ARTE.md](../DIRECAO_DE_ARTE.md).
+A referência combina pergaminho bege, madeira escura, ferro e ouro para seleção.
+
+O tema atual usa texturas em `assets/ui/wood/`, estilos `pixel_*.tres` e
+`theme.tres`. Os pacotes Kenney originais e suas licenças ficam em
+`assets/ui/kenney/`. Cantoneiras metálicas e placas ornamentadas são metas
+visuais ainda sujeitas a produção e validação.
+
+Preservar contraste, foco visível, navegação por gamepad e escala de pixels.
