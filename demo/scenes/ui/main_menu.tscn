@@ -56,10 +56,6 @@ text = "GAME_SINGLEPLAYER"
 layout_mode = 2
 text = "GAME_PLAY_ONLINE"
 
-[node name="AccountButton" parent="CenterContainer/MenuColumn/MainButtons" unique_id=1825748074 instance=ExtResource("3")]
-layout_mode = 2
-text = "GAME_ACCOUNT"
-
 [node name="OptionsButton" parent="CenterContainer/MenuColumn/MainButtons" unique_id=1986009689 instance=ExtResource("3")]
 layout_mode = 2
 text = "UI_OPTIONS"
@@ -70,6 +66,5 @@ text = "UI_EXIT"
 
 [connection signal="pressed" from="CenterContainer/MenuColumn/MainButtons/SingleplayerButton" to="." method="_on_singleplayer_button_pressed"]
 [connection signal="pressed" from="CenterContainer/MenuColumn/MainButtons/MultiplayerButton" to="." method="_on_multiplayer_button_pressed"]
-[connection signal="pressed" from="CenterContainer/MenuColumn/MainButtons/AccountButton" to="." method="_on_account_button_pressed"]
 [connection signal="pressed" from="CenterContainer/MenuColumn/MainButtons/OptionsButton" to="." method="_on_options_button_pressed"]
 [connection signal="pressed" from="CenterContainer/MenuColumn/MainButtons/ExitButton" to="." method="_on_exit_button_pressed"]

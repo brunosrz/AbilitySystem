@@ -23,6 +23,11 @@ var _refresh_elapsed := 0.0
 @onready var _label_container: Control = _box.get_node("UPButtons/LabelContainer")
 @onready var _video_label: Label = _label_container.get_node("VideoLabel")
 @onready var _audio_label: Label = _label_container.get_node("AudioLabel")
+var _account_button: Button
+var _account_panel: VBoxContainer
+var _account_label: Label
+var _returning_from_account := false
+
 @onready var _language_label: Label = _label_container.get_node("LanguageLabel")
 @onready var _input_map_label: Label = _label_container.get_node("InputMapLabel")
 
@@ -80,7 +85,8 @@ func _ready() -> void:
 	var margin := $PanelContainer/Margin as MarginContainer
 	for side in ["left", "right", "top", "bottom"]:
 		margin.add_theme_constant_override("margin_" + side, 24)
-	for button: Button in [_video_button, _audio_button, _input_map_button, _language_button]:
+	_build_account_category(category_list, category_content)
+	for button: Button in [_video_button, _audio_button, _input_map_button, _language_button, _account_button]:
 		button.focus_mode = Control.FOCUS_ALL
 		UIStyle.button_style(button)
 		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
@@ -107,6 +113,7 @@ func _ready() -> void:
 	GlobalEvents.game_state_updated.connect(_on_game_state_updated)
 
 	_category_modulates = [_video_modulate, _audio_modulate, _input_modulate, _language_modulate]
+	_account_button.pressed.connect(_show_account)
 
 	_video_button.mouse_entered.connect(_on_button_mouse_entered.bind(_video_button))
 	_audio_button.mouse_entered.connect(_on_button_mouse_entered.bind(_audio_button))
@@ -129,6 +136,44 @@ func _ready() -> void:
 	GlobalEvents.request_loading_language_changed.emit()
 
 	_update_category_buttons_modulate(_video_modulate)
+
+
+func _build_account_category(category_list: Control, category_content: Control) -> void:
+	_account_button = preload("res://scenes/ui/components/animated_menu_button.tscn").instantiate() as Button
+	_account_button.name = "AccountButton"
+	_account_button.set("compact", true)
+	_account_button.toggle_mode = true
+	_account_button.button_group = _video_button.button_group
+	_account_button.text = "GAME_ACCOUNT"
+	category_list.add_child(_account_button)
+	category_list.move_child(_account_button, 0)
+	_account_panel = VBoxContainer.new()
+	_account_panel.name = "AccountSettings"
+	_account_panel.hide()
+	category_content.add_child(_account_panel)
+	_account_label = Label.new()
+	_account_panel.add_child(_account_label)
+	var open := Button.new()
+	open.text = "GAME_ACCOUNT"
+	open.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	UIStyle.button_style(open)
+	open.pressed.connect(_open_account)
+	_account_panel.add_child(open)
+
+
+func _show_account() -> void:
+	_show_category(false, false, false, false)
+	_account_panel.show()
+	_account_button.set_pressed_no_signal(true)
+	_account_label.text = tr("GAME_CONNECTED") % GameManager.username if GameManager.session != null else tr("GAME_ONLINE_WELCOME")
+
+
+func _open_account() -> void:
+	GameManager.flow_return_to_settings = true
+	GameManager.requested_view = "profile" if GameManager.session != null else "auth"
+	GameManager.navigate_flow(GameManager.requested_view, true)
+	GameManager.set_game_state({"new_state": "FLOW", "reason": "account_from_settings"})
+	GlobalEvents.scene_push_requested.emit("res://scenes/ui/online_flow.tscn")
 
 
 func _prevent_wheel_edit(event: InputEvent, control: Control) -> void:
@@ -208,6 +253,8 @@ func _on_loading_language_changed(language_data: Dictionary) -> void:
 func _show_category(
 	video_visible: bool, audio_visible: bool, input_map_visible: bool, language_visible: bool
 ) -> void:
+	_account_panel.hide()
+	_account_button.set_pressed_no_signal(false)
 	_video_settings_panel.visible = video_visible
 	_audio_settings_panel.visible = audio_visible
 	_input_map_settings_panel.visible = input_map_visible
