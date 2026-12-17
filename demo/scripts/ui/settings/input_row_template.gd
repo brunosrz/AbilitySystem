@@ -24,25 +24,28 @@ func set_action_name(name: String) -> void:
 
 
 func update_bindings(bindings: Array) -> void:
-	var keyboard_binding = ""
-	var controller_binding = ""
-	var mouse_binding = ""
-
-	for event_data in bindings:
-		var event_type = event_data.get("type", "")
-		match event_type:
+	var keyboard_bindings: PackedStringArray = []
+	var controller_bindings: PackedStringArray = []
+	var mouse_bindings: PackedStringArray = []
+	for event_data: Dictionary in bindings:
+		match event_data.get("type", ""):
 			"InputEventKey":
-				keyboard_binding = OS.get_keycode_string(event_data.get("keycode", 0))
+				var parts := PackedStringArray()
+				for modifier in ["ctrl", "alt", "shift", "meta"]:
+					if event_data.get(modifier, false):
+						parts.append(modifier.capitalize())
+				parts.append(OS.get_keycode_string(int(event_data.get("keycode", 0)) as Key))
+				keyboard_bindings.append("+".join(parts))
+			"InputEventJoypadMotion":
+				controller_bindings.append("Axis %s %s" % [event_data.get("axis", 0), "−" if int(event_data.get("direction", 1)) < 0 else "+"])
 			"InputEventJoypadButton":
-				controller_binding = "J" + str(event_data.get("button_index", 0))
+				controller_bindings.append("J%s" % event_data.get("button_index", 0))
 			"InputEventMouseButton":
-				mouse_binding = "M" + str(event_data.get("button_index", 0))
+				mouse_bindings.append("M%s" % event_data.get("button_index", 0))
 
-	key_button.text = keyboard_binding if not keyboard_binding.is_empty() else tr("UI_NONE")
-	controller_button.text = (
-		controller_binding if not controller_binding.is_empty() else tr("UI_NONE")
-	)
-	mouse_button.text = mouse_binding if not mouse_binding.is_empty() else tr("UI_NONE")
+	key_button.text = " / ".join(keyboard_bindings) if not keyboard_bindings.is_empty() else tr("UI_NONE")
+	controller_button.text = " / ".join(controller_bindings) if not controller_bindings.is_empty() else tr("UI_NONE")
+	mouse_button.text = " / ".join(mouse_bindings) if not mouse_bindings.is_empty() else tr("UI_NONE")
 
 
 func get_button_for_type(input_type: String) -> Button:

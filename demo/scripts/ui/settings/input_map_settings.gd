@@ -52,19 +52,10 @@ func _on_remap_requested(action: String, input_type: String, row: Node) -> void:
 
 
 func _input(event: InputEvent) -> void:
-	if _pending_rebind.is_empty():
+	if _pending_rebind.is_empty() or not is_visible_in_tree():
 		return
 
 	if event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE:
-		get_viewport().set_input_as_handled()
-		_cancel_pending_rebind()
-		return
-
-	if (
-		event is InputEventMouseButton
-		and event.button_index == MOUSE_BUTTON_RIGHT
-		and event.pressed
-	):
 		get_viewport().set_input_as_handled()
 		_cancel_pending_rebind()
 		return
@@ -79,6 +70,12 @@ func _input(event: InputEvent) -> void:
 		"controller":
 			if event is InputEventJoypadButton and event.pressed:
 				captured_event = event
+			elif event is InputEventJoypadMotion and absf(event.axis_value) >= 0.7:
+				var axis := InputEventJoypadMotion.new()
+				axis.axis = event.axis
+				axis.axis_value = signf(event.axis_value)
+				axis.device = -1
+				captured_event = axis
 		"mouse":
 			if event is InputEventMouseButton and event.pressed:
 				captured_event = event
@@ -96,3 +93,8 @@ func _input(event: InputEvent) -> void:
 func _cancel_pending_rebind() -> void:
 	_pending_rebind = {}
 	GlobalEvents.request_loading_input_map_changed.emit()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_VISIBILITY_CHANGED and not is_visible_in_tree() and not _pending_rebind.is_empty():
+		_cancel_pending_rebind()

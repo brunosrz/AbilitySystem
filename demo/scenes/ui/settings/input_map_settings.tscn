@@ -22,28 +22,28 @@ theme_override_constants/separation = 10
 
 [node name="Header" type="HBoxContainer" parent="ScrollContainer/InputActionsContainer"]
 layout_mode = 2
-theme_override_constants/separation = 20
+theme_override_constants/separation = 8
 
 [node name="ActionLabel" type="Label" parent="ScrollContainer/InputActionsContainer/Header"]
-custom_minimum_size = Vector2(200, 0)
+custom_minimum_size = Vector2(100, 0)
 layout_mode = 2
 text = "UI_INPUT_ACTION"
 horizontal_alignment = 1
 
 [node name="KeyLabel" type="Label" parent="ScrollContainer/InputActionsContainer/Header"]
-custom_minimum_size = Vector2(150, 0)
+custom_minimum_size = Vector2(100, 0)
 layout_mode = 2
 text = "UI_INPUT_KEYBOARD"
 horizontal_alignment = 1
 
 [node name="ControllerLabel" type="Label" parent="ScrollContainer/InputActionsContainer/Header"]
-custom_minimum_size = Vector2(150, 0)
+custom_minimum_size = Vector2(100, 0)
 layout_mode = 2
 text = "UI_INPUT_CONTROLLER"
 horizontal_alignment = 1
 
 [node name="MouseLabel" type="Label" parent="ScrollContainer/InputActionsContainer/Header"]
-custom_minimum_size = Vector2(150, 0)
+custom_minimum_size = Vector2(100, 0)
 layout_mode = 2
 text = "UI_INPUT_MOUSE"
 horizontal_alignment = 1

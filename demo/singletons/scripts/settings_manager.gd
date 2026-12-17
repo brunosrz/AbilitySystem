@@ -164,7 +164,10 @@ func rebind_action(action: String, input_type: String, event: InputEvent) -> voi
 		if _event_matches_type(existing_event, input_type):
 			InputMap.action_erase_event(action, existing_event)
 
-	InputMap.action_add_event(action, event)
+	var normalized := _deserialize_input_event(_serialize_input_event(event))
+	if normalized == null:
+		return
+	InputMap.action_add_event(action, normalized)
 
 	_save_input_bindings()
 	load_input_map()
@@ -176,7 +179,7 @@ func _event_matches_type(event: InputEvent, input_type: String) -> bool:
 		"keyboard":
 			return event is InputEventKey
 		"controller":
-			return event is InputEventJoypadButton
+			return event is InputEventJoypadButton or event is InputEventJoypadMotion
 		"mouse":
 			return event is InputEventMouseButton
 	return false
@@ -206,7 +209,13 @@ func _serialize_input_event(event: InputEvent) -> Dictionary:
 		return {
 			"type": "InputEventKey",
 			"keycode": event.physical_keycode if event.physical_keycode != 0 else event.keycode,
+			"shift": event.shift_pressed,
+			"ctrl": event.ctrl_pressed,
+			"alt": event.alt_pressed,
+			"meta": event.meta_pressed,
 		}
+	if event is InputEventJoypadMotion:
+		return {"type": "InputEventJoypadMotion", "axis": event.axis, "direction": -1 if event.axis_value < 0 else 1}
 	if event is InputEventJoypadButton:
 		return {"type": "InputEventJoypadButton", "button_index": event.button_index}
 	if event is InputEventMouseButton:
@@ -214,21 +223,33 @@ func _serialize_input_event(event: InputEvent) -> Dictionary:
 	return {}
 
 
-func _deserialize_input_event(event_data: Dictionary) -> InputEvent:
-	match event_data.get("type", ""):
+func _deserialize_input_event(data: Dictionary) -> InputEvent:
+	var result: InputEvent
+	match str(data.get("type", "")):
 		"InputEventKey":
-			var key_event = InputEventKey.new()
-			key_event.physical_keycode = event_data.get("keycode", 0)
-			return key_event
+			var key := InputEventKey.new()
+			key.physical_keycode = int(data.get("keycode", 0)) as Key
+			key.shift_pressed = bool(data.get("shift", false))
+			key.ctrl_pressed = bool(data.get("ctrl", false))
+			key.alt_pressed = bool(data.get("alt", false))
+			key.meta_pressed = bool(data.get("meta", false))
+			result = key
+		"InputEventJoypadMotion":
+			var axis := InputEventJoypadMotion.new()
+			axis.axis = int(data.get("axis", 0)) as JoyAxis
+			axis.axis_value = float(data.get("direction", 1))
+			result = axis
 		"InputEventJoypadButton":
-			var joypad_event = InputEventJoypadButton.new()
-			joypad_event.button_index = event_data.get("button_index", 0)
-			return joypad_event
+			var pad := InputEventJoypadButton.new()
+			pad.button_index = int(data.get("button_index", 0)) as JoyButton
+			result = pad
 		"InputEventMouseButton":
-			var mouse_event = InputEventMouseButton.new()
-			mouse_event.button_index = event_data.get("button_index", 0)
-			return mouse_event
-	return null
+			var mouse := InputEventMouseButton.new()
+			mouse.button_index = int(data.get("button_index", 0)) as MouseButton
+			result = mouse
+	if result != null:
+		result.device = -1
+	return result
 
 
 func _save_input_bindings() -> void:
