@@ -21,7 +21,8 @@ static func button_style(button: Button, _primary: bool = false) -> void:
 			"focus": resource = preload("res://resources/pixel_focus.tres")
 			_: resource = preload("res://resources/pixel_pressed.tres")
 		button.add_theme_stylebox_override(state, resource)
-	button.add_theme_color_override("font_color", TEXT)
+	for color in ["font_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color", "font_focus_color"]:
+		button.add_theme_color_override(color, Color("#1f140d"))
 	button.custom_minimum_size.y = maxf(button.custom_minimum_size.y, 44)
 
 

@@ -143,10 +143,10 @@ func _refresh_apply_style() -> void:
 	if changed:
 		var normal := preload("res://resources/pixel_pressed.tres")
 		_apply_button.add_theme_stylebox_override("normal", normal)
-		_apply_button.add_theme_color_override("font_color", Color("#fff1d9"))
+		_apply_button.add_theme_color_override("font_color", Color("#1f140d"))
 	else:
 		_apply_button.add_theme_stylebox_override("normal", UIStyle.control_surface())
-		_apply_button.add_theme_color_override("font_color", UIStyle.TEXT)
+		_apply_button.add_theme_color_override("font_color", Color("#1f140d"))
 
 
 func _update_category_buttons_modulate(active_modulate: ColorRect) -> void:
