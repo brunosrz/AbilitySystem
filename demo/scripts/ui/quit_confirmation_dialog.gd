@@ -7,7 +7,7 @@ const UIStyle = preload("res://scripts/ui/common/interface_style.gd")
 
 
 func _ready() -> void:
-	UIStyle.apply_glass($Center/Card)
+	UIStyle.apply_panel($Center/Card)
 	UIStyle.button_style(yes_button)
 	UIStyle.button_style(no_button)
 	GlobalEvents.game_state_updated.connect(_on_game_state_updated)

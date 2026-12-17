@@ -368,3 +368,5 @@ GAME_HINT_JUMP,Jump,Pular
 GAME_HINT_ATTACK,Attack,Atacar
 GAME_HINT_SPRINT,Sprint,Correr
 GAME_HINT_DASH,Dash,Avanço
+
+UI_GAMEPAD_PROMPTS,Gamepad prompts,Ícones de gamepad

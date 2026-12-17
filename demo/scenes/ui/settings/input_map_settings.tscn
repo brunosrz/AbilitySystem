@@ -1,8 +1,8 @@
 [gd_scene load_steps=5 format=3 uid="uid://cvtlqfm3228xb"]
 
 [ext_resource type="FontFile" uid="uid://bx2rlcexvq8ft" path="res://assets/fonts/sourcesans.otf" id="1"]
-[ext_resource type="StyleBox" uid="uid://ccucsa8kk57ft" path="res://resources/button_focus.tres" id="2"]
-[ext_resource type="StyleBox" uid="uid://bej76kq62gywe" path="res://resources/button_normal.tres" id="3"]
+[ext_resource type="StyleBox" path="res://resources/pixel_hover.tres" id="2"]
+[ext_resource type="StyleBox" path="res://resources/pixel_button.tres" id="3"]
 
 [ext_resource type="Script" path="res://scripts/ui/settings/input_map_settings.gd" id="4"]
 
@@ -12,6 +12,16 @@
 script = ExtResource("4")
 custom_minimum_size = Vector2(560, 0)
 theme_override_constants/separation = 10
+
+[node name="PromptStyle" type="HBoxContainer" parent="."]
+visible = false
+theme_override_constants/separation = 12
+
+[node name="Label" type="Label" parent="PromptStyle"]
+text = "UI_GAMEPAD_PROMPTS"
+
+[node name="Select" type="OptionButton" parent="PromptStyle"]
+size_flags_horizontal = 3
 
 [node name="ScrollContainer" type="ScrollContainer" parent="."]
 layout_mode = 2

@@ -116,3 +116,6 @@ build/
 *.translation
 /server/vendor
 *.zip
+
+# Preserve upstream Kenney license and asset metadata files.
+!demo/assets/ui/kenney/packs/**/*.txt

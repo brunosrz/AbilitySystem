@@ -37,6 +37,7 @@ const DEFAULT_SETTINGS = {
 		"reduce_screen_shake": false,
 	},
 	"ui_scale_preset": "medium",
+	"gamepad_prompt_style": "xbox",
 }
 
 var settings: Dictionary = {}

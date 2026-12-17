@@ -8,6 +8,12 @@
 
 [ext_resource type="StyleBox" path="res://resources/button_focus_outline.tres" id="focus_outline"]
 
+[ext_resource type="StyleBox" path="res://resources/pixel_panel.tres" id="pixel_panel"]
+[ext_resource type="StyleBox" path="res://resources/pixel_button.tres" id="pixel_button"]
+[ext_resource type="StyleBox" path="res://resources/pixel_hover.tres" id="pixel_hover"]
+[ext_resource type="StyleBox" path="res://resources/pixel_pressed.tres" id="pixel_pressed"]
+[ext_resource type="StyleBox" path="res://resources/pixel_focus.tres" id="pixel_focus"]
+
 [sub_resource type="StyleBoxFlat" id="ButtonDisabled"]
 bg_color = Color(0.19, 0.23, 0.25, 1)
 border_width_left = 1
@@ -74,6 +80,7 @@ corner_radius_top_right = 5
 corner_radius_bottom_right = 5
 corner_radius_bottom_left = 5
 
+
 [resource]
 default_font = ExtResource("1_font")
 default_font_size = 18
@@ -87,11 +94,11 @@ Button/colors/font_pressed_color = Color(0.98, 0.97, 0.94, 1)
 Button/constants/h_separation = 10
 Button/font_sizes/font_size = 18
 Button/styles/disabled = SubResource("ButtonDisabled")
-Button/styles/focus = ExtResource("focus_outline")
-Button/styles/hover = ExtResource("5_button_focus")
-Button/styles/hover_pressed = SubResource("ButtonPressed")
-Button/styles/normal = ExtResource("4_button")
-Button/styles/pressed = SubResource("ButtonPressed")
+Button/styles/focus = ExtResource("pixel_focus")
+Button/styles/hover = ExtResource("pixel_hover")
+Button/styles/hover_pressed = ExtResource("pixel_pressed")
+Button/styles/normal = ExtResource("pixel_button")
+Button/styles/pressed = ExtResource("pixel_pressed")
 CheckBox/colors/font_color = Color(0.96, 0.92, 0.83, 1)
 CheckBox/colors/font_disabled_color = Color(0.55, 0.54, 0.52, 1)
 CheckBox/colors/font_hover_color = Color(0.98, 0.97, 0.94, 1)
@@ -122,8 +129,8 @@ LineEdit/colors/font_placeholder_color = Color(0.72, 0.75, 0.74, 1)
 LineEdit/colors/font_selected_color = Color(0.98, 0.97, 0.94, 1)
 LineEdit/colors/selection_color = Color(0.39, 0.52, 0.58, 0.65)
 LineEdit/font_sizes/font_size = 18
-LineEdit/styles/focus = SubResource("FieldFocus")
-LineEdit/styles/normal = ExtResource("3_panel_inset")
+LineEdit/styles/focus = ExtResource("pixel_focus")
+LineEdit/styles/normal = ExtResource("pixel_pressed")
 LineEdit/styles/read_only = SubResource("ButtonDisabled")
 OptionButton/colors/font_color = Color(0.96, 0.92, 0.83, 1)
 OptionButton/colors/font_disabled_color = Color(0.55, 0.54, 0.52, 1)
@@ -132,18 +139,18 @@ OptionButton/colors/font_pressed_color = Color(0.98, 0.97, 0.94, 1)
 OptionButton/constants/h_separation = 10
 OptionButton/font_sizes/font_size = 18
 OptionButton/styles/disabled = SubResource("ButtonDisabled")
-OptionButton/styles/focus = ExtResource("focus_outline")
-OptionButton/styles/hover = ExtResource("5_button_focus")
-OptionButton/styles/hover_pressed = SubResource("ButtonPressed")
-OptionButton/styles/normal = ExtResource("4_button")
-OptionButton/styles/pressed = SubResource("ButtonPressed")
-Panel/styles/panel = ExtResource("2_panel")
-PanelContainer/styles/panel = ExtResource("3_panel_inset")
+OptionButton/styles/focus = ExtResource("pixel_focus")
+OptionButton/styles/hover = ExtResource("pixel_hover")
+OptionButton/styles/hover_pressed = ExtResource("pixel_pressed")
+OptionButton/styles/normal = ExtResource("pixel_button")
+OptionButton/styles/pressed = ExtResource("pixel_pressed")
+Panel/styles/panel = ExtResource("pixel_panel")
+PanelContainer/styles/panel = ExtResource("pixel_panel")
 PopupMenu/colors/font_color = Color(0.96, 0.92, 0.83, 1)
 PopupMenu/colors/font_disabled_color = Color(0.55, 0.54, 0.52, 1)
 PopupMenu/colors/font_hover_color = Color(0.98, 0.97, 0.94, 1)
-PopupMenu/styles/hover = ExtResource("5_button_focus")
-PopupMenu/styles/panel = ExtResource("3_panel_inset")
+PopupMenu/styles/hover = ExtResource("pixel_hover")
+PopupMenu/styles/panel = ExtResource("pixel_panel")
 ProgressBar/font_sizes/font_size = 16
 ProgressBar/styles/background = SubResource("ButtonDisabled")
 ProgressBar/styles/fill = ExtResource("5_button_focus")

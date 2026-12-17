@@ -1,13 +1,11 @@
 [gd_scene format=3]
 
+[ext_resource type="StyleBox" path="res://resources/pixel_panel.tres" id="pixel_panel"]
+
 [ext_resource type="Script" path="res://scripts/ui/online_flow.gd" id="flow"]
 
-[ext_resource type="Shader" path="res://resources/interface_glass.gdshader" id="glass"]
 
-[sub_resource type="ShaderMaterial" id="glassmat"]
 
-shader = ExtResource("glass")
-shader_parameter/panel_size = Vector2(920, 560)
 
 [sub_resource type="StyleBoxEmpty" id="empty"]
 
@@ -49,13 +47,7 @@ mouse_filter = 2
 mouse_filter = 2
 custom_minimum_size = Vector2(920, 560)
 
-theme_override_styles/panel = SubResource("empty")
-
-[node name="Glass" type="ColorRect" parent="Outer/Center/Card"]
-
-mouse_filter = 2
-
-material = SubResource("glassmat")
+theme_override_styles/panel = ExtResource("pixel_panel")
 
 [node name="Scroll" type="ScrollContainer" parent="Outer/Center/Card"]
 

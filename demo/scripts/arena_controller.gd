@@ -1024,27 +1024,22 @@ func _show_controls_hint() -> void:
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	panel.add_child(row)
 	var gamepad := not Input.get_connected_joypads().is_empty()
-	var hints: Array[Dictionary]
-	if gamepad:
-		hints = [
-			{"title": tr("GAME_HINT_MOVE"), "icons": ["xbox_stick_l.png"]},
-			{"title": tr("GAME_HINT_JUMP"), "icons": ["xbox_button_a.png"]},
-			{"title": tr("GAME_HINT_ATTACK"), "icons": ["xbox_rb.png"]},
-			{"title": tr("GAME_HINT_SPRINT"), "icons": ["xbox_rt.png"]},
-			{"title": tr("GAME_HINT_DASH"), "icons": ["xbox_button_x.png"]},
-		]
-	else:
-		hints = [
-			{"title": tr("GAME_HINT_MOVE"), "icons": ["keyboard_a.png", "keyboard_d.png"]},
-			{"title": tr("GAME_HINT_JUMP"), "icons": ["keyboard_space.png"]},
-			{"title": tr("GAME_HINT_ATTACK"), "icons": ["mouse_left.png"]},
-			{"title": tr("GAME_HINT_SPRINT"), "icons": ["mouse_right.png", "keyboard_shift.png"]},
-			{"title": tr("GAME_HINT_DASH"), "icons": ["keyboard_q.png"]},
-		]
-	for hint: Dictionary in hints:
-		var title := str(hint.get("title", ""))
-		var icon_names: Array = hint.get("icons", [])
-		_add_control_hint(row, title, icon_names)
+	var prompt_style := str(SettingsManager.settings.get("gamepad_prompt_style", "xbox"))
+	var prompts := preload("res://scripts/ui/common/input_prompts.gd")
+	var hints := [
+		["GAME_HINT_MOVE", ["move_left", "move_right"]],
+		["GAME_HINT_JUMP", ["jump"]],
+		["GAME_HINT_ATTACK", ["attack"]],
+		["GAME_HINT_SPRINT", ["sprint"]],
+		["GAME_HINT_DASH", ["dash"]],
+	]
+	for hint: Array in hints:
+		var events: Array[InputEvent] = []
+		for action: String in hint[1]:
+			events.append_array(prompts.events_for(action, gamepad))
+		if gamepad and hint[0] == "GAME_HINT_MOVE" and events.size() > 1:
+			events.resize(1)
+		_add_control_hint(row, tr(hint[0]), events, prompt_style)
 	panel.size = panel.get_combined_minimum_size()
 	var viewport_size := get_viewport_rect().size
 	panel.position = Vector2(
@@ -1058,38 +1053,27 @@ func _show_controls_hint() -> void:
 	tween.tween_callback(panel.queue_free)
 
 
-func _add_control_hint(row: HBoxContainer, title: String, icon_names: Array) -> void:
+func _add_control_hint(row: HBoxContainer, title: String, events: Array[InputEvent], style: String) -> void:
+	var prompts := preload("res://scripts/ui/common/input_prompts.gd")
 	var card := HBoxContainer.new()
+	card.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	card.add_theme_constant_override("separation", 5)
 	card.alignment = BoxContainer.ALIGNMENT_CENTER
-	for icon_name: String in icon_names:
-		if icon_name.begins_with("keyboard_"):
-			var key_panel := PanelContainer.new()
-			key_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			var key := Label.new()
-			var key_name := icon_name.trim_prefix("keyboard_").trim_suffix(".png").to_upper()
-			key.text = key_name
-			key.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-			key.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-			key.add_theme_font_size_override("font_size", 17)
-			key.add_theme_color_override("font_color", Color("18202a"))
-			var keycap := StyleBoxFlat.new()
-			keycap.bg_color = Color("f3e7c9")
-			keycap.set_corner_radius_all(5)
-			key_panel.add_theme_stylebox_override("panel", keycap)
-			key_panel.custom_minimum_size = Vector2(30 if key_name.length() == 1 else 68, 30)
-			key_panel.add_child(key)
-			card.add_child(key_panel)
+	for event: InputEvent in events:
+		var texture := prompts.icon_for(event, style)
+		if texture == null:
+			var fallback := Label.new()
+			fallback.text = event.as_text()
+			card.add_child(fallback)
 			continue
 		var icon := TextureRect.new()
-		icon.texture = load("res://assets/ui/kenney/input_prompts/" + icon_name) as Texture2D
-		icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		icon.custom_minimum_size = Vector2(24, 30)
+		icon.texture = texture
+		icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		icon.custom_minimum_size = Vector2(30, 30)
 		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		if icon_name == "keyboard_space.png":
-			icon.custom_minimum_size.x = 42
 		card.add_child(icon)
+
 	var label := Label.new()
 	label.text = title
 	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER

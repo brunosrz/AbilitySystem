@@ -22,46 +22,24 @@ static func box(fill: Color, border: Color, radius: int = 10, padding: int = 12)
 	return style
 
 
-static func apply_glass(panel: PanelContainer) -> void:
-	panel.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
-	var glass := ColorRect.new()
-	glass.name = "Glass"
-	glass.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var shader_material := ShaderMaterial.new()
-	shader_material.shader = preload("res://resources/interface_glass.gdshader")
-	glass.material = shader_material
-	panel.add_child(glass)
-	panel.move_child(glass, 0)
-	var update_size := func() -> void:
-		shader_material.set_shader_parameter("panel_size", glass.size)
-	glass.resized.connect(update_size)
-	update_size.call()
+static func apply_panel(panel: PanelContainer) -> void:
+	panel.add_theme_stylebox_override("panel", preload("res://resources/pixel_panel.tres"))
 
 
 static func control_surface() -> StyleBoxTexture:
-	var surface := StyleBoxTexture.new()
-	surface.texture = preload("res://resources/interface_control.svg")
-	for side in [SIDE_LEFT, SIDE_TOP, SIDE_RIGHT, SIDE_BOTTOM]:
-		surface.set_texture_margin(side, 12)
-		surface.set_content_margin(side, 12 if side in [SIDE_LEFT, SIDE_RIGHT] else 8)
-	return surface
+	return preload("res://resources/pixel_button.tres")
 
 
 static func button_style(button: Button, _primary: bool = false) -> void:
-	# A contrasting outline and a restrained fill identify keyboard and controller focus.
-	var normal := control_surface()
-	var hover := box(Color("#596870"), FOCUS)
-	var pressed := box(Color("#39434a"), FOCUS)
-	var focus := box(Color("#596870"), Color("#f0eee5"))
-	focus.set_border_width_all(2)
-	button.add_theme_stylebox_override("normal", normal)
-	button.add_theme_stylebox_override("hover", hover)
-	button.add_theme_stylebox_override("pressed", pressed)
-	button.add_theme_stylebox_override("focus", focus)
+	for state in ["normal", "hover", "pressed", "hover_pressed", "focus"]:
+		var resource: StyleBox
+		match state:
+			"normal": resource = preload("res://resources/pixel_button.tres")
+			"hover": resource = preload("res://resources/pixel_hover.tres")
+			"focus": resource = preload("res://resources/pixel_focus.tres")
+			_: resource = preload("res://resources/pixel_pressed.tres")
+		button.add_theme_stylebox_override(state, resource)
 	button.add_theme_color_override("font_color", TEXT)
-	button.add_theme_color_override("font_hover_color", TEXT)
-	button.add_theme_color_override("font_pressed_color", TEXT)
-	button.add_theme_color_override("font_focus_color", TEXT)
 	button.custom_minimum_size.y = maxf(button.custom_minimum_size.y, 44)
 
 
