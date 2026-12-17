@@ -78,7 +78,7 @@ theme_override_constants/separation = 16
 
 [node name="TitleLabel" type="Label" parent="PanelContainer/Margin/Box/UPButtons" unique_id=904669964]
 mouse_filter = 2
-custom_minimum_size = Vector2(254, 0)
+custom_minimum_size = Vector2(160, 40)
 layout_mode = 2
 theme_override_fonts/font = ExtResource("4")
 theme_override_font_sizes/font_size = 28
@@ -146,7 +146,7 @@ layout_direction = 2
 theme_override_constants/separation = 16
 
 [node name="ScrollList" type="ScrollContainer" parent="PanelContainer/Margin/Box/ContentHBox" unique_id=496743915]
-custom_minimum_size = Vector2(254, 0)
+custom_minimum_size = Vector2(160, 40)
 layout_mode = 2
 size_flags_horizontal = 4
 
@@ -329,7 +329,7 @@ theme_override_constants/separation = 12
 alignment = 2
 
 [node name="BackButton" type="Button" parent="PanelContainer/Margin/Box/BottomButtonsContainer" unique_id=11663369]
-custom_minimum_size = Vector2(254, 0)
+custom_minimum_size = Vector2(160, 40)
 layout_mode = 2
 focus_mode = 2
 theme_override_fonts/font = ExtResource("4")
