@@ -1,0 +1,232 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/mobile_controls.gd" id="script"]
+[ext_resource type="Texture2D" path="res://assets/ui/kenney/runtime/mobile/joystick.png" id="joystick"]
+[ext_resource type="Texture2D" path="res://assets/ui/kenney/runtime/mobile/nub.png" id="nub"]
+[ext_resource type="Texture2D" path="res://assets/ui/kenney/runtime/mobile/button.png" id="button"]
+[ext_resource type="Texture2D" path="res://assets/ui/kenney/runtime/mobile/jump.png" id="jump"]
+[ext_resource type="Texture2D" path="res://assets/ui/kenney/runtime/mobile/attack.png" id="attack"]
+[ext_resource type="Texture2D" path="res://assets/ui/kenney/runtime/mobile/dash.png" id="dash"]
+[ext_resource type="Texture2D" path="res://assets/ui/kenney/runtime/mobile/sprint.png" id="sprint"]
+[ext_resource type="Texture2D" path="res://assets/ui/kenney/runtime/mobile/pause.png" id="pause"]
+[ext_resource type="Texture2D" path="res://assets/ui/kenney/runtime/mobile/aim.png" id="aim"]
+[ext_resource type="Texture2D" path="res://assets/ui/kenney/runtime/mobile/interact.png" id="interact"]
+[ext_resource type="Texture2D" path="res://assets/ui/kenney/runtime/mobile/equip.png" id="equip"]
+
+[node name="TouchControls" type="Control"]
+process_mode = 3
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("script")
+
+[node name="Movement" type="TextureRect" parent="."]
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 24
+offset_top = -204
+offset_right = 204
+offset_bottom = -24
+mouse_filter = 2
+texture = ExtResource("joystick")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Nub" type="TextureRect" parent="Movement"]
+offset_left = 58
+offset_top = 58
+offset_right = 122
+offset_bottom = 122
+mouse_filter = 2
+texture = ExtResource("nub")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Aim" type="TextureRect" parent="."]
+anchor_left = 1.0
+anchor_right = 1.0
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = -292
+offset_top = -410
+offset_right = -24
+offset_bottom = -246
+mouse_filter = 2
+modulate = Color(1, 1, 1, 0.45)
+
+[node name="Icon" type="TextureRect" parent="Aim"]
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -20
+offset_top = -20
+offset_right = 20
+offset_bottom = 20
+mouse_filter = 2
+texture = ExtResource("aim")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Actions" type="Control" parent="."]
+anchor_left = 1.0
+anchor_right = 1.0
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = -292
+offset_top = -230
+offset_right = -24
+offset_bottom = -24
+mouse_filter = 2
+
+[node name="attack" type="TextureRect" parent="Actions"]
+offset_left = 180
+offset_top = 96
+offset_right = 262
+offset_bottom = 178
+mouse_filter = 2
+texture = ExtResource("button")
+expand_mode = 1
+stretch_mode = 5
+metadata/action = "attack"
+
+[node name="Icon" type="TextureRect" parent="Actions/attack"]
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 14
+offset_top = 14
+offset_right = -14
+offset_bottom = -14
+mouse_filter = 2
+texture = ExtResource("attack")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="jump" type="TextureRect" parent="Actions"]
+offset_left = 103
+offset_top = 130
+offset_right = 171
+offset_bottom = 198
+mouse_filter = 2
+texture = ExtResource("button")
+expand_mode = 1
+stretch_mode = 5
+metadata/action = "jump"
+
+[node name="Icon" type="TextureRect" parent="Actions/jump"]
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 14
+offset_top = 14
+offset_right = -14
+offset_bottom = -14
+mouse_filter = 2
+texture = ExtResource("jump")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="dash" type="TextureRect" parent="Actions"]
+offset_left = 110
+offset_top = 45
+offset_right = 174
+offset_bottom = 109
+mouse_filter = 2
+texture = ExtResource("button")
+expand_mode = 1
+stretch_mode = 5
+metadata/action = "dash"
+
+[node name="Icon" type="TextureRect" parent="Actions/dash"]
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 14
+offset_top = 14
+offset_right = -14
+offset_bottom = -14
+mouse_filter = 2
+texture = ExtResource("dash")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="sprint" type="TextureRect" parent="Actions"]
+offset_left = 38
+offset_top = 120
+offset_right = 96
+offset_bottom = 178
+mouse_filter = 2
+texture = ExtResource("button")
+expand_mode = 1
+stretch_mode = 5
+metadata/action = "sprint"
+
+[node name="Icon" type="TextureRect" parent="Actions/sprint"]
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 14
+offset_top = 14
+offset_right = -14
+offset_bottom = -14
+mouse_filter = 2
+texture = ExtResource("sprint")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="interact" type="TextureRect" parent="Actions"]
+offset_left = 190
+offset_top = 22
+offset_right = 248
+offset_bottom = 80
+mouse_filter = 2
+texture = ExtResource("button")
+expand_mode = 1
+stretch_mode = 5
+metadata/action = "interact"
+
+[node name="Icon" type="TextureRect" parent="Actions/interact"]
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 14
+offset_top = 14
+offset_right = -14
+offset_bottom = -14
+mouse_filter = 2
+texture = ExtResource("interact")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="equip_next" type="TextureRect" parent="Actions"]
+offset_left = 20
+offset_top = 43
+offset_right = 72
+offset_bottom = 95
+mouse_filter = 2
+texture = ExtResource("button")
+expand_mode = 1
+stretch_mode = 5
+metadata/action = "equip_next"
+
+[node name="Icon" type="TextureRect" parent="Actions/equip_next"]
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 14
+offset_top = 14
+offset_right = -14
+offset_bottom = -14
+mouse_filter = 2
+texture = ExtResource("equip")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Pause" type="TextureRect" parent="."]
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = 155
+offset_top = 16
+offset_right = 207
+offset_bottom = 68
+mouse_filter = 2
+texture = ExtResource("pause")
+expand_mode = 1
+stretch_mode = 5

@@ -1003,7 +1003,7 @@ func _show_network_arrow(origin: Vector2, direction: Vector2, projectile_id: int
 
 
 func _show_controls_hint() -> void:
-	if controls_hint_shown:
+	if OS.has_feature("mobile") or controls_hint_shown:
 		return
 	controls_hint_shown = true
 	var panel := PanelContainer.new()
@@ -1085,6 +1085,9 @@ func _add_control_hint(row: HBoxContainer, title: String, events: Array[InputEve
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	# Touch buttons emit actions directly. Ignore their synthetic mouse events.
+	if OS.has_feature("mobile") and event is InputEventMouse and event.device == -1:
+		return
 	if event is InputEventMouseMotion or event is InputEventMouseButton:
 		aim_uses_gamepad = false
 	elif event is InputEventJoypadMotion:
@@ -1162,6 +1165,13 @@ func _aim_direction(fighter_index: int) -> Vector2:
 		if is_instance_valid(target):
 			return _bot_aim_direction(origin, target.global_position + Vector2(0, -15), randf(), -1.0 if randf() < 0.5 else 1.0)
 		return Vector2.LEFT if fighter.sprite.flip_h else Vector2.RIGHT
+	var touch := get_node_or_null("TouchLayer/TouchControls")
+	if touch != null and touch.visible:
+		var touch_aim: Vector2 = touch.aim_direction()
+		if not touch_aim.is_zero_approx():
+			return touch_aim
+		if not aim_uses_gamepad:
+			return Vector2.LEFT if body.sprite.flip_h else Vector2.RIGHT
 	if aim_uses_gamepad:
 		return gamepad_aim
 	var direction := (get_global_mouse_position() - origin).normalized()

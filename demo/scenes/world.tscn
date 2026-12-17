@@ -4,6 +4,8 @@
 [ext_resource type="PackedScene" uid="uid://cjnhwwf3js1pv" path="res://scenes/arenas/forest_ruins.tscn" id="2_arena"]
 [ext_resource type="PackedScene" uid="uid://2yk4mhmvogby" path="res://scenes/actors/player_fighter.tscn" id="3_player"]
 
+[ext_resource type="PackedScene" path="res://scenes/ui/mobile/touch_controls.tscn" id="touch"]
+
 [node name="World" type="Node2D" unique_id=1630907893]
 script = ExtResource("1_arena")
 
@@ -25,3 +27,8 @@ position = Vector2(340, 521)
 [node name="Fighter4" parent="Fighters" unique_id=656731336 instance=ExtResource("3_player")]
 position = Vector2(942, 521)
 rotation = -6.2831855
+
+[node name="TouchLayer" type="CanvasLayer" parent="."]
+layer = 20
+
+[node name="TouchControls" parent="TouchLayer" instance=ExtResource("touch")]
