@@ -9,6 +9,8 @@
 [ext_resource type="StyleBox" path="res://resources/pixel_pressed.tres" id="pixel_pressed"]
 [ext_resource type="StyleBox" path="res://resources/pixel_focus.tres" id="pixel_focus"]
 
+[sub_resource type="StyleBoxEmpty" id="EmptyPanel"]
+
 [sub_resource type="StyleBoxFlat" id="ButtonDisabled"]
 bg_color = Color(0.19, 0.23, 0.25, 1)
 border_width_left = 1
@@ -80,7 +82,6 @@ corner_radius_bottom_left = 5
 default_font = ExtResource("1_font")
 default_font_size = 18
 AcceptDialog/styles/panel = ExtResource("pixel_panel")
-Button/colors/font_hover_color = Color(0.15, 0.2, 0.24, 1)
 Button/colors/font_color = Color(0.96, 0.92, 0.83, 1)
 Button/colors/font_disabled_color = Color(0.55, 0.54, 0.52, 1)
 Button/colors/font_focus_color = Color(0.98, 0.97, 0.94, 1)
@@ -130,7 +131,7 @@ LineEdit/styles/normal = ExtResource("pixel_pressed")
 LineEdit/styles/read_only = SubResource("ButtonDisabled")
 OptionButton/colors/font_color = Color(0.96, 0.92, 0.83, 1)
 OptionButton/colors/font_disabled_color = Color(0.55, 0.54, 0.52, 1)
-OptionButton/colors/font_hover_color = Color(0.15, 0.2, 0.24, 1)
+OptionButton/colors/font_hover_color = Color(0.98, 0.97, 0.94, 1)
 OptionButton/colors/font_pressed_color = Color(0.98, 0.97, 0.94, 1)
 OptionButton/constants/h_separation = 10
 OptionButton/font_sizes/font_size = 18
@@ -144,7 +145,7 @@ Panel/styles/panel = ExtResource("pixel_panel")
 PanelContainer/styles/panel = ExtResource("pixel_panel")
 PopupMenu/colors/font_color = Color(0.96, 0.92, 0.83, 1)
 PopupMenu/colors/font_disabled_color = Color(0.55, 0.54, 0.52, 1)
-PopupMenu/colors/font_hover_color = Color(0.15, 0.2, 0.24, 1)
+PopupMenu/colors/font_hover_color = Color(0.98, 0.97, 0.94, 1)
 PopupMenu/styles/hover = ExtResource("pixel_hover")
 PopupMenu/styles/panel = ExtResource("pixel_pressed")
 ProgressBar/font_sizes/font_size = 16
@@ -158,7 +159,7 @@ ScrollBar/styles/grabber_highlight = ExtResource("pixel_hover")
 ScrollBar/styles/grabber_pressed = ExtResource("pixel_hover")
 ScrollBar/styles/scroll = SubResource("SliderTrack")
 ScrollBar/styles/scroll_focus = SubResource("SliderTrack")
-ScrollContainer/styles/panel = ExtResource("pixel_panel")
+ScrollContainer/styles/panel = SubResource("EmptyPanel")
 TabBar/colors/font_selected_color = Color(0.98, 0.97, 0.94, 1)
 TabBar/colors/font_unselected_color = Color(0.64, 0.63, 0.61, 1)
 TabBar/font_sizes/font_size = 17

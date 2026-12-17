@@ -59,33 +59,18 @@ theme_override_constants/separation = 15
 custom_minimum_size = Vector2(0, 31)
 layout_mode = 2
 theme_override_fonts/font = ExtResource("3")
-theme_override_styles/normal = ExtResource("5")
-theme_override_styles/pressed = ExtResource("4")
-theme_override_styles/hover = ExtResource("4")
-theme_override_styles/hover_pressed = ExtResource("4")
-theme_override_styles/focus = ExtResource("4")
 text = "UI_RESUME_GAME"
 
 [node name="OptionsButton" type="Button" parent="MainButtons" unique_id=1139062926]
 custom_minimum_size = Vector2(0, 31)
 layout_mode = 2
 theme_override_fonts/font = ExtResource("3")
-theme_override_styles/normal = ExtResource("5")
-theme_override_styles/pressed = ExtResource("4")
-theme_override_styles/hover = ExtResource("4")
-theme_override_styles/hover_pressed = ExtResource("4")
-theme_override_styles/focus = ExtResource("4")
 text = "UI_OPTIONS"
 
 [node name="ExitButton" type="Button" parent="MainButtons" unique_id=1428083279]
 custom_minimum_size = Vector2(0, 31)
 layout_mode = 2
 theme_override_fonts/font = ExtResource("3")
-theme_override_styles/normal = ExtResource("5")
-theme_override_styles/pressed = ExtResource("4")
-theme_override_styles/hover = ExtResource("4")
-theme_override_styles/hover_pressed = ExtResource("4")
-theme_override_styles/focus = ExtResource("4")
 text = "UI_EXIT"
 
 [connection signal="pressed" from="MainButtons/NewGameButton" to="." method="_on_resume_button_pressed"]
