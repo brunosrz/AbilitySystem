@@ -14,5 +14,5 @@ texture_margin_bottom = 5.0
 content_margin_bottom = 5.0
 modulate_color = Color(1, 1, 1, 1)
 draw_center = true
-axis_stretch_horizontal = 0
-axis_stretch_vertical = 0
+axis_stretch_horizontal = 1
+axis_stretch_vertical = 1
