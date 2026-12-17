@@ -56,7 +56,7 @@ theme_override_styles/panel = ExtResource("pixel_panel")
 
 [node name="Margin" type="MarginContainer" parent="PanelContainer" unique_id=75569768]
 mouse_filter = 2
-texture_filter = 2
+texture_filter = 1
 layout_mode = 2
 theme_override_constants/margin_left = 25
 theme_override_constants/margin_top = 25
@@ -146,9 +146,10 @@ layout_direction = 2
 theme_override_constants/separation = 16
 
 [node name="ScrollList" type="ScrollContainer" parent="PanelContainer/Margin/Box/ContentHBox" unique_id=496743915]
-custom_minimum_size = Vector2(160, 40)
+custom_minimum_size = Vector2(240, 40)
 layout_mode = 2
-size_flags_horizontal = 4
+size_flags_horizontal = 0
+horizontal_scroll_mode = 0
 
 [node name="ListMargin" type="MarginContainer" parent="PanelContainer/Margin/Box/ContentHBox/ScrollList"]
 mouse_filter = 2

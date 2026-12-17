@@ -12,7 +12,8 @@ func _ready() -> void:
 	alignment = HORIZONTAL_ALIGNMENT_CENTER
 	text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
 	if compact:
-		custom_minimum_size = Vector2(204, 40)
+		custom_minimum_size = Vector2(208, 40)
+		size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		add_theme_font_size_override("font_size", 18)
 	resized.connect(_center_pivot)
 	_center_pivot()
