@@ -252,9 +252,8 @@ A primeira versão deve preferir geometria simples e previsível.
 ## 15. Direção de arte e assets
 
 A direção de arte completa está em [DIRECAO_DE_ARTE.md](DIRECAO_DE_ARTE.md).
-O alvo é fantasia pixel art com madeira, pergaminho, ferro e ouro. O protótipo
-usa texturas de madeira e molduras simples. Cantoneiras de ferro e placas
-ornamentadas fazem parte da direção proposta.
+A direção é fantasia pixel art com madeira, pergaminho, ferro e ouro. As superfícies usam texturas de madeira e molduras. Cantoneiras de ferro e placas
+ornamentadas complementam a linguagem visual.
 
 Os lutadores usam sprites do pacote de personagem e cores de identificação.
 As arenas separam planos de cenário e plataformas com colisão. Preservar

@@ -4,7 +4,7 @@
 
 Arena Fighter é um jogo de luta 2D em plataformas. A direção visual combina pixel art de fantasia, arenas com profundidade e interface de madeira, ferro e pergaminho. A prioridade é reconhecer lutadores, superfícies jogáveis e informações da partida em movimento.
 
-A referência visual enviada com esta revisão serve como alvo de direção, não como sprites prontos. A interface atual ainda é um protótipo com texturas de carvalho e molduras simples. Cantoneiras, placas ornamentadas e acabamento dourado da referência permanecem propostas.
+A interface combina superfícies de pergaminho, estruturas de carvalho e detalhes de ferro. Cantoneiras, rebites e placas ornamentadas definem o acabamento das molduras. Ouro destaca seleção e ações principais.
 
 ## Composição e hierarquia
 
@@ -14,7 +14,7 @@ A referência visual enviada com esta revisão serve como alvo de direção, nã
 - Menus usam títulos claros, ações principais evidentes e espaço entre grupos. Configurações agrupam categorias à esquerda e controles à direita.
 - Reservar ornamentos para cantos, títulos e estados importantes. O texto precisa permanecer legível em resolução reduzida.
 
-## Paleta de referência
+## Paleta de cores
 
 | Função                  | Cor     |
 | ----------------------- | ------- |
@@ -40,7 +40,7 @@ A referência visual enviada com esta revisão serve como alvo de direção, nã
 | Texto secundário claro  | #E2D4B8 |
 | Texto escuro            | #2B2118 |
 
-São cores de partida para a produção artística. Ajustar contraste sobre a textura final e acompanhar cor com ícone, texto ou forma quando comunicar estado ou equipe.
+Estas cores orientam a produção artística. Ajustar contraste sobre a textura final e acompanhar cor com ícone, texto ou forma quando comunicar estado ou equipe.
 
 ## Materiais e componentes
 
@@ -90,4 +90,4 @@ O tema compartilhado está em `resources/theme.tres`, os estilos em `resources/p
 
 ## Revisão visual
 
-Conferir cenas de menu, configurações, conta, partida e resultado em tamanho real e reduzido. Testar foco, seleção, hover, estados desabilitados, contraste, rolagem e navegação. Comparar a referência com capturas do jogo e registrar diferenças antes de aprovar a arte final.
+Conferir cenas de menu, configurações, conta, partida e resultado em tamanho real e reduzido. Testar foco, seleção, hover, estados desabilitados, contraste, rolagem e navegação. Verificar se as capturas atendem à paleta, à hierarquia e aos critérios de legibilidade antes de aprovar a arte final.

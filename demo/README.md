@@ -343,4 +343,4 @@ As decisões de idade e retenção de dados devem preceder o cadastro real.
 A implementação deve evoluir por etapas e validar os fluxos no servidor.
 Os critérios de aceite não significam que o protótipo atual já os cumpre.
 
-A direção visual e a paleta de referência estão em [DIRECAO_DE_ARTE.md](DIRECAO_DE_ARTE.md). O suporte de toque e a validação pendente estão descritos em [MOBILE_SUPPORT_PLAN.md](resources/MOBILE_SUPPORT_PLAN.md).
+A direção visual e a paleta de cores estão em [DIRECAO_DE_ARTE.md](DIRECAO_DE_ARTE.md). O suporte de toque e a validação pendente estão descritos em [MOBILE_SUPPORT_PLAN.md](resources/MOBILE_SUPPORT_PLAN.md).
