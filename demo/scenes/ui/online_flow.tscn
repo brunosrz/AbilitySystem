@@ -1,13 +1,756 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3]
 
-[ext_resource type="Script" path="res://scripts/ui/online_flow.gd" id="1_flow"]
+[ext_resource type="Script" path="res://scripts/ui/online_flow.gd" id="flow"]
+
+[ext_resource type="Shader" path="res://resources/interface_glass.gdshader" id="glass"]
+
+[sub_resource type="ShaderMaterial" id="glassmat"]
+
+shader = ExtResource("glass")
+shader_parameter/panel_size = Vector2(920, 560)
+
+[sub_resource type="StyleBoxEmpty" id="empty"]
 
 [node name="OnlineFlow" type="Control"]
+
 layout_mode = 3
-mouse_filter = 2
+
 anchors_preset = 15
+
 anchor_right = 1.0
+
 anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-script = ExtResource("1_flow")
+
+mouse_filter = 2
+
+script = ExtResource("flow")
+
+[node name="Outer" type="MarginContainer" parent="."]
+
+anchors_preset = 15
+
+anchor_right = 1.0
+
+anchor_bottom = 1.0
+
+theme_override_constants/margin_left = 24
+
+theme_override_constants/margin_right = 24
+
+theme_override_constants/margin_top = 24
+
+theme_override_constants/margin_bottom = 24
+
+[node name="Center" type="CenterContainer" parent="Outer"]
+
+[node name="Card" type="PanelContainer" parent="Outer/Center"]
+custom_minimum_size = Vector2(920, 560)
+
+theme_override_styles/panel = SubResource("empty")
+
+[node name="Glass" type="ColorRect" parent="Outer/Center/Card"]
+
+mouse_filter = 2
+
+material = SubResource("glassmat")
+
+[node name="Scroll" type="ScrollContainer" parent="Outer/Center/Card"]
+
+horizontal_scroll_mode = 0
+
+theme_override_styles/panel = SubResource("empty")
+
+[node name="Margin" type="MarginContainer" parent="Outer/Center/Card/Scroll"]
+
+size_flags_horizontal = 3
+
+theme_override_constants/margin_left = 24
+
+theme_override_constants/margin_right = 24
+
+theme_override_constants/margin_top = 24
+
+theme_override_constants/margin_bottom = 24
+
+[node name="Column" type="VBoxContainer" parent="Outer/Center/Card/Scroll/Margin"]
+
+size_flags_horizontal = 3
+
+size_flags_vertical = 3
+
+theme_override_constants/separation = 14
+
+[node name="Title" type="Label" parent="Outer/Center/Card/Scroll/Margin/Column"]
+
+text = "GAME_ONLINE_TITLE"
+
+theme_override_font_sizes/font_size = 26
+
+[node name="Status" type="Label" parent="Outer/Center/Card/Scroll/Margin/Column"]
+
+text = "GAME_ONLINE_WELCOME"
+
+autowrap_mode = 2
+
+[node name="Divider" type="HSeparator" parent="Outer/Center/Card/Scroll/Margin/Column"]
+
+[node name="SingleplayerPanel" type="VBoxContainer" parent="Outer/Center/Card/Scroll/Margin/Column"]
+
+visible = false
+
+size_flags_vertical = 3
+
+theme_override_constants/separation = 12
+
+[node name="Heading" type="Label" parent="Outer/Center/Card/Scroll/Margin/Column/SingleplayerPanel"]
+
+text = "GAME_SINGLEPLAYER"
+
+[node name="NameGroup" type="VBoxContainer" parent="Outer/Center/Card/Scroll/Margin/Column/SingleplayerPanel"]
+
+[node name="Label" type="Label" parent="Outer/Center/Card/Scroll/Margin/Column/SingleplayerPanel/NameGroup"]
+
+text = "GAME_LOCAL_PLAYER_NAME"
+
+[node name="Name" type="LineEdit" parent="Outer/Center/Card/Scroll/Margin/Column/SingleplayerPanel/NameGroup"]
+
+placeholder_text = "GAME_LOCAL_PLAYER_HINT"
+
+custom_minimum_size = Vector2(0, 44)
+
+[node name="Capacity" type="OptionButton" parent="Outer/Center/Card/Scroll/Margin/Column/SingleplayerPanel"]
+
+custom_minimum_size = Vector2(0, 44)
+
+item_count = 2
+
+popup/item_0/text = "GAME_MODE_1V1"
+
+popup/item_0/id = 2
+
+popup/item_1/text = "GAME_MODE_2V2"
+
+popup/item_1/id = 4
+
+selected = 0
+
+[node name="Arena" type="OptionButton" parent="Outer/Center/Card/Scroll/Margin/Column/SingleplayerPanel"]
+
+custom_minimum_size = Vector2(0, 44)
+
+item_count = 5
+
+popup/item_0/text = "GAME_ARENA_FOREST_RUINS"
+
+popup/item_0/id = 0
+
+popup/item_1/text = "GAME_ARENA_LANTERN_HARBOR"
+
+popup/item_1/id = 1
+
+popup/item_2/text = "GAME_ARENA_VOLCANIC_FORGE"
+
+popup/item_2/id = 2
+
+popup/item_3/text = "GAME_ARENA_HANGING_GARDEN"
+
+popup/item_3/id = 3
+
+popup/item_4/text = "GAME_ARENA_CRYSTAL_CRYPT"
+
+popup/item_4/id = 4
+
+selected = 0
+
+[node name="Actions" type="HBoxContainer" parent="Outer/Center/Card/Scroll/Margin/Column/SingleplayerPanel"]
+
+size_flags_vertical = 3
+
+alignment = 2
+
+[node name="Back" type="Button" parent="Outer/Center/Card/Scroll/Margin/Column/SingleplayerPanel/Actions"]
+
+text = "GAME_BACK"
+
+custom_minimum_size = Vector2(140, 44)
+
+size_flags_horizontal = 0
+
+[node name="Continue" type="Button" parent="Outer/Center/Card/Scroll/Margin/Column/SingleplayerPanel/Actions"]
+
+text = "GAME_CONTINUE"
+
+custom_minimum_size = Vector2(140, 44)
+
+size_flags_horizontal = 0
+
+[node name="AuthForm" type="VBoxContainer" parent="Outer/Center/Card/Scroll/Margin/Column"]
+
+visible = false
+
+size_flags_vertical = 3
+
+theme_override_constants/separation = 12
+
+[node name="Heading" type="Label" parent="Outer/Center/Card/Scroll/Margin/Column/AuthForm"]
+
+text = "GAME_PLAY_ONLINE"
+
+[node name="EmailGroup" type="VBoxContainer" parent="Outer/Center/Card/Scroll/Margin/Column/AuthForm"]
+
+[node name="Label" type="Label" parent="Outer/Center/Card/Scroll/Margin/Column/AuthForm/EmailGroup"]
+
+text = "GAME_EMAIL"
+
+[node name="Email" type="LineEdit" parent="Outer/Center/Card/Scroll/Margin/Column/AuthForm/EmailGroup"]
+
+placeholder_text = "GAME_EMAIL_HINT"
+
+custom_minimum_size = Vector2(0, 44)
+
+[node name="PasswordGroup" type="VBoxContainer" parent="Outer/Center/Card/Scroll/Margin/Column/AuthForm"]
+
+[node name="Label" type="Label" parent="Outer/Center/Card/Scroll/Margin/Column/AuthForm/PasswordGroup"]
+
+text = "GAME_PASSWORD"
+
+[node name="Password" type="LineEdit" parent="Outer/Center/Card/Scroll/Margin/Column/AuthForm/PasswordGroup"]
+
+placeholder_text = "GAME_PASSWORD_HINT"
+
+custom_minimum_size = Vector2(0, 44)
+
+secret = true
+
+[node name="Registration" type="VBoxContainer" parent="Outer/Center/Card/Scroll/Margin/Column/AuthForm"]
+
+visible = false
+
+[node name="NicknameGroup" type="VBoxContainer" parent="Outer/Center/Card/Scroll/Margin/Column/AuthForm/Registration"]
+
+[node name="Label" type="Label" parent="Outer/Center/Card/Scroll/Margin/Column/AuthForm/Registration/NicknameGroup"]
+
+text = "GAME_NICKNAME"
+
+[node name="Nickname" type="LineEdit" parent="Outer/Center/Card/Scroll/Margin/Column/AuthForm/Registration/NicknameGroup"]
+
+placeholder_text = "GAME_NICKNAME_HINT"
+
+custom_minimum_size = Vector2(0, 44)
+
+[node name="BirthDateGroup" type="VBoxContainer" parent="Outer/Center/Card/Scroll/Margin/Column/AuthForm/Registration"]
+
+[node name="Label" type="Label" parent="Outer/Center/Card/Scroll/Margin/Column/AuthForm/Registration/BirthDateGroup"]
+
+text = "GAME_BIRTH_DATE"
+
+[node name="BirthDate" type="LineEdit" parent="Outer/Center/Card/Scroll/Margin/Column/AuthForm/Registration/BirthDateGroup"]
+
+placeholder_text = "GAME_BIRTH_DATE_HINT"
+
+custom_minimum_size = Vector2(0, 44)
+
+[node name="Actions" type="HBoxContainer" parent="Outer/Center/Card/Scroll/Margin/Column/AuthForm"]
+
+[node name="Continue" type="Button" parent="Outer/Center/Card/Scroll/Margin/Column/AuthForm/Actions"]
+
+text = "GAME_LOGIN"
+
+custom_minimum_size = Vector2(140, 44)
+
+size_flags_horizontal = 0
+
+[node name="Toggle" type="Button" parent="Outer/Center/Card/Scroll/Margin/Column/AuthForm/Actions"]
+
+text = "GAME_CREATE_ACCOUNT"
+
+custom_minimum_size = Vector2(140, 44)
+
+size_flags_horizontal = 0
+
+[node name="Spacer" type="Control" parent="Outer/Center/Card/Scroll/Margin/Column/AuthForm/Actions"]
+
+size_flags_horizontal = 3
+
+[node name="Back" type="Button" parent="Outer/Center/Card/Scroll/Margin/Column/AuthForm/Actions"]
+
+text = "GAME_BACK"
+
+custom_minimum_size = Vector2(140, 44)
+
+size_flags_horizontal = 0
+
+[node name="Privacy" type="Label" parent="Outer/Center/Card/Scroll/Margin/Column/AuthForm"]
+
+text = "GAME_PRIVACY_NOTE"
+
+autowrap_mode = 2
+
+[node name="ProfilePanel" type="VBoxContainer" parent="Outer/Center/Card/Scroll/Margin/Column"]
+
+visible = false
+
+size_flags_vertical = 3
+
+theme_override_constants/separation = 12
+
+[node name="Heading" type="Label" parent="Outer/Center/Card/Scroll/Margin/Column/ProfilePanel"]
+
+text = "GAME_PROFILE_TITLE"
+
+[node name="Name" type="Label" parent="Outer/Center/Card/Scroll/Margin/Column/ProfilePanel"]
+
+text = ""
+
+[node name="Record" type="Label" parent="Outer/Center/Card/Scroll/Margin/Column/ProfilePanel"]
+
+text = ""
+
+[node name="Multiplayer" type="Button" parent="Outer/Center/Card/Scroll/Margin/Column/ProfilePanel"]
+
+text = "GAME_GO_TO_MULTIPLAYER"
+
+custom_minimum_size = Vector2(140, 44)
+
+size_flags_horizontal = 0
+
+[node name="Back" type="Button" parent="Outer/Center/Card/Scroll/Margin/Column/ProfilePanel"]
+
+text = "GAME_BACK"
+
+custom_minimum_size = Vector2(140, 44)
+
+size_flags_horizontal = 0
+
+[node name="LobbyPanel" type="VBoxContainer" parent="Outer/Center/Card/Scroll/Margin/Column"]
+
+visible = false
+
+size_flags_vertical = 3
+
+theme_override_constants/separation = 12
+
+[node name="Tabs" type="HBoxContainer" parent="Outer/Center/Card/Scroll/Margin/Column/LobbyPanel"]
+
+[node name="Pages" type="VBoxContainer" parent="Outer/Center/Card/Scroll/Margin/Column/LobbyPanel"]
+
+size_flags_vertical = 3
+
+[node name="Rooms" type="VBoxContainer" parent="Outer/Center/Card/Scroll/Margin/Column/LobbyPanel/Pages"]
+
+[node name="Create" type="VBoxContainer" parent="Outer/Center/Card/Scroll/Margin/Column/LobbyPanel/Pages"]
+
+visible = false
+
+[node name="Friends" type="VBoxContainer" parent="Outer/Center/Card/Scroll/Margin/Column/LobbyPanel/Pages"]
+
+visible = false
+
+[node name="Rooms" type="Button" parent="Outer/Center/Card/Scroll/Margin/Column/LobbyPanel/Tabs"]
+
+text = "GAME_PUBLIC_ROOMS"
+
+custom_minimum_size = Vector2(140, 44)
+
+size_flags_horizontal = 0
+
+[node name="Create" type="Button" parent="Outer/Center/Card/Scroll/Margin/Column/LobbyPanel/Tabs"]
+
+text = "GAME_CREATE_ROOM"
+
+custom_minimum_size = Vector2(140, 44)
+
+size_flags_horizontal = 0
+
+[node name="Friends" type="Button" parent="Outer/Center/Card/Scroll/Margin/Column/LobbyPanel/Tabs"]
+
+text = "GAME_FRIENDS_INVITES"
+
+custom_minimum_size = Vector2(140, 44)
+
+size_flags_horizontal = 0
+
+[node name="Heading" type="Label" parent="Outer/Center/Card/Scroll/Margin/Column/LobbyPanel/Pages/Rooms"]
+
+text = "GAME_PUBLIC_ROOMS"
+
+[node name="Filters" type="HBoxContainer" parent="Outer/Center/Card/Scroll/Margin/Column/LobbyPanel/Pages/Rooms"]
+
+[node name="Capacity" type="OptionButton" parent="Outer/Center/Card/Scroll/Margin/Column/LobbyPanel/Pages/Rooms/Filters"]
+
+custom_minimum_size = Vector2(0, 44)
+
+item_count = 4
+
+popup/item_0/text = "GAME_FILTER_ANY"
+
+popup/item_0/id = 0
+
+popup/item_1/text = "2"
+
+popup/item_1/id = 2
+
+popup/item_2/text = "3"
+
+popup/item_2/id = 3
+
+popup/item_3/text = "4"
+
+popup/item_3/id = 4
+
+selected = 0
+
+[node name="Arena" type="OptionButton" parent="Outer/Center/Card/Scroll/Margin/Column/LobbyPanel/Pages/Rooms/Filters"]
+
+custom_minimum_size = Vector2(0, 44)
+
+item_count = 6
+
+popup/item_0/text = "GAME_FILTER_ANY_ARENA"
+
+popup/item_0/id = -1
+
+popup/item_1/text = "GAME_ARENA_FOREST_RUINS"
+
+popup/item_1/id = 0
+
+popup/item_2/text = "GAME_ARENA_LANTERN_HARBOR"
+
+popup/item_2/id = 1
+
+popup/item_3/text = "GAME_ARENA_VOLCANIC_FORGE"
+
+popup/item_3/id = 2
+
+popup/item_4/text = "GAME_ARENA_HANGING_GARDEN"
+
+popup/item_4/id = 3
+
+popup/item_5/text = "GAME_ARENA_CRYSTAL_CRYPT"
+
+popup/item_5/id = 4
+
+selected = 0
+
+[node name="RoomList" type="ItemList" parent="Outer/Center/Card/Scroll/Margin/Column/LobbyPanel/Pages/Rooms"]
+
+custom_minimum_size = Vector2(0, 180)
+
+size_flags_vertical = 3
+
+[node name="Join" type="Button" parent="Outer/Center/Card/Scroll/Margin/Column/LobbyPanel/Pages/Rooms"]
+
+text = "GAME_CONTINUE"
+
+custom_minimum_size = Vector2(140, 44)
+
+size_flags_horizontal = 0
+
+[node name="Refresh" type="Button" parent="Outer/Center/Card/Scroll/Margin/Column/LobbyPanel/Pages/Rooms"]
+
+text = "GAME_REFRESH_ROOMS"
+
+custom_minimum_size = Vector2(140, 44)
+
+size_flags_horizontal = 0
+
+[node name="Heading" type="Label" parent="Outer/Center/Card/Scroll/Margin/Column/LobbyPanel/Pages/Create"]
+
+text = "GAME_CREATE_ROOM"
+
+[node name="NameGroup" type="VBoxContainer" parent="Outer/Center/Card/Scroll/Margin/Column/LobbyPanel/Pages/Create"]
+
+[node name="Label" type="Label" parent="Outer/Center/Card/Scroll/Margin/Column/LobbyPanel/Pages/Create/NameGroup"]
+
+text = "GAME_ROOM_NAME"
+
+[node name="Name" type="LineEdit" parent="Outer/Center/Card/Scroll/Margin/Column/LobbyPanel/Pages/Create/NameGroup"]
+
+placeholder_text = "GAME_ROOM_NAME_HINT"
+
+custom_minimum_size = Vector2(0, 44)
+
+[node name="Capacity" type="OptionButton" parent="Outer/Center/Card/Scroll/Margin/Column/LobbyPanel/Pages/Create"]
+
+custom_minimum_size = Vector2(0, 44)
+
+item_count = 3
+
+popup/item_0/text = "2"
+
+popup/item_0/id = 2
+
+popup/item_1/text = "3"
+
+popup/item_1/id = 3
+
+popup/item_2/text = "4"
+
+popup/item_2/id = 4
+
+selected = 0
+
+[node name="Arena" type="OptionButton" parent="Outer/Center/Card/Scroll/Margin/Column/LobbyPanel/Pages/Create"]
+
+custom_minimum_size = Vector2(0, 44)
+
+item_count = 5
+
+popup/item_0/text = "GAME_ARENA_FOREST_RUINS"
+
+popup/item_0/id = 0
+
+popup/item_1/text = "GAME_ARENA_LANTERN_HARBOR"
+
+popup/item_1/id = 1
+
+popup/item_2/text = "GAME_ARENA_VOLCANIC_FORGE"
+
+popup/item_2/id = 2
+
+popup/item_3/text = "GAME_ARENA_HANGING_GARDEN"
+
+popup/item_3/id = 3
+
+popup/item_4/text = "GAME_ARENA_CRYSTAL_CRYPT"
+
+popup/item_4/id = 4
+
+selected = 0
+
+[node name="Private" type="CheckBox" parent="Outer/Center/Card/Scroll/Margin/Column/LobbyPanel/Pages/Create"]
+
+text = "GAME_PRIVATE_ROOM"
+
+[node name="Create" type="Button" parent="Outer/Center/Card/Scroll/Margin/Column/LobbyPanel/Pages/Create"]
+
+text = "GAME_CREATE_AND_JOIN"
+
+custom_minimum_size = Vector2(140, 44)
+
+size_flags_horizontal = 0
+
+[node name="Heading" type="Label" parent="Outer/Center/Card/Scroll/Margin/Column/LobbyPanel/Pages/Friends"]
+
+text = "GAME_FRIENDS_INVITES"
+
+[node name="NameGroup" type="VBoxContainer" parent="Outer/Center/Card/Scroll/Margin/Column/LobbyPanel/Pages/Friends"]
+
+[node name="Label" type="Label" parent="Outer/Center/Card/Scroll/Margin/Column/LobbyPanel/Pages/Friends/NameGroup"]
+
+text = "GAME_FRIEND_NICKNAME"
+
+[node name="Name" type="LineEdit" parent="Outer/Center/Card/Scroll/Margin/Column/LobbyPanel/Pages/Friends/NameGroup"]
+
+placeholder_text = "GAME_FRIEND_HINT"
+
+custom_minimum_size = Vector2(0, 44)
+
+[node name="Select" type="OptionButton" parent="Outer/Center/Card/Scroll/Margin/Column/LobbyPanel/Pages/Friends"]
+
+[node name="Add" type="Button" parent="Outer/Center/Card/Scroll/Margin/Column/LobbyPanel/Pages/Friends"]
+
+text = "GAME_ADD_FRIEND"
+
+custom_minimum_size = Vector2(140, 44)
+
+size_flags_horizontal = 0
+
+[node name="Invite" type="Button" parent="Outer/Center/Card/Scroll/Margin/Column/LobbyPanel/Pages/Friends"]
+
+text = "GAME_INVITE_TO_ROOM"
+
+custom_minimum_size = Vector2(140, 44)
+
+size_flags_horizontal = 0
+
+[node name="Accept" type="Button" parent="Outer/Center/Card/Scroll/Margin/Column/LobbyPanel/Pages/Friends"]
+
+text = "GAME_ACCEPT_FRIEND"
+
+custom_minimum_size = Vector2(140, 44)
+
+size_flags_horizontal = 0
+
+[node name="Reject" type="Button" parent="Outer/Center/Card/Scroll/Margin/Column/LobbyPanel/Pages/Friends"]
+
+text = "GAME_REJECT_FRIEND"
+
+custom_minimum_size = Vector2(140, 44)
+
+size_flags_horizontal = 0
+
+[node name="Block" type="Button" parent="Outer/Center/Card/Scroll/Margin/Column/LobbyPanel/Pages/Friends"]
+
+text = "GAME_BLOCK_FRIEND"
+
+custom_minimum_size = Vector2(140, 44)
+
+size_flags_horizontal = 0
+
+[node name="Refresh" type="Button" parent="Outer/Center/Card/Scroll/Margin/Column/LobbyPanel/Pages/Friends"]
+
+text = "GAME_REFRESH_FRIENDS"
+
+custom_minimum_size = Vector2(140, 44)
+
+size_flags_horizontal = 0
+
+[node name="Back" type="Button" parent="Outer/Center/Card/Scroll/Margin/Column/LobbyPanel"]
+
+text = "GAME_BACK"
+
+custom_minimum_size = Vector2(140, 44)
+
+size_flags_horizontal = 0
+
+[node name="MatchPanel" type="VBoxContainer" parent="Outer/Center/Card/Scroll/Margin/Column"]
+
+visible = false
+
+size_flags_vertical = 3
+
+theme_override_constants/separation = 12
+
+[node name="Status" type="Label" parent="Outer/Center/Card/Scroll/Margin/Column/MatchPanel"]
+
+text = ""
+
+[node name="Players" type="Label" parent="Outer/Center/Card/Scroll/Margin/Column/MatchPanel"]
+
+text = ""
+
+[node name="Ready" type="Button" parent="Outer/Center/Card/Scroll/Margin/Column/MatchPanel"]
+
+text = "GAME_READY"
+
+custom_minimum_size = Vector2(140, 44)
+
+size_flags_horizontal = 0
+
+[node name="Start" type="Button" parent="Outer/Center/Card/Scroll/Margin/Column/MatchPanel"]
+visible = false
+
+text = "GAME_START_MATCH"
+
+custom_minimum_size = Vector2(140, 44)
+
+size_flags_horizontal = 0
+
+[node name="KickSelect" type="OptionButton" parent="Outer/Center/Card/Scroll/Margin/Column/MatchPanel"]
+visible = false
+
+[node name="Kick" type="Button" parent="Outer/Center/Card/Scroll/Margin/Column/MatchPanel"]
+visible = false
+
+text = "GAME_REMOVE_PLAYER"
+
+custom_minimum_size = Vector2(140, 44)
+
+size_flags_horizontal = 0
+
+[node name="Cancel" type="Button" parent="Outer/Center/Card/Scroll/Margin/Column/MatchPanel"]
+visible = false
+
+text = "GAME_CANCEL_ROOM"
+
+custom_minimum_size = Vector2(140, 44)
+
+size_flags_horizontal = 0
+
+[node name="Back" type="Button" parent="Outer/Center/Card/Scroll/Margin/Column/MatchPanel"]
+
+text = "GAME_BACK_TO_LOBBY"
+
+custom_minimum_size = Vector2(140, 44)
+
+size_flags_horizontal = 0
+
+[node name="AcceptInviteButton" type="Button" parent="Outer/Center/Card/Scroll/Margin/Column/MatchPanel"]
+visible = false
+
+text = "GAME_ACCEPT_INVITE"
+
+custom_minimum_size = Vector2(140, 44)
+
+size_flags_horizontal = 0
+
+[node name="DeclineInviteButton" type="Button" parent="Outer/Center/Card/Scroll/Margin/Column/MatchPanel"]
+visible = false
+
+text = "GAME_DECLINE_INVITE"
+
+custom_minimum_size = Vector2(140, 44)
+
+size_flags_horizontal = 0
+
+[node name="Invite" type="Button" parent="Outer/Center/Card/Scroll/Margin/Column/MatchPanel"]
+visible = false
+
+text = "GAME_INVITE_TO_ROOM"
+
+custom_minimum_size = Vector2(140, 44)
+
+size_flags_horizontal = 0
+
+[connection signal="pressed" from="Outer/Center/Card/Scroll/Margin/Column/SingleplayerPanel/Actions/Back" to="." method="_return_to_main_menu"]
+
+[connection signal="pressed" from="Outer/Center/Card/Scroll/Margin/Column/SingleplayerPanel/Actions/Continue" to="." method="_on_singleplayer_continue"]
+
+[connection signal="text_changed" from="Outer/Center/Card/Scroll/Margin/Column/AuthForm/Registration/BirthDateGroup/BirthDate" to="." method="_on_birth_date_changed"]
+
+[connection signal="pressed" from="Outer/Center/Card/Scroll/Margin/Column/AuthForm/Actions/Continue" to="." method="_on_continue_pressed"]
+
+[connection signal="pressed" from="Outer/Center/Card/Scroll/Margin/Column/AuthForm/Actions/Toggle" to="." method="_toggle_signup_mode"]
+
+[connection signal="pressed" from="Outer/Center/Card/Scroll/Margin/Column/AuthForm/Actions/Back" to="." method="_return_to_main_menu"]
+
+[connection signal="pressed" from="Outer/Center/Card/Scroll/Margin/Column/ProfilePanel/Multiplayer" to="." method="_on_profile_multiplayer_pressed"]
+
+[connection signal="pressed" from="Outer/Center/Card/Scroll/Margin/Column/ProfilePanel/Back" to="." method="_return_to_main_menu"]
+
+[connection signal="pressed" from="Outer/Center/Card/Scroll/Margin/Column/LobbyPanel/Tabs/Rooms" to="." method="_show_lobby_tab_0"]
+
+[connection signal="pressed" from="Outer/Center/Card/Scroll/Margin/Column/LobbyPanel/Tabs/Create" to="." method="_show_lobby_tab_1"]
+
+[connection signal="pressed" from="Outer/Center/Card/Scroll/Margin/Column/LobbyPanel/Tabs/Friends" to="." method="_show_lobby_tab_2"]
+
+[connection signal="pressed" from="Outer/Center/Card/Scroll/Margin/Column/LobbyPanel/Pages/Rooms/Join" to="." method="_join_selected_room"]
+
+[connection signal="pressed" from="Outer/Center/Card/Scroll/Margin/Column/LobbyPanel/Pages/Rooms/Refresh" to="." method="_refresh_rooms"]
+
+[connection signal="item_selected" from="Outer/Center/Card/Scroll/Margin/Column/LobbyPanel/Pages/Rooms/Filters/Capacity" to="." method="_refresh_rooms_for_filter"]
+
+[connection signal="item_selected" from="Outer/Center/Card/Scroll/Margin/Column/LobbyPanel/Pages/Rooms/Filters/Arena" to="." method="_refresh_rooms_for_filter"]
+
+[connection signal="pressed" from="Outer/Center/Card/Scroll/Margin/Column/LobbyPanel/Pages/Create/Create" to="." method="_on_create_room_pressed"]
+
+[connection signal="pressed" from="Outer/Center/Card/Scroll/Margin/Column/LobbyPanel/Pages/Friends/Add" to="." method="_on_add_friend_pressed"]
+
+[connection signal="pressed" from="Outer/Center/Card/Scroll/Margin/Column/LobbyPanel/Pages/Friends/Invite" to="." method="_on_invite_pressed"]
+
+[connection signal="pressed" from="Outer/Center/Card/Scroll/Margin/Column/LobbyPanel/Pages/Friends/Accept" to="." method="_on_accept_friend_pressed"]
+
+[connection signal="pressed" from="Outer/Center/Card/Scroll/Margin/Column/LobbyPanel/Pages/Friends/Reject" to="." method="_on_reject_friend_pressed"]
+
+[connection signal="pressed" from="Outer/Center/Card/Scroll/Margin/Column/LobbyPanel/Pages/Friends/Block" to="." method="_on_block_friend_pressed"]
+
+[connection signal="pressed" from="Outer/Center/Card/Scroll/Margin/Column/LobbyPanel/Pages/Friends/Refresh" to="." method="_refresh_friends"]
+
+[connection signal="pressed" from="Outer/Center/Card/Scroll/Margin/Column/LobbyPanel/Back" to="." method="_return_to_main_menu"]
+
+[connection signal="pressed" from="Outer/Center/Card/Scroll/Margin/Column/MatchPanel/Ready" to="." method="_on_ready_pressed"]
+
+[connection signal="pressed" from="Outer/Center/Card/Scroll/Margin/Column/MatchPanel/Start" to="." method="_start_match"]
+
+[connection signal="pressed" from="Outer/Center/Card/Scroll/Margin/Column/MatchPanel/Kick" to="." method="_on_kick_pressed"]
+
+[connection signal="pressed" from="Outer/Center/Card/Scroll/Margin/Column/MatchPanel/Cancel" to="." method="_on_cancel_room_pressed"]
+
+[connection signal="pressed" from="Outer/Center/Card/Scroll/Margin/Column/MatchPanel/Back" to="." method="_on_back_to_lobby"]
+
+[connection signal="pressed" from="Outer/Center/Card/Scroll/Margin/Column/MatchPanel/AcceptInviteButton" to="." method="_on_accept_invite_pressed"]
+
+[connection signal="pressed" from="Outer/Center/Card/Scroll/Margin/Column/MatchPanel/DeclineInviteButton" to="." method="_on_decline_invite_pressed"]
+
+[connection signal="pressed" from="Outer/Center/Card/Scroll/Margin/Column/MatchPanel/Invite" to="." method="_on_invite_pressed"]

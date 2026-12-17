@@ -44,7 +44,6 @@ var current_game_state: GameState = GameState.MENU
 var _previous_game_state: GameState = GameState.MENU
 var _overlay_returns: Array[GameState] = []
 var flow_history: Array[String] = []
-var flow_return_to_settings := false
 signal flow_view_requested(view_name: String)
 signal flow_back_requested
 
@@ -160,12 +159,7 @@ func back_from_flow() -> void:
 		flow_view_requested.emit(flow_history.back())
 	else:
 		flow_history.clear()
-		if flow_return_to_settings:
-			flow_return_to_settings = false
-			set_game_state({"new_state": "MENU", "reason": "restore_settings_parent"})
-			set_game_state({"new_state": "SETTINGS", "reason": "return_from_account"})
-		else:
-			set_game_state({"new_state": "MENU", "reason": "back_from_flow"})
+		set_game_state({"new_state": "MENU", "reason": "back_from_flow"})
 
 
 func _unhandled_input(event: InputEvent) -> void:

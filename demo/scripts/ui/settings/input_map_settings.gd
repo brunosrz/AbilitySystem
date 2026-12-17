@@ -8,6 +8,9 @@ var _pending_rebind: Dictionary = {}
 
 func _ready() -> void:
 	GlobalEvents.loading_input_map_changed.connect(_update_ui)
+	for row in input_actions_container.get_children():
+		if row.has_meta("action"):
+			row.remap_requested.connect(_on_remap_requested.bind(row))
 	reset_button.pressed.connect(_on_reset_button_pressed)
 	preload("res://scripts/ui/common/interface_style.gd").button_style(reset_button)
 
@@ -17,26 +20,13 @@ func _ready() -> void:
 func _update_ui(input_map_data: Dictionary) -> void:
 	_pending_rebind = {}
 
-	for child in input_actions_container.get_children():
-		if child.name != "Header":
-			input_actions_container.remove_child(child)
-			child.queue_free()
-
-	for category_key in input_map_data:
-		var category_label = Label.new()
-		category_label.text = tr("UI_INPUT_CATEGORY_" + category_key.to_upper())
-		category_label.add_theme_font_size_override("font_size", 24)
-		category_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		input_actions_container.add_child(category_label)
-
-		for action_key in input_map_data[category_key]:
-			var input_row = (
-				preload("res://scenes/ui/settings/input_row_template.tscn").instantiate()
-			)
-			input_actions_container.add_child(input_row)
-			input_row.set_action_name(action_key)
-			input_row.update_bindings(input_map_data[category_key][action_key])
-			input_row.remap_requested.connect(_on_remap_requested.bind(input_row))
+	for row in input_actions_container.get_children():
+		if not row.has_meta("action"):
+			continue
+		var action: String = row.get_meta("action")
+		row.visible = input_map_data.get("general", {}).has(action)
+		row.set_action_name(action)
+		row.update_bindings(input_map_data.get("general", {}).get(action, []))
 
 
 func _on_reset_button_pressed() -> void:

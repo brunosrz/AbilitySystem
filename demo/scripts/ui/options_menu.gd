@@ -23,21 +23,20 @@ var _refresh_elapsed := 0.0
 @onready var _label_container: Control = _box.get_node("UPButtons/LabelContainer")
 @onready var _video_label: Label = _label_container.get_node("VideoLabel")
 @onready var _audio_label: Label = _label_container.get_node("AudioLabel")
-var _account_button: Button
-var _account_panel: VBoxContainer
-var _account_label: Label
-var _returning_from_account := false
+@onready var _account_button: Button = _box.get_node("ContentHBox/ScrollList/ListMargin/CategoryList/AccountButton")
+@onready var _account_panel: Control = _box.get_node("ContentHBox/ScrollContent/ContentMargin/CategoryContent/AccountSettings")
+@onready var _account_label: Label = _label_container.get_node("AccountLabel")
 
 @onready var _language_label: Label = _label_container.get_node("LanguageLabel")
 @onready var _input_map_label: Label = _label_container.get_node("InputMapLabel")
 
-@onready var _content: Control = _box.get_node("ContentHBox/ScrollContent/CategoryContent")
+@onready var _content: Control = _box.get_node("ContentHBox/ScrollContent/ContentMargin/CategoryContent")
 @onready var _video_settings_panel: Control = _content.get_node("VideoSettings")
 @onready var _audio_settings_panel: Control = _content.get_node("AudioSettings")
 @onready var _input_map_settings_panel: Control = _content.get_node("InputMapSettings")
 @onready var _language_settings_panel: Control = _content.get_node("LanguageSettings")
 
-@onready var _category_list: Control = _box.get_node("ContentHBox/ScrollList/CategoryList")
+@onready var _category_list: Control = _box.get_node("ContentHBox/ScrollList/ListMargin/CategoryList")
 @onready var _video_button: Button = _category_list.get_node("VideoButton")
 @onready var _audio_button: Button = _category_list.get_node("AudioButton")
 @onready var _input_map_button: Button = _category_list.get_node("InputMapButton")
@@ -53,67 +52,17 @@ var _returning_from_account := false
 
 
 func _ready() -> void:
-	# One content surface over the illustrated background.
-	add_theme_stylebox_override("panel", StyleBoxEmpty.new())
-	var panel := $PanelContainer as PanelContainer
-	UIStyle.apply_glass(panel)
-	# ScrollContainer has its own theme panel. Keep it transparent and pad its
-	# content and category list independently of the outer panel.
-	var scroll_content := $PanelContainer/Margin/Box/ContentHBox/ScrollContent as ScrollContainer
-	var scroll_list := $PanelContainer/Margin/Box/ContentHBox/ScrollList as ScrollContainer
-	for scroll in [scroll_content, scroll_list]:
-		# Clip scrolling controls to the viewport, keeping the footer outside it.
-		scroll.clip_contents = true
-		scroll.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
-	var content_margin := MarginContainer.new()
-	content_margin.name = "ContentMargin"
-	for side in ["left", "right", "top", "bottom"]:
-		content_margin.add_theme_constant_override("margin_" + side, 16)
-	var category_content := scroll_content.get_node("CategoryContent")
-	scroll_content.remove_child(category_content)
-	scroll_content.add_child(content_margin)
-	content_margin.add_child(category_content)
-	content_margin.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	var list_margin := MarginContainer.new()
-	list_margin.name = "ListMargin"
-	for side in ["left", "right", "top", "bottom"]:
-		list_margin.add_theme_constant_override("margin_" + side, 18)
-	var category_list := scroll_list.get_node("CategoryList")
-	scroll_list.remove_child(category_list)
-	scroll_list.add_child(list_margin)
-	list_margin.add_child(category_list)
-	var margin := $PanelContainer/Margin as MarginContainer
-	for side in ["left", "right", "top", "bottom"]:
-		margin.add_theme_constant_override("margin_" + side, 24)
-	_build_account_category(category_list, category_content)
-	for button: Button in [_video_button, _audio_button, _input_map_button, _language_button, _account_button]:
-		button.focus_mode = Control.FOCUS_ALL
-		UIStyle.button_style(button)
-		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		button.add_theme_stylebox_override("pressed", UIStyle.box(Color("#46565e"), UIStyle.BORDER, 8))
-		button.add_theme_stylebox_override("hover_pressed", UIStyle.box(Color("#46565e"), UIStyle.BORDER, 8))
 	# Wheel scrolling belongs to the content area. Do not let it change a selector
 	# or slider while the user is scrolling through settings.
 	for control in _content.find_children("*", "Control", true, false):
 		if control is OptionButton or control is Range:
 			control.gui_input.connect(_prevent_wheel_edit.bind(control))
-	# Footer actions retain a visible surface in every state.
-	UIStyle.button_style(_back_button)
-	UIStyle.button_style(_apply_button)
-	for button: Button in [_back_button, _apply_button]:
-		button.add_theme_stylebox_override("pressed", UIStyle.box(Color("#39434a"), UIStyle.FOCUS, 8))
 	visibility_changed.connect(_on_visibility_changed)
 	GlobalEvents.setting_changed.connect(_on_options_edited)
 	GlobalEvents.language_changed.connect(_on_options_edited)
-	_apply_button.size_flags_horizontal = Control.SIZE_SHRINK_END
-	_apply_button.custom_minimum_size.x = 160
-	_back_button.custom_minimum_size.x = 160
-	$PanelContainer/Margin/Box/BottomButtonsContainer/VSeparator.hide()
-	$PanelContainer/Margin/Box/ContentHBox/VSeparator.hide()
 	GlobalEvents.game_state_updated.connect(_on_game_state_updated)
 
 	_category_modulates = [_video_modulate, _audio_modulate, _input_modulate, _language_modulate]
-	_account_button.pressed.connect(_show_account)
 
 	_video_button.mouse_entered.connect(_on_button_mouse_entered.bind(_video_button))
 	_audio_button.mouse_entered.connect(_on_button_mouse_entered.bind(_audio_button))
@@ -138,42 +87,11 @@ func _ready() -> void:
 	_update_category_buttons_modulate(_video_modulate)
 
 
-func _build_account_category(category_list: Control, category_content: Control) -> void:
-	_account_button = preload("res://scenes/ui/components/animated_menu_button.tscn").instantiate() as Button
-	_account_button.name = "AccountButton"
-	_account_button.set("compact", true)
-	_account_button.toggle_mode = true
-	_account_button.button_group = _video_button.button_group
-	_account_button.text = "GAME_ACCOUNT"
-	category_list.add_child(_account_button)
-	category_list.move_child(_account_button, category_list.get_child_count() - 2)
-	_account_panel = VBoxContainer.new()
-	_account_panel.name = "AccountSettings"
-	_account_panel.hide()
-	category_content.add_child(_account_panel)
-	_account_label = Label.new()
-	_account_panel.add_child(_account_label)
-	var open := Button.new()
-	open.text = "GAME_ACCOUNT"
-	open.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	UIStyle.button_style(open)
-	open.pressed.connect(_open_account)
-	_account_panel.add_child(open)
-
-
 func _show_account() -> void:
 	_show_category(false, false, false, false)
 	_account_panel.show()
+	_account_label.show()
 	_account_button.set_pressed_no_signal(true)
-	_account_label.text = tr("GAME_CONNECTED") % GameManager.username if GameManager.session != null else tr("GAME_ONLINE_WELCOME")
-
-
-func _open_account() -> void:
-	GameManager.flow_return_to_settings = true
-	GameManager.requested_view = "profile" if GameManager.session != null else "auth"
-	GameManager.navigate_flow(GameManager.requested_view, true)
-	GameManager.set_game_state({"new_state": "FLOW", "reason": "account_from_settings"})
-	GlobalEvents.scene_push_requested.emit("res://scenes/ui/online_flow.tscn")
 
 
 func _prevent_wheel_edit(event: InputEvent, control: Control) -> void:
@@ -253,6 +171,7 @@ func _on_loading_language_changed(language_data: Dictionary) -> void:
 func _show_category(
 	video_visible: bool, audio_visible: bool, input_map_visible: bool, language_visible: bool
 ) -> void:
+	_account_label.hide()
 	_account_panel.hide()
 	_account_button.set_pressed_no_signal(false)
 	_video_settings_panel.visible = video_visible

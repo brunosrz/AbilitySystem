@@ -6,6 +6,8 @@
 
 [ext_resource type="Script" path="res://scripts/ui/settings/input_map_settings.gd" id="4"]
 
+[ext_resource type="PackedScene" path="res://scenes/ui/settings/input_row_template.tscn" id="row"]
+
 [node name="InputMapSettings" type="VBoxContainer"]
 script = ExtResource("4")
 custom_minimum_size = Vector2(560, 0)
@@ -50,6 +52,78 @@ horizontal_alignment = 1
 
 [node name="HSeparator" type="HSeparator" parent="ScrollContainer/InputActionsContainer"]
 layout_mode = 2
+
+[node name="aim_left" parent="ScrollContainer/InputActionsContainer" instance=ExtResource("row")]
+metadata/action = "aim_left"
+
+[node name="aim_right" parent="ScrollContainer/InputActionsContainer" instance=ExtResource("row")]
+metadata/action = "aim_right"
+
+[node name="aim_up" parent="ScrollContainer/InputActionsContainer" instance=ExtResource("row")]
+metadata/action = "aim_up"
+
+[node name="aim_down" parent="ScrollContainer/InputActionsContainer" instance=ExtResource("row")]
+metadata/action = "aim_down"
+
+[node name="equip_slot_1" parent="ScrollContainer/InputActionsContainer" instance=ExtResource("row")]
+metadata/action = "equip_slot_1"
+
+[node name="equip_slot_2" parent="ScrollContainer/InputActionsContainer" instance=ExtResource("row")]
+metadata/action = "equip_slot_2"
+
+[node name="equip_slot_3" parent="ScrollContainer/InputActionsContainer" instance=ExtResource("row")]
+metadata/action = "equip_slot_3"
+
+[node name="equip_slot_4" parent="ScrollContainer/InputActionsContainer" instance=ExtResource("row")]
+metadata/action = "equip_slot_4"
+
+[node name="equip_slot_5" parent="ScrollContainer/InputActionsContainer" instance=ExtResource("row")]
+metadata/action = "equip_slot_5"
+
+[node name="equip_slot_6" parent="ScrollContainer/InputActionsContainer" instance=ExtResource("row")]
+metadata/action = "equip_slot_6"
+
+[node name="equip_slot_7" parent="ScrollContainer/InputActionsContainer" instance=ExtResource("row")]
+metadata/action = "equip_slot_7"
+
+[node name="equip_next" parent="ScrollContainer/InputActionsContainer" instance=ExtResource("row")]
+metadata/action = "equip_next"
+
+[node name="equip_previous" parent="ScrollContainer/InputActionsContainer" instance=ExtResource("row")]
+metadata/action = "equip_previous"
+
+[node name="pause" parent="ScrollContainer/InputActionsContainer" instance=ExtResource("row")]
+metadata/action = "pause"
+
+[node name="toggle_console" parent="ScrollContainer/InputActionsContainer" instance=ExtResource("row")]
+metadata/action = "toggle_console"
+
+[node name="move_up" parent="ScrollContainer/InputActionsContainer" instance=ExtResource("row")]
+metadata/action = "move_up"
+
+[node name="move_down" parent="ScrollContainer/InputActionsContainer" instance=ExtResource("row")]
+metadata/action = "move_down"
+
+[node name="move_left" parent="ScrollContainer/InputActionsContainer" instance=ExtResource("row")]
+metadata/action = "move_left"
+
+[node name="move_right" parent="ScrollContainer/InputActionsContainer" instance=ExtResource("row")]
+metadata/action = "move_right"
+
+[node name="jump" parent="ScrollContainer/InputActionsContainer" instance=ExtResource("row")]
+metadata/action = "jump"
+
+[node name="attack" parent="ScrollContainer/InputActionsContainer" instance=ExtResource("row")]
+metadata/action = "attack"
+
+[node name="interact" parent="ScrollContainer/InputActionsContainer" instance=ExtResource("row")]
+metadata/action = "interact"
+
+[node name="sprint" parent="ScrollContainer/InputActionsContainer" instance=ExtResource("row")]
+metadata/action = "sprint"
+
+[node name="dash" parent="ScrollContainer/InputActionsContainer" instance=ExtResource("row")]
+metadata/action = "dash"
 
 [node name="ResetButton" type="Button" parent="."]
 custom_minimum_size = Vector2(180, 40)
