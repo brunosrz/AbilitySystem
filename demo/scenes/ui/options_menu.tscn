@@ -1,5 +1,6 @@
 [gd_scene format=3 uid="uid://xsfe4eohtxl4"]
 
+[ext_resource type="Theme" path="res://resources/pixel_content_theme.tres" id="pixel_content"]
 [ext_resource type="StyleBox" path="res://resources/pixel_panel.tres" id="pixel_panel"]
 
 [ext_resource type="Script" uid="uid://d4ns2p5xojbr6" path="res://scripts/ui/options_menu.gd" id="2"]
@@ -37,6 +38,7 @@ theme_override_styles/panel = SubResource("StyleBoxEmpty_8uki6")
 script = ExtResource("2")
 
 [node name="PanelContainer" type="PanelContainer" parent="." unique_id=2096363254]
+theme = ExtResource("pixel_content")
 mouse_filter = 2
 layout_mode = 1
 anchors_preset = 8

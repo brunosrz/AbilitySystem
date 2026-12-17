@@ -1,5 +1,6 @@
 [gd_scene format=3 uid="uid://c7ckkfc3bhrkc"]
 
+[ext_resource type="Theme" path="res://resources/pixel_content_theme.tres" id="pixel_content"]
 [ext_resource type="Script" uid="uid://bilndmd1qweqh" path="res://scripts/ui/quit_confirmation_dialog.gd" id="2"]
 [ext_resource type="FontFile" uid="uid://bx2rlcexvq8ft" path="res://assets/fonts/sourcesans.otf" id="3"]
 [ext_resource type="StyleBox" path="res://resources/pixel_hover.tres" id="4"]
@@ -21,6 +22,7 @@ mouse_filter = 2
 layout_mode = 2
 
 [node name="Card" type="PanelContainer" parent="Center" unique_id=644194858]
+theme = ExtResource("pixel_content")
 mouse_filter = 2
 custom_minimum_size = Vector2(380, 0)
 layout_mode = 2

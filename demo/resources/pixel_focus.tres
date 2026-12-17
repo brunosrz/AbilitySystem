@@ -1,6 +1,6 @@
 [gd_resource type="StyleBoxTexture" format=3]
 
-[ext_resource type="Texture2D" path="res://assets/ui/kenney/runtime/parchment_detail.png" id="1"]
+[ext_resource type="Texture2D" path="res://assets/ui/kenney/runtime/blue_focus.png" id="1"]
 
 [resource]
 texture = ExtResource("1")
