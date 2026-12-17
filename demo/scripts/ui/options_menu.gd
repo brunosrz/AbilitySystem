@@ -146,7 +146,7 @@ func _build_account_category(category_list: Control, category_content: Control) 
 	_account_button.button_group = _video_button.button_group
 	_account_button.text = "GAME_ACCOUNT"
 	category_list.add_child(_account_button)
-	category_list.move_child(_account_button, 0)
+	category_list.move_child(_account_button, category_list.get_child_count() - 2)
 	_account_panel = VBoxContainer.new()
 	_account_panel.name = "AccountSettings"
 	_account_panel.hide()
