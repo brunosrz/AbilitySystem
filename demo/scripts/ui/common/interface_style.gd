@@ -1,26 +1,8 @@
 extends RefCounted
 
-# Neutral glass surfaces keep the arena artwork visible.
-const SURFACE := Color("#485359")
-const INSET := Color("#354047")
-const BORDER := Color("#78858a")
 const TEXT := Color("#f4eee2")
 const MUTED := Color("#c8cbc6")
 const ACCENT := Color("#e5b975")
-const FOCUS := Color("#e4e5d9")
-
-static func box(fill: Color, border: Color, radius: int = 10, padding: int = 12) -> StyleBoxFlat:
-	var style := StyleBoxFlat.new()
-	style.bg_color = fill
-	style.border_color = border
-	style.set_border_width_all(1)
-	style.set_corner_radius_all(radius)
-	style.content_margin_left = padding
-	style.content_margin_right = padding
-	style.content_margin_top = 8
-	style.content_margin_bottom = 8
-	return style
-
 
 static func apply_panel(panel: PanelContainer) -> void:
 	panel.add_theme_stylebox_override("panel", preload("res://resources/pixel_panel.tres"))

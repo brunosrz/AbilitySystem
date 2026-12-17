@@ -409,19 +409,8 @@ func _build_hud() -> void:
 		var fighter_panel := PanelContainer.new()
 		fighter_panel.position = Vector2(18 if index % 2 == 0 else 1012, 12 + floori(float(index) / 2.0) * 132)
 		fighter_panel.custom_minimum_size = Vector2(250, 126)
-		var panel_style := StyleBoxFlat.new()
-		panel_style.bg_color = Color(0.08, 0.08, 0.085, 0.92)
-		panel_style.border_color = Color("55534f")
-		panel_style.set_border_width_all(1)
-		panel_style.set_corner_radius_all(10)
-		panel_style.shadow_color = Color(0, 0, 0, 0.38)
-		panel_style.shadow_size = 10
-		panel_style.shadow_offset = Vector2(0, 3)
-		panel_style.content_margin_left = 12
-		panel_style.content_margin_right = 12
-		panel_style.content_margin_top = 8
-		panel_style.content_margin_bottom = 8
-		fighter_panel.add_theme_stylebox_override("panel", panel_style)
+		fighter_panel.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		fighter_panel.add_theme_stylebox_override("panel", preload("res://resources/pixel_panel.tres"))
 		canvas.add_child(fighter_panel)
 		var stats_column := VBoxContainer.new()
 		stats_column.add_theme_constant_override("separation", 4)

@@ -1,12 +1,7 @@
 [gd_resource type="Theme" format=3 uid="uid://b7lw5pyoteu6t"]
 
 [ext_resource type="FontFile" uid="uid://bx2rlcexvq8ft" path="res://assets/fonts/sourcesans.otf" id="1_font"]
-[ext_resource type="StyleBox" uid="uid://clbbsxi0r0l6k" path="res://resources/panel.tres" id="2_panel"]
-[ext_resource type="StyleBox" uid="uid://5qc4dawypfba" path="res://resources/panel2.tres" id="3_panel_inset"]
-[ext_resource type="StyleBox" uid="uid://bej76kq62gywe" path="res://resources/button_normal.tres" id="4_button"]
-[ext_resource type="StyleBox" uid="uid://ccucsa8kk57ft" path="res://resources/button_focus.tres" id="5_button_focus"]
 
-[ext_resource type="StyleBox" path="res://resources/button_focus_outline.tres" id="focus_outline"]
 
 [ext_resource type="StyleBox" path="res://resources/pixel_panel.tres" id="pixel_panel"]
 [ext_resource type="StyleBox" path="res://resources/pixel_button.tres" id="pixel_button"]
@@ -84,7 +79,7 @@ corner_radius_bottom_left = 5
 [resource]
 default_font = ExtResource("1_font")
 default_font_size = 18
-AcceptDialog/styles/panel = ExtResource("3_panel_inset")
+AcceptDialog/styles/panel = ExtResource("pixel_panel")
 Button/colors/font_color = Color(0.96, 0.92, 0.83, 1)
 Button/colors/font_disabled_color = Color(0.55, 0.54, 0.52, 1)
 Button/colors/font_focus_color = Color(0.98, 0.97, 0.94, 1)
@@ -93,7 +88,7 @@ Button/colors/font_hover_pressed_color = Color(0.98, 0.97, 0.94, 1)
 Button/colors/font_pressed_color = Color(0.98, 0.97, 0.94, 1)
 Button/constants/h_separation = 10
 Button/font_sizes/font_size = 18
-Button/styles/disabled = SubResource("ButtonDisabled")
+Button/styles/disabled = ExtResource("pixel_pressed")
 Button/styles/focus = ExtResource("pixel_focus")
 Button/styles/hover = ExtResource("pixel_hover")
 Button/styles/hover_pressed = ExtResource("pixel_pressed")
@@ -117,8 +112,8 @@ ItemList/colors/font_hovered_color = Color(0.98, 0.97, 0.94, 1)
 ItemList/colors/font_selected_color = Color(0.98, 0.97, 0.94, 1)
 ItemList/colors/selection_color = Color(0.36, 0.45, 0.49, 1)
 ItemList/font_sizes/font_size = 17
-ItemList/styles/focus = ExtResource("focus_outline")
-ItemList/styles/panel = ExtResource("3_panel_inset")
+ItemList/styles/focus = ExtResource("pixel_focus")
+ItemList/styles/panel = ExtResource("pixel_panel")
 Label/colors/font_color = Color(0.96, 0.92, 0.83, 1)
 Label/colors/font_shadow_color = Color(0, 0, 0, 0.45)
 Label/constants/line_spacing = 3
@@ -138,7 +133,7 @@ OptionButton/colors/font_hover_color = Color(0.98, 0.97, 0.94, 1)
 OptionButton/colors/font_pressed_color = Color(0.98, 0.97, 0.94, 1)
 OptionButton/constants/h_separation = 10
 OptionButton/font_sizes/font_size = 18
-OptionButton/styles/disabled = SubResource("ButtonDisabled")
+OptionButton/styles/disabled = ExtResource("pixel_pressed")
 OptionButton/styles/focus = ExtResource("pixel_focus")
 OptionButton/styles/hover = ExtResource("pixel_hover")
 OptionButton/styles/hover_pressed = ExtResource("pixel_pressed")
@@ -153,23 +148,23 @@ PopupMenu/styles/hover = ExtResource("pixel_hover")
 PopupMenu/styles/panel = ExtResource("pixel_panel")
 ProgressBar/font_sizes/font_size = 16
 ProgressBar/styles/background = SubResource("ButtonDisabled")
-ProgressBar/styles/fill = ExtResource("5_button_focus")
+ProgressBar/styles/fill = ExtResource("pixel_hover")
 RichTextLabel/colors/default_color = Color(0.96, 0.92, 0.83, 1)
 RichTextLabel/colors/font_shadow_color = Color(0, 0, 0, 0.45)
 RichTextLabel/font_sizes/normal_font_size = 18
 ScrollBar/styles/grabber = SubResource("ScrollThumb")
-ScrollBar/styles/grabber_highlight = ExtResource("5_button_focus")
-ScrollBar/styles/grabber_pressed = ExtResource("5_button_focus")
+ScrollBar/styles/grabber_highlight = ExtResource("pixel_hover")
+ScrollBar/styles/grabber_pressed = ExtResource("pixel_hover")
 ScrollBar/styles/scroll = SubResource("SliderTrack")
 ScrollBar/styles/scroll_focus = SubResource("SliderTrack")
-ScrollContainer/styles/panel = SubResource("ButtonDisabled")
+ScrollContainer/styles/panel = ExtResource("pixel_panel")
 TabBar/colors/font_selected_color = Color(0.98, 0.97, 0.94, 1)
 TabBar/colors/font_unselected_color = Color(0.64, 0.63, 0.61, 1)
 TabBar/font_sizes/font_size = 17
-TabContainer/styles/panel = ExtResource("3_panel_inset")
-TabContainer/styles/tab_hovered = ExtResource("5_button_focus")
-TabContainer/styles/tab_selected = ExtResource("5_button_focus")
-TabContainer/styles/tab_unselected = ExtResource("4_button")
+TabContainer/styles/panel = ExtResource("pixel_panel")
+TabContainer/styles/tab_hovered = ExtResource("pixel_hover")
+TabContainer/styles/tab_selected = ExtResource("pixel_hover")
+TabContainer/styles/tab_unselected = ExtResource("pixel_button")
 TextEdit/colors/caret_color = Color(0.88, 0.9, 0.86, 1)
 TextEdit/colors/font_color = Color(0.96, 0.92, 0.83, 1)
 TextEdit/colors/font_placeholder_color = Color(0.72, 0.75, 0.74, 1)
@@ -177,13 +172,13 @@ TextEdit/colors/font_selected_color = Color(0.98, 0.97, 0.94, 1)
 TextEdit/colors/selection_color = Color(0.39, 0.52, 0.58, 0.65)
 TextEdit/font_sizes/font_size = 18
 TextEdit/styles/focus = SubResource("FieldFocus")
-TextEdit/styles/normal = ExtResource("3_panel_inset")
+TextEdit/styles/normal = ExtResource("pixel_panel")
 Tree/colors/font_color = Color(0.96, 0.92, 0.83, 1)
 Tree/colors/font_selected_color = Color(0.98, 0.97, 0.94, 1)
 Tree/colors/selection_color = Color(0.36, 0.45, 0.49, 1)
 Tree/font_sizes/title_button_font_size = 18
-Tree/styles/focus = ExtResource("focus_outline")
-Tree/styles/panel = ExtResource("3_panel_inset")
+Tree/styles/focus = ExtResource("pixel_focus")
+Tree/styles/panel = ExtResource("pixel_panel")
 VSlider/styles/grabber_area = SubResource("SliderFill")
 VSlider/styles/grabber_area_highlight = SubResource("SliderFill")
 VSlider/styles/slider = SubResource("SliderTrack")
