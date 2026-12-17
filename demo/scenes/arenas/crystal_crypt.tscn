@@ -5,17 +5,8 @@
 [ext_resource type="Texture2D" uid="uid://begx0hpkc0a5b" path="res://assets/arenas/crystal_crypt/platforms.png" id="tex_platforms"]
 [ext_resource type="Texture2D" uid="uid://k1pjqywi1j4k" path="res://assets/arenas/crystal_crypt/sky.png" id="tex_sky"]
 
-[sub_resource type="AtlasTexture" id="LeftPlatformArt"]
-atlas = ExtResource("tex_platforms")
-region = Rect2(40, 100, 760, 390)
-
-[sub_resource type="AtlasTexture" id="RightPlatformArt"]
-atlas = ExtResource("tex_platforms")
-region = Rect2(850, 100, 800, 390)
-
-[sub_resource type="AtlasTexture" id="FloorPlatformArt"]
-atlas = ExtResource("tex_platforms")
-region = Rect2(0, 430, 1672, 500)
+[ext_resource type="Texture2D" path="res://assets/arenas/crystal_crypt/left.png" id="tex_left"]
+[ext_resource type="Texture2D" path="res://assets/arenas/crystal_crypt/right.png" id="tex_right"]
 
 [sub_resource type="RectangleShape2D" id="FloorShape"]
 size = Vector2(1179, 92)
@@ -27,6 +18,7 @@ size = Vector2(321, 24)
 size = Vector2(321, 24)
 
 [node name="Arena_crystal_crypt" type="Node2D" unique_id=100384284]
+texture_filter = 1
 
 [node name="SkyLayer" type="Parallax2D" parent="." unique_id=303470990]
 z_index = -13
@@ -62,21 +54,21 @@ centered = false
 z_index = -1
 
 [node name="LeftPlatform" type="Sprite2D" parent="PlatformArt" unique_id=1094730717]
-position = Vector2(86, 278)
-scale = Vector2(0.65, 0.65)
-texture = SubResource("LeftPlatformArt")
+position = Vector2(97.500, 362.708)
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("tex_left")
 centered = false
 
 [node name="RightPlatform" type="Sprite2D" parent="PlatformArt" unique_id=980562221]
-position = Vector2(700, 263)
-scale = Vector2(0.65, 0.65)
-texture = SubResource("RightPlatformArt")
+position = Vector2(877.500, 347.711)
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("tex_right")
 centered = false
 
 [node name="GroundPlatform" type="Sprite2D" parent="PlatformArt" unique_id=446340590]
-position = Vector2(0, 431)
-scale = Vector2(0.76555, 0.76555)
-texture = SubResource("FloorPlatformArt")
+position = Vector2(0.000, 508.563)
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("tex_platforms")
 centered = false
 
 [node name="Floor" type="StaticBody2D" parent="." unique_id=62059765]
