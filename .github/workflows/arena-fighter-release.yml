@@ -37,7 +37,7 @@ jobs:
 
       - name: Download plugin package built from this commit
         if: inputs.plugin_artifact_name != ''
-        uses: actions/download-artifact@v7
+        uses: actions/download-artifact@v8
         with:
           name: ${{ inputs.plugin_artifact_name }}
           path: ${{ runner.temp }}/plugin
@@ -132,7 +132,7 @@ jobs:
       actions: read
     steps:
       - name: Download game distributions
-        uses: actions/download-artifact@v7
+        uses: actions/download-artifact@v8
         with:
           name: ArenaFighter-${{ github.ref_name }}
           path: dist

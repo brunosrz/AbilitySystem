@@ -44,7 +44,7 @@ jobs:
         run: echo "name=${PROJECT_ID}+v${{ inputs.plugin_version }}.gdextension.zip" >> "$GITHUB_OUTPUT"
 
       - name: Download GDExtension build outputs
-        uses: actions/download-artifact@v7
+        uses: actions/download-artifact@v8
         with:
           pattern: gdextension-binary-*
           path: tmp-builds/out/addons/${{ env.MODULE_NAME }}/bin
