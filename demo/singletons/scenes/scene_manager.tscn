@@ -63,6 +63,7 @@ size = Vector2i(1280, 720)
 render_target_update_mode = 4
 
 [node name="Control" type="Control" parent="MenuViewportContainer/GameViewport" unique_id=1309526204]
+mouse_filter = 2
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -71,6 +72,7 @@ grow_horizontal = 2
 grow_vertical = 2
 
 [node name="BackImage" type="Control" parent="MenuViewportContainer/GameViewport/Control" unique_id=504796460]
+mouse_filter = 2
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0

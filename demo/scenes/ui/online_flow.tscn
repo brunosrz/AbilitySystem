@@ -26,6 +26,7 @@ mouse_filter = 2
 script = ExtResource("flow")
 
 [node name="Outer" type="MarginContainer" parent="."]
+mouse_filter = 2
 
 anchors_preset = 15
 
@@ -42,8 +43,10 @@ theme_override_constants/margin_top = 24
 theme_override_constants/margin_bottom = 24
 
 [node name="Center" type="CenterContainer" parent="Outer"]
+mouse_filter = 2
 
 [node name="Card" type="PanelContainer" parent="Outer/Center"]
+mouse_filter = 2
 custom_minimum_size = Vector2(920, 560)
 
 theme_override_styles/panel = SubResource("empty")
@@ -61,6 +64,7 @@ horizontal_scroll_mode = 0
 theme_override_styles/panel = SubResource("empty")
 
 [node name="Margin" type="MarginContainer" parent="Outer/Center/Card/Scroll"]
+mouse_filter = 2
 
 size_flags_horizontal = 3
 
@@ -73,6 +77,7 @@ theme_override_constants/margin_top = 24
 theme_override_constants/margin_bottom = 24
 
 [node name="Column" type="VBoxContainer" parent="Outer/Center/Card/Scroll/Margin"]
+mouse_filter = 2
 
 size_flags_horizontal = 3
 
@@ -81,20 +86,24 @@ size_flags_vertical = 3
 theme_override_constants/separation = 14
 
 [node name="Title" type="Label" parent="Outer/Center/Card/Scroll/Margin/Column"]
+mouse_filter = 2
 
 text = "GAME_ONLINE_TITLE"
 
 theme_override_font_sizes/font_size = 26
 
 [node name="Status" type="Label" parent="Outer/Center/Card/Scroll/Margin/Column"]
+mouse_filter = 2
 
 text = "GAME_ONLINE_WELCOME"
 
 autowrap_mode = 2
 
 [node name="Divider" type="HSeparator" parent="Outer/Center/Card/Scroll/Margin/Column"]
+mouse_filter = 2
 
 [node name="SingleplayerPanel" type="VBoxContainer" parent="Outer/Center/Card/Scroll/Margin/Column"]
+mouse_filter = 2
 
 visible = false
 
@@ -103,12 +112,15 @@ size_flags_vertical = 3
 theme_override_constants/separation = 12
 
 [node name="Heading" type="Label" parent="Outer/Center/Card/Scroll/Margin/Column/SingleplayerPanel"]
+mouse_filter = 2
 
 text = "GAME_SINGLEPLAYER"
 
 [node name="NameGroup" type="VBoxContainer" parent="Outer/Center/Card/Scroll/Margin/Column/SingleplayerPanel"]
+mouse_filter = 2
 
 [node name="Label" type="Label" parent="Outer/Center/Card/Scroll/Margin/Column/SingleplayerPanel/NameGroup"]
+mouse_filter = 2
 
 text = "GAME_LOCAL_PLAYER_NAME"
 
@@ -163,6 +175,7 @@ popup/item_4/id = 4
 selected = 0
 
 [node name="Actions" type="HBoxContainer" parent="Outer/Center/Card/Scroll/Margin/Column/SingleplayerPanel"]
+mouse_filter = 2
 
 size_flags_vertical = 3
 
@@ -185,6 +198,7 @@ custom_minimum_size = Vector2(140, 44)
 size_flags_horizontal = 0
 
 [node name="AuthForm" type="VBoxContainer" parent="Outer/Center/Card/Scroll/Margin/Column"]
+mouse_filter = 2
 
 visible = false
 
@@ -193,12 +207,15 @@ size_flags_vertical = 3
 theme_override_constants/separation = 12
 
 [node name="Heading" type="Label" parent="Outer/Center/Card/Scroll/Margin/Column/AuthForm"]
+mouse_filter = 2
 
 text = "GAME_PLAY_ONLINE"
 
 [node name="EmailGroup" type="VBoxContainer" parent="Outer/Center/Card/Scroll/Margin/Column/AuthForm"]
+mouse_filter = 2
 
 [node name="Label" type="Label" parent="Outer/Center/Card/Scroll/Margin/Column/AuthForm/EmailGroup"]
+mouse_filter = 2
 
 text = "GAME_EMAIL"
 
@@ -209,8 +226,10 @@ placeholder_text = "GAME_EMAIL_HINT"
 custom_minimum_size = Vector2(0, 44)
 
 [node name="PasswordGroup" type="VBoxContainer" parent="Outer/Center/Card/Scroll/Margin/Column/AuthForm"]
+mouse_filter = 2
 
 [node name="Label" type="Label" parent="Outer/Center/Card/Scroll/Margin/Column/AuthForm/PasswordGroup"]
+mouse_filter = 2
 
 text = "GAME_PASSWORD"
 
@@ -223,12 +242,15 @@ custom_minimum_size = Vector2(0, 44)
 secret = true
 
 [node name="Registration" type="VBoxContainer" parent="Outer/Center/Card/Scroll/Margin/Column/AuthForm"]
+mouse_filter = 2
 
 visible = false
 
 [node name="NicknameGroup" type="VBoxContainer" parent="Outer/Center/Card/Scroll/Margin/Column/AuthForm/Registration"]
+mouse_filter = 2
 
 [node name="Label" type="Label" parent="Outer/Center/Card/Scroll/Margin/Column/AuthForm/Registration/NicknameGroup"]
+mouse_filter = 2
 
 text = "GAME_NICKNAME"
 
@@ -239,8 +261,10 @@ placeholder_text = "GAME_NICKNAME_HINT"
 custom_minimum_size = Vector2(0, 44)
 
 [node name="BirthDateGroup" type="VBoxContainer" parent="Outer/Center/Card/Scroll/Margin/Column/AuthForm/Registration"]
+mouse_filter = 2
 
 [node name="Label" type="Label" parent="Outer/Center/Card/Scroll/Margin/Column/AuthForm/Registration/BirthDateGroup"]
+mouse_filter = 2
 
 text = "GAME_BIRTH_DATE"
 
@@ -251,6 +275,7 @@ placeholder_text = "GAME_BIRTH_DATE_HINT"
 custom_minimum_size = Vector2(0, 44)
 
 [node name="Actions" type="HBoxContainer" parent="Outer/Center/Card/Scroll/Margin/Column/AuthForm"]
+mouse_filter = 2
 
 [node name="Continue" type="Button" parent="Outer/Center/Card/Scroll/Margin/Column/AuthForm/Actions"]
 
@@ -269,6 +294,7 @@ custom_minimum_size = Vector2(140, 44)
 size_flags_horizontal = 0
 
 [node name="Spacer" type="Control" parent="Outer/Center/Card/Scroll/Margin/Column/AuthForm/Actions"]
+mouse_filter = 2
 
 size_flags_horizontal = 3
 
@@ -281,12 +307,14 @@ custom_minimum_size = Vector2(140, 44)
 size_flags_horizontal = 0
 
 [node name="Privacy" type="Label" parent="Outer/Center/Card/Scroll/Margin/Column/AuthForm"]
+mouse_filter = 2
 
 text = "GAME_PRIVACY_NOTE"
 
 autowrap_mode = 2
 
 [node name="ProfilePanel" type="VBoxContainer" parent="Outer/Center/Card/Scroll/Margin/Column"]
+mouse_filter = 2
 
 visible = false
 
@@ -295,14 +323,17 @@ size_flags_vertical = 3
 theme_override_constants/separation = 12
 
 [node name="Heading" type="Label" parent="Outer/Center/Card/Scroll/Margin/Column/ProfilePanel"]
+mouse_filter = 2
 
 text = "GAME_PROFILE_TITLE"
 
 [node name="Name" type="Label" parent="Outer/Center/Card/Scroll/Margin/Column/ProfilePanel"]
+mouse_filter = 2
 
 text = ""
 
 [node name="Record" type="Label" parent="Outer/Center/Card/Scroll/Margin/Column/ProfilePanel"]
+mouse_filter = 2
 
 text = ""
 
@@ -323,6 +354,7 @@ custom_minimum_size = Vector2(140, 44)
 size_flags_horizontal = 0
 
 [node name="LobbyPanel" type="VBoxContainer" parent="Outer/Center/Card/Scroll/Margin/Column"]
+mouse_filter = 2
 
 visible = false
 
@@ -331,18 +363,23 @@ size_flags_vertical = 3
 theme_override_constants/separation = 12
 
 [node name="Tabs" type="HBoxContainer" parent="Outer/Center/Card/Scroll/Margin/Column/LobbyPanel"]
+mouse_filter = 2
 
 [node name="Pages" type="VBoxContainer" parent="Outer/Center/Card/Scroll/Margin/Column/LobbyPanel"]
+mouse_filter = 2
 
 size_flags_vertical = 3
 
 [node name="Rooms" type="VBoxContainer" parent="Outer/Center/Card/Scroll/Margin/Column/LobbyPanel/Pages"]
+mouse_filter = 2
 
 [node name="Create" type="VBoxContainer" parent="Outer/Center/Card/Scroll/Margin/Column/LobbyPanel/Pages"]
+mouse_filter = 2
 
 visible = false
 
 [node name="Friends" type="VBoxContainer" parent="Outer/Center/Card/Scroll/Margin/Column/LobbyPanel/Pages"]
+mouse_filter = 2
 
 visible = false
 
@@ -371,10 +408,12 @@ custom_minimum_size = Vector2(140, 44)
 size_flags_horizontal = 0
 
 [node name="Heading" type="Label" parent="Outer/Center/Card/Scroll/Margin/Column/LobbyPanel/Pages/Rooms"]
+mouse_filter = 2
 
 text = "GAME_PUBLIC_ROOMS"
 
 [node name="Filters" type="HBoxContainer" parent="Outer/Center/Card/Scroll/Margin/Column/LobbyPanel/Pages/Rooms"]
+mouse_filter = 2
 
 [node name="Capacity" type="OptionButton" parent="Outer/Center/Card/Scroll/Margin/Column/LobbyPanel/Pages/Rooms/Filters"]
 
@@ -455,12 +494,15 @@ custom_minimum_size = Vector2(140, 44)
 size_flags_horizontal = 0
 
 [node name="Heading" type="Label" parent="Outer/Center/Card/Scroll/Margin/Column/LobbyPanel/Pages/Create"]
+mouse_filter = 2
 
 text = "GAME_CREATE_ROOM"
 
 [node name="NameGroup" type="VBoxContainer" parent="Outer/Center/Card/Scroll/Margin/Column/LobbyPanel/Pages/Create"]
+mouse_filter = 2
 
 [node name="Label" type="Label" parent="Outer/Center/Card/Scroll/Margin/Column/LobbyPanel/Pages/Create/NameGroup"]
+mouse_filter = 2
 
 text = "GAME_ROOM_NAME"
 
@@ -531,12 +573,15 @@ custom_minimum_size = Vector2(140, 44)
 size_flags_horizontal = 0
 
 [node name="Heading" type="Label" parent="Outer/Center/Card/Scroll/Margin/Column/LobbyPanel/Pages/Friends"]
+mouse_filter = 2
 
 text = "GAME_FRIENDS_INVITES"
 
 [node name="NameGroup" type="VBoxContainer" parent="Outer/Center/Card/Scroll/Margin/Column/LobbyPanel/Pages/Friends"]
+mouse_filter = 2
 
 [node name="Label" type="Label" parent="Outer/Center/Card/Scroll/Margin/Column/LobbyPanel/Pages/Friends/NameGroup"]
+mouse_filter = 2
 
 text = "GAME_FRIEND_NICKNAME"
 
@@ -605,6 +650,7 @@ custom_minimum_size = Vector2(140, 44)
 size_flags_horizontal = 0
 
 [node name="MatchPanel" type="VBoxContainer" parent="Outer/Center/Card/Scroll/Margin/Column"]
+mouse_filter = 2
 
 visible = false
 
@@ -613,10 +659,12 @@ size_flags_vertical = 3
 theme_override_constants/separation = 12
 
 [node name="Status" type="Label" parent="Outer/Center/Card/Scroll/Margin/Column/MatchPanel"]
+mouse_filter = 2
 
 text = ""
 
 [node name="Players" type="Label" parent="Outer/Center/Card/Scroll/Margin/Column/MatchPanel"]
+mouse_filter = 2
 
 text = ""
 

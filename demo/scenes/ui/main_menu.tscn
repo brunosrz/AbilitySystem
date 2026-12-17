@@ -6,6 +6,7 @@
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_ynx5n"]
 
 [node name="MainMenu" type="Panel" unique_id=1225978001]
+mouse_filter = 2
 process_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -14,6 +15,7 @@ theme_override_styles/panel = SubResource("StyleBoxEmpty_ynx5n")
 script = ExtResource("1")
 
 [node name="CenterContainer" type="CenterContainer" parent="." unique_id=1192486216]
+mouse_filter = 2
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -22,11 +24,13 @@ grow_horizontal = 2
 grow_vertical = 2
 
 [node name="MenuColumn" type="VBoxContainer" parent="CenterContainer" unique_id=2089401391]
+mouse_filter = 2
 custom_minimum_size = Vector2(340, 0)
 layout_mode = 2
 theme_override_constants/separation = 12
 
 [node name="TitleLabel" type="Label" parent="CenterContainer/MenuColumn" unique_id=1969508273]
+mouse_filter = 2
 layout_mode = 2
 theme_override_colors/font_color = Color(0.9, 0.73, 0.41, 1)
 theme_override_font_sizes/font_size = 48
@@ -34,6 +38,7 @@ text = "GAME_TITLE"
 horizontal_alignment = 1
 
 [node name="SubtitleLabel" type="Label" parent="CenterContainer/MenuColumn" unique_id=72507467]
+mouse_filter = 2
 layout_mode = 2
 theme_override_colors/font_color = Color(0.78, 0.84, 0.88, 1)
 theme_override_font_sizes/font_size = 20
@@ -41,9 +46,11 @@ text = "GAME_MENU_SUBTITLE"
 horizontal_alignment = 1
 
 [node name="Divider" type="HSeparator" parent="CenterContainer/MenuColumn" unique_id=590169539]
+mouse_filter = 2
 layout_mode = 2
 
 [node name="MainButtons" type="VBoxContainer" parent="CenterContainer/MenuColumn" unique_id=505168494]
+mouse_filter = 2
 layout_mode = 2
 size_flags_horizontal = 4
 theme_override_constants/separation = 12

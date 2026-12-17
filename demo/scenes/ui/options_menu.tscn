@@ -26,6 +26,7 @@ shader_parameter/panel_size = Vector2(1020, 600)
 [sub_resource type="ButtonGroup" id="category_group"]
 
 [node name="OptionsMenu" type="Panel" unique_id=1784948019]
+mouse_filter = 2
 process_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -38,6 +39,7 @@ theme_override_styles/panel = SubResource("StyleBoxEmpty_8uki6")
 script = ExtResource("2")
 
 [node name="PanelContainer" type="PanelContainer" parent="." unique_id=2096363254]
+mouse_filter = 2
 layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5
@@ -58,6 +60,7 @@ mouse_filter = 2
 material = SubResource("glass_material")
 
 [node name="Margin" type="MarginContainer" parent="PanelContainer" unique_id=75569768]
+mouse_filter = 2
 texture_filter = 2
 layout_mode = 2
 theme_override_constants/margin_left = 25
@@ -66,10 +69,12 @@ theme_override_constants/margin_right = 25
 theme_override_constants/margin_bottom = 25
 
 [node name="Box" type="VBoxContainer" parent="PanelContainer/Margin" unique_id=518670792]
+mouse_filter = 2
 layout_mode = 2
 theme_override_constants/separation = 12
 
 [node name="UPButtons" type="HBoxContainer" parent="PanelContainer/Margin/Box" unique_id=1263480387]
+mouse_filter = 2
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 0
@@ -77,6 +82,7 @@ layout_direction = 2
 theme_override_constants/separation = 16
 
 [node name="TitleLabel" type="Label" parent="PanelContainer/Margin/Box/UPButtons" unique_id=904669964]
+mouse_filter = 2
 custom_minimum_size = Vector2(254, 0)
 layout_mode = 2
 theme_override_fonts/font = ExtResource("4")
@@ -86,14 +92,17 @@ horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="VSeparator" type="VSeparator" parent="PanelContainer/Margin/Box/UPButtons" unique_id=1348294999]
+mouse_filter = 2
 layout_mode = 2
 
 [node name="LabelContainer" type="VBoxContainer" parent="PanelContainer/Margin/Box/UPButtons" unique_id=1511176639]
+mouse_filter = 2
 custom_minimum_size = Vector2(0, 50)
 layout_mode = 2
 alignment = 1
 
 [node name="VideoLabel" type="Label" parent="PanelContainer/Margin/Box/UPButtons/LabelContainer" unique_id=1008457905]
+mouse_filter = 2
 layout_mode = 2
 theme_override_fonts/font = ExtResource("4")
 theme_override_font_sizes/font_size = 22
@@ -101,33 +110,39 @@ text = "UI_VIDEO_OPTIONS"
 vertical_alignment = 1
 
 [node name="AudioLabel" type="Label" parent="PanelContainer/Margin/Box/UPButtons/LabelContainer" unique_id=1150048314]
+mouse_filter = 2
 visible = false
 layout_mode = 2
 theme_override_font_sizes/font_size = 22
 text = "UI_AUDIO_OPTIONS"
 
 [node name="InputMapLabel" type="Label" parent="PanelContainer/Margin/Box/UPButtons/LabelContainer" unique_id=1829920667]
+mouse_filter = 2
 visible = false
 layout_mode = 2
 theme_override_font_sizes/font_size = 22
 text = "UI_INPUTMAP_OPTIONS"
 
 [node name="AccountLabel" type="Label" parent="PanelContainer/Margin/Box/UPButtons/LabelContainer"]
+mouse_filter = 2
 visible = false
 layout_mode = 2
 theme_override_font_sizes/font_size = 22
 text = "GAME_ACCOUNT"
 
 [node name="LanguageLabel" type="Label" parent="PanelContainer/Margin/Box/UPButtons/LabelContainer" unique_id=1467461024]
+mouse_filter = 2
 visible = false
 layout_mode = 2
 theme_override_font_sizes/font_size = 22
 text = "UI_LANGUAGE_OPTIONS"
 
 [node name="HSeparator" type="HSeparator" parent="PanelContainer/Margin/Box" unique_id=565545734]
+mouse_filter = 2
 layout_mode = 2
 
 [node name="ContentHBox" type="HBoxContainer" parent="PanelContainer/Margin/Box" unique_id=147140849]
+mouse_filter = 2
 clip_contents = false
 layout_mode = 2
 size_flags_horizontal = 3
@@ -141,6 +156,7 @@ layout_mode = 2
 size_flags_horizontal = 4
 
 [node name="ListMargin" type="MarginContainer" parent="PanelContainer/Margin/Box/ContentHBox/ScrollList"]
+mouse_filter = 2
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/margin_left = 12
@@ -149,6 +165,7 @@ theme_override_constants/margin_top = 12
 theme_override_constants/margin_bottom = 12
 
 [node name="CategoryList" type="VBoxContainer" parent="PanelContainer/Margin/Box/ContentHBox/ScrollList/ListMargin" unique_id=82736540]
+mouse_filter = 2
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 6
@@ -247,10 +264,12 @@ text = "GAME_ACCOUNT"
 compact = true
 
 [node name="Spacer" type="Control" parent="PanelContainer/Margin/Box/ContentHBox/ScrollList/ListMargin/CategoryList" unique_id=387501682]
+mouse_filter = 2
 layout_mode = 2
 size_flags_vertical = 3
 
 [node name="VSeparator" type="VSeparator" parent="PanelContainer/Margin/Box/ContentHBox" unique_id=1321748103]
+mouse_filter = 2
 layout_mode = 2
 
 [node name="ScrollContent" type="ScrollContainer" parent="PanelContainer/Margin/Box/ContentHBox" unique_id=145301364]
@@ -260,6 +279,7 @@ size_flags_horizontal = 3
 horizontal_scroll_mode = 0
 
 [node name="ContentMargin" type="MarginContainer" parent="PanelContainer/Margin/Box/ContentHBox/ScrollContent"]
+mouse_filter = 2
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/margin_left = 16
@@ -268,6 +288,7 @@ theme_override_constants/margin_top = 16
 theme_override_constants/margin_bottom = 16
 
 [node name="CategoryContent" type="VBoxContainer" parent="PanelContainer/Margin/Box/ContentHBox/ScrollContent/ContentMargin" unique_id=413140268]
+mouse_filter = 2
 custom_minimum_size = Vector2(560, 0)
 layout_mode = 2
 
@@ -294,13 +315,16 @@ visible = false
 layout_mode = 2
 
 [node name="Spacer" type="Control" parent="PanelContainer/Margin/Box/ContentHBox/ScrollContent/ContentMargin/CategoryContent" unique_id=1024562542]
+mouse_filter = 2
 layout_mode = 2
 size_flags_vertical = 3
 
 [node name="HSeparator2" type="HSeparator" parent="PanelContainer/Margin/Box" unique_id=264342245]
+mouse_filter = 2
 layout_mode = 2
 
 [node name="BottomButtonsContainer" type="HBoxContainer" parent="PanelContainer/Margin/Box" unique_id=898309413]
+mouse_filter = 2
 custom_minimum_size = Vector2(0, 36)
 layout_mode = 2
 size_flags_horizontal = 3
@@ -334,6 +358,7 @@ color = Color(0.392157, 0.392157, 0.392157, 0)
 metadata/_edit_lock_ = true
 
 [node name="VSeparator" type="VSeparator" parent="PanelContainer/Margin/Box/BottomButtonsContainer" unique_id=1010834333]
+mouse_filter = 2
 layout_mode = 2
 
 [node name="ApplyButton" type="Button" parent="PanelContainer/Margin/Box/BottomButtonsContainer" unique_id=1321068635]

@@ -80,7 +80,7 @@ func _on_game_state_updated(state_data: Dictionary) -> void:
 	menu_viewport_container.visible = menu_is_interactive
 	back_image.visible = menu_is_interactive
 	back_image.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	menu_control.mouse_filter = Control.MOUSE_FILTER_STOP if menu_is_interactive else Control.MOUSE_FILTER_IGNORE
+	menu_control.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	menu_viewport_container.mouse_filter = (
 		Control.MOUSE_FILTER_STOP if menu_is_interactive else Control.MOUSE_FILTER_IGNORE
 	)
