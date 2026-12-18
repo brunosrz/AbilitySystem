@@ -1,7 +1,7 @@
 [gd_resource type="Resource" script_class="FighterItemDefinition" load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://scripts/gameplay/item_definition.gd" id="1"]
-[ext_resource type="Texture2D" path="res://assets/weapons/fist.png" id="2"]
+[ext_resource type="Texture2D" path="res://assets/weapons/fist_pixel.png" id="2"]
 
 [ext_resource type="ASEffect" path="res://resources/effects/damage/fist.tres" id="3_damage"]
 [ext_resource type="ASEffect" path="res://resources/effects/knockdown.tres" id="5_knockdown"]
