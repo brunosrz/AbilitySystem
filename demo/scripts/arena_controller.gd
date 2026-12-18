@@ -82,6 +82,7 @@ func _ready() -> void:
 	_build_fighters()
 	_build_camera()
 	_build_hud()
+	get_viewport().size_changed.connect(_reposition_hud_cards)
 	if online_mode:
 		GameManager.match_state_received.connect(_on_network_state)
 		GameManager.match_notice_received.connect(_on_network_notice)
@@ -395,30 +396,43 @@ func _build_hud() -> void:
 	message_label.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.95))
 	message_label.add_theme_constant_override("outline_size", 3)
 	canvas.add_child(message_label)
+	var timer_plate := PanelContainer.new()
+	timer_plate.name = "TimerPlate"
+	timer_plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	timer_plate.custom_minimum_size = Vector2(180, 48)
+	timer_plate.add_theme_stylebox_override("panel", preload("res://resources/royal_plaque.tres"))
+	canvas.add_child(timer_plate)
+	timer_plate.size = timer_plate.get_combined_minimum_size()
+	timer_plate.position = Vector2((get_viewport_rect().size.x - timer_plate.size.x) * 0.5, 10)
 	match_status_label = Label.new()
-	match_status_label.position = Vector2(500, 10)
-	match_status_label.size = Vector2(280, 64)
+	match_status_label.name = "MatchStatus"
+	match_status_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	match_status_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	match_status_label.add_theme_font_override("font", preload("res://assets/fonts/sourcesans.otf"))
 	match_status_label.add_theme_font_size_override("font_size", 26)
 	match_status_label.add_theme_color_override("font_color", Color.WHITE)
 	match_status_label.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.95))
 	match_status_label.add_theme_constant_override("outline_size", 3)
-	canvas.add_child(match_status_label)
+	timer_plate.add_child(match_status_label)
 	for index in range(4):
 		var fighter_panel := PanelContainer.new()
-		fighter_panel.position = Vector2(18 if index % 2 == 0 else 1012, 12 + floori(float(index) / 2.0) * 132)
-		fighter_panel.custom_minimum_size = Vector2(250, 126)
+		fighter_panel.custom_minimum_size = Vector2(300, 146)
+		fighter_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		fighter_panel.set_meta("hud_side", index % 2)
 		fighter_panel.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		fighter_panel.add_theme_stylebox_override("panel", preload("res://resources/royal_oak.tres"))
+		fighter_panel.add_theme_stylebox_override("panel", preload("res://resources/royal_hud.tres"))
 		canvas.add_child(fighter_panel)
 		var stats_column := VBoxContainer.new()
-		stats_column.add_theme_constant_override("separation", 4)
+		stats_column.add_theme_constant_override("separation", 5)
+		stats_column.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		fighter_panel.add_child(stats_column)
 		var player_label := Label.new()
 		player_label.add_theme_font_override("font", preload("res://assets/fonts/sourcesans.otf"))
 		player_label.add_theme_font_size_override("font_size", 18)
-		player_label.add_theme_color_override("font_color", Color("e5e2dc"))
+		player_label.add_theme_color_override("font_color", Color("fff0cf"))
+		player_label.add_theme_color_override("font_outline_color", Color("302016"))
+		player_label.add_theme_constant_override("outline_size", 3)
+		player_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		stats_column.add_child(player_label)
 		player_hud_labels.append(player_label)
 		var health_bar := ProgressBar.new()
@@ -447,11 +461,14 @@ func _build_hud() -> void:
 		var slots: Array = []
 		for item: FighterItemDefinition in [fist_item] + drop_items:
 			var frame := PanelContainer.new()
-			frame.custom_minimum_size = Vector2(27, 27)
+			frame.custom_minimum_size = Vector2(33, 33)
+			frame.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			frame.add_theme_stylebox_override("panel", inventory_normal_style)
 			frame.tooltip_text = item.display_name
 			inventory_row.add_child(frame)
 			var icon := TextureRect.new()
-			icon.custom_minimum_size = Vector2(25, 25)
+			icon.custom_minimum_size = Vector2(24, 24)
 			icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 			icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 			icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
@@ -459,6 +476,7 @@ func _build_hud() -> void:
 			slots.append({"frame": frame, "icon": icon})
 		player_inventory_slots.append(slots)
 	_build_result_overlay(canvas)
+	_reposition_hud_cards.call_deferred()
 
 
 func _bar_text(bar: ProgressBar) -> Label:
@@ -544,11 +562,26 @@ func _update_message_position() -> void:
 
 
 func _layout_hud_cards(teams: Array[int]) -> void:
-	var slots := [0, 0]
 	for index in range(teams.size()):
-		var side := teams[index] if teams[index] in [0, 1] else index % 2
 		var card := player_hud_labels[index].get_parent().get_parent() as Control
-		card.position = Vector2(18 if side == 0 else 1012, 12 + slots[side] * 132)
+		card.set_meta("hud_side", teams[index] if teams[index] in [0, 1] else index % 2)
+	_reposition_hud_cards()
+
+
+func _reposition_hud_cards() -> void:
+	var slots := [0, 0]
+	var viewport_width := get_viewport_rect().size.x
+	if is_instance_valid(match_status_label):
+		var timer_plate := match_status_label.get_parent() as Control
+		timer_plate.position.x = (viewport_width - timer_plate.size.x) * 0.5
+	for label: Label in player_hud_labels:
+		var card := label.get_parent().get_parent() as Control
+		var side := int(card.get_meta("hud_side", 0))
+		card.size = card.get_combined_minimum_size().max(Vector2(300, 146))
+		card.position = Vector2(
+			18 if side == 0 else viewport_width - card.size.x - 18,
+			12 + slots[side] * (card.size.y + 8)
+		)
 		slots[side] += 1
 
 

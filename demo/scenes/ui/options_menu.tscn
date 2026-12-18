@@ -20,6 +20,9 @@
 [ext_resource type="StyleBox" path="res://resources/pixel_focus.tres" id="focus_outline"]
 
 
+[ext_resource type="StyleBox" path="res://resources/royal_ribbon.tres" id="ribbon"]
+[ext_resource type="StyleBox" path="res://resources/royal_plaque.tres" id="plaque"]
+
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_8uki6"]
 
 [sub_resource type="ButtonGroup" id="category_group"]
@@ -83,6 +86,7 @@ custom_minimum_size = Vector2(160, 40)
 layout_mode = 2
 theme_override_fonts/font = ExtResource("4")
 theme_override_font_sizes/font_size = 28
+theme_override_colors/font_color = Color(0.24, 0.13, 0.07, 1)
 text = "UI_SETTINGS_TITLE"
 horizontal_alignment = 1
 vertical_alignment = 1

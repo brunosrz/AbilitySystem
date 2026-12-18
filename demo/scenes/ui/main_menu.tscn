@@ -7,6 +7,9 @@
 
 [ext_resource type="StyleBox" path="res://resources/royal_oak.tres" id="oak"]
 
+[ext_resource type="StyleBox" path="res://resources/royal_ribbon.tres" id="ribbon"]
+[ext_resource type="StyleBox" path="res://resources/royal_plaque.tres" id="plaque"]
+
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_ynx5n"]
 
 [node name="MainMenu" type="Panel" unique_id=1225978001]
@@ -55,13 +58,16 @@ texture = ExtResource("standard")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="TitleLabel" type="Label" parent="CenterContainer/MenuColumn" unique_id=1969508273]
+[node name="TitlePlate" type="PanelContainer" parent="CenterContainer/MenuColumn"]
+mouse_filter = 2
+theme_override_styles/panel = ExtResource("ribbon")
+[node name="TitleLabel" type="Label" parent="CenterContainer/MenuColumn/TitlePlate" unique_id=1969508273]
 mouse_filter = 2
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.83, 0.48, 1)
 theme_override_colors/font_outline_color = Color(0.16, 0.09, 0.04, 1)
 theme_override_constants/outline_size = 4
-theme_override_font_sizes/font_size = 48
+theme_override_font_sizes/font_size = 32
 text = "GAME_TITLE"
 horizontal_alignment = 1
 

@@ -195,3 +195,31 @@ for name, base, light, shade in [
         d.rectangle((x, 10, x + 1, 13), fill=INK)
         d.point((x, 10), fill=GOLD)
     im.save(OUT / (name + ".png"))
+
+# Compact HUD plate with dark inset, broad metal brackets and brass studs.
+im = Image.new("RGBA", (128, 64))
+d = ImageDraw.Draw(im)
+d.rectangle((1, 1, 126, 62), fill="#302016")
+d.rectangle((2, 2, 125, 61), fill="#89502b")
+d.rectangle((5, 5, 122, 58), fill="#442b20")
+d.rectangle((7, 7, 120, 56), fill="#493127")
+for _ in range(210):
+    x, y = rng.randint(8, 117), rng.randint(8, 55)
+    d.line(
+        (x, y, min(x + rng.randint(1, 5), 119), y),
+        fill=rng.choice(["#53392a", "#402b23", "#59402c"]),
+    )
+for x, y, sx, sy in [(0, 0, 1, 1), (127, 0, -1, 1), (0, 63, 1, -1), (127, 63, -1, -1)]:
+
+    def pts(points):
+        return [(x + a * sx, y + b * sy) for a, b in points]
+
+    d.polygon(pts([(1, 1), (13, 1), (13, 5), (6, 7), (5, 13), (1, 13)]), fill="#302016")
+    d.polygon(pts([(2, 2), (12, 2), (11, 4), (5, 6), (4, 12), (2, 11)]), fill="#747d85")
+    d.line(pts([(3, 9), (3, 3), (10, 3)]), fill="#bfc2bf")
+    d.polygon(pts([(4, 4), (6, 4), (6, 6), (4, 6)]), fill="#e8ac39")
+im.save(OUT / "hud_plate.png")
+
+# Header plaque and ornamental title ribbon.
+surface("plaque", (96, 24), "#493127", "#63432e", "#39251c")
+surface("ribbon", (96, 24), "#a72c25", "#d34934", "#80221c")
