@@ -26,7 +26,7 @@ O match Nakama controla prontidão, início e timeout do lobby.
 O runtime valida movimento, salto, custo de estamina, dano e respawns.
 Partidas de quatro participantes recebem dois times aleatórios.
 Partidas de dois e três participantes são todos-contra-todos.
-Cinco cenas de arena usam cinco camadas parallax e plataformas com colliders.
+Cinco cenas de arena usam planos de cenário e plataformas com colliders.
 `scenes/actors/player_fighter.tscn` define o corpo e a placa de nome do lutador.
 `scenes/actors/weapon_pickup.tscn` define coleta física de arco e katana.
 O modo local instancia quatro lutadores, um humano e bots conforme 1x1 ou 2x2.
@@ -85,7 +85,7 @@ A GDExtension Ability System precisa estar compilada e disponível no addon.
 O SDK Godot do Nakama é mantido no submódulo `demo/vendor/nakama-godot`.
 O caminho `demo/addons/com.heroiclabs.nakama` liga o projeto ao addon do SDK.
 Importe o projeto antes de executá-lo para gerar os dados de importação de assets.
-Use `Novo Jogo` para escolher uma partida local sem conta ou continuar para o online.
+Use `Um jogador` para uma partida local sem conta ou `Jogar online` para o fluxo Nakama. A conta também está disponível nas opções.
 No modo online, faça cadastro ou login antes de abrir o lobby Nakama.
 A cena `res://scenes/world.tscn` carrega o mapa escolhido e instancia os lutadores.
 O botão de resultado retorna à seleção local ou ao lobby online pela pilha de cenas.
@@ -230,8 +230,7 @@ A senha e a data de nascimento não serão armazenadas em um save local.
 
 As cenas jogáveis das arenas estão em `scenes/arenas/`.
 O projeto contém cinco arenas para o protótipo.
-Cada cenário instancia uma cena própria e tem céu, fundo distante, plano intermediário,
-primeiro plano e plataformas PNG com cinco parallax separados.
+Cada cenário instancia uma cena própria e separa céu, planos de cenário e plataformas PNG.
 As camadas visuais usam `Parallax2D` com velocidades diferentes.
 As plataformas ficam no plano principal e têm colliders no cliente.
 O runtime também replica as alturas de plataforma para simular pousos autoritativos.
@@ -343,3 +342,5 @@ Os detalhes numéricos ainda não decididos estão marcados como parâmetros ini
 As decisões de idade e retenção de dados devem preceder o cadastro real.
 A implementação deve evoluir por etapas e validar os fluxos no servidor.
 Os critérios de aceite não significam que o protótipo atual já os cumpre.
+
+A direção visual e a paleta de cores estão em [DIRECAO_DE_ARTE.md](DIRECAO_DE_ARTE.md). O suporte de toque e a validação pendente estão descritos em [MOBILE_SUPPORT_PLAN.md](resources/MOBILE_SUPPORT_PLAN.md).

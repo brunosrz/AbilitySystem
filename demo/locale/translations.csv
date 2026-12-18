@@ -239,7 +239,7 @@ ui.pause_menu.options_tooltip,"Adjusts game settings, such as video, audio, and 
 ui.pause_menu.resume_game_tooltip,Resumes the current game.,Retoma o jogo atual.
 UI_LANGUAGE_ENGLISH,English,Inglês
 UI_LANGUAGE_PORTUGUESE,Português (Brasil),Português (Brasil)
-GAME_ONLINE_TITLE,ABILITY SYSTEM  •  NAKAMA,ABILITY SYSTEM  •  NAKAMA
+GAME_ONLINE_TITLE,Arena Fighter,Arena Fighter
 GAME_ONLINE_WELCOME,Sign in or create an account to play online.,Entre ou crie sua conta para jogar online.
 GAME_HOME_COPY,Choose a local match or connect to the Nakama community.,Escolha uma partida local ou conecte-se à comunidade Nakama.
 GAME_SINGLEPLAYER,Singleplayer,Um jogador
@@ -283,6 +283,7 @@ GAME_REFRESH_ROOMS,Refresh rooms,Atualizar salas
 GAME_CREATE_ROOM,Create a room,Criar sala
 GAME_ROOM_NAME,Room name,Nome da sala
 GAME_ROOM_NAME_HINT,Forest room,Sala da mata
+GAME_ROOM_NAME_REQUIRED,Enter a room name with up to 28 letters or numbers.,Informe um nome de sala com até 28 letras ou números.
 GAME_PLAYER_COUNT,%d players,%d jogadores
 GAME_PRIVATE_ROOM,Private,Privada
 GAME_CREATE_AND_JOIN,Create room and join,Criar sala e entrar
@@ -367,3 +368,5 @@ GAME_HINT_JUMP,Jump,Pular
 GAME_HINT_ATTACK,Attack,Atacar
 GAME_HINT_SPRINT,Sprint,Correr
 GAME_HINT_DASH,Dash,Avanço
+
+UI_GAMEPAD_PROMPTS,Gamepad prompts,Ícones de gamepad

@@ -1,9 +1,10 @@
-[gd_resource type="ASAbility" load_steps=2 format=3]
+[gd_resource type="ASAbility" format=3 uid="uid://c4yts5776f8ap"]
 
 [sub_resource type="ASCueAnimation" id="AnimationCue"]
-cue_name = "WallSlideLeft Animation"
-node_name = &"CharacterSprite"
 animation_name = "wall_slide_left"
+cue_name = "WallSlideLeft Animation"
+cue_tag = &"Ability.Fist.WallSlideLeft"
+node_name = &"CharacterSprite"
 
 [resource]
 ability_name = "WallSlideLeft"

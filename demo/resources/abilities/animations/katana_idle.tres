@@ -1,9 +1,10 @@
-[gd_resource type="ASAbility" load_steps=2 format=3]
+[gd_resource type="ASAbility" format=3 uid="uid://cjxrr8qcvem3i"]
 
 [sub_resource type="ASCueAnimation" id="AnimationCue"]
-cue_name = "KatanaIdle Animation"
-node_name = &"CharacterSprite"
 animation_name = "katana_idle"
+cue_name = "KatanaIdle Animation"
+cue_tag = &"Ability.Katana.Idle"
+node_name = &"CharacterSprite"
 
 [resource]
 ability_name = "KatanaIdle"

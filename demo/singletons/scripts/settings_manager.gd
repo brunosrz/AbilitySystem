@@ -37,10 +37,12 @@ const DEFAULT_SETTINGS = {
 		"reduce_screen_shake": false,
 	},
 	"ui_scale_preset": "medium",
+	"gamepad_prompt_style": "xbox",
 }
 
 var settings: Dictionary = {}
 var display_options: Dictionary = {"monitors": []}
+var _applied_window_settings: Dictionary = {}
 
 @onready var scene_manager: SceneManager = get_node_or_null("/root/SceneManager") as SceneManager
 
@@ -163,7 +165,10 @@ func rebind_action(action: String, input_type: String, event: InputEvent) -> voi
 		if _event_matches_type(existing_event, input_type):
 			InputMap.action_erase_event(action, existing_event)
 
-	InputMap.action_add_event(action, event)
+	var normalized := _deserialize_input_event(_serialize_input_event(event))
+	if normalized == null:
+		return
+	InputMap.action_add_event(action, normalized)
 
 	_save_input_bindings()
 	load_input_map()
@@ -175,7 +180,7 @@ func _event_matches_type(event: InputEvent, input_type: String) -> bool:
 		"keyboard":
 			return event is InputEventKey
 		"controller":
-			return event is InputEventJoypadButton
+			return event is InputEventJoypadButton or event is InputEventJoypadMotion
 		"mouse":
 			return event is InputEventMouseButton
 	return false
@@ -205,7 +210,13 @@ func _serialize_input_event(event: InputEvent) -> Dictionary:
 		return {
 			"type": "InputEventKey",
 			"keycode": event.physical_keycode if event.physical_keycode != 0 else event.keycode,
+			"shift": event.shift_pressed,
+			"ctrl": event.ctrl_pressed,
+			"alt": event.alt_pressed,
+			"meta": event.meta_pressed,
 		}
+	if event is InputEventJoypadMotion:
+		return {"type": "InputEventJoypadMotion", "axis": event.axis, "direction": -1 if event.axis_value < 0 else 1}
 	if event is InputEventJoypadButton:
 		return {"type": "InputEventJoypadButton", "button_index": event.button_index}
 	if event is InputEventMouseButton:
@@ -213,21 +224,33 @@ func _serialize_input_event(event: InputEvent) -> Dictionary:
 	return {}
 
 
-func _deserialize_input_event(event_data: Dictionary) -> InputEvent:
-	match event_data.get("type", ""):
+func _deserialize_input_event(data: Dictionary) -> InputEvent:
+	var result: InputEvent
+	match str(data.get("type", "")):
 		"InputEventKey":
-			var key_event = InputEventKey.new()
-			key_event.physical_keycode = event_data.get("keycode", 0)
-			return key_event
+			var key := InputEventKey.new()
+			key.physical_keycode = int(data.get("keycode", 0)) as Key
+			key.shift_pressed = bool(data.get("shift", false))
+			key.ctrl_pressed = bool(data.get("ctrl", false))
+			key.alt_pressed = bool(data.get("alt", false))
+			key.meta_pressed = bool(data.get("meta", false))
+			result = key
+		"InputEventJoypadMotion":
+			var axis := InputEventJoypadMotion.new()
+			axis.axis = int(data.get("axis", 0)) as JoyAxis
+			axis.axis_value = float(data.get("direction", 1))
+			result = axis
 		"InputEventJoypadButton":
-			var joypad_event = InputEventJoypadButton.new()
-			joypad_event.button_index = event_data.get("button_index", 0)
-			return joypad_event
+			var pad := InputEventJoypadButton.new()
+			pad.button_index = int(data.get("button_index", 0)) as JoyButton
+			result = pad
 		"InputEventMouseButton":
-			var mouse_event = InputEventMouseButton.new()
-			mouse_event.button_index = event_data.get("button_index", 0)
-			return mouse_event
-	return null
+			var mouse := InputEventMouseButton.new()
+			mouse.button_index = int(data.get("button_index", 0)) as MouseButton
+			result = mouse
+	if result != null:
+		result.device = -1
+	return result
 
 
 func _save_input_bindings() -> void:
@@ -313,21 +336,26 @@ func _apply_all_settings() -> void:
 
 	var video_settings = settings.get("video", {})
 	var window_mode = video_settings.get("window_mode", DEFAULT_SETTINGS["video"]["window_mode"])
-	DisplayServer.window_set_mode(window_mode)
-	print("Window Mode: ", DisplayServer.window_get_mode())
-
 	var monitor_idx = video_settings.get(
 		"monitor_index", DEFAULT_SETTINGS["video"]["monitor_index"]
 	)
-	if window_mode == DisplayServer.WINDOW_MODE_FULLSCREEN:
-		DisplayServer.window_set_current_screen(monitor_idx)
-	elif window_mode == DisplayServer.WINDOW_MODE_WINDOWED:
-		_center_window_on_monitor(monitor_idx)
-
 	var res_dict = video_settings.get("resolution", DEFAULT_SETTINGS["video"]["resolution"])
-	var resolution = Vector2i(res_dict.x, res_dict.y)
-	if window_mode != DisplayServer.WINDOW_MODE_WINDOWED:
-		DisplayServer.window_set_size(resolution)
+	var resolution := Vector2i(res_dict.x, res_dict.y)
+	var requested_window := {
+		"monitor": int(monitor_idx), "mode": int(window_mode), "resolution": resolution
+	}
+	if DisplayServer.get_name() != "headless" and requested_window != _applied_window_settings:
+		# Reapply only when the requested display configuration changes. A user or
+		# window manager may resize the window independently while navigating UI.
+		if DisplayServer.window_get_current_screen() != int(monitor_idx):
+			DisplayServer.window_set_current_screen(int(monitor_idx))
+		if DisplayServer.window_get_mode() != int(window_mode):
+			DisplayServer.window_set_mode(int(window_mode))
+		if window_mode == DisplayServer.WINDOW_MODE_WINDOWED:
+			if DisplayServer.window_get_size() != resolution:
+				DisplayServer.window_set_size(resolution)
+				_center_window_on_monitor(int(monitor_idx))
+		_applied_window_settings = requested_window
 
 	_apply_field_of_view(
 		video_settings.get("field_of_view", DEFAULT_SETTINGS["video"]["field_of_view"])
@@ -404,24 +432,12 @@ func _apply_dynamic_render_scale_mode(_mode: int) -> void:
 	pass
 
 
-func _apply_render_scale_to_viewport(scale_value: float) -> void:
+func _apply_render_scale_to_viewport(_scale_value: float) -> void:
+	# The game SubViewport is owned by its stretching SubViewportContainer.
+	# Its size follows the container when the window changes. Do not assign
+	# size here, which Godot rejects while stretch is enabled.
 	if not scene_manager or not scene_manager.game_viewport:
 		return
-
-	var base_width = DisplayServer.window_get_size().x
-	var base_height = DisplayServer.window_get_size().y
-
-	var new_viewport_width = int(base_width * scale_value)
-	var new_viewport_height = int(base_height * scale_value)
-
-	new_viewport_width = max(1, new_viewport_width)
-	new_viewport_height = max(1, new_viewport_height)
-
-	scene_manager.game_viewport.size = Vector2i(new_viewport_width, new_viewport_height)
-	print(
-		"Resolução de renderização do GameViewport ajustada para: ",
-		scene_manager.game_viewport.size
-	)
 
 
 func _apply_frame_rate_limit_mode(_mode: int) -> void:
@@ -483,16 +499,8 @@ func _apply_reduce_screen_shake(_enabled: bool) -> void:
 
 func _apply_ui_scale_preset(preset_name: String) -> void:
 	var scale_factor: float = 1.0
-	match preset_name:
-		"small":
-			scale_factor = 0.75
-		"medium":
-			scale_factor = 1.0
-		"large":
-			scale_factor = 1.25
-		_:
-			push_warning("Preset de ui desconhecido: " + preset_name)
-			return
+	var presets := {"small": 0.75, "medium": 1.0, "large": 1.25, "larger": 1.5, "extra_large": 1.75, "largest": 2.0}
+	scale_factor = float(presets.get(preset_name, 1.0))
 
 	get_window().content_scale_factor = scale_factor
 	print("Escala da ui ajustada para: ", preset_name, " (", scale_factor, ")")

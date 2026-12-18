@@ -16,6 +16,7 @@ const DASH_SPEED := 780.0
 const DASH_DURATION := 0.22
 const SPRINT_COST_INTERVAL := 0.12
 const SPRINT_STAMINA_COST := 2.8
+const SPRITE_BASELINE_FROM_CENTER := 16.0
 const SPRINT_ABILITY := preload("res://resources/abilities/movement/sprint.tres")
 const JUMP_ABILITY := preload("res://resources/abilities/movement/jump.tres")
 const MOVEMENT_GROUNDED_TAG := &"State.Movement.Grounded"
@@ -23,6 +24,7 @@ const MOVEMENT_JUMPING_TAG := &"State.Movement.Jumping"
 const MOVEMENT_FALLING_TAG := &"State.Movement.Falling"
 const MOVEMENT_AIRBORNE_TAG := &"State.Movement.Airborne"
 @onready var sprite: AnimatedSprite2D = $CharacterSprite
+@onready var body_collision: CollisionShape2D = $CollisionShape2D
 @onready var nameplate: Label = $Nameplate
 @onready var ability_component: ASComponent = $ASComponent
 
@@ -66,6 +68,7 @@ func configure_fighter(
 	sprite.modulate = color
 	sprite.speed_scale = 1.2
 	sprite.scale = Vector2(2.0, 2.0)
+	align_sprite_to_floor()
 	nameplate.text = display_name
 	nameplate.add_theme_font_override("font", preload("res://assets/fonts/sourcesans.otf"))
 	nameplate.add_theme_font_size_override("font_size", 22)
@@ -195,7 +198,7 @@ func _on_component_ability_failed(ability_name: StringName, reason: String) -> v
 	ability_failed.emit(ability_name, reason)
 
 
-func play_animation(animation_name: String, catalog: Array[Dictionary]) -> void:
+func play_animation(animation_name: String, _catalog: Array[Dictionary]) -> void:
 	var sprite_animation := animation_name
 	if not sprite.sprite_frames.has_animation(sprite_animation):
 		return
@@ -206,12 +209,15 @@ func play_animation(animation_name: String, catalog: Array[Dictionary]) -> void:
 	if animation_ability == null:
 		push_error("PlayerFighter has no ASAbility for animation: " + animation_name)
 		return
-	for entry: Dictionary in catalog:
-		if entry.get("name") == sprite_animation:
-			sprite.position.y = 22.0 - float(entry.get("frame_height", 0.0))
-			break
 	if ability_component.try_activate_ability_by_resource(animation_ability):
 		last_animation = animation_name
+
+
+func align_sprite_to_floor() -> void:
+	# Both 48px and 64px sheets place the grounded baseline 16px below
+	# their center. Animation cues can switch sheets without calling play_animation.
+	var feet_y := body_collision.position.y + body_collision.shape.get_rect().end.y
+	sprite.position.y = feet_y - SPRITE_BASELINE_FROM_CENTER * sprite.scale.y
 
 
 func update_motion(
@@ -230,7 +236,6 @@ func update_motion(
 	if _dash_time_remaining > 0.0:
 		_dash_time_remaining = maxf(0.0, _dash_time_remaining - delta)
 		velocity = _dash_direction * _dash_speed
-		sprite.speed_scale = 2.4
 		move_and_slide()
 		position.x = clampf(position.x, minimum_x, maximum_x)
 		if _dash_time_remaining <= 0.0:
@@ -310,7 +315,12 @@ func begin_movement_ability(speed: float, duration: float) -> void:
 	_dash_direction = _prepared_movement_direction
 	_dash_time_remaining = duration
 	sprite.flip_h = _dash_direction.x < 0.0
-	sprite.speed_scale = 2.4
+	var movement_animation := &"air_spin" if not is_on_floor() and speed == DASH_SPEED else &"dash" if speed == DASH_SPEED else &"roll_quick"
+	if sprite.sprite_frames.has_animation(movement_animation) and duration > 0.0:
+		var animation_speed := sprite.sprite_frames.get_animation_speed(movement_animation)
+		var frame_count := sprite.sprite_frames.get_frame_count(movement_animation)
+		if animation_speed > 0.0:
+			sprite.speed_scale = float(frame_count) / (animation_speed * duration)
 	_dash_speed = speed
 	delay_stamina_regeneration()
 

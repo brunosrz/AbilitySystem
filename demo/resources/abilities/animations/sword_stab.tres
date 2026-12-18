@@ -1,9 +1,10 @@
-[gd_resource type="ASAbility" load_steps=2 format=3]
+[gd_resource type="ASAbility" format=3 uid="uid://75j80wa0pplr"]
 
 [sub_resource type="ASCueAnimation" id="AnimationCue"]
-cue_name = "SwordStab Animation"
-node_name = &"CharacterSprite"
 animation_name = "sword_stab"
+cue_name = "SwordStab Animation"
+cue_tag = &"Ability.Sword.Stab"
+node_name = &"CharacterSprite"
 
 [resource]
 ability_name = "SwordStab"

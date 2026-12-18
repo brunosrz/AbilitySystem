@@ -1,9 +1,10 @@
-[gd_resource type="ASAbility" load_steps=2 format=3]
+[gd_resource type="ASAbility" format=3 uid="uid://f3hpub6awed1"]
 
 [sub_resource type="ASCueAnimation" id="AnimationCue"]
-cue_name = "BowCrouchIdle Animation"
-node_name = &"CharacterSprite"
 animation_name = "bow_crouch_idle"
+cue_name = "BowCrouchIdle Animation"
+cue_tag = &"Ability.Bow.CrouchIdle"
+node_name = &"CharacterSprite"
 
 [resource]
 ability_name = "BowCrouchIdle"

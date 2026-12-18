@@ -1,9 +1,10 @@
-[gd_resource type="ASAbility" load_steps=2 format=3]
+[gd_resource type="ASAbility" format=3 uid="uid://cgliiekvfij8"]
 
 [sub_resource type="ASCueAnimation" id="AnimationCue"]
-cue_name = "ClimbSide Animation"
-node_name = &"CharacterSprite"
 animation_name = "climb_side"
+cue_name = "ClimbSide Animation"
+cue_tag = &"Ability.Fist.ClimbSide"
+node_name = &"CharacterSprite"
 
 [resource]
 ability_name = "ClimbSide"

@@ -1,12 +1,24 @@
-[gd_scene load_steps=4 format=3 uid="uid://cvtlqfm3228xb"]
+[gd_scene load_steps=5 format=3 uid="uid://cvtlqfm3228xb"]
 
 [ext_resource type="FontFile" uid="uid://bx2rlcexvq8ft" path="res://assets/fonts/sourcesans.otf" id="1"]
-[ext_resource type="StyleBox" uid="uid://ccucsa8kk57ft" path="res://resources/button_focus.tres" id="2"]
-[ext_resource type="StyleBox" uid="uid://bej76kq62gywe" path="res://resources/button_normal.tres" id="3"]
+[ext_resource type="Script" path="res://scripts/ui/settings/input_map_settings.gd" id="4"]
+
+[ext_resource type="PackedScene" path="res://scenes/ui/settings/input_row_template.tscn" id="row"]
 
 [node name="InputMapSettings" type="VBoxContainer"]
+script = ExtResource("4")
 custom_minimum_size = Vector2(560, 0)
 theme_override_constants/separation = 10
+
+[node name="PromptStyle" type="HBoxContainer" parent="."]
+visible = false
+theme_override_constants/separation = 12
+
+[node name="Label" type="Label" parent="PromptStyle"]
+text = "UI_GAMEPAD_PROMPTS"
+
+[node name="Select" type="OptionButton" parent="PromptStyle"]
+size_flags_horizontal = 3
 
 [node name="ScrollContainer" type="ScrollContainer" parent="."]
 layout_mode = 2
@@ -19,28 +31,28 @@ theme_override_constants/separation = 10
 
 [node name="Header" type="HBoxContainer" parent="ScrollContainer/InputActionsContainer"]
 layout_mode = 2
-theme_override_constants/separation = 20
+theme_override_constants/separation = 8
 
 [node name="ActionLabel" type="Label" parent="ScrollContainer/InputActionsContainer/Header"]
-custom_minimum_size = Vector2(200, 0)
+custom_minimum_size = Vector2(100, 0)
 layout_mode = 2
 text = "UI_INPUT_ACTION"
 horizontal_alignment = 1
 
 [node name="KeyLabel" type="Label" parent="ScrollContainer/InputActionsContainer/Header"]
-custom_minimum_size = Vector2(150, 0)
+custom_minimum_size = Vector2(100, 0)
 layout_mode = 2
 text = "UI_INPUT_KEYBOARD"
 horizontal_alignment = 1
 
 [node name="ControllerLabel" type="Label" parent="ScrollContainer/InputActionsContainer/Header"]
-custom_minimum_size = Vector2(150, 0)
+custom_minimum_size = Vector2(100, 0)
 layout_mode = 2
 text = "UI_INPUT_CONTROLLER"
 horizontal_alignment = 1
 
 [node name="MouseLabel" type="Label" parent="ScrollContainer/InputActionsContainer/Header"]
-custom_minimum_size = Vector2(150, 0)
+custom_minimum_size = Vector2(100, 0)
 layout_mode = 2
 text = "UI_INPUT_MOUSE"
 horizontal_alignment = 1
@@ -48,25 +60,81 @@ horizontal_alignment = 1
 [node name="HSeparator" type="HSeparator" parent="ScrollContainer/InputActionsContainer"]
 layout_mode = 2
 
+[node name="aim_left" parent="ScrollContainer/InputActionsContainer" instance=ExtResource("row")]
+metadata/action = "aim_left"
+
+[node name="aim_right" parent="ScrollContainer/InputActionsContainer" instance=ExtResource("row")]
+metadata/action = "aim_right"
+
+[node name="aim_up" parent="ScrollContainer/InputActionsContainer" instance=ExtResource("row")]
+metadata/action = "aim_up"
+
+[node name="aim_down" parent="ScrollContainer/InputActionsContainer" instance=ExtResource("row")]
+metadata/action = "aim_down"
+
+[node name="equip_slot_1" parent="ScrollContainer/InputActionsContainer" instance=ExtResource("row")]
+metadata/action = "equip_slot_1"
+
+[node name="equip_slot_2" parent="ScrollContainer/InputActionsContainer" instance=ExtResource("row")]
+metadata/action = "equip_slot_2"
+
+[node name="equip_slot_3" parent="ScrollContainer/InputActionsContainer" instance=ExtResource("row")]
+metadata/action = "equip_slot_3"
+
+[node name="equip_slot_4" parent="ScrollContainer/InputActionsContainer" instance=ExtResource("row")]
+metadata/action = "equip_slot_4"
+
+[node name="equip_slot_5" parent="ScrollContainer/InputActionsContainer" instance=ExtResource("row")]
+metadata/action = "equip_slot_5"
+
+[node name="equip_slot_6" parent="ScrollContainer/InputActionsContainer" instance=ExtResource("row")]
+metadata/action = "equip_slot_6"
+
+[node name="equip_slot_7" parent="ScrollContainer/InputActionsContainer" instance=ExtResource("row")]
+metadata/action = "equip_slot_7"
+
+[node name="equip_next" parent="ScrollContainer/InputActionsContainer" instance=ExtResource("row")]
+metadata/action = "equip_next"
+
+[node name="equip_previous" parent="ScrollContainer/InputActionsContainer" instance=ExtResource("row")]
+metadata/action = "equip_previous"
+
+[node name="pause" parent="ScrollContainer/InputActionsContainer" instance=ExtResource("row")]
+metadata/action = "pause"
+
+[node name="toggle_console" parent="ScrollContainer/InputActionsContainer" instance=ExtResource("row")]
+metadata/action = "toggle_console"
+
+[node name="move_up" parent="ScrollContainer/InputActionsContainer" instance=ExtResource("row")]
+metadata/action = "move_up"
+
+[node name="move_down" parent="ScrollContainer/InputActionsContainer" instance=ExtResource("row")]
+metadata/action = "move_down"
+
+[node name="move_left" parent="ScrollContainer/InputActionsContainer" instance=ExtResource("row")]
+metadata/action = "move_left"
+
+[node name="move_right" parent="ScrollContainer/InputActionsContainer" instance=ExtResource("row")]
+metadata/action = "move_right"
+
+[node name="jump" parent="ScrollContainer/InputActionsContainer" instance=ExtResource("row")]
+metadata/action = "jump"
+
+[node name="attack" parent="ScrollContainer/InputActionsContainer" instance=ExtResource("row")]
+metadata/action = "attack"
+
+[node name="interact" parent="ScrollContainer/InputActionsContainer" instance=ExtResource("row")]
+metadata/action = "interact"
+
+[node name="sprint" parent="ScrollContainer/InputActionsContainer" instance=ExtResource("row")]
+metadata/action = "sprint"
+
+[node name="dash" parent="ScrollContainer/InputActionsContainer" instance=ExtResource("row")]
+metadata/action = "dash"
+
 [node name="ResetButton" type="Button" parent="."]
-custom_minimum_size = Vector2(0, 31)
+custom_minimum_size = Vector2(180, 40)
+size_flags_horizontal = 8
 layout_mode = 2
 theme_override_fonts/font = ExtResource("1")
-theme_override_styles/focus = ExtResource("2")
-theme_override_styles/hover_pressed = ExtResource("2")
-theme_override_styles/hover = ExtResource("2")
-theme_override_styles/pressed = ExtResource("2")
-theme_override_styles/normal = ExtResource("3")
 text = "UI_RESET_DEFAULTS"
-
-[node name="ResetRect" type="ColorRect" parent="ResetButton"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-size_flags_vertical = 3
-mouse_filter = 2
-color = Color(0.392157, 0.392157, 0.392157, 0)
-metadata/_edit_lock_ = true

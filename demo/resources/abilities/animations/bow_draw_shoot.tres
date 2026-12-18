@@ -1,9 +1,10 @@
-[gd_resource type="ASAbility" load_steps=2 format=3]
+[gd_resource type="ASAbility" format=3 uid="uid://d1dc18bhxlsv4"]
 
 [sub_resource type="ASCueAnimation" id="AnimationCue"]
-cue_name = "BowDrawShoot Animation"
-node_name = &"CharacterSprite"
 animation_name = "bow_draw_shoot"
+cue_name = "BowDrawShoot Animation"
+cue_tag = &"Ability.Bow.Attack"
+node_name = &"CharacterSprite"
 
 [resource]
 ability_name = "BowDrawShoot"

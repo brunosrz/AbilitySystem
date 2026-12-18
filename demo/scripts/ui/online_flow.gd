@@ -8,67 +8,71 @@ const ARENAS := [
 	{"id": "crystal_crypt", "label": "Cripta de Cristal"},
 ]
 
-var root_column: VBoxContainer
-var card_panel: PanelContainer
-var status_label: Label
-var email_field: LineEdit
-var password_field: LineEdit
-var nickname_field: LineEdit
-var birth_date_field: LineEdit
-var signup_fields: VBoxContainer
-var lobby_panel: VBoxContainer
-var room_list: ItemList
-var room_name_field: LineEdit
-var capacity_filter: OptionButton
-var arena_filter: OptionButton
-var capacity_select: OptionButton
-var arena_select: OptionButton
-var private_check: CheckBox
-var friend_name_field: LineEdit
-var friends_select: OptionButton
-var match_panel: VBoxContainer
-var room_status_label: Label
-var players_label: Label
-var ready_button: Button
-var start_button: Button
-var invite_button: Button
-var kick_select: OptionButton
-var kick_button: Button
-var cancel_room_button: Button
 var pending_invite_id := ""
-var singleplayer_panel: VBoxContainer
-var profile_panel: VBoxContainer
-var profile_name_label: Label
-var profile_record_label: Label
-var singleplayer_capacity: OptionButton
-var singleplayer_arena: OptionButton
-var singleplayer_name: LineEdit
-var continue_button: Button
-var signup_toggle: Button
 var signup_mode := false
-var auth_form: VBoxContainer
 var match_result_waiting_for_return := false
 var initial_view := ""
 
+
+@onready var status_label: Label = $Outer/Center/Card/Scroll/Margin/Column/Status
+@onready var email_field: LineEdit = $Outer/Center/Card/Scroll/Margin/Column/AuthForm/EmailGroup/Email
+@onready var password_field: LineEdit = $Outer/Center/Card/Scroll/Margin/Column/AuthForm/PasswordGroup/Password
+@onready var nickname_field: LineEdit = $Outer/Center/Card/Scroll/Margin/Column/AuthForm/Registration/NicknameGroup/Nickname
+@onready var birth_date_field: LineEdit = $Outer/Center/Card/Scroll/Margin/Column/AuthForm/Registration/BirthDateGroup/BirthDate
+@onready var signup_fields: VBoxContainer = $Outer/Center/Card/Scroll/Margin/Column/AuthForm/Registration
+@onready var lobby_panel: VBoxContainer = $Outer/Center/Card/Scroll/Margin/Column/LobbyPanel
+@onready var room_list: ItemList = $Outer/Center/Card/Scroll/Margin/Column/LobbyPanel/Pages/Rooms/RoomList
+@onready var room_name_field: LineEdit = $Outer/Center/Card/Scroll/Margin/Column/LobbyPanel/Pages/Create/NameGroup/Name
+@onready var capacity_filter: OptionButton = $Outer/Center/Card/Scroll/Margin/Column/LobbyPanel/Pages/Rooms/Filters/Capacity
+@onready var arena_filter: OptionButton = $Outer/Center/Card/Scroll/Margin/Column/LobbyPanel/Pages/Rooms/Filters/Arena
+@onready var capacity_select: OptionButton = $Outer/Center/Card/Scroll/Margin/Column/LobbyPanel/Pages/Create/Capacity
+@onready var arena_select: OptionButton = $Outer/Center/Card/Scroll/Margin/Column/LobbyPanel/Pages/Create/Arena
+@onready var private_check: CheckBox = $Outer/Center/Card/Scroll/Margin/Column/LobbyPanel/Pages/Create/Private
+@onready var friend_name_field: LineEdit = $Outer/Center/Card/Scroll/Margin/Column/LobbyPanel/Pages/Friends/NameGroup/Name
+@onready var friends_select: OptionButton = $Outer/Center/Card/Scroll/Margin/Column/LobbyPanel/Pages/Friends/Select
+@onready var match_panel: VBoxContainer = $Outer/Center/Card/Scroll/Margin/Column/MatchPanel
+@onready var room_status_label: Label = $Outer/Center/Card/Scroll/Margin/Column/MatchPanel/Status
+@onready var players_label: Label = $Outer/Center/Card/Scroll/Margin/Column/MatchPanel/Players
+@onready var ready_button: Button = $Outer/Center/Card/Scroll/Margin/Column/MatchPanel/Ready
+@onready var start_button: Button = $Outer/Center/Card/Scroll/Margin/Column/MatchPanel/Start
+@onready var kick_select: OptionButton = $Outer/Center/Card/Scroll/Margin/Column/MatchPanel/KickSelect
+@onready var kick_button: Button = $Outer/Center/Card/Scroll/Margin/Column/MatchPanel/Kick
+@onready var cancel_room_button: Button = $Outer/Center/Card/Scroll/Margin/Column/MatchPanel/Cancel
+@onready var singleplayer_panel: VBoxContainer = $Outer/Center/Card/Scroll/Margin/Column/SingleplayerPanel
+@onready var profile_panel: VBoxContainer = $Outer/Center/Card/Scroll/Margin/Column/ProfilePanel
+@onready var profile_name_label: Label = $Outer/Center/Card/Scroll/Margin/Column/ProfilePanel/Name
+@onready var profile_record_label: Label = $Outer/Center/Card/Scroll/Margin/Column/ProfilePanel/Record
+@onready var singleplayer_capacity: OptionButton = $Outer/Center/Card/Scroll/Margin/Column/SingleplayerPanel/Capacity
+@onready var singleplayer_arena: OptionButton = $Outer/Center/Card/Scroll/Margin/Column/SingleplayerPanel/Arena
+@onready var singleplayer_name: LineEdit = $Outer/Center/Card/Scroll/Margin/Column/SingleplayerPanel/NameGroup/Name
+@onready var continue_button: Button = $Outer/Center/Card/Scroll/Margin/Column/AuthForm/Actions/Continue
+@onready var signup_toggle: Button = $Outer/Center/Card/Scroll/Margin/Column/AuthForm/Actions/Toggle
+@onready var auth_form: VBoxContainer = $Outer/Center/Card/Scroll/Margin/Column/AuthForm
+@onready var root_column: VBoxContainer = $Outer/Center/Card/Scroll/Margin/Column
+@onready var card_panel: PanelContainer = $Outer/Center/Card
+@onready var invite_button: Button = $Outer/Center/Card/Scroll/Margin/Column/MatchPanel/Invite
 
 func set_initial_view(view_name: String) -> void:
 	initial_view = view_name
 
 
 func _ready() -> void:
-	_build_interface()
-	get_viewport().size_changed.connect(_on_viewport_size_changed)
 	GameManager.match_state_received.connect(_on_match_state)
 	GameManager.match_notice_received.connect(_on_match_notice)
 	GameManager.invite_received.connect(_on_invite_received)
 	GameManager.friends_presence_changed.connect(_on_friends_presence_changed)
 	GlobalEvents.scene_updated.connect(_on_scene_updated)
+	GameManager.flow_view_requested.connect(_set_view)
+	GameManager.flow_back_requested.connect(_return_to_main_menu)
 	var first_view := initial_view
 	if first_view.is_empty():
 		first_view = "profile" if GameManager.session != null else "singleplayer"
 	if GameManager.session != null:
 		status_label.text = tr("GAME_CONNECTED") % GameManager.username
-	_set_view(first_view)
+	if GameManager.flow_history.is_empty():
+		GameManager.navigate_flow(first_view, true)
+	else:
+		_set_view(first_view)
 	if GameManager.session != null and first_view == "lobby":
 		await _refresh_rooms()
 		await _refresh_friends()
@@ -76,383 +80,43 @@ func _ready() -> void:
 		_refresh_profile()
 
 
-func _build_interface() -> void:
-	var background := ColorRect.new()
-	background.color = Color("171719")
-	background.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	add_child(background)
-	var center := CenterContainer.new()
-	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	add_child(center)
-	card_panel = PanelContainer.new()
-	card_panel.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	card_panel.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	center.add_child(card_panel)
-	var scroll := ScrollContainer.new()
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	card_panel.add_child(scroll)
-	var margin := MarginContainer.new()
-	margin.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	margin.add_theme_constant_override("margin_left", 8)
-	margin.add_theme_constant_override("margin_right", 8)
-	margin.add_theme_constant_override("margin_top", 8)
-	margin.add_theme_constant_override("margin_bottom", 8)
-	scroll.add_child(margin)
-	root_column = VBoxContainer.new()
-	root_column.add_theme_constant_override("separation", 12)
-	root_column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	margin.add_child(root_column)
-	var title := Label.new()
-	title.text = tr("GAME_ONLINE_TITLE")
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title.add_theme_font_size_override("font_size", 30)
-	root_column.add_child(title)
-	status_label = Label.new()
-	status_label.text = tr("GAME_ONLINE_WELCOME")
-	status_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	status_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	root_column.add_child(status_label)
-	_build_singleplayer_form()
-	_build_auth_form()
-	_build_profile_form()
-	_build_lobby_form()
-	_build_match_form()
-	_apply_browser_control_layout()
-	_update_card_size()
+func _show_lobby_tab_0() -> void:
+	_show_lobby_tab(0)
 
 
-func _on_viewport_size_changed() -> void:
-	_update_card_size()
-	_apply_browser_control_layout()
+func _show_lobby_tab_1() -> void:
+	_show_lobby_tab(1)
 
 
-func _update_card_size() -> void:
-	if card_panel == null:
-		return
-	var viewport_size := get_viewport_rect().size
-	card_panel.custom_minimum_size = Vector2(
-		clampf(viewport_size.x - 40.0, 640.0, 1080.0),
-		clampf(viewport_size.y - 32.0, 420.0, 688.0)
-	)
+func _show_lobby_tab_2() -> void:
+	_show_lobby_tab(2)
 
 
-func _apply_browser_control_layout() -> void:
-	for control in _get_all_controls(root_column):
-		if control is Button:
-			control.custom_minimum_size.y = maxf(control.custom_minimum_size.y, 52.0)
-			control.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-			control.custom_minimum_size.x = minf(
-				360.0, maxf(240.0, get_viewport_rect().size.x - 96.0)
-			)
-		elif control is LineEdit:
-			control.custom_minimum_size.y = 52.0
-			control.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		elif control is ItemList:
-			control.custom_minimum_size.y = 200.0
-			control.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		elif control is OptionButton:
-			control.custom_minimum_size.y = 52.0
-			control.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+func _show_lobby_tab(index: int) -> void:
+	var pages := lobby_panel.get_node("Pages")
+	for i in range(pages.get_child_count()):
+		pages.get_child(i).visible = i == index
 
 
-func _get_all_controls(parent: Node) -> Array[Control]:
-	var controls: Array[Control] = []
-	for child in parent.get_children():
-		if child is Control:
-			controls.append(child)
-		controls.append_array(_get_all_controls(child))
-	return controls
+func _refresh_rooms_for_filter(_index: int) -> void:
+	await _refresh_rooms()
 
 
-func _build_singleplayer_form() -> void:
-	singleplayer_panel = VBoxContainer.new()
-	singleplayer_panel.name = "SingleplayerPanel"
-	singleplayer_panel.add_theme_constant_override("separation", 14)
-	root_column.add_child(singleplayer_panel)
-	var heading := Label.new()
-	heading.text = tr("GAME_SINGLEPLAYER")
-	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	heading.add_theme_font_size_override("font_size", 22)
-	singleplayer_panel.add_child(heading)
-	singleplayer_name = _line_edit(singleplayer_panel, "GAME_LOCAL_PLAYER_NAME", "GAME_LOCAL_PLAYER_HINT")
-	var settings := VBoxContainer.new()
-	settings.add_theme_constant_override("separation", 12)
-	singleplayer_panel.add_child(settings)
-	singleplayer_capacity = OptionButton.new()
-	singleplayer_capacity.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	singleplayer_capacity.add_item(tr("GAME_MODE_1V1"), 2)
-	singleplayer_capacity.add_item(tr("GAME_MODE_2V2"), 4)
-	settings.add_child(singleplayer_capacity)
-	singleplayer_arena = OptionButton.new()
-	singleplayer_arena.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	for arena_index in range(ARENAS.size()):
-		singleplayer_arena.add_item(tr("GAME_ARENA_%s" % ARENAS[arena_index].id.to_upper()), arena_index)
-	settings.add_child(singleplayer_arena)
-	var continue_local := Button.new()
-	continue_local.text = tr("GAME_CONTINUE")
-	continue_local.custom_minimum_size.y = 48
-	continue_local.pressed.connect(_on_singleplayer_continue)
-	singleplayer_panel.add_child(continue_local)
-	var back := Button.new()
-	back.text = tr("GAME_BACK")
-	back.pressed.connect(_return_to_main_menu)
-	singleplayer_panel.add_child(back)
+func _join_selected_room() -> void:
+	var selected := room_list.get_selected_items()
+	if not selected.is_empty():
+		await _on_room_selected(str(room_list.get_item_metadata(selected[0])))
 
 
-func _build_auth_form() -> void:
-	auth_form = VBoxContainer.new()
-	auth_form.name = "AuthForm"
-	auth_form.add_theme_constant_override("separation", 10)
-	root_column.add_child(auth_form)
-	var heading := Label.new()
-	heading.text = tr("GAME_PLAY_ONLINE")
-	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	heading.add_theme_font_size_override("font_size", 22)
-	auth_form.add_child(heading)
-	email_field = _line_edit(auth_form, "GAME_EMAIL", "GAME_EMAIL_HINT")
-	email_field.virtual_keyboard_type = LineEdit.KEYBOARD_TYPE_EMAIL_ADDRESS
-	password_field = _line_edit(auth_form, "GAME_PASSWORD", "GAME_PASSWORD_HINT")
-	password_field.secret = true
-	password_field.secret_character = "●"
-	signup_fields = VBoxContainer.new()
-	signup_fields.add_theme_constant_override("separation", 10)
-	auth_form.add_child(signup_fields)
-	signup_fields.visible = false
-	nickname_field = _line_edit(signup_fields, "GAME_NICKNAME", "GAME_NICKNAME_HINT")
-	birth_date_field = _line_edit(signup_fields, "GAME_BIRTH_DATE", "GAME_BIRTH_DATE_HINT")
-	birth_date_field.max_length = 10
-	birth_date_field.text_changed.connect(_on_birth_date_changed)
-	var actions := VBoxContainer.new()
-	actions.add_theme_constant_override("separation", 8)
-	auth_form.add_child(actions)
-	continue_button = Button.new()
-	continue_button.text = tr("GAME_CONTINUE")
-	continue_button.custom_minimum_size.y = 48
-	continue_button.pressed.connect(_on_continue_pressed)
-	actions.add_child(continue_button)
-	signup_toggle = Button.new()
-	signup_toggle.text = tr("GAME_CREATE_ACCOUNT")
-	signup_toggle.pressed.connect(_toggle_signup_mode)
-	actions.add_child(signup_toggle)
-	var back := Button.new()
-	back.text = tr("GAME_BACK")
-	back.pressed.connect(_return_to_main_menu)
-	actions.add_child(back)
-	var note := Label.new()
-	note.text = tr("GAME_PRIVACY_NOTE")
-	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	auth_form.add_child(note)
-
-
-func _build_profile_form() -> void:
-	profile_panel = VBoxContainer.new()
-	profile_panel.name = "ProfilePanel"
-	profile_panel.add_theme_constant_override("separation", 16)
-	root_column.add_child(profile_panel)
-	var heading := Label.new()
-	heading.text = tr("GAME_PROFILE_TITLE")
-	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	heading.add_theme_font_size_override("font_size", 26)
-	profile_panel.add_child(heading)
-	profile_name_label = Label.new()
-	profile_name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	profile_panel.add_child(profile_name_label)
-	profile_record_label = Label.new()
-	profile_record_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	profile_record_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	profile_panel.add_child(profile_record_label)
-	var multiplayer_button := Button.new()
-	multiplayer_button.text = tr("GAME_GO_TO_MULTIPLAYER")
-	multiplayer_button.pressed.connect(_on_profile_multiplayer_pressed)
-	profile_panel.add_child(multiplayer_button)
-	var back := Button.new()
-	back.text = tr("GAME_BACK")
-	back.pressed.connect(_return_to_main_menu)
-	profile_panel.add_child(back)
-	_refresh_profile()
-
-
-func _build_lobby_form() -> void:
-	lobby_panel = VBoxContainer.new()
-	lobby_panel.name = "LobbyPanel"
-	root_column.add_child(lobby_panel)
-	var room_heading := Label.new()
-	room_heading.text = tr("GAME_PUBLIC_ROOMS")
-	lobby_panel.add_child(room_heading)
-	var local_play := Button.new()
-	local_play.text = tr("GAME_SINGLEPLAYER")
-	local_play.pressed.connect(func() -> void: _set_view("singleplayer"))
-	lobby_panel.add_child(local_play)
-	var profile := Button.new()
-	profile.text = tr("GAME_PROFILE")
-	profile.pressed.connect(func() -> void:
-		_set_view("profile")
-		_refresh_profile()
-	)
-	lobby_panel.add_child(profile)
-	var filters := VBoxContainer.new()
-	lobby_panel.add_child(filters)
-	capacity_filter = OptionButton.new()
-	capacity_filter.add_item(tr("GAME_FILTER_ANY"), 0)
-	for capacity in [2, 3, 4]:
-		capacity_filter.add_item(tr("GAME_PLAYER_COUNT") % capacity, capacity)
-	filters.add_child(capacity_filter)
-	arena_filter = OptionButton.new()
-	arena_filter.add_item(tr("GAME_FILTER_ANY_ARENA"), -1)
-	for arena_index in range(ARENAS.size()):
-		arena_filter.add_item(tr("GAME_ARENA_%s" % ARENAS[arena_index].id.to_upper()), arena_index)
-	filters.add_child(arena_filter)
-	room_list = ItemList.new()
-	room_list.custom_minimum_size = Vector2(0, 150)
-	room_list.item_activated.connect(_on_room_selected)
-	lobby_panel.add_child(room_list)
-	var refresh := Button.new()
-	refresh.text = tr("GAME_REFRESH_ROOMS")
-	refresh.pressed.connect(_refresh_rooms)
-	lobby_panel.add_child(refresh)
-	capacity_filter.item_selected.connect(func(_index: int) -> void: await _refresh_rooms())
-	arena_filter.item_selected.connect(func(_index: int) -> void: await _refresh_rooms())
-	var create_heading := Label.new()
-	create_heading.text = tr("GAME_CREATE_ROOM")
-	lobby_panel.add_child(create_heading)
-	room_name_field = _line_edit(lobby_panel, "GAME_ROOM_NAME", "GAME_ROOM_NAME_HINT")
-	var settings := VBoxContainer.new()
-	lobby_panel.add_child(settings)
-	capacity_select = OptionButton.new()
-	for capacity in [2, 3, 4]:
-		capacity_select.add_item(tr("GAME_PLAYER_COUNT") % capacity, capacity)
-	settings.add_child(capacity_select)
-	arena_select = OptionButton.new()
-	for arena_index in range(ARENAS.size()):
-		arena_select.add_item(tr("GAME_ARENA_%s" % ARENAS[arena_index].id.to_upper()), arena_index)
-	settings.add_child(arena_select)
-	private_check = CheckBox.new()
-	private_check.text = tr("GAME_PRIVATE_ROOM")
-	settings.add_child(private_check)
-	var create := Button.new()
-	create.text = tr("GAME_CREATE_AND_JOIN")
-	create.pressed.connect(_on_create_room_pressed)
-	lobby_panel.add_child(create)
-	var friends_heading := Label.new()
-	friends_heading.text = tr("GAME_FRIENDS_INVITES")
-	lobby_panel.add_child(friends_heading)
-	friend_name_field = _line_edit(lobby_panel, "GAME_FRIEND_NICKNAME", "GAME_FRIEND_HINT")
-	var friend_actions := VBoxContainer.new()
-	lobby_panel.add_child(friend_actions)
-	var add_friend := Button.new()
-	add_friend.text = tr("GAME_ADD_FRIEND")
-	add_friend.pressed.connect(_on_add_friend_pressed)
-	friend_actions.add_child(add_friend)
-	friends_select = OptionButton.new()
-	friends_select.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	friend_actions.add_child(friends_select)
-	var invite := Button.new()
-	invite.text = tr("GAME_INVITE_TO_ROOM")
-	invite.pressed.connect(_on_invite_pressed)
-	friend_actions.add_child(invite)
-	var accept_friend := Button.new()
-	accept_friend.text = tr("GAME_ACCEPT_FRIEND")
-	accept_friend.pressed.connect(_on_accept_friend_pressed)
-	friend_actions.add_child(accept_friend)
-	var reject_friend := Button.new()
-	reject_friend.text = tr("GAME_REJECT_FRIEND")
-	reject_friend.pressed.connect(_on_reject_friend_pressed)
-	friend_actions.add_child(reject_friend)
-	var block_friend := Button.new()
-	block_friend.text = tr("GAME_BLOCK_FRIEND")
-	block_friend.pressed.connect(_on_block_friend_pressed)
-	friend_actions.add_child(block_friend)
-	var refresh_friends := Button.new()
-	refresh_friends.text = tr("GAME_REFRESH_FRIENDS")
-	refresh_friends.pressed.connect(_refresh_friends)
-	lobby_panel.add_child(refresh_friends)
-	var back := Button.new()
-	back.text = tr("GAME_BACK")
-	back.pressed.connect(_return_to_main_menu)
-	lobby_panel.add_child(back)
-
-
-func _build_match_form() -> void:
-	match_panel = VBoxContainer.new()
-	match_panel.name = "MatchPanel"
-	root_column.add_child(match_panel)
-	room_status_label = Label.new()
-	room_status_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	match_panel.add_child(room_status_label)
-	players_label = Label.new()
-	players_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	match_panel.add_child(players_label)
-	ready_button = Button.new()
-	ready_button.text = tr("GAME_READY")
-	ready_button.visible = false
-	ready_button.pressed.connect(_on_ready_pressed)
-	match_panel.add_child(ready_button)
-	start_button = Button.new()
-	start_button.text = tr("GAME_START_MATCH")
-	start_button.disabled = true
-	start_button.visible = false
-	start_button.pressed.connect(func() -> void: await GameManager.send_room_command(GameManager.OP_START, {}))
-	match_panel.add_child(start_button)
-	var host_actions := VBoxContainer.new()
-	match_panel.add_child(host_actions)
-	kick_select = OptionButton.new()
-	kick_select.visible = false
-	kick_select.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	host_actions.add_child(kick_select)
-	kick_button = Button.new()
-	kick_button.text = tr("GAME_REMOVE_PLAYER")
-	kick_button.visible = false
-	kick_button.pressed.connect(_on_kick_pressed)
-	host_actions.add_child(kick_button)
-	cancel_room_button = Button.new()
-	cancel_room_button.text = tr("GAME_CANCEL_ROOM")
-	cancel_room_button.visible = false
-	cancel_room_button.pressed.connect(_on_cancel_room_pressed)
-	host_actions.add_child(cancel_room_button)
-	var back := Button.new()
-	back.text = tr("GAME_BACK_TO_LOBBY")
-	back.pressed.connect(_on_back_to_lobby)
-	match_panel.add_child(back)
-	var accept_invite := Button.new()
-	accept_invite.name = "AcceptInviteButton"
-	accept_invite.text = tr("GAME_ACCEPT_INVITE")
-	accept_invite.visible = false
-	accept_invite.pressed.connect(_on_accept_invite_pressed)
-	match_panel.add_child(accept_invite)
-	var decline_invite := Button.new()
-	decline_invite.name = "DeclineInviteButton"
-	decline_invite.text = tr("GAME_DECLINE_INVITE")
-	decline_invite.visible = false
-	decline_invite.pressed.connect(_on_decline_invite_pressed)
-	match_panel.add_child(decline_invite)
-	invite_button = Button.new()
-	invite_button.text = tr("GAME_INVITE_TO_ROOM")
-	invite_button.visible = false
-	invite_button.pressed.connect(_on_invite_pressed)
-	match_panel.add_child(invite_button)
-
-
-func _line_edit(parent: Node, label_key: String, placeholder_key: String) -> LineEdit:
-	var field_group := VBoxContainer.new()
-	field_group.add_theme_constant_override("separation", 5)
-	parent.add_child(field_group)
-	var field_label := Label.new()
-	field_label.text = tr(label_key)
-	field_group.add_child(field_label)
-	var field := LineEdit.new()
-	field.placeholder_text = tr(placeholder_key)
-	field.custom_minimum_size.y = 38
-	field.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	field.focus_mode = Control.FOCUS_ALL
-	field_group.add_child(field)
-	return field
+func _start_match() -> void:
+	await GameManager.send_room_command(GameManager.OP_START, {})
 
 
 func _set_view(view_name: String) -> void:
+	if view_name == "singleplayer":
+		status_label.text = ""
+	elif view_name == "auth":
+		status_label.text = tr("GAME_ONLINE_WELCOME")
 	for child in root_column.get_children():
 		if child.name in ["SingleplayerPanel", "AuthForm", "ProfilePanel", "LobbyPanel", "MatchPanel"]:
 			child.visible = child.name == {
@@ -471,7 +135,7 @@ func _set_view(view_name: String) -> void:
 
 
 func open_view(view_name: String) -> void:
-	_set_view(view_name)
+	GameManager.navigate_flow(view_name)
 	if view_name == "lobby" and GameManager.session != null:
 		status_label.text = tr("GAME_CONNECTED") % GameManager.username
 		_refresh_rooms()
@@ -495,16 +159,14 @@ func _refresh_profile() -> void:
 
 
 func _return_to_main_menu() -> void:
-	GlobalEvents.request_game_state_change.emit(
-		{
-			"new_state": GameManager.GameState.keys()[GameManager.GameState.MENU],
-			"reason": "return_to_main_menu",
-		}
-	)
+	if not GameManager.flow_history.is_empty() and GameManager.flow_history.back() == "match":
+		await _on_back_to_lobby()
+		return
+	GameManager.back_from_flow()
 
 
 func _on_profile_multiplayer_pressed() -> void:
-	_set_view("lobby")
+	GameManager.navigate_flow("lobby")
 	status_label.text = tr("GAME_CONNECTED") % GameManager.username
 	await _refresh_rooms()
 	await _refresh_friends()
@@ -515,6 +177,7 @@ func _on_singleplayer_continue() -> void:
 	GameManager.configure_singleplayer(
 		singleplayer_capacity.get_selected_id(), arena.id, singleplayer_name.text
 	)
+	GameManager.set_game_state({"new_state": "PLAYING", "reason": "start_match"})
 	GlobalEvents.scene_push_requested.emit("res://scenes/world.tscn")
 
 
@@ -606,7 +269,7 @@ func _authenticate(create: bool) -> void:
 		status_label.text = error_message
 		return
 	status_label.text = tr("GAME_CONNECTED") % GameManager.username
-	_set_view("profile")
+	GameManager.navigate_flow("profile")
 	_refresh_profile()
 
 
@@ -622,29 +285,35 @@ func _refresh_rooms() -> void:
 	var result := await GameManager.list_rooms(capacity_filter.get_selected_id(), arena_id)
 	room_list.clear()
 	for room: Dictionary in result.get("rooms", []):
-		var item_index := room_list.add_item("%s  •  %d/%d  •  %s" % [room.name, room.players, room.capacity, room.arenaId])
-		room_list.set_item_metadata(item_index, room.matchId)
+		var index := room_list.add_item("%s  ·  %s  ·  %s/%s" % [
+			room.get("name", ""), room.get("arenaId", ""), room.get("players", 0), room.get("capacity", 0)
+		])
+		room_list.set_item_metadata(index, str(room.get("matchId", "")))
 	if result.has("error"):
 		status_label.text = str(result.error)
 
 
-func _on_room_selected(index: int) -> void:
-	var match_id: String = room_list.get_item_metadata(index)
+func _on_room_selected(match_id: String) -> void:
 	var error_message: String = await GameManager.join_room(match_id)
 	if error_message.is_empty():
-		_set_view("match")
+		GameManager.navigate_flow("match")
 		status_label.text = tr("GAME_ROOM_JOINED")
 	else:
 		status_label.text = error_message
 
 
 func _on_create_room_pressed() -> void:
+	if room_name_field.text.strip_edges().is_empty():
+		status_label.text = tr("GAME_ROOM_NAME_REQUIRED")
+		room_name_field.grab_focus()
+		return
 	var arena: Dictionary = ARENAS[arena_select.get_selected_id()]
+	status_label.text = tr("GAME_CONNECTING")
 	var error_message: String = await GameManager.create_room(
 		room_name_field.text.strip_edges(), capacity_select.get_item_id(capacity_select.selected), arena.id, private_check.button_pressed
 	)
 	if error_message.is_empty():
-		_set_view("match")
+		GameManager.navigate_flow("match")
 		status_label.text = tr("GAME_ROOM_CREATED")
 	else:
 		status_label.text = error_message
@@ -728,13 +397,15 @@ func _on_match_state(state: Dictionary) -> void:
 	var phase := str(state.get("phase", ""))
 	GameManager.latest_state = state
 	if phase == "lobby":
-		_set_view("match")
+		if GameManager.flow_history.is_empty() or GameManager.flow_history.back() != "match":
+			GameManager.navigate_flow("match")
 		await _update_lobby(state)
 	elif phase == "countdown":
 		status_label.text = tr("GAME_MATCH_STARTS_IN") % (float(state.get("countdownTicks", 0)) / 10.0)
 		start_button.disabled = true
 		ready_button.disabled = true
 	elif phase == "playing":
+		GameManager.set_game_state({"new_state": "PLAYING", "reason": "start_match"})
 		GlobalEvents.scene_push_requested.emit("res://scenes/world.tscn")
 	elif phase == "finished":
 		var world := get_tree().root.find_child("World", true, false)
@@ -868,7 +539,7 @@ func _winner_name(state: Dictionary) -> String:
 func _on_back_to_lobby() -> void:
 	await GameManager.leave_room()
 	GameManager.latest_state = {}
-	_set_view("lobby")
+	GameManager.back_from_flow()
 	await _refresh_rooms()
 
 

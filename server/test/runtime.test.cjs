@@ -365,6 +365,25 @@ test("time limit resolves FFA by fewest deaths and teams by fewest deaths", () =
 	assert.equal(teams.winner, "team_1");
 });
 
+test("team score tie at time limit remains a draw", () => {
+	const {matches} = createHarness();
+	const handler = matches.get("arena_fighter_match");
+	const logger = {debug() {}, info() {}, warn() {}, error() {}};
+	const dispatcher = {broadcastMessage() {}, matchLabelUpdate() {}};
+	const presences = ["a", "b", "c", "d"].map((userId) => ({userId, sessionId: userId, username: userId}));
+	let state = handler.matchInit({userId: "a"}, logger, {}, {ownerId: "a", roomName: "Teams", capacity: 4, arenaId: "forest_ruins", private: false}).state;
+	state = handler.matchJoin({userId: "a"}, logger, {}, dispatcher, 0, state, presences).state;
+	state.phase = "playing";
+	state.remainingTicks = 1;
+	for (const player of Object.values(state.players)) {
+		player.team = player.userId === "a" || player.userId === "b" ? 0 : 1;
+		player.deaths = 1;
+		player.respawns = player.team === 0 ? 1 : 2;
+	}
+	state = handler.matchLoop({}, logger, {}, dispatcher, 1, state, []).state;
+	assert.equal(state.winner, "draw");
+});
+
 test("arrow damage follows the submitted aim direction", () => {
 	const {matches} = createHarness();
 	const handler = matches.get("arena_fighter_match");
@@ -408,4 +427,31 @@ test("moving during an attack is half speed until the attack ends", () => {
 	const beforeRecovery = state.players.attacker.x;
 	state = handler.matchLoop({}, logger, {}, dispatcher, 14, state, []).state;
 	assert.equal(state.players.attacker.x - beforeRecovery, 24);
+});
+
+test("third confirmed death eliminates and finishes the duel", () => {
+	const {matches} = createHarness();
+	const handler = matches.get("arena_fighter_match");
+	const logger = {debug() {}, info() {}, warn() {}, error() {}};
+	const dispatcher = {broadcastMessage() {}, matchLabelUpdate() {}};
+	const presences = ["attacker", "target"].map((userId) => ({userId, sessionId: userId, username: userId}));
+	let state = handler.matchInit({userId: "attacker"}, logger, {}, {
+		ownerId: "attacker", roomName: "Duel", capacity: 2, arenaId: "forest_ruins", private: false,
+	}).state;
+	state = handler.matchJoin({userId: "attacker"}, logger, {}, dispatcher, 0, state, presences).state;
+	state.phase = "playing";
+	for (let death = 1; death <= 3; death++) {
+		state.players.target.x = state.players.attacker.x + 40;
+		state.players.target.health = 1;
+		state.players.target.invulnerableTicks = 0;
+		state.players.target.knockdownTicks = 0;
+		state.players.attacker.nextAttackTick = 0;
+		state.players.attacker.attackRequested = "strike";
+		state = handler.matchLoop({}, logger, {}, dispatcher, death * 100, state, []).state;
+		assert.equal(state.players.target.deaths, death);
+		assert.equal(state.players.target.respawns, 3 - death);
+	}
+	assert.equal(state.players.target.eliminated, true);
+	assert.equal(state.phase, "finished");
+	assert.equal(state.winner, "attacker");
 });

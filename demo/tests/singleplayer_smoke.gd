@@ -54,10 +54,10 @@ func _run() -> void:
 	await get_tree().create_timer(4.5).timeout
 	var team_order: Array[int] = [1, 0, 1, 0]
 	world._layout_hud_cards(team_order)
-	var card0: Control = world.player_hud_labels[0].get_parent().get_parent()
-	var card1: Control = world.player_hud_labels[1].get_parent().get_parent()
-	var card2: Control = world.player_hud_labels[2].get_parent().get_parent()
-	var card3: Control = world.player_hud_labels[3].get_parent().get_parent()
+	var card0: Control = world.player_hud_labels[0].get_parent().get_parent().get_parent()
+	var card1: Control = world.player_hud_labels[1].get_parent().get_parent().get_parent()
+	var card2: Control = world.player_hud_labels[2].get_parent().get_parent().get_parent()
+	var card3: Control = world.player_hud_labels[3].get_parent().get_parent().get_parent()
 	if not _expect(card0.position.x > card1.position.x and card2.position.x > card3.position.x, "Cards must be grouped by team"):
 		return
 	if not _expect(card0.position.y < card2.position.y and card1.position.y < card3.position.y, "Team cards must not overlap"):
@@ -82,6 +82,12 @@ func _run() -> void:
 	if not _expect(world.player_health_texts[0].get_parent() == world.player_health_bars[0], "Health text must be inside its progress bar"):
 		return
 	if not _expect(world.player_stamina_texts[0].get_parent() == world.player_stamina_bars[0], "Stamina text must be inside its progress bar"):
+		return
+	world._update_fighter_hud(0, "Smoke", 60, 100, 1, {}, "fist", 0)
+	if not _expect(world.player_life_icons[0][0].texture == world.life_full_texture and world.player_life_icons[0][1].texture == world.life_empty_texture, "Life diamonds must show remaining lives"):
+		return
+	world._update_score([2, 1])
+	if not _expect(world.score_label.text == "1   ⚔   2", "Score must reflect opposing deaths"):
 		return
 	if not _expect(world.player_inventory_slots[0].size() == 7, "HUD must show all inventory weapons"):
 		return
@@ -187,7 +193,7 @@ func _run() -> void:
 	var slots: Array = world.player_inventory_slots[0]
 	if not _expect(slots[3].icon.texture == preload("res://resources/items/bow.tres").icon, "Equipped bow should have its colored icon"):
 		return
-	if not _expect(slots[0].icon.texture == world.grayscale_weapon_icons["fist"], "Unequipped fists should be grayscale"):
+	if not _expect(slots[0].icon.texture == preload("res://resources/items/fist.tres").icon, "Available fists should retain their color"):
 		return
 	if not _expect(slots[1].icon.modulate.a < 0.5, "Unavailable weapon should be dimmed"):
 		return

@@ -1,4 +1,4 @@
-[gd_resource type="ASContainer" load_steps=86 format=3]
+[gd_resource type="ASContainer" format=3 uid="uid://cp1lkmdacouaa"]
 
 [ext_resource type="Resource" path="res://resources/items/fist.tres" id="1_fist"]
 [ext_resource type="Resource" path="res://resources/items/sword.tres" id="2_sword"]
@@ -7,70 +7,62 @@
 [ext_resource type="Resource" path="res://resources/items/pistol.tres" id="5_pistol"]
 [ext_resource type="Resource" path="res://resources/items/pickaxe.tres" id="6_pickaxe"]
 [ext_resource type="Resource" path="res://resources/items/axe.tres" id="7_axe"]
-[ext_resource type="ASAbility" path="res://resources/abilities/combat/quick_strike.tres" id="8_strike"]
-[ext_resource type="ASAbility" path="res://resources/abilities/combat/bow_shot.tres" id="9_bow"]
-[ext_resource type="ASAbility" path="res://resources/abilities/combat/katana_crescent.tres" id="10_katana"]
-[ext_resource type="ASAbility" path="res://resources/abilities/movement/fall.tres" id="11_fall"]
-
-[ext_resource type="ASAbility" path="res://resources/abilities/animations/air_spin.tres" id="animation_air_spin"]
-[ext_resource type="ASAbility" path="res://resources/abilities/animations/bow_crouch_draw_shoot.tres" id="animation_bow_crouch_draw_shoot"]
-[ext_resource type="ASAbility" path="res://resources/abilities/animations/bow_crouch_idle.tres" id="animation_bow_crouch_idle"]
-[ext_resource type="ASAbility" path="res://resources/abilities/animations/bow_draw_shoot.tres" id="animation_bow_draw_shoot"]
-[ext_resource type="ASAbility" path="res://resources/abilities/animations/bow_draw_walk.tres" id="animation_bow_draw_walk"]
-[ext_resource type="ASAbility" path="res://resources/abilities/animations/bow_idle.tres" id="animation_bow_idle"]
-[ext_resource type="ASAbility" path="res://resources/abilities/animations/climb_back.tres" id="animation_climb_back"]
-[ext_resource type="ASAbility" path="res://resources/abilities/animations/climb_side.tres" id="animation_climb_side"]
-[ext_resource type="ASAbility" path="res://resources/abilities/animations/climb_side_legacy.tres" id="animation_climb_side_legacy"]
-[ext_resource type="ASAbility" path="res://resources/abilities/animations/crouch_idle.tres" id="animation_crouch_idle"]
-[ext_resource type="ASAbility" path="res://resources/abilities/animations/crouch_walk.tres" id="animation_crouch_walk"]
-[ext_resource type="ASAbility" path="res://resources/abilities/animations/dash.tres" id="animation_dash"]
-[ext_resource type="ASAbility" path="res://resources/abilities/animations/death.tres" id="animation_death"]
-[ext_resource type="ASAbility" path="res://resources/abilities/animations/hurt.tres" id="animation_hurt"]
-[ext_resource type="ASAbility" path="res://resources/abilities/animations/idle.tres" id="animation_idle"]
-[ext_resource type="ASAbility" path="res://resources/abilities/animations/jump.tres" id="animation_jump"]
-[ext_resource type="ASAbility" path="res://resources/abilities/animations/jump_left.tres" id="animation_jump_left"]
-[ext_resource type="ASAbility" path="res://resources/abilities/animations/jump_new.tres" id="animation_jump_new"]
-[ext_resource type="ASAbility" path="res://resources/abilities/animations/katana_air_attack.tres" id="animation_katana_air_attack"]
-[ext_resource type="ASAbility" path="res://resources/abilities/animations/katana_attack_sheathe.tres" id="animation_katana_attack_sheathe"]
-[ext_resource type="ASAbility" path="res://resources/abilities/animations/katana_continuous_attack.tres" id="animation_katana_continuous_attack"]
-[ext_resource type="ASAbility" path="res://resources/abilities/animations/katana_idle.tres" id="animation_katana_idle"]
-[ext_resource type="ASAbility" path="res://resources/abilities/animations/katana_run.tres" id="animation_katana_run"]
-[ext_resource type="ASAbility" path="res://resources/abilities/animations/katana_run_attack.tres" id="animation_katana_run_attack"]
-[ext_resource type="ASAbility" path="res://resources/abilities/animations/katana_walk.tres" id="animation_katana_walk"]
-[ext_resource type="ASAbility" path="res://resources/abilities/animations/land.tres" id="animation_land"]
-[ext_resource type="ASAbility" path="res://resources/abilities/animations/ledge_climb.tres" id="animation_ledge_climb"]
-[ext_resource type="ASAbility" path="res://resources/abilities/animations/mining.tres" id="animation_mining"]
-[ext_resource type="ASAbility" path="res://resources/abilities/animations/pull.tres" id="animation_pull"]
-[ext_resource type="ASAbility" path="res://resources/abilities/animations/punch.tres" id="animation_punch"]
-[ext_resource type="ASAbility" path="res://resources/abilities/animations/punch_cross.tres" id="animation_punch_cross"]
-[ext_resource type="ASAbility" path="res://resources/abilities/animations/punch_jab.tres" id="animation_punch_jab"]
-[ext_resource type="ASAbility" path="res://resources/abilities/animations/push.tres" id="animation_push"]
-[ext_resource type="ASAbility" path="res://resources/abilities/animations/push_idle.tres" id="animation_push_idle"]
-[ext_resource type="ASAbility" path="res://resources/abilities/animations/roll_quick.tres" id="animation_roll_quick"]
-[ext_resource type="ASAbility" path="res://resources/abilities/animations/roll_slow.tres" id="animation_roll_slow"]
-[ext_resource type="ASAbility" path="res://resources/abilities/animations/run.tres" id="animation_run"]
-[ext_resource type="ASAbility" path="res://resources/abilities/animations/running_aiming.tres" id="animation_running_aiming"]
-[ext_resource type="ASAbility" path="res://resources/abilities/animations/running_shooting.tres" id="animation_running_shooting"]
-[ext_resource type="ASAbility" path="res://resources/abilities/animations/shoot_two_handed.tres" id="animation_shoot_two_handed"]
-[ext_resource type="ASAbility" path="res://resources/abilities/animations/slide.tres" id="animation_slide"]
-[ext_resource type="ASAbility" path="res://resources/abilities/animations/sword_attack.tres" id="animation_sword_attack"]
-[ext_resource type="ASAbility" path="res://resources/abilities/animations/sword_idle.tres" id="animation_sword_idle"]
-[ext_resource type="ASAbility" path="res://resources/abilities/animations/sword_run.tres" id="animation_sword_run"]
-[ext_resource type="ASAbility" path="res://resources/abilities/animations/sword_stab.tres" id="animation_sword_stab"]
-[ext_resource type="ASAbility" path="res://resources/abilities/animations/walk.tres" id="animation_walk"]
-[ext_resource type="ASAbility" path="res://resources/abilities/animations/wall_land.tres" id="animation_wall_land"]
-[ext_resource type="ASAbility" path="res://resources/abilities/animations/wall_land_left.tres" id="animation_wall_land_left"]
-[ext_resource type="ASAbility" path="res://resources/abilities/animations/wall_slide.tres" id="animation_wall_slide"]
-[ext_resource type="ASAbility" path="res://resources/abilities/animations/wall_slide_left.tres" id="animation_wall_slide_left"]
-[ext_resource type="ASAbility" path="res://resources/abilities/animations/woodcutting.tres" id="animation_woodcutting"]
-[ext_resource type="ASAbility" path="res://resources/abilities/movement/jump.tres" id="movement_jump"]
-[ext_resource type="ASAbility" path="res://resources/abilities/movement/sprint.tres" id="movement_sprint"]
-[ext_resource type="ASEffect" path="res://resources/effects/health_restoration.tres" id="effect_health_restoration"]
-[ext_resource type="ASEffect" path="res://resources/effects/invulnerability.tres" id="effect_invulnerability"]
-[ext_resource type="ASEffect" path="res://resources/effects/knockdown.tres" id="effect_knockdown"]
+[ext_resource type="ASAbility" uid="uid://ctgyxjerusqis" path="res://resources/abilities/combat/quick_strike.tres" id="8_strike"]
+[ext_resource type="ASAbility" uid="uid://dg851qrqialk3" path="res://resources/abilities/combat/bow_shot.tres" id="9_bow"]
+[ext_resource type="ASAbility" uid="uid://b2w3wp0smy676" path="res://resources/abilities/combat/katana_crescent.tres" id="10_katana"]
+[ext_resource type="ASAbility" uid="uid://dg0int0oubvaa" path="res://resources/abilities/movement/fall.tres" id="11_fall"]
+[ext_resource type="ASAbility" uid="uid://bojdfxanuonb1" path="res://resources/abilities/animations/air_spin.tres" id="animation_air_spin"]
+[ext_resource type="ASAbility" uid="uid://csmqoh2d4po4d" path="res://resources/abilities/animations/bow_crouch_draw_shoot.tres" id="animation_bow_crouch_draw_shoot"]
+[ext_resource type="ASAbility" uid="uid://f3hpub6awed1" path="res://resources/abilities/animations/bow_crouch_idle.tres" id="animation_bow_crouch_idle"]
+[ext_resource type="ASAbility" uid="uid://d1dc18bhxlsv4" path="res://resources/abilities/animations/bow_draw_shoot.tres" id="animation_bow_draw_shoot"]
+[ext_resource type="ASAbility" uid="uid://irci8rmuhv4p" path="res://resources/abilities/animations/bow_draw_walk.tres" id="animation_bow_draw_walk"]
+[ext_resource type="ASAbility" uid="uid://cclukugctxxrl" path="res://resources/abilities/animations/bow_idle.tres" id="animation_bow_idle"]
+[ext_resource type="ASAbility" uid="uid://djfiw8llkk61f" path="res://resources/abilities/animations/climb_back.tres" id="animation_climb_back"]
+[ext_resource type="ASAbility" uid="uid://cgliiekvfij8" path="res://resources/abilities/animations/climb_side.tres" id="animation_climb_side"]
+[ext_resource type="ASAbility" uid="uid://ghb2ujn0q7ss" path="res://resources/abilities/animations/climb_side_legacy.tres" id="animation_climb_side_legacy"]
+[ext_resource type="ASAbility" uid="uid://4uoxr2bpa2nx" path="res://resources/abilities/animations/crouch_idle.tres" id="animation_crouch_idle"]
+[ext_resource type="ASAbility" uid="uid://g3p5r5n6mol8" path="res://resources/abilities/animations/crouch_walk.tres" id="animation_crouch_walk"]
+[ext_resource type="ASAbility" uid="uid://dw6241l43ubup" path="res://resources/abilities/animations/dash.tres" id="animation_dash"]
+[ext_resource type="ASAbility" uid="uid://bmyyfo8eme6dr" path="res://resources/abilities/animations/death.tres" id="animation_death"]
+[ext_resource type="ASAbility" uid="uid://cwnk5r6fxmnb8" path="res://resources/abilities/animations/hurt.tres" id="animation_hurt"]
+[ext_resource type="ASAbility" uid="uid://d0fe1416wxetj" path="res://resources/abilities/animations/idle.tres" id="animation_idle"]
+[ext_resource type="ASAbility" uid="uid://b7sr0krwuxgi7" path="res://resources/abilities/animations/jump.tres" id="animation_jump"]
+[ext_resource type="ASAbility" uid="uid://cpgrg0tcgxxgs" path="res://resources/abilities/animations/jump_left.tres" id="animation_jump_left"]
+[ext_resource type="ASAbility" uid="uid://dkhpss732kwjy" path="res://resources/abilities/animations/jump_new.tres" id="animation_jump_new"]
+[ext_resource type="ASAbility" uid="uid://cg7ojg0mr2dvy" path="res://resources/abilities/animations/katana_air_attack.tres" id="animation_katana_air_attack"]
+[ext_resource type="ASAbility" uid="uid://dmsfudin16fpo" path="res://resources/abilities/animations/katana_attack_sheathe.tres" id="animation_katana_attack_sheathe"]
+[ext_resource type="ASAbility" uid="uid://b4u2bcpdg2vgy" path="res://resources/abilities/animations/katana_continuous_attack.tres" id="animation_katana_continuous_attack"]
+[ext_resource type="ASAbility" uid="uid://cjxrr8qcvem3i" path="res://resources/abilities/animations/katana_idle.tres" id="animation_katana_idle"]
+[ext_resource type="ASAbility" uid="uid://d4hgchn7lb6ng" path="res://resources/abilities/animations/katana_run.tres" id="animation_katana_run"]
+[ext_resource type="ASAbility" uid="uid://dyfdm1mpx6t1w" path="res://resources/abilities/animations/katana_run_attack.tres" id="animation_katana_run_attack"]
+[ext_resource type="ASAbility" uid="uid://botgkxsir66s4" path="res://resources/abilities/animations/katana_walk.tres" id="animation_katana_walk"]
+[ext_resource type="ASAbility" uid="uid://ctjhbu01h2eqg" path="res://resources/abilities/animations/land.tres" id="animation_land"]
+[ext_resource type="ASAbility" uid="uid://it5b37dtl35q" path="res://resources/abilities/animations/ledge_climb.tres" id="animation_ledge_climb"]
+[ext_resource type="ASAbility" uid="uid://ms1myycfxwxn" path="res://resources/abilities/animations/mining.tres" id="animation_mining"]
+[ext_resource type="ASAbility" uid="uid://cnyyvfa38y02e" path="res://resources/abilities/animations/pull.tres" id="animation_pull"]
+[ext_resource type="ASAbility" uid="uid://bsu8m8ibdcmh4" path="res://resources/abilities/animations/punch.tres" id="animation_punch"]
+[ext_resource type="ASAbility" uid="uid://qmgke2md4a1v" path="res://resources/abilities/animations/punch_cross.tres" id="animation_punch_cross"]
+[ext_resource type="ASAbility" uid="uid://dr2b85lgvjbb1" path="res://resources/abilities/animations/punch_jab.tres" id="animation_punch_jab"]
+[ext_resource type="ASAbility" uid="uid://bbab3sdc3fhq8" path="res://resources/abilities/animations/push.tres" id="animation_push"]
+[ext_resource type="ASAbility" uid="uid://baxpxdyj0dvxk" path="res://resources/abilities/animations/push_idle.tres" id="animation_push_idle"]
+[ext_resource type="ASAbility" uid="uid://btjd3y50gjiyp" path="res://resources/abilities/animations/roll_quick.tres" id="animation_roll_quick"]
+[ext_resource type="ASAbility" uid="uid://bvc3ect1r8ro6" path="res://resources/abilities/animations/roll_slow.tres" id="animation_roll_slow"]
+[ext_resource type="ASAbility" uid="uid://daeum12jxxnc4" path="res://resources/abilities/animations/run.tres" id="animation_run"]
+[ext_resource type="ASAbility" uid="uid://boslwqyt2x6r" path="res://resources/abilities/animations/running_aiming.tres" id="animation_running_aiming"]
+[ext_resource type="ASAbility" uid="uid://cljruj1qxtq6q" path="res://resources/abilities/animations/running_shooting.tres" id="animation_running_shooting"]
+[ext_resource type="ASAbility" uid="uid://bdesapkpdrg2y" path="res://resources/abilities/animations/shoot_two_handed.tres" id="animation_shoot_two_handed"]
+[ext_resource type="ASAbility" uid="uid://b731hk8j3hyfx" path="res://resources/abilities/animations/slide.tres" id="animation_slide"]
+[ext_resource type="ASAbility" uid="uid://dv12bwfuvxcxa" path="res://resources/abilities/animations/sword_attack.tres" id="animation_sword_attack"]
+[ext_resource type="ASAbility" uid="uid://682roc1apoe7" path="res://resources/abilities/animations/sword_idle.tres" id="animation_sword_idle"]
+[ext_resource type="ASAbility" uid="uid://dgj0vg8uyynle" path="res://resources/abilities/animations/sword_run.tres" id="animation_sword_run"]
+[ext_resource type="ASAbility" uid="uid://75j80wa0pplr" path="res://resources/abilities/animations/sword_stab.tres" id="animation_sword_stab"]
+[ext_resource type="ASAbility" uid="uid://bgkx4rqjc5ham" path="res://resources/abilities/animations/walk.tres" id="animation_walk"]
+[ext_resource type="ASAbility" uid="uid://caycqftk1i4yr" path="res://resources/abilities/animations/wall_land.tres" id="animation_wall_land"]
+[ext_resource type="ASAbility" uid="uid://xbw14vyfb33y" path="res://resources/abilities/animations/wall_land_left.tres" id="animation_wall_land_left"]
+[ext_resource type="ASAbility" uid="uid://co1q52rnsoowr" path="res://resources/abilities/animations/wall_slide.tres" id="animation_wall_slide"]
+[ext_resource type="ASAbility" uid="uid://c4yts5776f8ap" path="res://resources/abilities/animations/wall_slide_left.tres" id="animation_wall_slide_left"]
+[ext_resource type="ASAbility" uid="uid://byjo40bhrumxt" path="res://resources/abilities/animations/woodcutting.tres" id="animation_woodcutting"]
 [ext_resource type="ASEffect" path="res://resources/effects/bleeding.tres" id="effect_bleeding"]
-[ext_resource type="ASEffect" path="res://resources/effects/stamina_regeneration.tres" id="effect_stamina_regeneration"]
-[ext_resource type="ASEffect" path="res://resources/effects/death_recorded.tres" id="effect_death_recorded"]
 [ext_resource type="ASEffect" path="res://resources/effects/damage/arrow.tres" id="effect_damage_arrow"]
 [ext_resource type="ASEffect" path="res://resources/effects/damage/axe.tres" id="effect_damage_axe"]
 [ext_resource type="ASEffect" path="res://resources/effects/damage/bow.tres" id="effect_damage_bow"]
@@ -79,25 +71,31 @@
 [ext_resource type="ASEffect" path="res://resources/effects/damage/pickaxe.tres" id="effect_damage_pickaxe"]
 [ext_resource type="ASEffect" path="res://resources/effects/damage/pistol.tres" id="effect_damage_pistol"]
 [ext_resource type="ASEffect" path="res://resources/effects/damage/sword.tres" id="effect_damage_sword"]
+[ext_resource type="ASEffect" path="res://resources/effects/death_recorded.tres" id="effect_death_recorded"]
+[ext_resource type="ASEffect" path="res://resources/effects/health_restoration.tres" id="effect_health_restoration"]
+[ext_resource type="ASEffect" path="res://resources/effects/invulnerability.tres" id="effect_invulnerability"]
+[ext_resource type="ASEffect" uid="uid://vcaecbl1n6mx" path="res://resources/effects/knockdown.tres" id="effect_knockdown"]
+[ext_resource type="ASEffect" path="res://resources/effects/stamina_regeneration.tres" id="effect_stamina_regeneration"]
+[ext_resource type="ASAbility" uid="uid://bj2ra5ujsc8yb" path="res://resources/abilities/movement/jump.tres" id="movement_jump"]
+[ext_resource type="ASAbility" path="res://resources/abilities/movement/sprint.tres" id="movement_sprint"]
 
 [sub_resource type="ASAttribute" id="Health"]
 attribute_name = "Health"
-base_value = 60.0
 max_value = 60.0
+base_value = 60.0
 
 [sub_resource type="ASAttribute" id="Stamina"]
 attribute_name = "Stamina"
-base_value = 100.0
 max_value = 100.0
+base_value = 100.0
 
 [sub_resource type="ASAttribute" id="Lives"]
 attribute_name = "Lives"
-base_value = 3.0
 max_value = 3.0
+base_value = 3.0
 
 [sub_resource type="ASAttribute" id="Deaths"]
 attribute_name = "Deaths"
-base_value = 0.0
 max_value = 999999.0
 
 [sub_resource type="ASAttributeSet" id="PlayerAttributes"]
@@ -108,14 +106,14 @@ field_name = &"inventory"
 value_type = 28
 array_element_type = 24
 array_resource_class = "FighterItemDefinition"
-value = Array[Resource]([ExtResource("1_fist"), ExtResource("2_sword"), ExtResource("3_katana"), ExtResource("4_bow"), ExtResource("5_pistol"), ExtResource("6_pickaxe"), ExtResource("7_axe")])
+value = [ExtResource("1_fist"), ExtResource("2_sword"), ExtResource("3_katana"), ExtResource("4_bow"), ExtResource("5_pistol"), ExtResource("6_pickaxe"), ExtResource("7_axe")]
 
 [sub_resource type="ASContainerField" id="EffectCatalog"]
 field_name = &"effect_catalog"
 value_type = 28
 array_element_type = 24
 array_resource_class = "ASEffect"
-value = Array[Resource]([ExtResource("effect_health_restoration"), ExtResource("effect_invulnerability"), ExtResource("effect_knockdown"), ExtResource("effect_bleeding"), ExtResource("effect_stamina_regeneration"), ExtResource("effect_death_recorded"), ExtResource("effect_damage_arrow"), ExtResource("effect_damage_axe"), ExtResource("effect_damage_bow"), ExtResource("effect_damage_fist"), ExtResource("effect_damage_katana"), ExtResource("effect_damage_pickaxe"), ExtResource("effect_damage_pistol"), ExtResource("effect_damage_sword")])
+value = [ExtResource("effect_health_restoration"), ExtResource("effect_invulnerability"), ExtResource("effect_knockdown"), ExtResource("effect_bleeding"), ExtResource("effect_stamina_regeneration"), ExtResource("effect_death_recorded"), ExtResource("effect_damage_arrow"), ExtResource("effect_damage_axe"), ExtResource("effect_damage_bow"), ExtResource("effect_damage_fist"), ExtResource("effect_damage_katana"), ExtResource("effect_damage_pickaxe"), ExtResource("effect_damage_pistol"), ExtResource("effect_damage_sword")]
 
 [resource]
 abilities = Array[ASAbility]([ExtResource("8_strike"), ExtResource("9_bow"), ExtResource("10_katana"), ExtResource("11_fall"), ExtResource("movement_jump"), ExtResource("movement_sprint"), ExtResource("animation_air_spin"), ExtResource("animation_bow_crouch_draw_shoot"), ExtResource("animation_bow_crouch_idle"), ExtResource("animation_bow_draw_shoot"), ExtResource("animation_bow_draw_walk"), ExtResource("animation_bow_idle"), ExtResource("animation_climb_back"), ExtResource("animation_climb_side"), ExtResource("animation_climb_side_legacy"), ExtResource("animation_crouch_idle"), ExtResource("animation_crouch_walk"), ExtResource("animation_dash"), ExtResource("animation_death"), ExtResource("animation_hurt"), ExtResource("animation_idle"), ExtResource("animation_jump"), ExtResource("animation_jump_left"), ExtResource("animation_jump_new"), ExtResource("animation_katana_air_attack"), ExtResource("animation_katana_attack_sheathe"), ExtResource("animation_katana_continuous_attack"), ExtResource("animation_katana_idle"), ExtResource("animation_katana_run"), ExtResource("animation_katana_run_attack"), ExtResource("animation_katana_walk"), ExtResource("animation_land"), ExtResource("animation_ledge_climb"), ExtResource("animation_mining"), ExtResource("animation_pull"), ExtResource("animation_punch"), ExtResource("animation_punch_cross"), ExtResource("animation_punch_jab"), ExtResource("animation_push"), ExtResource("animation_push_idle"), ExtResource("animation_roll_quick"), ExtResource("animation_roll_slow"), ExtResource("animation_run"), ExtResource("animation_running_aiming"), ExtResource("animation_running_shooting"), ExtResource("animation_shoot_two_handed"), ExtResource("animation_slide"), ExtResource("animation_sword_attack"), ExtResource("animation_sword_idle"), ExtResource("animation_sword_run"), ExtResource("animation_sword_stab"), ExtResource("animation_walk"), ExtResource("animation_wall_land"), ExtResource("animation_wall_land_left"), ExtResource("animation_wall_slide"), ExtResource("animation_wall_slide_left"), ExtResource("animation_woodcutting")])

@@ -5,14 +5,14 @@ extends ASCue
 
 
 func _on_active(spec: ASCueSpec) -> void:
-	var fighter := spec.target_node as PlayerFighter
-	if fighter == null:
+	var fighter: Node = spec.target_node as Node
+	if fighter == null or not fighter.has_method(&"begin_movement_ability"):
 		return
-	fighter.begin_movement_ability(movement_speed, movement_duration)
+	fighter.call(&"begin_movement_ability", movement_speed, movement_duration)
 
 
 func _on_remove(spec: ASCueSpec) -> void:
-	var fighter := spec.target_node as PlayerFighter
-	if fighter == null:
+	var fighter: Node = spec.target_node as Node
+	if fighter == null or not fighter.has_method(&"end_movement_ability"):
 		return
-	fighter.end_movement_ability()
+	fighter.call(&"end_movement_ability")

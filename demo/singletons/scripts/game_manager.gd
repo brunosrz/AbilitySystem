@@ -38,10 +38,14 @@ var latest_state: Dictionary = {}
 var _last_saved_match_id := ""
 var _followed_friend_ids := PackedStringArray()
 
-enum GameState { MENU, PLAYING, PAUSED, SETTINGS, QUIT_CONFIRMATION }
+enum GameState { MENU, FLOW, PLAYING, PAUSED, SETTINGS, QUIT_CONFIRMATION }
 
 var current_game_state: GameState = GameState.MENU
 var _previous_game_state: GameState = GameState.MENU
+var _overlay_returns: Array[GameState] = []
+var flow_history: Array[String] = []
+signal flow_view_requested(view_name: String)
+signal flow_back_requested
 
 
 func _ready() -> void:
@@ -72,8 +76,16 @@ func set_game_state(state_request_data: Dictionary) -> void:
 
 	var old_state = current_game_state
 
-	if new_state == GameState.SETTINGS or new_state == GameState.QUIT_CONFIRMATION:
-		_previous_game_state = old_state
+	var returning_to_overlay: bool = not _overlay_returns.is_empty() and new_state == _overlay_returns.back()
+	if new_state == GameState.PAUSED and old_state != GameState.PLAYING and not returning_to_overlay:
+		return
+	if old_state in [GameState.SETTINGS, GameState.QUIT_CONFIRMATION] and not _overlay_returns.is_empty() and new_state == _overlay_returns.back():
+		_overlay_returns.pop_back()
+	elif new_state in [GameState.SETTINGS, GameState.QUIT_CONFIRMATION]:
+		_overlay_returns.append(old_state)
+	elif new_state in [GameState.MENU, GameState.FLOW, GameState.PLAYING]:
+		_overlay_returns.clear()
+	_previous_game_state = _overlay_returns.back() if not _overlay_returns.is_empty() else old_state
 
 	current_game_state = new_state
 	print(
@@ -88,7 +100,7 @@ func set_game_state(state_request_data: Dictionary) -> void:
 	)
 
 	match current_game_state:
-		GameState.MENU:
+		GameState.MENU, GameState.FLOW:
 			get_tree().paused = false
 			GlobalEvents.hide_quit_confirmation_requested.emit()
 		GameState.PLAYING:
@@ -98,10 +110,10 @@ func set_game_state(state_request_data: Dictionary) -> void:
 			get_tree().paused = true
 			GlobalEvents.hide_quit_confirmation_requested.emit()
 		GameState.SETTINGS:
-			get_tree().paused = true
+			get_tree().paused = _overlay_returns.has(GameState.PAUSED) or _overlay_returns.has(GameState.PLAYING)
 			GlobalEvents.hide_quit_confirmation_requested.emit()
 		GameState.QUIT_CONFIRMATION:
-			get_tree().paused = true
+			get_tree().paused = _overlay_returns.has(GameState.PAUSED) or _overlay_returns.has(GameState.PLAYING)
 			GlobalEvents.show_quit_confirmation_requested.emit()
 
 	GlobalEvents.game_state_updated.emit(
@@ -125,18 +137,29 @@ func _on_quit_cancelled() -> void:
 		)
 	)
 
-	set_game_state(
-		{
-			"new_state": GameState.keys()[_previous_game_state],
-			"reason": "return_from_quit_confirmation"
-		}
-	)
+	_on_return_to_previous_state_requested()
 
 
 func _on_return_to_previous_state_requested() -> void:
-	set_game_state(
-		{"new_state": GameState.keys()[_previous_game_state], "reason": "return_from_menu"}
-	)
+	var target: GameState = _overlay_returns.back() if not _overlay_returns.is_empty() else GameState.MENU
+	set_game_state({"new_state": GameState.keys()[target], "reason": "return_from_menu"})
+
+
+func navigate_flow(view_name: String, reset: bool = false) -> void:
+	if reset:
+		flow_history.clear()
+	if flow_history.is_empty() or flow_history.back() != view_name:
+		flow_history.append(view_name)
+	flow_view_requested.emit(view_name)
+
+
+func back_from_flow() -> void:
+	if flow_history.size() > 1:
+		flow_history.pop_back()
+		flow_view_requested.emit(flow_history.back())
+	else:
+		flow_history.clear()
+		set_game_state({"new_state": "MENU", "reason": "back_from_flow"})
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -152,8 +175,13 @@ func _unhandled_input(event: InputEvent) -> void:
 				)
 			GameState.SETTINGS:
 				GlobalEvents.return_to_previous_state_requested.emit()
+			GameState.FLOW:
+				flow_back_requested.emit()
+			GameState.QUIT_CONFIRMATION:
+				_on_quit_cancelled()
 			GameState.MENU:
-				GlobalEvents.show_quit_confirmation_requested.emit()
+				set_game_state({"new_state": "QUIT_CONFIRMATION", "reason": "user_exit"})
+		get_viewport().set_input_as_handled()
 
 
 func authenticate(email: String, password: String, nickname: String, birth_date: String, create: bool) -> String:
@@ -161,7 +189,7 @@ func authenticate(email: String, password: String, nickname: String, birth_date:
 	var port := int(ProjectSettings.get_setting("nakama/port", 7350))
 	var scheme := str(ProjectSettings.get_setting("nakama/scheme", "http"))
 	var server_key := str(ProjectSettings.get_setting("nakama/server_key", "defaultkey"))
-	client = Nakama.create_client(server_key, host, port, scheme)
+	client = Nakama.create_client(server_key, host, port, scheme, 3, NakamaLogger.LOG_LEVEL.ERROR)
 	var auth_username: Variant = nickname if create else null
 	session = await client.authenticate_email_async(email.strip_edges(), password, auth_username, create)
 	if session.is_exception():
@@ -223,6 +251,8 @@ func list_rooms(capacity: int = 0, arena_id: String = "") -> Dictionary:
 
 
 func create_room(room_name: String, capacity: int, arena_id: String, private_room: bool) -> String:
+	if room_name.strip_edges().is_empty():
+		return tr("GAME_ROOM_NAME_REQUIRED")
 	var result: Variant = await _rpc_async(ROOM_CREATE_RPC, {
 		"name": room_name, "capacity": capacity, "arenaId": arena_id, "private": private_room,
 	})

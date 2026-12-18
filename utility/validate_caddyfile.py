@@ -13,6 +13,32 @@ IMAGE = "docker.io/library/caddy:2.11.9-alpine"
 
 
 def main() -> int:
+    local_caddy = shutil.which("caddy")
+    if local_caddy:
+        version = subprocess.run(
+            [local_caddy, "version"], capture_output=True, text=True, check=False
+        )
+        if version.returncode == 0 and version.stdout.split()[:1] == ["v2.11.9"]:
+            import os
+
+            environment = os.environ | {"NAKAMA_DOMAIN": "gameserver.example.invalid"}
+            for filename in sys.argv[1:]:
+                result = subprocess.run(
+                    [
+                        local_caddy,
+                        "validate",
+                        "--config",
+                        filename,
+                        "--adapter",
+                        "caddyfile",
+                    ],
+                    env=environment,
+                    check=False,
+                )
+                if result.returncode != 0:
+                    return result.returncode
+            return 0
+
     container_engine = shutil.which("podman") or shutil.which("docker")
     if container_engine is None:
         print("validate-caddyfile requires Podman or Docker on PATH", file=sys.stderr)

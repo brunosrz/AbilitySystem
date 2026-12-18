@@ -1,7 +1,7 @@
 extends PanelContainer
 
-@onready var yes_button: Button = $MarginContainer/VBoxContainer/HBoxContainer/YesButton
-@onready var no_button: Button = $MarginContainer/VBoxContainer/HBoxContainer/NoButton
+@onready var yes_button: Button = $Center/Card/MarginContainer/VBoxContainer/HBoxContainer/YesButton
+@onready var no_button: Button = $Center/Card/MarginContainer/VBoxContainer/HBoxContainer/NoButton
 
 
 func _ready() -> void:
@@ -18,7 +18,7 @@ func _ready() -> void:
 	GlobalEvents.hide_quit_confirmation_requested.connect(_on_hide_quit_confirmation_requested)
 
 
-func _exit_tree():
+func _exit_tree() -> void:
 	GlobalEvents.show_quit_confirmation_requested.disconnect(_on_show_quit_confirmation_requested)
 	GlobalEvents.hide_quit_confirmation_requested.disconnect(_on_hide_quit_confirmation_requested)
 
@@ -34,6 +34,7 @@ func _on_no_button_pressed() -> void:
 
 func _on_show_quit_confirmation_requested() -> void:
 	show()
+	no_button.call_deferred("grab_focus")
 
 
 func _on_hide_quit_confirmation_requested() -> void:

@@ -1,17 +1,17 @@
-[gd_resource type="ASAbility" load_steps=3 format=3]
+[gd_resource type="ASAbility" format=3 uid="uid://bj2ra5ujsc8yb"]
 
-[ext_resource type="Script" path="res://scripts/gameplay/cues/jump_ability_cue.gd" id="1_jump"]
+[ext_resource type="Script" uid="uid://dlgyy8lmypmjh" path="res://scripts/gameplay/cues/jump_ability_cue.gd" id="1_jump"]
 
 [sub_resource type="ASCue" id="JumpCue"]
-script = ExtResource("1_jump")
 cue_name = "Jump Movement"
-cue_tag = &"Cue.Movement.Jump"
 event_type = 1
+cue_tag = &"Ability.Movement.Jump"
+script = ExtResource("1_jump")
 
 [resource]
 ability_name = "Jump"
 ability_tag = &"Ability.Movement.Jump"
-cooldown_duration = 0.12
 activation_required_all_tags = Array[StringName]([&"State.Movement.Grounded"])
 activation_blocked_any_tags = Array[StringName]([&"State.Action.Attacking", &"State.Status.KnockedDown", &"State.Status.Eliminated"])
 cues = Array[ASCue]([SubResource("JumpCue")])
+cooldown_duration = 0.12

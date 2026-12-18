@@ -40,6 +40,18 @@ var fighters: Array[Dictionary] = []
 var selected_fighter := 0
 var preview_animation_index := 0
 var message_label: Label
+var score_label: Label
+var player_life_icons: Array = []
+var life_full_texture: AtlasTexture
+var life_empty_texture: AtlasTexture
+var slot_normal_style: StyleBoxTexture
+var slot_selected_style: StyleBoxTexture
+var hud_panel_style: StyleBoxTexture
+var hud_track_style: StyleBoxTexture
+var hud_health_style: StyleBoxTexture
+var hud_stamina_style: StyleBoxTexture
+const HUD_ATLAS := preload("res://assets/ui/medieval/source/controles_hud.png")
+const COMPLEMENTS_ATLAS := preload("res://assets/ui/medieval/source/complementos_interface.png")
 var match_status_label: Label
 var player_hud_labels: Array[Label] = []
 var player_health_bars: Array[ProgressBar] = []
@@ -48,8 +60,6 @@ var player_health_texts: Array[Label] = []
 var player_stamina_texts: Array[Label] = []
 var player_inventory_slots: Array[Array] = []
 var grayscale_weapon_icons: Dictionary = {}
-var inventory_selected_style: StyleBoxFlat
-var inventory_normal_style: StyleBoxFlat
 var arena_camera: Camera2D
 var online_mode := false
 var input_send_elapsed := 0.0
@@ -82,6 +92,7 @@ func _ready() -> void:
 	_build_fighters()
 	_build_camera()
 	_build_hud()
+	get_viewport().size_changed.connect(_reposition_hud_cards)
 	if online_mode:
 		GameManager.match_state_received.connect(_on_network_state)
 		GameManager.match_notice_received.connect(_on_network_notice)
@@ -201,7 +212,6 @@ func _build_fighters() -> void:
 			animation_catalog
 		)
 		var sprite := body.sprite
-		sprite_animation_offset(sprite)
 		var name_label: Label = body.nameplate
 		var ability_component: ASComponent = body.ability_component
 		var strike: ASAbility = body.strike_ability
@@ -302,7 +312,7 @@ func _start_local_match() -> void:
 		fighter.network_target = body.position
 		fighter.name_label.text = GameManager.local_player_name if index == 0 else "Bot %d" % index
 		fighter.name_label.add_theme_color_override(
-			"font_color", Color("50d8ff") if team == 0 else Color("ff827d")
+			"font_color", Color("174c78") if team == 0 else Color("8d211d")
 		)
 		if index > 0:
 			body.set_meta("inventory", fighter.inventory)
@@ -377,15 +387,18 @@ func find_drop_height(world_x: float, _from_y: float) -> float:
 	return landing_height - 28.0
 
 
-func sprite_animation_offset(sprite: AnimatedSprite2D) -> void:
-	sprite.position.y = 22.0 - 48.0
-
-
 func _build_hud() -> void:
-	inventory_selected_style = _inventory_slot_style(true)
-	inventory_normal_style = _inventory_slot_style(false)
+	life_full_texture = _hud_atlas_texture(Rect2(730, 90, 116, 120))
+	life_empty_texture = _hud_atlas_texture(Rect2(875, 90, 122, 120))
+	slot_normal_style = _hud_slot_style(false)
+	slot_selected_style = _hud_slot_style(true)
+	hud_panel_style = _hud_style(preload("res://assets/ui/medieval/source/paineis_botoes.png"), Rect2(30, 50, 434, 238), 20)
+	hud_track_style = _hud_style(HUD_ATLAS, Rect2(30, 468, 500, 58), 0)
+	hud_health_style = _hud_style(HUD_ATLAS, Rect2(575, 473, 430, 48), 0)
+	hud_stamina_style = _hud_style(HUD_ATLAS, Rect2(1053, 473, 440, 48), 0)
 	for item: FighterItemDefinition in [fist_item] + drop_items:
-		var icon_path := "res://assets/weapons/grayscale/" + item.icon.resource_path.get_file()
+		var icon_name := "fist.png" if str(item.id) == "fist" else item.icon.resource_path.get_file()
+		var icon_path := "res://assets/weapons/grayscale/" + icon_name
 		grayscale_weapon_icons[str(item.id)] = load(icon_path)
 	var canvas := CanvasLayer.new()
 	canvas.name = "MatchHUD"
@@ -394,82 +407,112 @@ func _build_hud() -> void:
 	message_label.position = Vector2(40, 660)
 	message_label.size = Vector2(1200, 36)
 	message_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	message_label.add_theme_font_override("font", preload("res://assets/fonts/sourcesans.otf"))
-	message_label.add_theme_font_size_override("font_size", 21)
-	message_label.add_theme_color_override("font_color", Color("e6f3ff"))
-	message_label.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.95))
-	message_label.add_theme_constant_override("outline_size", 3)
+
+
+
+
+
 	canvas.add_child(message_label)
+	var timer_plate := PanelContainer.new()
+	timer_plate.name = "TimerPlate"
+	timer_plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	timer_plate.custom_minimum_size = Vector2(180, 48)
+	timer_plate.add_theme_stylebox_override("panel", _hud_style(preload("res://assets/ui/medieval/source/paineis_botoes.png"), Rect2(1136, 112, 376, 122), 8))
+
+	canvas.add_child(timer_plate)
+	timer_plate.size = timer_plate.get_combined_minimum_size()
+	timer_plate.position = Vector2((get_viewport_rect().size.x - timer_plate.size.x) * 0.5, 10)
 	match_status_label = Label.new()
-	match_status_label.position = Vector2(500, 10)
-	match_status_label.size = Vector2(280, 64)
+	match_status_label.name = "MatchStatus"
+	match_status_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	match_status_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	match_status_label.add_theme_font_override("font", preload("res://assets/fonts/sourcesans.otf"))
-	match_status_label.add_theme_font_size_override("font_size", 26)
-	match_status_label.add_theme_color_override("font_color", Color.WHITE)
-	match_status_label.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.95))
-	match_status_label.add_theme_constant_override("outline_size", 3)
-	canvas.add_child(match_status_label)
+	match_status_label.add_theme_color_override("font_color", Color("fff7e6"))
+
+
+
+
+
+	var timer_column := VBoxContainer.new()
+	timer_column.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	timer_plate.add_child(timer_column)
+	timer_column.add_child(match_status_label)
+	score_label = Label.new()
+	score_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	score_label.add_theme_color_override("font_color", Color("fff7e6"))
+	score_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	timer_column.add_child(score_label)
 	for index in range(4):
 		var fighter_panel := PanelContainer.new()
-		fighter_panel.position = Vector2(18 if index % 2 == 0 else 1012, 12 + floori(float(index) / 2.0) * 132)
-		fighter_panel.custom_minimum_size = Vector2(250, 126)
-		var panel_style := StyleBoxFlat.new()
-		panel_style.bg_color = Color(0.08, 0.08, 0.085, 0.92)
-		panel_style.border_color = Color("55534f")
-		panel_style.set_border_width_all(1)
-		panel_style.set_corner_radius_all(10)
-		panel_style.shadow_color = Color(0, 0, 0, 0.38)
-		panel_style.shadow_size = 10
-		panel_style.shadow_offset = Vector2(0, 3)
-		panel_style.content_margin_left = 12
-		panel_style.content_margin_right = 12
-		panel_style.content_margin_top = 8
-		panel_style.content_margin_bottom = 8
-		fighter_panel.add_theme_stylebox_override("panel", panel_style)
+		fighter_panel.custom_minimum_size = Vector2(300, 146)
+		fighter_panel.add_theme_stylebox_override("panel", hud_panel_style)
+		fighter_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		fighter_panel.set_meta("hud_side", index % 2)
+		fighter_panel.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+
 		canvas.add_child(fighter_panel)
 		var stats_column := VBoxContainer.new()
-		stats_column.add_theme_constant_override("separation", 4)
+
+		stats_column.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		fighter_panel.add_child(stats_column)
 		var player_label := Label.new()
-		player_label.add_theme_font_override("font", preload("res://assets/fonts/sourcesans.otf"))
-		player_label.add_theme_font_size_override("font_size", 18)
-		player_label.add_theme_color_override("font_color", Color("e5e2dc"))
-		stats_column.add_child(player_label)
+
+
+
+
+
+		player_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		var name_row := HBoxContainer.new()
+		name_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		stats_column.add_child(name_row)
+		player_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		name_row.add_child(player_label)
 		player_hud_labels.append(player_label)
+		var diamonds: Array = []
+		for life_index in range(3):
+			var diamond := TextureRect.new()
+			diamond.custom_minimum_size = Vector2(16, 16)
+			diamond.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			diamond.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+			diamond.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			name_row.add_child(diamond)
+			diamonds.append(diamond)
+		player_life_icons.append(diamonds)
 		var health_bar := ProgressBar.new()
+		health_bar.add_theme_stylebox_override("background", hud_track_style)
+		health_bar.add_theme_stylebox_override("fill", hud_health_style)
 		health_bar.min_value = 0.0
 		health_bar.max_value = MAX_HEALTH
 		health_bar.show_percentage = false
 		health_bar.custom_minimum_size.y = 19
-		var health_fill := StyleBoxFlat.new()
-		health_fill.bg_color = Color("cf665b")
-		health_bar.add_theme_stylebox_override("fill", health_fill)
+
 		stats_column.add_child(health_bar)
 		player_health_bars.append(health_bar)
 		player_health_texts.append(_bar_text(health_bar))
 		var stamina_bar := ProgressBar.new()
+		stamina_bar.add_theme_stylebox_override("background", hud_track_style)
+		stamina_bar.add_theme_stylebox_override("fill", hud_stamina_style)
 		stamina_bar.min_value = 0.0
 		stamina_bar.max_value = 100.0
 		stamina_bar.show_percentage = false
 		stamina_bar.custom_minimum_size.y = 19
-		var stamina_fill := StyleBoxFlat.new()
-		stamina_fill.bg_color = Color("e3ad63")
-		stamina_bar.add_theme_stylebox_override("fill", stamina_fill)
+
 		stats_column.add_child(stamina_bar)
 		player_stamina_bars.append(stamina_bar)
 		player_stamina_texts.append(_bar_text(stamina_bar))
 		var inventory_row := HBoxContainer.new()
-		inventory_row.add_theme_constant_override("separation", 3)
+
 		stats_column.add_child(inventory_row)
 		var slots: Array = []
 		for item: FighterItemDefinition in [fist_item] + drop_items:
 			var frame := PanelContainer.new()
-			frame.custom_minimum_size = Vector2(27, 27)
+			frame.custom_minimum_size = Vector2(33, 33)
+			frame.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+
 			frame.tooltip_text = item.display_name
 			inventory_row.add_child(frame)
 			var icon := TextureRect.new()
-			icon.custom_minimum_size = Vector2(25, 25)
+			icon.custom_minimum_size = Vector2(24, 24)
 			icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 			icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 			icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
@@ -477,6 +520,34 @@ func _build_hud() -> void:
 			slots.append({"frame": frame, "icon": icon})
 		player_inventory_slots.append(slots)
 	_build_result_overlay(canvas)
+	_reposition_hud_cards.call_deferred()
+
+
+func _hud_atlas_texture(region: Rect2) -> AtlasTexture:
+	var result := AtlasTexture.new()
+	result.atlas = HUD_ATLAS
+	result.region = region
+	result.filter_clip = true
+	return result
+
+
+func _hud_style(texture: Texture2D, region: Rect2, padding: int) -> StyleBoxTexture:
+	var style := StyleBoxTexture.new()
+	style.texture = texture
+	style.region_rect = region
+	for side in [SIDE_LEFT, SIDE_TOP, SIDE_RIGHT, SIDE_BOTTOM]:
+		style.set_content_margin(side, padding)
+	return style
+
+
+func _hud_slot_style(selected: bool) -> StyleBoxTexture:
+	var style := StyleBoxTexture.new()
+	style.texture = COMPLEMENTS_ATLAS
+	style.region_rect = Rect2(920, 290, 250, 254) if selected else Rect2(620, 290, 250, 254)
+	for side in [SIDE_LEFT, SIDE_TOP, SIDE_RIGHT, SIDE_BOTTOM]:
+		style.set_texture_margin(side, 0)
+		style.set_content_margin(side, 5)
+	return style
 
 
 func _bar_text(bar: ProgressBar) -> Label:
@@ -484,10 +555,13 @@ func _bar_text(bar: ProgressBar) -> Label:
 	label.name = "ValueText"
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	label.add_theme_font_size_override("font_size", 12)
 	label.add_theme_color_override("font_color", Color.WHITE)
-	label.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
+	label.add_theme_color_override("font_outline_color", Color.BLACK)
 	label.add_theme_constant_override("outline_size", 2)
+
+
+
+
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	bar.add_child(label)
 	label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -495,9 +569,11 @@ func _bar_text(bar: ProgressBar) -> Label:
 
 
 func _update_fighter_hud(index: int, name_text: String, health: float, stamina: float, respawns: int, inventory: Dictionary, equipped_id: String, team: int) -> void:
-	player_hud_labels[index].add_theme_color_override("font_color", Color("50d8ff") if team == 0 else Color("ff827d"))
-	player_hud_labels[index].text = "%s  ↻ %d" % [name_text, respawns]
-	player_hud_labels[index].get_parent().get_parent().visible = true
+	player_hud_labels[index].add_theme_color_override("font_color", Color("174c78") if team == 0 else Color("8d211d"))
+	player_hud_labels[index].text = name_text
+	for life_index in range(3):
+		player_life_icons[index][life_index].texture = life_full_texture if life_index < clampi(respawns, 0, 3) else life_empty_texture
+	player_hud_labels[index].get_parent().get_parent().get_parent().visible = true
 	player_health_bars[index].value = health
 	player_stamina_bars[index].value = stamina
 	player_health_texts[index].text = "♥ %d / %d" % [roundi(health), roundi(MAX_HEALTH)]
@@ -510,24 +586,19 @@ func _update_fighter_hud(index: int, name_text: String, health: float, stamina: 
 		var owned: bool = item_id == "fist" or bool(inventory.get(item_id, false))
 		var slot: Dictionary = player_inventory_slots[index][item_index]
 		var icon: TextureRect = slot.icon
-		icon.texture = item.icon if selected and owned else grayscale_weapon_icons.get(item_id, item.icon)
+		icon.texture = item.icon if owned else grayscale_weapon_icons.get(item_id, item.icon)
+		var frame: PanelContainer = slot.frame
+		frame.add_theme_stylebox_override("panel", slot_selected_style if selected else slot_normal_style)
 		icon.modulate = Color.WHITE if owned else Color(1, 1, 1, 0.35)
-		slot.frame.add_theme_stylebox_override("panel", inventory_selected_style if selected and owned else inventory_normal_style)
 
 
-func _inventory_slot_style(selected: bool) -> StyleBoxFlat:
-	var border := StyleBoxFlat.new()
-	border.bg_color = Color(0.12, 0.12, 0.12, 0.8)
-	border.border_color = Color("ffd27a") if selected else Color("55534f")
-	border.set_border_width_all(2 if selected else 1)
-	border.set_corner_radius_all(3)
-	return border
 
 func _build_result_overlay(canvas: CanvasLayer) -> void:
 	result_panel = PanelContainer.new()
 	result_panel.position = Vector2(390, 245)
 	result_panel.custom_minimum_size = Vector2(500, 210)
 	result_panel.visible = false
+
 	canvas.add_child(result_panel)
 	var result_column := VBoxContainer.new()
 	result_column.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -536,10 +607,12 @@ func _build_result_overlay(canvas: CanvasLayer) -> void:
 	result_label = Label.new()
 	result_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	result_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	result_label.add_theme_font_size_override("font_size", 24)
+	result_label.add_theme_font_size_override("font_size", 28)
+	result_label.add_theme_color_override("font_color", Color("302016"))
 	result_column.add_child(result_label)
 	var return_button := Button.new()
 	return_button.text = tr("GAME_RETURN_TO_LOBBY")
+
 	return_button.pressed.connect(_return_to_lobby)
 	result_column.add_child(return_button)
 
@@ -562,20 +635,51 @@ func _update_message_position() -> void:
 	message_label.position.y = clampf(screen_bottom.y + 8.0, 8.0, last_visible_y)
 
 
+func _update_score(deaths_by_team: Array, individual_deaths: Array = []) -> void:
+	if not is_instance_valid(score_label):
+		return
+	if not individual_deaths.is_empty():
+		var values := PackedStringArray()
+		for count in individual_deaths:
+			values.append(str(int(count)))
+		score_label.text = "  •  ".join(values)
+	else:
+		score_label.text = "%d   ⚔   %d" % [int(deaths_by_team[1]), int(deaths_by_team[0])]
+
+
 func _layout_hud_cards(teams: Array[int]) -> void:
-	var slots := [0, 0]
 	for index in range(teams.size()):
-		var side := teams[index] if teams[index] in [0, 1] else index % 2
-		var card := player_hud_labels[index].get_parent().get_parent() as Control
-		card.position = Vector2(18 if side == 0 else 1012, 12 + slots[side] * 132)
+		var card := player_hud_labels[index].get_parent().get_parent().get_parent() as Control
+		card.set_meta("hud_side", teams[index] if teams[index] in [0, 1] else index % 2)
+	_reposition_hud_cards()
+
+
+func _reposition_hud_cards() -> void:
+	var slots := [0, 0]
+	var viewport_width := get_viewport_rect().size.x
+	if is_instance_valid(match_status_label):
+		var timer_plate := match_status_label.get_parent().get_parent() as Control
+		timer_plate.position.x = (viewport_width - timer_plate.size.x) * 0.5
+	for label: Label in player_hud_labels:
+		var card := label.get_parent().get_parent().get_parent() as Control
+		var side := int(card.get_meta("hud_side", 0))
+		card.size = card.get_combined_minimum_size().max(Vector2(300, 146))
+		card.position = Vector2(
+			18 if side == 0 else viewport_width - card.size.x - 18,
+			12 + slots[side] * (card.size.y + 8)
+		)
 		slots[side] += 1
 
 
 func _physics_process(delta: float) -> void:
 	_update_message_position()
 	if online_mode:
+		if Input.is_action_just_pressed("dash"):
+			online_dash_pending = true
 		await _physics_process_online(delta)
 		return
+	if Input.is_action_just_pressed("dash"):
+		_activate_fighter_dash(selected_fighter)
 	if local_mode:
 		_physics_process_singleplayer(delta)
 		return
@@ -652,7 +756,7 @@ func _physics_process_singleplayer(delta: float) -> void:
 				body.set_meta("bot_attack", "")
 				_activate_fighter_attack(fighter_index, bot_attack)
 			sprint_requested = bool(body.get_meta("bot_sprint", false)) and not _fighter_is_attacking(fighter) and absf(axis) > 0.01
-		if fighter_index == selected_fighter and fighter.equipped_item != null and not _fighter_is_attacking(fighter):
+		if fighter_index == selected_fighter and fighter.equipped_item != null and not _fighter_is_attacking(fighter) and not body.is_dashing():
 			var aim_direction := _aim_direction(fighter_index)
 			if absf(aim_direction.x) > 0.01:
 				fighter.sprite.flip_h = aim_direction.x < 0.0
@@ -772,17 +876,13 @@ func _finish_singleplayer_match() -> void:
 			winner = "player_team" if player_team_alive else "bot_team"
 	else:
 		var team_deaths := [0, 0]
-		var team_lives := [0, 0]
 		for fighter_index in range(GameManager.local_capacity):
 			var fighter: Dictionary = fighters[fighter_index]
 			team_deaths[fighter.team] += int(fighter.deaths)
-			team_lives[fighter.team] += int(fighter.respawns) + (0 if fighter.eliminated else 1)
 		var player_team := int(fighters[0].team)
 		var opponent_team := 1 - player_team
 		if team_deaths[player_team] != team_deaths[opponent_team]:
 			winner = "player_team" if team_deaths[player_team] < team_deaths[opponent_team] else "bot_team"
-		elif team_lives[player_team] != team_lives[opponent_team]:
-			winner = "player_team" if team_lives[player_team] > team_lives[opponent_team] else "bot_team"
 	var player_won := winner == "player" or winner == "player_team"
 	var result_lines: PackedStringArray = [tr("GAME_MATCH_RESULT") % tr("GAME_VICTORY" if player_won else "GAME_DEFEAT" if winner != "draw" else "GAME_DRAW")]
 	for fighter_index in range(GameManager.local_capacity):
@@ -803,6 +903,15 @@ func _finish_singleplayer_match() -> void:
 
 
 func _refresh_local_hud() -> void:
+	var deaths_by_team := [0, 0]
+	var individual_deaths: Array = []
+	for index in range(mini(GameManager.local_capacity, fighters.size())):
+		var fighter: Dictionary = fighters[index]
+		var side := int(fighter.team) if fighter.team in [0, 1] else index % 2
+		var deaths := roundi(fighter.component.get_attribute_value_by_tag(&"Deaths"))
+		deaths_by_team[side] += deaths
+		individual_deaths.append(deaths)
+	_update_score(deaths_by_team, individual_deaths if GameManager.local_capacity == 3 else [])
 	var teams: Array[int] = []
 	for index in range(mini(GameManager.local_capacity, fighters.size())):
 		var fighter: Dictionary = fighters[index]
@@ -818,7 +927,7 @@ func _refresh_local_hud() -> void:
 		_update_fighter_hud(index, display_name, component.get_attribute_value_by_tag(&"Health"), component.get_attribute_value_by_tag(&"Stamina"), fighter.respawns, fighter.inventory, equipped_id, side)
 	_layout_hud_cards(teams)
 	for index in range(GameManager.local_capacity, player_hud_labels.size()):
-		player_hud_labels[index].get_parent().get_parent().visible = false
+		player_hud_labels[index].get_parent().get_parent().get_parent().visible = false
 
 
 func _physics_process_online(delta: float) -> void:
@@ -879,7 +988,7 @@ func _on_network_state(state: Dictionary) -> void:
 		if team >= 0:
 			var team_name := tr("GAME_TEAM_ONE") if team == 0 else tr("GAME_TEAM_TWO")
 			fighter["name_label"].text = "%s  •  %s" % [team_name, player_name]
-			fighter["name_label"].add_theme_color_override("font_color", Color("50d8ff") if team == 0 else Color("ff827d"))
+			fighter["name_label"].add_theme_color_override("font_color", Color("174c78") if team == 0 else Color("8d211d"))
 		else:
 			fighter["name_label"].text = player_name
 		fighter["network_data"] = player
@@ -910,7 +1019,17 @@ func _on_network_state(state: Dictionary) -> void:
 		_update_fighter_hud(fighter_index, fighter.name_label.text, float(player.get("health", 0)), float(player.get("stamina", 0)), int(player.get("respawns", 0)), inventory, equipped_id, side)
 	_layout_hud_cards(teams)
 	for fighter_index in range(players.size(), player_hud_labels.size()):
-		player_hud_labels[fighter_index].get_parent().get_parent().visible = false
+		player_hud_labels[fighter_index].get_parent().get_parent().get_parent().visible = false
+	var deaths_by_team := [0, 0]
+	var individual_deaths: Array = []
+	for index in range(players.size()):
+		var player: Dictionary = players[index]
+		var team := int(player.get("team", -1))
+		var side := team if team in [0, 1] else index % 2
+		var deaths := int(player.get("deaths", 0))
+		deaths_by_team[side] += deaths
+		individual_deaths.append(deaths)
+	_update_score(deaths_by_team, individual_deaths if players.size() == 3 else [])
 	var seconds_left := floori(float(state.get("remainingTicks", GameManager.MATCH_DURATION_SECONDS * 10)) / 10.0)
 	var elapsed_seconds := maxi(0, GameManager.MATCH_DURATION_SECONDS - seconds_left)
 	if state.get("phase") == "countdown":
@@ -947,6 +1066,7 @@ func _return_to_lobby() -> void:
 	GameManager.latest_state = {}
 	GameManager.local_mode = false
 	GlobalEvents.scene_pop_requested.emit()
+	GameManager.set_game_state({"new_state": "FLOW", "reason": "return_from_match"})
 
 
 func _on_network_notice(notice: Dictionary) -> void:
@@ -1003,48 +1123,34 @@ func _show_network_arrow(origin: Vector2, direction: Vector2, projectile_id: int
 
 
 func _show_controls_hint() -> void:
-	if controls_hint_shown:
+	if OS.has_feature("mobile") or controls_hint_shown:
 		return
 	controls_hint_shown = true
 	var panel := PanelContainer.new()
 	panel.name = "ControlsHint"
 	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.07, 0.08, 0.09, 0.9)
-	style.border_color = Color(0.76, 0.8, 0.83, 0.55)
-	style.set_border_width_all(1)
-	style.set_corner_radius_all(8)
-	style.content_margin_left = 10
-	style.content_margin_right = 10
-	style.content_margin_top = 7
-	style.content_margin_bottom = 7
-	panel.add_theme_stylebox_override("panel", style)
+
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 12)
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	panel.add_child(row)
 	var gamepad := not Input.get_connected_joypads().is_empty()
-	var hints: Array[Dictionary]
-	if gamepad:
-		hints = [
-			{"title": tr("GAME_HINT_MOVE"), "icons": ["xbox_stick_l.png"]},
-			{"title": tr("GAME_HINT_JUMP"), "icons": ["xbox_button_a.png"]},
-			{"title": tr("GAME_HINT_ATTACK"), "icons": ["xbox_rb.png"]},
-			{"title": tr("GAME_HINT_SPRINT"), "icons": ["xbox_rt.png"]},
-			{"title": tr("GAME_HINT_DASH"), "icons": ["xbox_button_x.png"]},
-		]
-	else:
-		hints = [
-			{"title": tr("GAME_HINT_MOVE"), "icons": ["keyboard_a.png", "keyboard_d.png"]},
-			{"title": tr("GAME_HINT_JUMP"), "icons": ["keyboard_space.png"]},
-			{"title": tr("GAME_HINT_ATTACK"), "icons": ["mouse_left.png"]},
-			{"title": tr("GAME_HINT_SPRINT"), "icons": ["mouse_right.png", "keyboard_shift.png"]},
-			{"title": tr("GAME_HINT_DASH"), "icons": ["keyboard_q.png"]},
-		]
-	for hint: Dictionary in hints:
-		var title := str(hint.get("title", ""))
-		var icon_names: Array = hint.get("icons", [])
-		_add_control_hint(row, title, icon_names)
+	var prompt_style := str(SettingsManager.settings.get("gamepad_prompt_style", "xbox"))
+	var prompts := preload("res://scripts/ui/common/input_prompts.gd")
+	var hints := [
+		["GAME_HINT_MOVE", ["move_left", "move_right"]],
+		["GAME_HINT_JUMP", ["jump"]],
+		["GAME_HINT_ATTACK", ["attack"]],
+		["GAME_HINT_SPRINT", ["sprint"]],
+		["GAME_HINT_DASH", ["dash"]],
+	]
+	for hint: Array in hints:
+		var events: Array[InputEvent] = []
+		for action: String in hint[1]:
+			events.append_array(prompts.events_for(action, gamepad))
+		if gamepad and hint[0] == "GAME_HINT_MOVE" and events.size() > 1:
+			events.resize(1)
+		_add_control_hint(row, tr(hint[0]), events, prompt_style)
 	panel.size = panel.get_combined_minimum_size()
 	var viewport_size := get_viewport_rect().size
 	panel.position = Vector2(
@@ -1058,20 +1164,27 @@ func _show_controls_hint() -> void:
 	tween.tween_callback(panel.queue_free)
 
 
-func _add_control_hint(row: HBoxContainer, title: String, icon_names: Array) -> void:
+func _add_control_hint(row: HBoxContainer, title: String, events: Array[InputEvent], style: String) -> void:
+	var prompts := preload("res://scripts/ui/common/input_prompts.gd")
 	var card := HBoxContainer.new()
+	card.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	card.add_theme_constant_override("separation", 5)
 	card.alignment = BoxContainer.ALIGNMENT_CENTER
-	for icon_name: String in icon_names:
+	for event: InputEvent in events:
+		var texture := prompts.icon_for(event, style)
+		if texture == null:
+			var fallback := Label.new()
+			fallback.text = event.as_text()
+			card.add_child(fallback)
+			continue
 		var icon := TextureRect.new()
-		icon.texture = load("res://assets/ui/kenney/input_prompts/" + icon_name) as Texture2D
-		icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		icon.custom_minimum_size = Vector2(24, 30)
+		icon.texture = texture
+		icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		icon.custom_minimum_size = Vector2(30, 30)
 		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		if icon_name == "keyboard_space.png":
-			icon.custom_minimum_size.x = 42
 		card.add_child(icon)
+
 	var label := Label.new()
 	label.text = title
 	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -1083,6 +1196,9 @@ func _add_control_hint(row: HBoxContainer, title: String, icon_names: Array) -> 
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	# Touch buttons emit actions directly. Ignore their synthetic mouse events.
+	if OS.has_feature("mobile") and event is InputEventMouse and event.device == -1:
+		return
 	if event is InputEventMouseMotion or event is InputEventMouseButton:
 		aim_uses_gamepad = false
 	elif event is InputEventJoypadMotion:
@@ -1097,12 +1213,6 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if event.is_action_pressed("attack"):
 		_activate_strike()
-		return
-	if event.is_action_pressed("dash"):
-		if online_mode:
-			online_dash_pending = true
-		else:
-			_activate_fighter_dash(selected_fighter)
 		return
 	if online_mode and event.is_action_pressed("jump"):
 		online_jump_pending = true
@@ -1166,6 +1276,13 @@ func _aim_direction(fighter_index: int) -> Vector2:
 		if is_instance_valid(target):
 			return _bot_aim_direction(origin, target.global_position + Vector2(0, -15), randf(), -1.0 if randf() < 0.5 else 1.0)
 		return Vector2.LEFT if fighter.sprite.flip_h else Vector2.RIGHT
+	var touch := get_node_or_null("TouchLayer/TouchControls")
+	if touch != null and touch.visible:
+		var touch_aim: Vector2 = touch.aim_direction()
+		if not touch_aim.is_zero_approx():
+			return touch_aim
+		if not aim_uses_gamepad:
+			return Vector2.LEFT if body.sprite.flip_h else Vector2.RIGHT
 	if aim_uses_gamepad:
 		return gamepad_aim
 	var direction := (get_global_mouse_position() - origin).normalized()

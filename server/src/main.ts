@@ -822,7 +822,7 @@ const matchLoop = function(_ctx: nkruntime.Context, logger: nkruntime.Logger, _n
 			}
 			state.projectiles = survivingProjectiles;
 			if (state.capacity === 4) {
-				const teamLives = [0, 1].map((team) => players.filter((player) => player.team === team && !player.eliminated).reduce((total, player) => total + player.respawns + 1, 0));
+				const teamLives = [0, 1].map((team) => players.filter((player) => player.team === team && !player.eliminated).reduce((total, player) => total + player.respawns, 0));
 				if (teamLives[0] === 0 || teamLives[1] === 0) {
 					finishMatch(dispatcher, state, teamLives[0] > 0 ? "team_0" : teamLives[1] > 0 ? "team_1" : "draw");
 				}
@@ -842,9 +842,8 @@ const matchLoop = function(_ctx: nkruntime.Context, logger: nkruntime.Logger, _n
 						};
 					});
 					const deathDifference = scores[0].deaths - scores[1].deaths;
-					const respawnDifference = scores[0].respawns - scores[1].respawns;
 					const winner = deathDifference === 0
-						? (respawnDifference === 0 ? "draw" : respawnDifference > 0 ? "team_0" : "team_1")
+						? "draw"
 						: deathDifference < 0 ? "team_0" : "team_1";
 					finishMatch(dispatcher, state, winner);
 				} else {

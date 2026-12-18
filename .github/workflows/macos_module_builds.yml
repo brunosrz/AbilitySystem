@@ -61,7 +61,17 @@ jobs:
         shell: bash
         run: |
           if sh misc/scripts/install_vulkan_sdk_macos.sh; then
-            echo "VULKAN_ENABLED=yes" >> "$GITHUB_OUTPUT"
+            # SDK releases can relocate MoltenVK. Pass the actual xcframework
+            # directory to SCons instead of relying on its default discovery.
+            library=$(find "$HOME/VulkanSDK" -type f -path '*/macos-arm64_x86_64/libMoltenVK.a' -print | sort | tail -n 1)
+            if [ -n "$library" ]; then
+              sdk_path=$(dirname "$(dirname "$library")")
+              echo "MOLTENVK_PATH=$sdk_path" >> "$GITHUB_ENV"
+              echo "VULKAN_ENABLED=yes" >> "$GITHUB_OUTPUT"
+            else
+              echo "::warning::MoltenVK universal library not found; building without Vulkan."
+              echo "VULKAN_ENABLED=no" >> "$GITHUB_OUTPUT"
+            fi
           else
             echo "::warning::macOS: Vulkan SDK installation failed, building without Vulkan support."
             echo "VULKAN_ENABLED=no" >> "$GITHUB_OUTPUT"
@@ -73,6 +83,9 @@ jobs:
           SCONS_CACHE: ${{ github.workspace }}/.scons_cache
         run: |
           VULKAN_ARG="vulkan=${{ steps.vulkan-sdk.outputs.VULKAN_ENABLED }}"
+          if [ "${{ steps.vulkan-sdk.outputs.VULKAN_ENABLED }}" = "yes" ]; then
+            VULKAN_ARG="$VULKAN_ARG vulkan_sdk_path=$MOLTENVK_PATH"
+          fi
           MONO_ARG=""
           if [ "${{ inputs.module }}" = "mono" ]; then
             MONO_ARG="module_mono_enabled=yes"
@@ -91,6 +104,9 @@ jobs:
           SCONS_CACHE: ${{ github.workspace }}/.scons_cache
         run: |
           VULKAN_ARG="vulkan=${{ steps.vulkan-sdk.outputs.VULKAN_ENABLED }}"
+          if [ "${{ steps.vulkan-sdk.outputs.VULKAN_ENABLED }}" = "yes" ]; then
+            VULKAN_ARG="$VULKAN_ARG vulkan_sdk_path=$MOLTENVK_PATH"
+          fi
           MONO_ARG=""
           if [ "${{ inputs.module }}" = "mono" ]; then
             MONO_ARG="module_mono_enabled=yes"

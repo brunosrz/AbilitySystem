@@ -1,20 +1,23 @@
-[gd_resource type="ASAbility" load_steps=2 format=3]
+[gd_resource type="ASAbility" format=3 uid="uid://ctgyxjerusqis"]
 
 [sub_resource type="ASCueAnimation" id="MeleeCue"]
-cue_name = "Melee Swing"
-cue_tag = &"Cue.Unarmed.Melee"
-node_name = &"CharacterSprite"
 animation_name = "punch_jab"
+cue_name = "Melee Swing"
 event_type = 1
+cue_tag = &"Ability.Fist.QuickStrike"
+node_name = &"CharacterSprite"
 
 [resource]
 ability_name = "Quick Strike"
 ability_tag = &"Ability.Fist.QuickStrike"
-ability_duration_policy = 1
-ability_duration = 0.52
-cooldown_duration = 0.85
-costs = Array[Dictionary]([{"attribute": &"Stamina", "amount": 12.0}])
 activation_owned_tags = Array[StringName]([&"State.Action.Attacking"])
 activation_blocked_any_tags = Array[StringName]([&"State.Status.KnockedDown", &"State.Status.Eliminated"])
 cues = Array[ASCue]([SubResource("MeleeCue")])
 events_on_activate = Array[StringName]([&"Event.Attack.Melee"])
+ability_duration_policy = 1
+ability_duration = 0.52
+cooldown_duration = 0.85
+costs = Array[Dictionary]([{
+"amount": 12.0,
+"attribute": &"Stamina"
+}])
