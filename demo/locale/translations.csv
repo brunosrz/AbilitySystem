@@ -239,7 +239,7 @@ ui.pause_menu.options_tooltip,"Adjusts game settings, such as video, audio, and 
 ui.pause_menu.resume_game_tooltip,Resumes the current game.,Retoma o jogo atual.
 UI_LANGUAGE_ENGLISH,English,Inglês
 UI_LANGUAGE_PORTUGUESE,Português (Brasil),Português (Brasil)
-GAME_ONLINE_TITLE,ABILITY SYSTEM  •  NAKAMA,ABILITY SYSTEM  •  NAKAMA
+GAME_ONLINE_TITLE,Arena Fighter,Arena Fighter
 GAME_ONLINE_WELCOME,Sign in or create an account to play online.,Entre ou crie sua conta para jogar online.
 GAME_HOME_COPY,Choose a local match or connect to the Nakama community.,Escolha uma partida local ou conecte-se à comunidade Nakama.
 GAME_SINGLEPLAYER,Singleplayer,Um jogador
