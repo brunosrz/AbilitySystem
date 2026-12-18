@@ -113,6 +113,10 @@ func _start_match() -> void:
 
 
 func _set_view(view_name: String) -> void:
+	if view_name == "singleplayer":
+		status_label.text = ""
+	elif view_name == "auth":
+		status_label.text = tr("GAME_ONLINE_WELCOME")
 	for child in root_column.get_children():
 		if child.name in ["SingleplayerPanel", "AuthForm", "ProfilePanel", "LobbyPanel", "MatchPanel"]:
 			child.visible = child.name == {

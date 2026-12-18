@@ -111,6 +111,14 @@ content_margin_top = 10
 content_margin_right = 18
 content_margin_bottom = 10
 
+[sub_resource type="StyleBoxTexture" id="dropdown"]
+texture = ExtResource("controls")
+region_rect = Rect2(1160, 615, 354, 75)
+content_margin_left = 18
+content_margin_top = 8
+content_margin_right = 45
+content_margin_bottom = 8
+
 [sub_resource type="StyleBoxEmpty" id="empty"]
 
 [sub_resource type="StyleBoxFlat" id="focus"]
@@ -155,9 +163,9 @@ CategoryButton/base_type = &"Button"
 CategoryButton/styles/pressed = SubResource("primary")
 CategoryButton/styles/hover_pressed = SubResource("primary_hover")
 CategoryButton/colors/font_pressed_color = Color(0.17, 0.12, 0.08, 1)
-OptionButton/styles/normal = SubResource("input")
-OptionButton/styles/hover = SubResource("input")
-OptionButton/styles/pressed = SubResource("input")
+OptionButton/styles/normal = SubResource("dropdown")
+OptionButton/styles/hover = SubResource("dropdown")
+OptionButton/styles/pressed = SubResource("dropdown")
 OptionButton/styles/disabled = SubResource("disabled")
 OptionButton/styles/focus = SubResource("focus")
 OptionButton/colors/font_color = Color(0.17, 0.12, 0.08, 1)
