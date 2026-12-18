@@ -876,17 +876,13 @@ func _finish_singleplayer_match() -> void:
 			winner = "player_team" if player_team_alive else "bot_team"
 	else:
 		var team_deaths := [0, 0]
-		var team_lives := [0, 0]
 		for fighter_index in range(GameManager.local_capacity):
 			var fighter: Dictionary = fighters[fighter_index]
 			team_deaths[fighter.team] += int(fighter.deaths)
-			team_lives[fighter.team] += int(fighter.respawns) if not fighter.eliminated else 0
 		var player_team := int(fighters[0].team)
 		var opponent_team := 1 - player_team
 		if team_deaths[player_team] != team_deaths[opponent_team]:
 			winner = "player_team" if team_deaths[player_team] < team_deaths[opponent_team] else "bot_team"
-		elif team_lives[player_team] != team_lives[opponent_team]:
-			winner = "player_team" if team_lives[player_team] > team_lives[opponent_team] else "bot_team"
 	var player_won := winner == "player" or winner == "player_team"
 	var result_lines: PackedStringArray = [tr("GAME_MATCH_RESULT") % tr("GAME_VICTORY" if player_won else "GAME_DEFEAT" if winner != "draw" else "GAME_DRAW")]
 	for fighter_index in range(GameManager.local_capacity):

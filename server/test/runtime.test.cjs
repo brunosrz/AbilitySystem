@@ -365,6 +365,25 @@ test("time limit resolves FFA by fewest deaths and teams by fewest deaths", () =
 	assert.equal(teams.winner, "team_1");
 });
 
+test("team score tie at time limit remains a draw", () => {
+	const {matches} = createHarness();
+	const handler = matches.get("arena_fighter_match");
+	const logger = {debug() {}, info() {}, warn() {}, error() {}};
+	const dispatcher = {broadcastMessage() {}, matchLabelUpdate() {}};
+	const presences = ["a", "b", "c", "d"].map((userId) => ({userId, sessionId: userId, username: userId}));
+	let state = handler.matchInit({userId: "a"}, logger, {}, {ownerId: "a", roomName: "Teams", capacity: 4, arenaId: "forest_ruins", private: false}).state;
+	state = handler.matchJoin({userId: "a"}, logger, {}, dispatcher, 0, state, presences).state;
+	state.phase = "playing";
+	state.remainingTicks = 1;
+	for (const player of Object.values(state.players)) {
+		player.team = player.userId === "a" || player.userId === "b" ? 0 : 1;
+		player.deaths = 1;
+		player.respawns = player.team === 0 ? 1 : 2;
+	}
+	state = handler.matchLoop({}, logger, {}, dispatcher, 1, state, []).state;
+	assert.equal(state.winner, "draw");
+});
+
 test("arrow damage follows the submitted aim direction", () => {
 	const {matches} = createHarness();
 	const handler = matches.get("arena_fighter_match");

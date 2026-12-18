@@ -842,9 +842,8 @@ const matchLoop = function(_ctx: nkruntime.Context, logger: nkruntime.Logger, _n
 						};
 					});
 					const deathDifference = scores[0].deaths - scores[1].deaths;
-					const respawnDifference = scores[0].respawns - scores[1].respawns;
 					const winner = deathDifference === 0
-						? (respawnDifference === 0 ? "draw" : respawnDifference > 0 ? "team_0" : "team_1")
+						? "draw"
 						: deathDifference < 0 ? "team_0" : "team_1";
 					finishMatch(dispatcher, state, winner);
 				} else {
