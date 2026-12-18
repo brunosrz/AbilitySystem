@@ -5,6 +5,7 @@
 [sub_resource type="StyleBoxEmpty" id="empty"]
 
 [node name="QuitConfirmationDialog" type="PanelContainer" unique_id=912065824]
+theme_override_styles/panel = SubResource("empty")
 mouse_filter = 2
 process_mode = 3
 anchors_preset = 15
