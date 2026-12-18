@@ -48,8 +48,6 @@ var player_health_texts: Array[Label] = []
 var player_stamina_texts: Array[Label] = []
 var player_inventory_slots: Array[Array] = []
 var grayscale_weapon_icons: Dictionary = {}
-var inventory_selected_style: StyleBox
-var inventory_normal_style: StyleBox
 var arena_camera: Camera2D
 var online_mode := false
 var input_send_elapsed := 0.0
@@ -378,8 +376,6 @@ func find_drop_height(world_x: float, _from_y: float) -> float:
 
 
 func _build_hud() -> void:
-	inventory_selected_style = _inventory_slot_style(true)
-	inventory_normal_style = _inventory_slot_style(false)
 	for item: FighterItemDefinition in [fist_item] + drop_items:
 		var icon_path := "res://assets/weapons/grayscale/" + item.icon.resource_path.get_file()
 		grayscale_weapon_icons[str(item.id)] = load(icon_path)
@@ -390,17 +386,17 @@ func _build_hud() -> void:
 	message_label.position = Vector2(40, 660)
 	message_label.size = Vector2(1200, 36)
 	message_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	message_label.add_theme_font_override("font", preload("res://assets/fonts/sourcesans.otf"))
-	message_label.add_theme_font_size_override("font_size", 21)
-	message_label.add_theme_color_override("font_color", Color("e6f3ff"))
-	message_label.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.95))
-	message_label.add_theme_constant_override("outline_size", 3)
+
+
+
+
+
 	canvas.add_child(message_label)
 	var timer_plate := PanelContainer.new()
 	timer_plate.name = "TimerPlate"
 	timer_plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	timer_plate.custom_minimum_size = Vector2(180, 48)
-	timer_plate.add_theme_stylebox_override("panel", preload("res://resources/royal_plaque.tres"))
+
 	canvas.add_child(timer_plate)
 	timer_plate.size = timer_plate.get_combined_minimum_size()
 	timer_plate.position = Vector2((get_viewport_rect().size.x - timer_plate.size.x) * 0.5, 10)
@@ -408,11 +404,11 @@ func _build_hud() -> void:
 	match_status_label.name = "MatchStatus"
 	match_status_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	match_status_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	match_status_label.add_theme_font_override("font", preload("res://assets/fonts/sourcesans.otf"))
-	match_status_label.add_theme_font_size_override("font_size", 26)
-	match_status_label.add_theme_color_override("font_color", Color.WHITE)
-	match_status_label.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.95))
-	match_status_label.add_theme_constant_override("outline_size", 3)
+
+
+
+
+
 	timer_plate.add_child(match_status_label)
 	for index in range(4):
 		var fighter_panel := PanelContainer.new()
@@ -420,18 +416,18 @@ func _build_hud() -> void:
 		fighter_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		fighter_panel.set_meta("hud_side", index % 2)
 		fighter_panel.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		fighter_panel.add_theme_stylebox_override("panel", preload("res://resources/royal_hud.tres"))
+
 		canvas.add_child(fighter_panel)
 		var stats_column := VBoxContainer.new()
-		stats_column.add_theme_constant_override("separation", 5)
+
 		stats_column.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		fighter_panel.add_child(stats_column)
 		var player_label := Label.new()
-		player_label.add_theme_font_override("font", preload("res://assets/fonts/sourcesans.otf"))
-		player_label.add_theme_font_size_override("font_size", 18)
-		player_label.add_theme_color_override("font_color", Color("fff0cf"))
-		player_label.add_theme_color_override("font_outline_color", Color("302016"))
-		player_label.add_theme_constant_override("outline_size", 3)
+
+
+
+
+
 		player_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		stats_column.add_child(player_label)
 		player_hud_labels.append(player_label)
@@ -440,8 +436,7 @@ func _build_hud() -> void:
 		health_bar.max_value = MAX_HEALTH
 		health_bar.show_percentage = false
 		health_bar.custom_minimum_size.y = 19
-		var health_fill := preload("res://resources/royal_health.tres")
-		health_bar.add_theme_stylebox_override("fill", health_fill)
+
 		stats_column.add_child(health_bar)
 		player_health_bars.append(health_bar)
 		player_health_texts.append(_bar_text(health_bar))
@@ -450,13 +445,12 @@ func _build_hud() -> void:
 		stamina_bar.max_value = 100.0
 		stamina_bar.show_percentage = false
 		stamina_bar.custom_minimum_size.y = 19
-		var stamina_fill := preload("res://resources/royal_energy.tres")
-		stamina_bar.add_theme_stylebox_override("fill", stamina_fill)
+
 		stats_column.add_child(stamina_bar)
 		player_stamina_bars.append(stamina_bar)
 		player_stamina_texts.append(_bar_text(stamina_bar))
 		var inventory_row := HBoxContainer.new()
-		inventory_row.add_theme_constant_override("separation", 3)
+
 		stats_column.add_child(inventory_row)
 		var slots: Array = []
 		for item: FighterItemDefinition in [fist_item] + drop_items:
@@ -464,7 +458,7 @@ func _build_hud() -> void:
 			frame.custom_minimum_size = Vector2(33, 33)
 			frame.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			frame.add_theme_stylebox_override("panel", inventory_normal_style)
+
 			frame.tooltip_text = item.display_name
 			inventory_row.add_child(frame)
 			var icon := TextureRect.new()
@@ -484,10 +478,10 @@ func _bar_text(bar: ProgressBar) -> Label:
 	label.name = "ValueText"
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	label.add_theme_font_size_override("font_size", 12)
-	label.add_theme_color_override("font_color", Color.WHITE)
-	label.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
-	label.add_theme_constant_override("outline_size", 2)
+
+
+
+
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	bar.add_child(label)
 	label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -512,11 +506,7 @@ func _update_fighter_hud(index: int, name_text: String, health: float, stamina: 
 		var icon: TextureRect = slot.icon
 		icon.texture = item.icon if selected and owned else grayscale_weapon_icons.get(item_id, item.icon)
 		icon.modulate = Color.WHITE if owned else Color(1, 1, 1, 0.35)
-		slot.frame.add_theme_stylebox_override("panel", inventory_selected_style if selected and owned else inventory_normal_style)
 
-
-func _inventory_slot_style(selected: bool) -> StyleBox:
-	return preload("res://resources/royal_slot_selected.tres") if selected else preload("res://resources/royal_slot.tres")
 
 
 func _build_result_overlay(canvas: CanvasLayer) -> void:
@@ -524,7 +514,7 @@ func _build_result_overlay(canvas: CanvasLayer) -> void:
 	result_panel.position = Vector2(390, 245)
 	result_panel.custom_minimum_size = Vector2(500, 210)
 	result_panel.visible = false
-	result_panel.add_theme_stylebox_override("panel", preload("res://resources/pixel_panel.tres"))
+
 	canvas.add_child(result_panel)
 	var result_column := VBoxContainer.new()
 	result_column.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -538,7 +528,7 @@ func _build_result_overlay(canvas: CanvasLayer) -> void:
 	result_column.add_child(result_label)
 	var return_button := Button.new()
 	return_button.text = tr("GAME_RETURN_TO_LOBBY")
-	preload("res://scripts/ui/common/interface_style.gd").button_style(return_button, true)
+
 	return_button.pressed.connect(_return_to_lobby)
 	result_column.add_child(return_button)
 
@@ -1028,7 +1018,7 @@ func _show_controls_hint() -> void:
 	var panel := PanelContainer.new()
 	panel.name = "ControlsHint"
 	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	panel.add_theme_stylebox_override("panel", preload("res://resources/royal_oak.tres"))
+
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 12)
 	row.alignment = BoxContainer.ALIGNMENT_CENTER

@@ -1,17 +1,10 @@
 extends PanelContainer
 
-const UIStyle = preload("res://scripts/ui/common/interface_style.gd")
-
 @onready var yes_button: Button = $Center/Card/MarginContainer/VBoxContainer/HBoxContainer/YesButton
 @onready var no_button: Button = $Center/Card/MarginContainer/VBoxContainer/HBoxContainer/NoButton
 
 
 func _ready() -> void:
-	UIStyle.apply_panel($Center/Card)
-	UIStyle.button_style(yes_button)
-	yes_button.add_theme_stylebox_override("normal", preload("res://resources/royal_danger.tres"))
-	yes_button.add_theme_color_override("font_color", Color("fff0cf"))
-	UIStyle.button_style(no_button)
 	GlobalEvents.game_state_updated.connect(_on_game_state_updated)
 
 	yes_button.pressed.connect(_on_yes_button_pressed)

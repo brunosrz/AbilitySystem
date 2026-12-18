@@ -1,7 +1,5 @@
 extends Panel
 
-const UIStyle = preload("res://scripts/ui/common/interface_style.gd")
-
 const ONLINE_FLOW_SCENE := "res://scenes/ui/online_flow.tscn"
 
 @onready var singleplayer_button: Button = $CenterContainer/MenuColumn/MainButtons/SingleplayerButton
@@ -11,8 +9,6 @@ const ONLINE_FLOW_SCENE := "res://scenes/ui/online_flow.tscn"
 
 
 func _ready() -> void:
-	for button: Button in [singleplayer_button, multiplayer_button, options_button, exit_button]:
-		UIStyle.button_style(button, button == singleplayer_button)
 	for button in [singleplayer_button, multiplayer_button, options_button, exit_button]:
 		button.mouse_entered.connect(_on_button_mouse_entered)
 		button.focus_neighbor_top = button.get_path_to(_menu_neighbor(button, -1))

@@ -1,8 +1,5 @@
 [gd_scene format=3]
 
-[ext_resource type="Theme" path="res://resources/pixel_content_theme.tres" id="pixel_content"]
-[ext_resource type="StyleBox" path="res://resources/pixel_panel.tres" id="pixel_panel"]
-
 [ext_resource type="Script" path="res://scripts/ui/online_flow.gd" id="flow"]
 
 
@@ -45,17 +42,14 @@ theme_override_constants/margin_bottom = 24
 mouse_filter = 2
 
 [node name="Card" type="PanelContainer" parent="Outer/Center"]
-theme = ExtResource("pixel_content")
 mouse_filter = 2
 custom_minimum_size = Vector2(920, 560)
 
-theme_override_styles/panel = ExtResource("pixel_panel")
 
 [node name="Scroll" type="ScrollContainer" parent="Outer/Center/Card"]
 
 horizontal_scroll_mode = 0
 
-theme_override_styles/panel = SubResource("empty")
 
 [node name="Margin" type="MarginContainer" parent="Outer/Center/Card/Scroll"]
 mouse_filter = 2

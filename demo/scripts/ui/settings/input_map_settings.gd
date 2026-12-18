@@ -23,7 +23,6 @@ func _ready() -> void:
 		if row.has_meta("action"):
 			row.remap_requested.connect(_on_remap_requested.bind(row))
 	reset_button.pressed.connect(_on_reset_button_pressed)
-	preload("res://scripts/ui/common/interface_style.gd").button_style(reset_button)
 
 	GlobalEvents.request_loading_input_map_changed.emit()
 

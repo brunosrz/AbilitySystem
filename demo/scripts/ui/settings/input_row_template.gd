@@ -10,12 +10,6 @@ var action_name: String
 @onready var mouse_button: Button = $MouseButton
 
 
-func _ready() -> void:
-	var style = preload("res://scripts/ui/common/interface_style.gd")
-	for button: Button in [key_button, controller_button, mouse_button]:
-		style.button_style(button)
-
-
 func set_action_name(name: String) -> void:
 	action_name = name
 	var key := "UI_INPUT_ACTION_" + name.to_upper()

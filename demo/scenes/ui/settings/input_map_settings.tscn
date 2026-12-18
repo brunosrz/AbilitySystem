@@ -1,9 +1,6 @@
 [gd_scene load_steps=5 format=3 uid="uid://cvtlqfm3228xb"]
 
 [ext_resource type="FontFile" uid="uid://bx2rlcexvq8ft" path="res://assets/fonts/sourcesans.otf" id="1"]
-[ext_resource type="StyleBox" path="res://resources/pixel_hover.tres" id="2"]
-[ext_resource type="StyleBox" path="res://resources/pixel_button.tres" id="3"]
-
 [ext_resource type="Script" path="res://scripts/ui/settings/input_map_settings.gd" id="4"]
 
 [ext_resource type="PackedScene" path="res://scenes/ui/settings/input_row_template.tscn" id="row"]

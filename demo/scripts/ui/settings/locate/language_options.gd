@@ -1,11 +1,9 @@
 extends GridContainer
 
-const UIStyle = preload("res://scripts/ui/common/interface_style.gd")
 
 
 func _ready() -> void:
 	for button: Button in get_children():
-		UIStyle.button_style(button)
 		button.toggle_mode = true
 		button.pressed.connect(_on_language_button_pressed.bind(str(button.get_meta("locale", ""))))
 	GlobalEvents.loading_language_changed.connect(_on_language_data_received)

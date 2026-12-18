@@ -1,13 +1,7 @@
 [gd_scene format=3 uid="uid://xsfe4eohtxl4"]
 
-[ext_resource type="Theme" path="res://resources/pixel_content_theme.tres" id="pixel_content"]
-[ext_resource type="StyleBox" path="res://resources/pixel_panel.tres" id="pixel_panel"]
-
 [ext_resource type="Script" uid="uid://d4ns2p5xojbr6" path="res://scripts/ui/options_menu.gd" id="2"]
-[ext_resource type="StyleBox" path="res://resources/pixel_panel.tres" id="3"]
 [ext_resource type="FontFile" uid="uid://bx2rlcexvq8ft" path="res://assets/fonts/sourcesans.otf" id="4"]
-[ext_resource type="StyleBox" path="res://resources/pixel_hover.tres" id="5"]
-[ext_resource type="StyleBox" path="res://resources/pixel_button.tres" id="6"]
 [ext_resource type="PackedScene" uid="uid://b8n0le3mmhafb" path="res://scenes/ui/settings/video_settings.tscn" id="7"]
 [ext_resource type="PackedScene" uid="uid://dat2iwiarvvxj" path="res://scenes/ui/settings/audio_settings.tscn" id="8"]
 [ext_resource type="PackedScene" uid="uid://cvtlqfm3228xb" path="res://scenes/ui/settings/input_map_settings.tscn" id="9"]
@@ -16,12 +10,6 @@
 
 [ext_resource type="PackedScene" path="res://scenes/ui/settings/account_settings.tscn" id="account"]
 
-
-[ext_resource type="StyleBox" path="res://resources/pixel_focus.tres" id="focus_outline"]
-
-
-[ext_resource type="StyleBox" path="res://resources/royal_ribbon.tres" id="ribbon"]
-[ext_resource type="StyleBox" path="res://resources/royal_plaque.tres" id="plaque"]
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_8uki6"]
 
@@ -37,11 +25,9 @@ grow_horizontal = 2
 grow_vertical = 2
 size_flags_horizontal = 4
 size_flags_vertical = 4
-theme_override_styles/panel = SubResource("StyleBoxEmpty_8uki6")
 script = ExtResource("2")
 
 [node name="PanelContainer" type="PanelContainer" parent="." unique_id=2096363254]
-theme = ExtResource("pixel_content")
 texture_filter = 1
 mouse_filter = 2
 layout_mode = 1
@@ -56,7 +42,6 @@ offset_right = 510.0
 offset_bottom = 300.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_styles/panel = ExtResource("pixel_panel")
 
 [node name="Margin" type="MarginContainer" parent="PanelContainer" unique_id=75569768]
 mouse_filter = 2
@@ -86,7 +71,6 @@ custom_minimum_size = Vector2(160, 40)
 layout_mode = 2
 theme_override_fonts/font = ExtResource("4")
 theme_override_font_sizes/font_size = 28
-theme_override_colors/font_color = Color(0.24, 0.13, 0.07, 1)
 text = "UI_SETTINGS_TITLE"
 horizontal_alignment = 1
 vertical_alignment = 1
@@ -181,18 +165,6 @@ button_group = SubResource("category_group")
 text = "UI_VIDEO"
 compact = true
 
-[node name="VideoModulate" type="ColorRect" parent="PanelContainer/Margin/Box/ContentHBox/ScrollList/ListMargin/CategoryList/VideoButton" unique_id=2093241775]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-size_flags_vertical = 3
-mouse_filter = 2
-color = Color(0.392157, 0.392157, 0.392157, 0.156863)
-metadata/_edit_lock_ = true
-
 [node name="AudioButton" parent="PanelContainer/Margin/Box/ContentHBox/ScrollList/ListMargin/CategoryList" unique_id=68957664 instance=ExtResource("animated_tab")]
 layout_mode = 2
 size_flags_vertical = 0
@@ -201,18 +173,6 @@ toggle_mode = true
 button_group = SubResource("category_group")
 text = "UI_AUDIO"
 compact = true
-
-[node name="AudioModulate" type="ColorRect" parent="PanelContainer/Margin/Box/ContentHBox/ScrollList/ListMargin/CategoryList/AudioButton" unique_id=808300166]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-size_flags_vertical = 3
-mouse_filter = 2
-color = Color(0.392157, 0.392157, 0.392157, 0)
-metadata/_edit_lock_ = true
 
 [node name="InputMapButton" parent="PanelContainer/Margin/Box/ContentHBox/ScrollList/ListMargin/CategoryList" unique_id=1606441032 instance=ExtResource("animated_tab")]
 layout_mode = 2
@@ -223,18 +183,6 @@ button_group = SubResource("category_group")
 text = "UI_INPUTMAP"
 compact = true
 
-[node name="InputModulate" type="ColorRect" parent="PanelContainer/Margin/Box/ContentHBox/ScrollList/ListMargin/CategoryList/InputMapButton" unique_id=377138047]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-size_flags_vertical = 3
-mouse_filter = 2
-color = Color(0.392157, 0.392157, 0.392157, 0)
-metadata/_edit_lock_ = true
-
 [node name="LanguageButton" parent="PanelContainer/Margin/Box/ContentHBox/ScrollList/ListMargin/CategoryList" unique_id=1103156312 instance=ExtResource("animated_tab")]
 layout_mode = 2
 size_flags_vertical = 0
@@ -243,18 +191,6 @@ toggle_mode = true
 button_group = SubResource("category_group")
 text = "UI_LANGUAGE"
 compact = true
-
-[node name="LanguageModulate" type="ColorRect" parent="PanelContainer/Margin/Box/ContentHBox/ScrollList/ListMargin/CategoryList/LanguageButton" unique_id=1357833479]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-size_flags_vertical = 3
-mouse_filter = 2
-color = Color(0.392157, 0.392157, 0.392157, 0)
-metadata/_edit_lock_ = true
 
 [node name="AccountButton" parent="PanelContainer/Margin/Box/ContentHBox/ScrollList/ListMargin/CategoryList" instance=ExtResource("animated_tab")]
 layout_mode = 2
@@ -339,24 +275,7 @@ custom_minimum_size = Vector2(160, 40)
 layout_mode = 2
 focus_mode = 2
 theme_override_fonts/font = ExtResource("4")
-theme_override_styles/normal = ExtResource("6")
-theme_override_styles/pressed = ExtResource("5")
-theme_override_styles/hover = ExtResource("5")
-theme_override_styles/hover_pressed = ExtResource("5")
-theme_override_styles/focus = ExtResource("focus_outline")
 text = "UI_BACK"
-
-[node name="BackRect" type="ColorRect" parent="PanelContainer/Margin/Box/BottomButtonsContainer/BackButton" unique_id=1391405998]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-size_flags_vertical = 3
-mouse_filter = 2
-color = Color(0.392157, 0.392157, 0.392157, 0)
-metadata/_edit_lock_ = true
 
 [node name="VSeparator" type="VSeparator" parent="PanelContainer/Margin/Box/BottomButtonsContainer" unique_id=1010834333]
 mouse_filter = 2
@@ -367,24 +286,7 @@ custom_minimum_size = Vector2(160, 40)
 layout_mode = 2
 size_flags_horizontal = 0
 theme_override_fonts/font = ExtResource("4")
-theme_override_styles/normal = ExtResource("5")
-theme_override_styles/pressed = ExtResource("5")
-theme_override_styles/hover = ExtResource("5")
-theme_override_styles/hover_pressed = ExtResource("5")
-theme_override_styles/focus = ExtResource("focus_outline")
 text = "UI_APPLY"
-
-[node name="ApplyRect" type="ColorRect" parent="PanelContainer/Margin/Box/BottomButtonsContainer/ApplyButton" unique_id=378240884]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-size_flags_vertical = 3
-mouse_filter = 2
-color = Color(0.392157, 0.392157, 0.392157, 0)
-metadata/_edit_lock_ = true
 
 [connection signal="pressed" from="PanelContainer/Margin/Box/ContentHBox/ScrollList/ListMargin/CategoryList/VideoButton" to="." method="_on_video_button_pressed"]
 [connection signal="pressed" from="PanelContainer/Margin/Box/ContentHBox/ScrollList/ListMargin/CategoryList/AudioButton" to="." method="_on_audio_button_pressed"]

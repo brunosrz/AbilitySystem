@@ -14,6 +14,7 @@ movement_duration = 0.24
 animation_name = "roll_quick"
 cue_name = "Quick Roll Animation"
 event_type = 1
+cue_tag = &"Ability.Fist.RollQuick"
 node_name = &"CharacterSprite"
 
 [resource]
