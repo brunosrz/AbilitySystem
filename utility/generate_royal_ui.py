@@ -140,3 +140,58 @@ d.rectangle((14, 14, 17, 19), fill="#8c251e")
 d.line((10, 22, 21, 27), fill=GOLD, width=2)
 d.line((21, 22, 10, 27), fill=GOLD, width=2)
 im.save(OUT / "standard.png")
+
+# Dark oak and iron surfaces for HUD plates and title plaques.
+im = Image.new("RGBA", (112, 88))
+d = ImageDraw.Draw(im)
+d.rectangle((1, 1, 110, 86), fill=INK)
+d.rectangle((2, 2, 109, 85), fill="#824b29")
+for y in range(8, 80):
+    for x in range(8, 104, 9):
+        shade = rng.choice(["#503225", "#583727", "#62402c", "#553426"])
+        d.line((x, y, min(x + rng.randint(4, 13), 103), y), fill=shade)
+for y in (22, 42, 62):
+    d.line((8, y, 103, y), fill="#38251d")
+    d.line((8, y + 1, 103, y + 1), fill="#765035")
+for x, y, sx, sy in [(0, 0, 1, 1), (111, 0, -1, 1), (0, 87, 1, -1), (111, 87, -1, -1)]:
+    points = [(0, 0), (15, 0), (15, 5), (7, 7), (5, 15), (0, 15)]
+    d.polygon([(x + a * sx, y + b * sy) for a, b in points], fill=INK)
+    points = [(1, 1), (14, 1), (13, 4), (6, 6), (4, 13), (1, 13)]
+    d.polygon([(x + a * sx, y + b * sy) for a, b in points], fill=IRON)
+    d.line(
+        [
+            (x + 3 * sx, y + 10 * sy),
+            (x + 3 * sx, y + 3 * sy),
+            (x + 12 * sx, y + 2 * sy),
+        ],
+        fill="#b7b9b8",
+    )
+    d.point((x + 4 * sx, y + 4 * sy), fill=GOLD)
+im.save(OUT / "oak_frame.png")
+
+# Team banners share the same royal emblem.
+standard = Image.open(OUT / "standard.png").convert("RGBA")
+blue = standard.copy()
+pixels = blue.load()
+for y in range(blue.height):
+    for x in range(blue.width):
+        r, g, b, a = pixels[x, y]
+        if r == 173 and g == 48 and b == 40:
+            pixels[x, y] = (32, 91, 160, a)
+        elif r == 140 and g == 37 and b == 30:
+            pixels[x, y] = (25, 61, 112, a)
+blue.save(OUT / "standard_blue.png")
+
+# Reusable clipped-corner button faces with metallic rivets.
+for name, base, light, shade in [
+    ("action", "#e6a711", "#ffcf43", "#c98109"),
+    ("secondary", "#d6a76f", "#edc58c", "#bd8751"),
+    ("danger", "#ad332c", "#e05a42", "#852820"),
+]:
+    surface(name, (96, 24), base, light, shade)
+    im = Image.open(OUT / (name + ".png")).convert("RGBA")
+    d = ImageDraw.Draw(im)
+    for x in (5, 90):
+        d.rectangle((x, 10, x + 1, 13), fill=INK)
+        d.point((x, 10), fill=GOLD)
+    im.save(OUT / (name + ".png"))

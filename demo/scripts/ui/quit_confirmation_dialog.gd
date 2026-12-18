@@ -9,6 +9,8 @@ const UIStyle = preload("res://scripts/ui/common/interface_style.gd")
 func _ready() -> void:
 	UIStyle.apply_panel($Center/Card)
 	UIStyle.button_style(yes_button)
+	yes_button.add_theme_stylebox_override("normal", preload("res://resources/royal_danger.tres"))
+	yes_button.add_theme_color_override("font_color", Color("fff0cf"))
 	UIStyle.button_style(no_button)
 	GlobalEvents.game_state_updated.connect(_on_game_state_updated)
 

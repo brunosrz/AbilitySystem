@@ -10,6 +10,8 @@ const HOVER_SOUND = "high_down"
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	for button: Button in [new_game_button, options_button, exit_button]:
+		preload("res://scripts/ui/common/interface_style.gd").button_style(button, button == new_game_button)
 
 	hide()
 

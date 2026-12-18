@@ -5,6 +5,8 @@
 [ext_resource type="StyleBox" path="res://resources/pixel_hover.tres" id="4"]
 [ext_resource type="StyleBox" path="res://resources/pixel_button.tres" id="5"]
 
+[ext_resource type="StyleBox" path="res://resources/royal_oak.tres" id="oak"]
+
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_4xk1a"]
 
 [node name="PauseMenu" type="Panel" unique_id=73240439]
@@ -17,6 +19,18 @@ grow_horizontal = 2
 grow_vertical = 2
 theme_override_styles/panel = SubResource("StyleBoxEmpty_4xk1a")
 script = ExtResource("2")
+
+[node name="Frame" type="Panel" parent="."]
+mouse_filter = 2
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -240
+offset_top = -255
+offset_right = 240
+offset_bottom = 175
+theme_override_styles/panel = ExtResource("oak")
 
 [node name="TitleLabel" type="Label" parent="." unique_id=471270728]
 mouse_filter = 2
@@ -34,6 +48,7 @@ grow_horizontal = 2
 grow_vertical = 2
 scale = Vector2(1.01607, 1.00671)
 theme_override_fonts/font = ExtResource("3")
+theme_override_colors/font_color = Color(1, 0.85, 0.55, 1)
 theme_override_font_sizes/font_size = 36
 text = "UI_PAUSE_MENU_TITLE"
 horizontal_alignment = 1
@@ -47,9 +62,9 @@ anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -80.0
+offset_left = -145.0
 offset_top = -60.0
-offset_right = 80.0
+offset_right = 145.0
 offset_bottom = 60.0
 grow_horizontal = 2
 grow_vertical = 2

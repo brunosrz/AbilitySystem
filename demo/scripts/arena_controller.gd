@@ -301,7 +301,7 @@ func _start_local_match() -> void:
 		fighter.network_target = body.position
 		fighter.name_label.text = GameManager.local_player_name if index == 0 else "Bot %d" % index
 		fighter.name_label.add_theme_color_override(
-			"font_color", Color("50d8ff") if team == 0 else Color("ff827d")
+			"font_color", Color("83ddff") if team == 0 else Color("ff9c8c")
 		)
 		if index > 0:
 			body.set_meta("inventory", fighter.inventory)
@@ -410,7 +410,7 @@ func _build_hud() -> void:
 		fighter_panel.position = Vector2(18 if index % 2 == 0 else 1012, 12 + floori(float(index) / 2.0) * 132)
 		fighter_panel.custom_minimum_size = Vector2(250, 126)
 		fighter_panel.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		fighter_panel.add_theme_stylebox_override("panel", preload("res://resources/pixel_panel.tres"))
+		fighter_panel.add_theme_stylebox_override("panel", preload("res://resources/royal_oak.tres"))
 		canvas.add_child(fighter_panel)
 		var stats_column := VBoxContainer.new()
 		stats_column.add_theme_constant_override("separation", 4)
@@ -477,7 +477,7 @@ func _bar_text(bar: ProgressBar) -> Label:
 
 
 func _update_fighter_hud(index: int, name_text: String, health: float, stamina: float, respawns: int, inventory: Dictionary, equipped_id: String, team: int) -> void:
-	player_hud_labels[index].add_theme_color_override("font_color", Color("50d8ff") if team == 0 else Color("ff827d"))
+	player_hud_labels[index].add_theme_color_override("font_color", Color("83ddff") if team == 0 else Color("ff9c8c"))
 	player_hud_labels[index].text = "%s  ↻ %d" % [name_text, respawns]
 	player_hud_labels[index].get_parent().get_parent().visible = true
 	player_health_bars[index].value = health
@@ -506,6 +506,7 @@ func _build_result_overlay(canvas: CanvasLayer) -> void:
 	result_panel.position = Vector2(390, 245)
 	result_panel.custom_minimum_size = Vector2(500, 210)
 	result_panel.visible = false
+	result_panel.add_theme_stylebox_override("panel", preload("res://resources/pixel_panel.tres"))
 	canvas.add_child(result_panel)
 	var result_column := VBoxContainer.new()
 	result_column.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -514,10 +515,12 @@ func _build_result_overlay(canvas: CanvasLayer) -> void:
 	result_label = Label.new()
 	result_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	result_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	result_label.add_theme_font_size_override("font_size", 24)
+	result_label.add_theme_font_size_override("font_size", 28)
+	result_label.add_theme_color_override("font_color", Color("302016"))
 	result_column.add_child(result_label)
 	var return_button := Button.new()
 	return_button.text = tr("GAME_RETURN_TO_LOBBY")
+	preload("res://scripts/ui/common/interface_style.gd").button_style(return_button, true)
 	return_button.pressed.connect(_return_to_lobby)
 	result_column.add_child(return_button)
 
@@ -861,7 +864,7 @@ func _on_network_state(state: Dictionary) -> void:
 		if team >= 0:
 			var team_name := tr("GAME_TEAM_ONE") if team == 0 else tr("GAME_TEAM_TWO")
 			fighter["name_label"].text = "%s  •  %s" % [team_name, player_name]
-			fighter["name_label"].add_theme_color_override("font_color", Color("50d8ff") if team == 0 else Color("ff827d"))
+			fighter["name_label"].add_theme_color_override("font_color", Color("83ddff") if team == 0 else Color("ff9c8c"))
 		else:
 			fighter["name_label"].text = player_name
 		fighter["network_data"] = player
@@ -992,16 +995,7 @@ func _show_controls_hint() -> void:
 	var panel := PanelContainer.new()
 	panel.name = "ControlsHint"
 	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.07, 0.08, 0.09, 0.9)
-	style.border_color = Color(0.76, 0.8, 0.83, 0.55)
-	style.set_border_width_all(1)
-	style.set_corner_radius_all(8)
-	style.content_margin_left = 10
-	style.content_margin_right = 10
-	style.content_margin_top = 7
-	style.content_margin_bottom = 7
-	panel.add_theme_stylebox_override("panel", style)
+	panel.add_theme_stylebox_override("panel", preload("res://resources/royal_oak.tres"))
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 12)
 	row.alignment = BoxContainer.ALIGNMENT_CENTER

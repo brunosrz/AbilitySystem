@@ -1,7 +1,7 @@
 extends RefCounted
 
-const TEXT := Color("#f4eee2")
-const MUTED := Color("#c8cbc6")
+const TEXT := Color("#302016")
+const MUTED := Color("#61432d")
 const ACCENT := Color("#e5b975")
 
 static func apply_panel(panel: PanelContainer) -> void:
@@ -21,10 +21,12 @@ static func button_style(button: Button, primary: bool = false) -> void:
 			"focus": resource = preload("res://resources/pixel_focus.tres")
 			_: resource = preload("res://resources/pixel_pressed.tres")
 		if primary and state == "normal":
-			resource = preload("res://resources/royal_primary.tres")
+			resource = preload("res://resources/royal_action.tres")
 		button.add_theme_stylebox_override(state, resource)
 	for color in ["font_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color", "font_focus_color"]:
 		button.add_theme_color_override(color, Color("#1f140d"))
+	button.add_theme_stylebox_override("disabled", preload("res://resources/royal_secondary.tres"))
+	button.add_theme_color_override("font_disabled_color", Color("775b43"))
 	button.custom_minimum_size.y = maxf(button.custom_minimum_size.y, 44)
 
 

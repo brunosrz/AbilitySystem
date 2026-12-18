@@ -92,6 +92,7 @@ func _show_account() -> void:
 	_account_panel.show()
 	_account_label.show()
 	_account_button.set_pressed_no_signal(true)
+	_account_button.add_theme_stylebox_override("pressed", preload("res://resources/royal_action.tres"))
 
 
 func _prevent_wheel_edit(event: InputEvent, control: Control) -> void:
@@ -141,11 +142,11 @@ func _refresh_apply_style() -> void:
 		return
 	_apply_button.set_meta("pending", changed)
 	if changed:
-		var normal := preload("res://resources/royal_primary.tres")
+		var normal := preload("res://resources/royal_action.tres")
 		_apply_button.add_theme_stylebox_override("normal", normal)
 		_apply_button.add_theme_color_override("font_color", Color("#1f140d"))
 	else:
-		_apply_button.add_theme_stylebox_override("normal", UIStyle.control_surface())
+		_apply_button.add_theme_stylebox_override("normal", preload("res://resources/royal_secondary.tres"))
 		_apply_button.add_theme_color_override("font_color", Color("#1f140d"))
 
 
@@ -153,7 +154,8 @@ func _update_category_buttons_modulate(active_modulate: ColorRect) -> void:
 	for modulate_rect in _category_modulates:
 		modulate_rect.visible = false
 		var button := modulate_rect.get_parent() as Button
-		button.button_pressed = modulate_rect == active_modulate
+		button.set_pressed_no_signal(modulate_rect == active_modulate)
+		button.add_theme_stylebox_override("pressed", preload("res://resources/royal_action.tres") if modulate_rect == active_modulate else preload("res://resources/pixel_button.tres"))
 
 
 func _on_loading_settings_changed(settings_data: Dictionary) -> void:
