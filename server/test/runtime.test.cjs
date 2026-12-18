@@ -409,3 +409,30 @@ test("moving during an attack is half speed until the attack ends", () => {
 	state = handler.matchLoop({}, logger, {}, dispatcher, 14, state, []).state;
 	assert.equal(state.players.attacker.x - beforeRecovery, 24);
 });
+
+test("third confirmed death eliminates and finishes the duel", () => {
+	const {matches} = createHarness();
+	const handler = matches.get("arena_fighter_match");
+	const logger = {debug() {}, info() {}, warn() {}, error() {}};
+	const dispatcher = {broadcastMessage() {}, matchLabelUpdate() {}};
+	const presences = ["attacker", "target"].map((userId) => ({userId, sessionId: userId, username: userId}));
+	let state = handler.matchInit({userId: "attacker"}, logger, {}, {
+		ownerId: "attacker", roomName: "Duel", capacity: 2, arenaId: "forest_ruins", private: false,
+	}).state;
+	state = handler.matchJoin({userId: "attacker"}, logger, {}, dispatcher, 0, state, presences).state;
+	state.phase = "playing";
+	for (let death = 1; death <= 3; death++) {
+		state.players.target.x = state.players.attacker.x + 40;
+		state.players.target.health = 1;
+		state.players.target.invulnerableTicks = 0;
+		state.players.target.knockdownTicks = 0;
+		state.players.attacker.nextAttackTick = 0;
+		state.players.attacker.attackRequested = "strike";
+		state = handler.matchLoop({}, logger, {}, dispatcher, death * 100, state, []).state;
+		assert.equal(state.players.target.deaths, death);
+		assert.equal(state.players.target.respawns, 3 - death);
+	}
+	assert.equal(state.players.target.eliminated, true);
+	assert.equal(state.phase, "finished");
+	assert.equal(state.winner, "attacker");
+});

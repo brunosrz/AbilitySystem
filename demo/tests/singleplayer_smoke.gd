@@ -83,6 +83,9 @@ func _run() -> void:
 		return
 	if not _expect(world.player_stamina_texts[0].get_parent() == world.player_stamina_bars[0], "Stamina text must be inside its progress bar"):
 		return
+	world._update_score([2, 1])
+	if not _expect(world.score_label.text == "1   ⚔   2", "Score must reflect opposing deaths"):
+		return
 	if not _expect(world.player_inventory_slots[0].size() == 7, "HUD must show all inventory weapons"):
 		return
 	var bot: CharacterBody2D = world.get_node("Fighters/Fighter2")

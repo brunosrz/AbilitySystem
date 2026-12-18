@@ -40,6 +40,7 @@ var fighters: Array[Dictionary] = []
 var selected_fighter := 0
 var preview_animation_index := 0
 var message_label: Label
+var score_label: Label
 var match_status_label: Label
 var player_hud_labels: Array[Label] = []
 var player_health_bars: Array[ProgressBar] = []
@@ -409,7 +410,14 @@ func _build_hud() -> void:
 
 
 
-	timer_plate.add_child(match_status_label)
+	var timer_column := VBoxContainer.new()
+	timer_column.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	timer_plate.add_child(timer_column)
+	timer_column.add_child(match_status_label)
+	score_label = Label.new()
+	score_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	score_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	timer_column.add_child(score_label)
 	for index in range(4):
 		var fighter_panel := PanelContainer.new()
 		fighter_panel.custom_minimum_size = Vector2(300, 146)
@@ -551,6 +559,18 @@ func _update_message_position() -> void:
 	message_label.position.y = clampf(screen_bottom.y + 8.0, 8.0, last_visible_y)
 
 
+func _update_score(deaths_by_team: Array, individual_deaths: Array = []) -> void:
+	if not is_instance_valid(score_label):
+		return
+	if not individual_deaths.is_empty():
+		var values := PackedStringArray()
+		for count in individual_deaths:
+			values.append(str(int(count)))
+		score_label.text = "  •  ".join(values)
+	else:
+		score_label.text = "%d   ⚔   %d" % [int(deaths_by_team[1]), int(deaths_by_team[0])]
+
+
 func _layout_hud_cards(teams: Array[int]) -> void:
 	for index in range(teams.size()):
 		var card := player_hud_labels[index].get_parent().get_parent() as Control
@@ -562,7 +582,7 @@ func _reposition_hud_cards() -> void:
 	var slots := [0, 0]
 	var viewport_width := get_viewport_rect().size.x
 	if is_instance_valid(match_status_label):
-		var timer_plate := match_status_label.get_parent() as Control
+		var timer_plate := match_status_label.get_parent().get_parent() as Control
 		timer_plate.position.x = (viewport_width - timer_plate.size.x) * 0.5
 	for label: Label in player_hud_labels:
 		var card := label.get_parent().get_parent() as Control
@@ -784,7 +804,7 @@ func _finish_singleplayer_match() -> void:
 		for fighter_index in range(GameManager.local_capacity):
 			var fighter: Dictionary = fighters[fighter_index]
 			team_deaths[fighter.team] += int(fighter.deaths)
-			team_lives[fighter.team] += int(fighter.respawns) + (0 if fighter.eliminated else 1)
+			team_lives[fighter.team] += int(fighter.respawns) if not fighter.eliminated else 0
 		var player_team := int(fighters[0].team)
 		var opponent_team := 1 - player_team
 		if team_deaths[player_team] != team_deaths[opponent_team]:
@@ -811,6 +831,15 @@ func _finish_singleplayer_match() -> void:
 
 
 func _refresh_local_hud() -> void:
+	var deaths_by_team := [0, 0]
+	var individual_deaths: Array = []
+	for index in range(mini(GameManager.local_capacity, fighters.size())):
+		var fighter: Dictionary = fighters[index]
+		var side := int(fighter.team) if fighter.team in [0, 1] else index % 2
+		var deaths := roundi(fighter.component.get_attribute_value_by_tag(&"Deaths"))
+		deaths_by_team[side] += deaths
+		individual_deaths.append(deaths)
+	_update_score(deaths_by_team, individual_deaths if GameManager.local_capacity == 3 else [])
 	var teams: Array[int] = []
 	for index in range(mini(GameManager.local_capacity, fighters.size())):
 		var fighter: Dictionary = fighters[index]
@@ -919,6 +948,16 @@ func _on_network_state(state: Dictionary) -> void:
 	_layout_hud_cards(teams)
 	for fighter_index in range(players.size(), player_hud_labels.size()):
 		player_hud_labels[fighter_index].get_parent().get_parent().visible = false
+	var deaths_by_team := [0, 0]
+	var individual_deaths: Array = []
+	for index in range(players.size()):
+		var player: Dictionary = players[index]
+		var team := int(player.get("team", -1))
+		var side := team if team in [0, 1] else index % 2
+		var deaths := int(player.get("deaths", 0))
+		deaths_by_team[side] += deaths
+		individual_deaths.append(deaths)
+	_update_score(deaths_by_team, individual_deaths if players.size() == 3 else [])
 	var seconds_left := floori(float(state.get("remainingTicks", GameManager.MATCH_DURATION_SECONDS * 10)) / 10.0)
 	var elapsed_seconds := maxi(0, GameManager.MATCH_DURATION_SECONDS - seconds_left)
 	if state.get("phase") == "countdown":
