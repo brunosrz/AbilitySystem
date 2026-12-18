@@ -56,6 +56,9 @@ func _ready() -> void:
 	GlobalEvents.game_state_updated.connect(_on_game_state_updated)
 
 	_category_buttons = [_video_button, _audio_button, _input_map_button, _language_button, _account_button]
+	for button in _category_buttons:
+		button.theme_type_variation = &"CategoryButton"
+	_apply_button.theme_type_variation = &"PrimaryButton"
 
 	_video_button.mouse_entered.connect(_on_button_mouse_entered.bind(_video_button))
 	_audio_button.mouse_entered.connect(_on_button_mouse_entered.bind(_audio_button))

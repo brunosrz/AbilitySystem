@@ -1,3 +1,163 @@
-[gd_resource type="Theme" format=3 uid="uid://b7lw5pyoteu6t"]
+[gd_resource type="Theme" load_steps=13 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/ui/medieval/source/paineis_botoes.png" id="atlas"]
+[ext_resource type="Texture2D" path="res://assets/ui/medieval/source/controles_hud.png" id="controls"]
+
+[sub_resource type="StyleBoxTexture" id="normal"]
+texture = ExtResource("atlas")
+region_rect = Rect2(56, 887, 326, 96)
+texture_margin_left = 0
+texture_margin_top = 0
+texture_margin_right = 0
+texture_margin_bottom = 0
+content_margin_left = 20
+content_margin_top = 8
+content_margin_right = 20
+content_margin_bottom = 8
+
+[sub_resource type="StyleBoxTexture" id="hover"]
+texture = ExtResource("atlas")
+region_rect = Rect2(422, 887, 326, 96)
+texture_margin_left = 0
+texture_margin_top = 0
+texture_margin_right = 0
+texture_margin_bottom = 0
+content_margin_left = 20
+content_margin_top = 8
+content_margin_right = 20
+content_margin_bottom = 8
+
+[sub_resource type="StyleBoxTexture" id="pressed"]
+texture = ExtResource("atlas")
+region_rect = Rect2(790, 887, 326, 96)
+texture_margin_left = 0
+texture_margin_top = 0
+texture_margin_right = 0
+texture_margin_bottom = 0
+content_margin_left = 20
+content_margin_top = 8
+content_margin_right = 20
+content_margin_bottom = 8
+
+[sub_resource type="StyleBoxTexture" id="disabled"]
+texture = ExtResource("atlas")
+region_rect = Rect2(1156, 887, 326, 96)
+texture_margin_left = 0
+texture_margin_top = 0
+texture_margin_right = 0
+texture_margin_bottom = 0
+content_margin_left = 20
+content_margin_top = 8
+content_margin_right = 20
+content_margin_bottom = 8
+
+[sub_resource type="StyleBoxTexture" id="primary"]
+texture = ExtResource("atlas")
+region_rect = Rect2(56, 617, 326, 96)
+texture_margin_left = 0
+texture_margin_top = 0
+texture_margin_right = 0
+texture_margin_bottom = 0
+content_margin_left = 20
+content_margin_top = 8
+content_margin_right = 20
+content_margin_bottom = 8
+
+[sub_resource type="StyleBoxTexture" id="primary_hover"]
+texture = ExtResource("atlas")
+region_rect = Rect2(422, 617, 326, 96)
+texture_margin_left = 0
+texture_margin_top = 0
+texture_margin_right = 0
+texture_margin_bottom = 0
+content_margin_left = 20
+content_margin_top = 8
+content_margin_right = 20
+content_margin_bottom = 8
+
+[sub_resource type="StyleBoxTexture" id="primary_pressed"]
+texture = ExtResource("atlas")
+region_rect = Rect2(790, 617, 326, 96)
+texture_margin_left = 0
+texture_margin_top = 0
+texture_margin_right = 0
+texture_margin_bottom = 0
+content_margin_left = 20
+content_margin_top = 8
+content_margin_right = 20
+content_margin_bottom = 8
+
+[sub_resource type="StyleBoxTexture" id="panel"]
+texture = ExtResource("atlas")
+region_rect = Rect2(30, 50, 434, 238)
+texture_margin_left = 65
+texture_margin_top = 55
+texture_margin_right = 65
+texture_margin_bottom = 55
+content_margin_left = 35
+content_margin_top = 32
+content_margin_right = 35
+content_margin_bottom = 32
+
+[sub_resource type="StyleBoxTexture" id="input"]
+texture = ExtResource("controls")
+region_rect = Rect2(24, 612, 375, 82)
+texture_margin_left = 35
+texture_margin_top = 22
+texture_margin_right = 35
+texture_margin_bottom = 22
+content_margin_left = 18
+content_margin_top = 10
+content_margin_right = 18
+content_margin_bottom = 10
+
+[sub_resource type="StyleBoxEmpty" id="empty"]
+
+[sub_resource type="StyleBoxFlat" id="focus"]
+bg_color = Color(0, 0, 0, 0)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 0.82, 0.26, 1)
 
 [resource]
+default_font_size = 18
+Panel/styles/panel = SubResource("empty")
+PanelContainer/styles/panel = SubResource("panel")
+Button/colors/font_color = Color(1, 0.96, 0.86, 1)
+Button/colors/font_hover_color = Color(1, 0.98, 0.9, 1)
+Button/colors/font_pressed_color = Color(1, 0.95, 0.8, 1)
+Button/colors/font_disabled_color = Color(0.3, 0.28, 0.26, 1)
+Button/styles/normal = SubResource("normal")
+Button/styles/hover = SubResource("hover")
+Button/styles/pressed = SubResource("pressed")
+Button/styles/disabled = SubResource("disabled")
+Button/styles/focus = SubResource("focus")
+PrimaryButton/base_type = &"Button"
+PrimaryButton/colors/font_color = Color(0.17, 0.12, 0.08, 1)
+PrimaryButton/colors/font_hover_color = Color(0.17, 0.12, 0.08, 1)
+PrimaryButton/colors/font_pressed_color = Color(1, 0.96, 0.86, 1)
+PrimaryButton/styles/normal = SubResource("primary")
+PrimaryButton/styles/hover = SubResource("primary_hover")
+PrimaryButton/styles/pressed = SubResource("primary_pressed")
+PrimaryButton/styles/disabled = SubResource("disabled")
+PrimaryButton/styles/focus = SubResource("focus")
+LineEdit/styles/normal = SubResource("input")
+LineEdit/styles/focus = SubResource("focus")
+LineEdit/colors/font_color = Color(0.17, 0.12, 0.08, 1)
+LineEdit/colors/font_placeholder_color = Color(0.34, 0.27, 0.21, 1)
+Label/colors/font_color = Color(0.17, 0.12, 0.08, 1)
+
+CategoryButton/base_type = &"Button"
+CategoryButton/styles/pressed = SubResource("primary")
+CategoryButton/styles/hover_pressed = SubResource("primary_hover")
+CategoryButton/colors/font_pressed_color = Color(0.17, 0.12, 0.08, 1)
+OptionButton/styles/normal = SubResource("input")
+OptionButton/styles/hover = SubResource("input")
+OptionButton/styles/pressed = SubResource("input")
+OptionButton/styles/disabled = SubResource("disabled")
+OptionButton/styles/focus = SubResource("focus")
+OptionButton/colors/font_color = Color(0.17, 0.12, 0.08, 1)
+OptionButton/colors/font_hover_color = Color(0.17, 0.12, 0.08, 1)
+OptionButton/colors/font_pressed_color = Color(0.17, 0.12, 0.08, 1)

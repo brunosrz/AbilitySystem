@@ -41,6 +41,17 @@ var selected_fighter := 0
 var preview_animation_index := 0
 var message_label: Label
 var score_label: Label
+var player_life_icons: Array = []
+var life_full_texture: AtlasTexture
+var life_empty_texture: AtlasTexture
+var slot_normal_style: StyleBoxTexture
+var slot_selected_style: StyleBoxTexture
+var hud_panel_style: StyleBoxTexture
+var hud_track_style: StyleBoxTexture
+var hud_health_style: StyleBoxTexture
+var hud_stamina_style: StyleBoxTexture
+const HUD_ATLAS := preload("res://assets/ui/medieval/source/controles_hud.png")
+const COMPLEMENTS_ATLAS := preload("res://assets/ui/medieval/source/complementos_interface.png")
 var match_status_label: Label
 var player_hud_labels: Array[Label] = []
 var player_health_bars: Array[ProgressBar] = []
@@ -301,7 +312,7 @@ func _start_local_match() -> void:
 		fighter.network_target = body.position
 		fighter.name_label.text = GameManager.local_player_name if index == 0 else "Bot %d" % index
 		fighter.name_label.add_theme_color_override(
-			"font_color", Color("83ddff") if team == 0 else Color("ff9c8c")
+			"font_color", Color("174c78") if team == 0 else Color("8d211d")
 		)
 		if index > 0:
 			body.set_meta("inventory", fighter.inventory)
@@ -377,8 +388,17 @@ func find_drop_height(world_x: float, _from_y: float) -> float:
 
 
 func _build_hud() -> void:
+	life_full_texture = _hud_atlas_texture(Rect2(730, 90, 116, 120))
+	life_empty_texture = _hud_atlas_texture(Rect2(875, 90, 122, 120))
+	slot_normal_style = _hud_slot_style(false)
+	slot_selected_style = _hud_slot_style(true)
+	hud_panel_style = _hud_style(preload("res://assets/ui/medieval/source/paineis_botoes.png"), Rect2(30, 50, 434, 238), 20)
+	hud_track_style = _hud_style(HUD_ATLAS, Rect2(30, 468, 500, 58), 0)
+	hud_health_style = _hud_style(HUD_ATLAS, Rect2(575, 473, 430, 48), 0)
+	hud_stamina_style = _hud_style(HUD_ATLAS, Rect2(1053, 473, 440, 48), 0)
 	for item: FighterItemDefinition in [fist_item] + drop_items:
-		var icon_path := "res://assets/weapons/grayscale/" + item.icon.resource_path.get_file()
+		var icon_name := "fist.png" if str(item.id) == "fist" else item.icon.resource_path.get_file()
+		var icon_path := "res://assets/weapons/grayscale/" + icon_name
 		grayscale_weapon_icons[str(item.id)] = load(icon_path)
 	var canvas := CanvasLayer.new()
 	canvas.name = "MatchHUD"
@@ -397,6 +417,7 @@ func _build_hud() -> void:
 	timer_plate.name = "TimerPlate"
 	timer_plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	timer_plate.custom_minimum_size = Vector2(180, 48)
+	timer_plate.add_theme_stylebox_override("panel", _hud_style(preload("res://assets/ui/medieval/source/paineis_botoes.png"), Rect2(1136, 112, 376, 122), 8))
 
 	canvas.add_child(timer_plate)
 	timer_plate.size = timer_plate.get_combined_minimum_size()
@@ -405,6 +426,7 @@ func _build_hud() -> void:
 	match_status_label.name = "MatchStatus"
 	match_status_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	match_status_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	match_status_label.add_theme_color_override("font_color", Color("fff7e6"))
 
 
 
@@ -416,11 +438,13 @@ func _build_hud() -> void:
 	timer_column.add_child(match_status_label)
 	score_label = Label.new()
 	score_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	score_label.add_theme_color_override("font_color", Color("fff7e6"))
 	score_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	timer_column.add_child(score_label)
 	for index in range(4):
 		var fighter_panel := PanelContainer.new()
 		fighter_panel.custom_minimum_size = Vector2(300, 146)
+		fighter_panel.add_theme_stylebox_override("panel", hud_panel_style)
 		fighter_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		fighter_panel.set_meta("hud_side", index % 2)
 		fighter_panel.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
@@ -437,9 +461,25 @@ func _build_hud() -> void:
 
 
 		player_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-		stats_column.add_child(player_label)
+		var name_row := HBoxContainer.new()
+		name_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		stats_column.add_child(name_row)
+		player_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		name_row.add_child(player_label)
 		player_hud_labels.append(player_label)
+		var diamonds: Array = []
+		for life_index in range(3):
+			var diamond := TextureRect.new()
+			diamond.custom_minimum_size = Vector2(16, 16)
+			diamond.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			diamond.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+			diamond.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			name_row.add_child(diamond)
+			diamonds.append(diamond)
+		player_life_icons.append(diamonds)
 		var health_bar := ProgressBar.new()
+		health_bar.add_theme_stylebox_override("background", hud_track_style)
+		health_bar.add_theme_stylebox_override("fill", hud_health_style)
 		health_bar.min_value = 0.0
 		health_bar.max_value = MAX_HEALTH
 		health_bar.show_percentage = false
@@ -449,6 +489,8 @@ func _build_hud() -> void:
 		player_health_bars.append(health_bar)
 		player_health_texts.append(_bar_text(health_bar))
 		var stamina_bar := ProgressBar.new()
+		stamina_bar.add_theme_stylebox_override("background", hud_track_style)
+		stamina_bar.add_theme_stylebox_override("fill", hud_stamina_style)
 		stamina_bar.min_value = 0.0
 		stamina_bar.max_value = 100.0
 		stamina_bar.show_percentage = false
@@ -481,11 +523,41 @@ func _build_hud() -> void:
 	_reposition_hud_cards.call_deferred()
 
 
+func _hud_atlas_texture(region: Rect2) -> AtlasTexture:
+	var result := AtlasTexture.new()
+	result.atlas = HUD_ATLAS
+	result.region = region
+	result.filter_clip = true
+	return result
+
+
+func _hud_style(texture: Texture2D, region: Rect2, padding: int) -> StyleBoxTexture:
+	var style := StyleBoxTexture.new()
+	style.texture = texture
+	style.region_rect = region
+	for side in [SIDE_LEFT, SIDE_TOP, SIDE_RIGHT, SIDE_BOTTOM]:
+		style.set_content_margin(side, padding)
+	return style
+
+
+func _hud_slot_style(selected: bool) -> StyleBoxTexture:
+	var style := StyleBoxTexture.new()
+	style.texture = COMPLEMENTS_ATLAS
+	style.region_rect = Rect2(920, 290, 250, 254) if selected else Rect2(620, 290, 250, 254)
+	for side in [SIDE_LEFT, SIDE_TOP, SIDE_RIGHT, SIDE_BOTTOM]:
+		style.set_texture_margin(side, 0)
+		style.set_content_margin(side, 5)
+	return style
+
+
 func _bar_text(bar: ProgressBar) -> Label:
 	var label := Label.new()
 	label.name = "ValueText"
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	label.add_theme_color_override("font_color", Color.WHITE)
+	label.add_theme_color_override("font_outline_color", Color.BLACK)
+	label.add_theme_constant_override("outline_size", 2)
 
 
 
@@ -497,9 +569,11 @@ func _bar_text(bar: ProgressBar) -> Label:
 
 
 func _update_fighter_hud(index: int, name_text: String, health: float, stamina: float, respawns: int, inventory: Dictionary, equipped_id: String, team: int) -> void:
-	player_hud_labels[index].add_theme_color_override("font_color", Color("83ddff") if team == 0 else Color("ff9c8c"))
-	player_hud_labels[index].text = "%s  ↻ %d" % [name_text, respawns]
-	player_hud_labels[index].get_parent().get_parent().visible = true
+	player_hud_labels[index].add_theme_color_override("font_color", Color("174c78") if team == 0 else Color("8d211d"))
+	player_hud_labels[index].text = name_text
+	for life_index in range(3):
+		player_life_icons[index][life_index].texture = life_full_texture if life_index < clampi(respawns, 0, 3) else life_empty_texture
+	player_hud_labels[index].get_parent().get_parent().get_parent().visible = true
 	player_health_bars[index].value = health
 	player_stamina_bars[index].value = stamina
 	player_health_texts[index].text = "♥ %d / %d" % [roundi(health), roundi(MAX_HEALTH)]
@@ -512,7 +586,9 @@ func _update_fighter_hud(index: int, name_text: String, health: float, stamina: 
 		var owned: bool = item_id == "fist" or bool(inventory.get(item_id, false))
 		var slot: Dictionary = player_inventory_slots[index][item_index]
 		var icon: TextureRect = slot.icon
-		icon.texture = item.icon if selected and owned else grayscale_weapon_icons.get(item_id, item.icon)
+		icon.texture = item.icon if owned else grayscale_weapon_icons.get(item_id, item.icon)
+		var frame: PanelContainer = slot.frame
+		frame.add_theme_stylebox_override("panel", slot_selected_style if selected else slot_normal_style)
 		icon.modulate = Color.WHITE if owned else Color(1, 1, 1, 0.35)
 
 
@@ -573,7 +649,7 @@ func _update_score(deaths_by_team: Array, individual_deaths: Array = []) -> void
 
 func _layout_hud_cards(teams: Array[int]) -> void:
 	for index in range(teams.size()):
-		var card := player_hud_labels[index].get_parent().get_parent() as Control
+		var card := player_hud_labels[index].get_parent().get_parent().get_parent() as Control
 		card.set_meta("hud_side", teams[index] if teams[index] in [0, 1] else index % 2)
 	_reposition_hud_cards()
 
@@ -585,7 +661,7 @@ func _reposition_hud_cards() -> void:
 		var timer_plate := match_status_label.get_parent().get_parent() as Control
 		timer_plate.position.x = (viewport_width - timer_plate.size.x) * 0.5
 	for label: Label in player_hud_labels:
-		var card := label.get_parent().get_parent() as Control
+		var card := label.get_parent().get_parent().get_parent() as Control
 		var side := int(card.get_meta("hud_side", 0))
 		card.size = card.get_combined_minimum_size().max(Vector2(300, 146))
 		card.position = Vector2(
@@ -855,7 +931,7 @@ func _refresh_local_hud() -> void:
 		_update_fighter_hud(index, display_name, component.get_attribute_value_by_tag(&"Health"), component.get_attribute_value_by_tag(&"Stamina"), fighter.respawns, fighter.inventory, equipped_id, side)
 	_layout_hud_cards(teams)
 	for index in range(GameManager.local_capacity, player_hud_labels.size()):
-		player_hud_labels[index].get_parent().get_parent().visible = false
+		player_hud_labels[index].get_parent().get_parent().get_parent().visible = false
 
 
 func _physics_process_online(delta: float) -> void:
@@ -916,7 +992,7 @@ func _on_network_state(state: Dictionary) -> void:
 		if team >= 0:
 			var team_name := tr("GAME_TEAM_ONE") if team == 0 else tr("GAME_TEAM_TWO")
 			fighter["name_label"].text = "%s  •  %s" % [team_name, player_name]
-			fighter["name_label"].add_theme_color_override("font_color", Color("83ddff") if team == 0 else Color("ff9c8c"))
+			fighter["name_label"].add_theme_color_override("font_color", Color("174c78") if team == 0 else Color("8d211d"))
 		else:
 			fighter["name_label"].text = player_name
 		fighter["network_data"] = player
@@ -947,7 +1023,7 @@ func _on_network_state(state: Dictionary) -> void:
 		_update_fighter_hud(fighter_index, fighter.name_label.text, float(player.get("health", 0)), float(player.get("stamina", 0)), int(player.get("respawns", 0)), inventory, equipped_id, side)
 	_layout_hud_cards(teams)
 	for fighter_index in range(players.size(), player_hud_labels.size()):
-		player_hud_labels[fighter_index].get_parent().get_parent().visible = false
+		player_hud_labels[fighter_index].get_parent().get_parent().get_parent().visible = false
 	var deaths_by_team := [0, 0]
 	var individual_deaths: Array = []
 	for index in range(players.size()):

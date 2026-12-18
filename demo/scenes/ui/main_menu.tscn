@@ -3,6 +3,20 @@
 [ext_resource type="Script" uid="uid://hogaakrgr4q5" path="res://scripts/ui/main_menu.gd" id="1"]
 [ext_resource type="PackedScene" path="res://scenes/ui/components/animated_menu_button.tscn" id="3"]
 
+[ext_resource type="Texture2D" path="res://assets/ui/medieval/source/paineis_botoes.png" id="medieval_atlas"]
+
+[sub_resource type="AtlasTexture" id="banner_atlas"]
+atlas = ExtResource("medieval_atlas")
+region = Rect2(30, 350, 536, 152)
+
+[sub_resource type="AtlasTexture" id="blue_banner"]
+atlas = ExtResource("medieval_atlas")
+region = Rect2(765, 325, 163, 199)
+
+[sub_resource type="AtlasTexture" id="red_banner"]
+atlas = ExtResource("medieval_atlas")
+region = Rect2(580, 325, 160, 199)
+
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_ynx5n"]
 
 [node name="MainMenu" type="Panel" unique_id=1225978001]
@@ -12,6 +26,59 @@ anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 script = ExtResource("1")
+
+[node name="MenuFrame" type="NinePatchRect" parent="."]
+texture_filter = 1
+mouse_filter = 2
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -250.0
+offset_top = -280.0
+offset_right = 250.0
+offset_bottom = 280.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("medieval_atlas")
+region_rect = Rect2(30, 50, 434, 238)
+patch_margin_left = 65
+patch_margin_top = 55
+patch_margin_right = 65
+patch_margin_bottom = 55
+
+[node name="BlueBanner" type="TextureRect" parent="."]
+texture_filter = 1
+mouse_filter = 2
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -305.0
+offset_top = -245.0
+offset_right = -230.0
+offset_bottom = -70.0
+texture = SubResource("blue_banner")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="RedBanner" type="TextureRect" parent="."]
+texture_filter = 1
+mouse_filter = 2
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = 230.0
+offset_top = -245.0
+offset_right = 305.0
+offset_bottom = -70.0
+texture = SubResource("red_banner")
+expand_mode = 1
+stretch_mode = 5
 
 [node name="CenterContainer" type="CenterContainer" parent="." unique_id=1192486216]
 mouse_filter = 2
@@ -31,9 +98,31 @@ theme_override_constants/separation = 12
 [node name="TitleLabel" type="Label" parent="CenterContainer/MenuColumn" unique_id=1969508273]
 mouse_filter = 2
 layout_mode = 2
+custom_minimum_size = Vector2(0, 75)
+theme_override_colors/font_color = Color(1, 0.96, 0.86, 1)
+theme_override_colors/font_outline_color = Color(0.25, 0.08, 0.04, 1)
+theme_override_constants/outline_size = 3
 theme_override_font_sizes/font_size = 32
+vertical_alignment = 1
 text = "GAME_TITLE"
 horizontal_alignment = 1
+
+[node name="Banner" type="TextureRect" parent="CenterContainer/MenuColumn/TitleLabel"]
+show_behind_parent = true
+texture_filter = 1
+mouse_filter = 2
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -60.0
+offset_top = -18.0
+offset_right = 60.0
+offset_bottom = 18.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = SubResource("banner_atlas")
+expand_mode = 1
+stretch_mode = 5
 
 [node name="SubtitleLabel" type="Label" parent="CenterContainer/MenuColumn" unique_id=72507467]
 mouse_filter = 2
@@ -54,6 +143,7 @@ theme_override_constants/separation = 12
 
 [node name="SingleplayerButton" parent="CenterContainer/MenuColumn/MainButtons" unique_id=1320969704 instance=ExtResource("3")]
 layout_mode = 2
+theme_type_variation = &"PrimaryButton"
 text = "GAME_SINGLEPLAYER"
 
 [node name="MultiplayerButton" parent="CenterContainer/MenuColumn/MainButtons" unique_id=916701003 instance=ExtResource("3")]
