@@ -35,7 +35,7 @@ jobs:
 
       - name: Release maintenance line
         id: release
-        uses: googleapis/release-please-action@v5.0.2
+        uses: googleapis/release-please-action@v5.0.4
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
           target-branch: master
@@ -98,7 +98,7 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - name: Release development line
-        uses: googleapis/release-please-action@v5.0.2
+        uses: googleapis/release-please-action@v5.0.4
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
           target-branch: develop
